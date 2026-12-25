@@ -121,6 +121,7 @@ dialog .stack>button{width:100%}
 .newrail.off{display:none}.newrail.site-on .bed{opacity:.3}.newrail.site-on .ties{stroke:#f2a33a;stroke-dasharray:10 12}
 .spot.off,.spot.site-on .done,.spot.on .site{display:none}
 .spot.on .pop{animation:pop .5s cubic-bezier(.3,1.6,.6,1);transform-box:fill-box;transform-origin:50% 100%}
+.wrap{fill:#4fa074}
 .win{fill:#2b4557;opacity:.55;transition:fill 1s}.win.lit{fill:#ffd877;opacity:1}
 .extra{display:none}#map.e1 .extra.e1,#map.e2 .extra.e2{display:inline}
 #smog{transition:opacity 1.2s;fill:#6e5a4c;pointer-events:none}
@@ -182,7 +183,8 @@ const ECONOMICS = {
 
   // Money is counted in game coins. They are not real prices. (rule)
   startCoins: 10,
-  miningCoins: [10, 10, 9, 8, 7],   // rule: what mining pays each turn. It shrinks.
+  miningCoins: [7, 7, 6, 5, 4],   // rule: what mining pays each turn. It shrinks.
+  offered: 6,            // rule: how many random projects you can choose from each turn
   miningGrowth: [12, 10, 8, 6, 4], // rule: % income growth per turn with no building at all
   borrowLimit: 6,        // rule: most you can borrow in one turn
   interest: 0.2,         // rule: paid each turn
@@ -193,6 +195,9 @@ const ECONOMICS = {
   // What changes each turn even if you do nothing. (rule)
   drift: { jobs: -3, skills: -1, variety: 1 },
 
+  // What counts as 0% and 100% for each number in the score. (rule)
+  scale: { jobs: [45, 78], air: [15, 92], skills: [45, 92], grass: [20, 88], variety: [15, 95] },
+
   brainDrain: { jobsBelow: 57, skills: -5, growth: -2 }, // rule
   boomPenalty: 0.5,      // rule: other exports sell half as much during a rushed mining boom
   railBoost: 0.4,        // rule: +40% for every export project, per level of rail
@@ -202,9 +207,9 @@ const ECONOMICS = {
 
   projects: {
     // cost in coins, delay in turns, effects per turn and per level. All rule.
-    schools: { cost: 4, delay: 2, coins: 0, power: 0, fx: { growth: 4, jobs: 1, skills: 11, variety: 2 } },
-    rail:    { cost: 5, delay: 1, coins: 1, power: 0, fx: { growth: 5, jobs: 1.5, variety: 2, grass: -1 } },
-    tourism: { cost: 3, delay: 0, coins: 1, power: 0, sells: true, fx: { growth: 4, jobs: 2.5, variety: 4, grass: -1 } },
+    schools: { cost: 4, delay: 1, coins: 0, power: 0, fx: { growth: 4, jobs: 1, skills: 10, variety: 2 } },
+    rail:    { cost: 5, delay: 1, coins: 1, power: 0, fx: { growth: 5, jobs: 1.5, variety: 2, skills: 1.5, grass: -1 } },
+    tourism: { cost: 3, delay: 0, coins: 1, power: 0, sells: true, fx: { growth: 4, jobs: 2.5, variety: 4, skills: 1, grass: -1 } },
   },
   tourismAir: { bad: 45, factor: 0.4 }, // rule: below 45 clean air, tourism earns 40%
 
@@ -222,13 +227,14 @@ const ECONOMICS = {
 // "real" = real data, "estimate" = worked out from real data, "rule" = game rule.
 //
 // Costs, power and the two events follow the factories owner's draft in
-// content/factories-energy-pollution.md (pull request 2). What had to change for version 1:
+// content/factories-energy-pollution.md (pull request 2). What is different in version 1:
 //  - A turn here is about 5 years, not 2, so delays of 1, 2 and 3 turns became 0, 1 and 1.
-//  - Each project can be built twice, because version 1 has only 8 of them.
-//  - Meat plants help the grassland (smaller herds). Nothing else in version 1 could.
-//  - Emergency hay costs 2, not 3, and saves more. In our tests, letting herds shrink
-//    was better 83 to 98% of the time for three of four strategies.
-//  - Wind works fully, because the power grid project isn't in version 1.
+//  - Each project can be built twice.
+//  - Meat plants still help the grassland a little. Pasture care does most of that job.
+//  - Copper costs 7, not 8, dirties the air a bit less, and doesn't change variety.
+//  - Cashmere factories and the copper plant also train skills on the job.
+//  - Wind works fully, because the power grid isn't in version 1.
+// Both owners agreed to these on 2026-12-25, to stop a few projects being needed every game.
 const FACTORIES = {
   start: {
     air: 42,   // rule: our own 0 to 100 scale. Not a PM2.5 measurement.
@@ -246,23 +252,31 @@ const FACTORIES = {
     // cost in coins, delay in turns, effects per turn and per level.
     // power: minus = uses, plus = makes. All rule.
     cashmere: { cost: 4, delay: 0, coins: 1, power: -2, factory: true, sells: true,
-      fx: { growth: 10, jobs: 4, variety: 5.5, grass: -4, air: -0.5 } },
-    copper:   { cost: 8, delay: 1, coins: 5, power: -4, factory: true, sells: true,
-      fx: { growth: 32, jobs: 4, variety: -1, grass: -1, air: -4 } },
+      fx: { growth: 10, jobs: 4, variety: 5.5, skills: 1, grass: -4, air: -0.5 } },
+    copper:   { cost: 7, delay: 1, coins: 5, power: -4, factory: true, sells: true,
+      fx: { growth: 32, jobs: 4, skills: 2, grass: -1, air: -3 } },
     meat:     { cost: 3, delay: 0, coins: 0, power: -1, factory: true, sells: true,
-      fx: { growth: 4, jobs: 2.5, variety: 3.5, grass: 4, air: -0.5 } },
+      fx: { growth: 4, jobs: 2.5, variety: 3.5, grass: 2.5, air: -0.5 } },
     wind:     { cost: 5, delay: 1, coins: 0, power: 3,
       fx: { growth: 1, jobs: 1, variety: 1.5, air: 5 } },
     heating:  { cost: 5, delay: 0, coins: 0, power: -2,
       fx: { growth: -1, jobs: 0, air: 13 } },
+    // Solar adds no power during a dzud or a power shortage: the days are short and dark.
+    solar:    { cost: 4, delay: 0, coins: 0, power: 2, weakInWinter: true,
+      fx: { air: 4 } },
+    // once = only in the turn it opens. The building work ends, and so do the jobs.
+    insulation: { cost: 3, delay: 0, coins: 0, power: 1, once: { jobs: 3 },
+      fx: { air: 5 } },
+    pasture:  { cost: 3, delay: 0, coins: 0, power: 0,
+      fx: { growth: -3, grass: 7 } },
   },
 
   events: {
     // Healthy grass softens a dzud, goats make it worse, and meat plants stop for the turn.
-    dzud: { jobs: -3.5, growth: -9, goodGrass: 50, softFactor: 0.5, goatFactor: 1.4,
+    dzud: { winter: true, jobs: -3.5, growth: -9, goodGrass: 50, softFactor: 0.5, goatFactor: 1.4,
       options: [{ cash: -2, factor: 0.2, grass: -1.5 }, { grass: 2.5, jobs: -1.5, factor: 1 }] },
     // Nothing happens if there is still enough power. If not: warm homes or running factories.
-    blackout: { power: -2,
+    blackout: { winter: true, power: -2,
       options: [{}, { factoriesFirst: true, shortAir: -9 }] },
   },
 };
@@ -284,8 +298,10 @@ const SOURCES = {
   cashmere: { kind: 'real', year: '2024', who: 'IFC, World Bank Group', url: 'https://www.ifc.org/content/dam/ifc/doc/2026/mongolia-private-sector-diagnostic-en.pdf' },
   engineers: { kind: 'real', year: '2026', who: 'IFC, World Bank Group', url: 'https://www.ifc.org/content/dam/ifc/doc/2026/mongolia-private-sector-diagnostic-en.pdf' },
   power: { kind: 'real', year: '2025', who: 'Energy Regulatory Commission', url: 'https://fliphtml5.com/seigx/ERC-statistic---2025-eng/' },
+  solar: { kind: 'estimate', year: '2025', who: 'Energy Regulatory Commission', url: 'https://fliphtml5.com/seigx/ERC-statistic---2025-eng/' },
   herd: { kind: 'real', year: '2025', who: 'National Statistics Office, via Data.mn', url: 'https://data.mn/en/insights/livestock-after-2024-dzud' },
   smoke: { kind: 'real', year: '2024', who: 'Ministry of Environment, in a UNICEF report', url: 'https://www.unicef.org/media/178416/file/260116_AirPollution_Mongolia.pdf.pdf' },
+  package: { kind: 'real', year: '2025', who: 'UNICEF', url: 'https://www.unicef.org/media/178416/file/260116_AirPollution_Mongolia.pdf.pdf' },
   dzud: { kind: 'real', year: '2023–24', who: 'UNDP', url: 'https://www.undp.org/sites/g/files/zskgke326/files/2025-06/en_summary_socio-economic_impact_assessment_of_dzud_2023-2024_dzud_resilience_strategy_policy_recommendations.pdf' },
 };
 
@@ -411,19 +427,17 @@ const TEXT = {
 
   // ---------- Invest ----------
   invest: ['Build what comes next', 'Дараагийнхыг бүтээ [CHECK MN]'],
-  investText: ['Pick up to 3. Money you don’t spend becomes savings.', '3 хүртэлийг сонго. Үлдсэн мөнгө хуримтлал болно.'],
+  investText: ['Six projects are on the table this turn. Pick up to 3. Money you don’t spend becomes savings.', 'Энэ ээлжинд зургаан төсөл санал болгож байна. 3 хүртэлийг сонго. Үлдсэн мөнгө хуримтлал болно. [CHECK MN]'],
+  builtSoFar: ['Built so far: {list}', 'Одоогоор барьсан: {list}'],
   left: ['Coins left: {n}', 'Үлдсэн зоос: {n}'],
   borrow: ['Borrow 2', '2 зээлэх'],
   repay: ['Pay back 2', '2 төлөх'],
   interest: ['Debt costs you coins every turn.', 'Өр ээлж бүрт зоос иднэ.'],
   readyNow: ['Works right away', 'Шууд ажиллана'],
   ready1: ['Ready next turn', 'Дараагийн ээлжинд бэлэн'],
-  ready2: ['Ready in 2 turns', '2 ээлжийн дараа бэлэн'],
-  tooLate: ['Won’t finish by 2050', '2050 он гэхэд амжихгүй'],
   usesPower: ['Uses {n} power', '{n} цахилгаан хэрэглэнэ'],
   makesPower: ['Makes {n} power', '{n} цахилгаан гаргана'],
   built: ['Built', 'Баригдсан'],
-  builtTwice: ['Built twice, that’s the most', '2 удаа барьсан, дээд хэмжээ'],
   coming: ['On the way', 'Баригдаж байна'],
   more: ['Downside and real fact', 'Сул тал ба бодит баримт'],
   confirm: ['Build', 'Барих'],
@@ -449,6 +463,18 @@ const TEXT = {
   heating_text: ['Swap coal stoves for warm walls and electric heat.', 'Нүүрсний зуухыг дулаалга, цахилгаан халаагуураар солино.'],
   heating_down: ['Uses power, and heating bills go up a little.', 'Цахилгаан хэрэглэнэ, халаалтын төлбөр бага зэрэг нэмэгдэнэ.'],
   heating_fact: ['Coal stoves in ger districts caused 55.6% of air pollution, a 2024 government inventory found.', '2024 оны засгийн газрын тооцоогоор агаарын бохирдлын 55.6% нь гэр хорооллын нүүрсний зуухнаас гардаг.'],
+  solar: ['Solar farms', 'Нарны цахилгаан станц'],
+  solar_text: ['Mongolia has a lot of sun. Use it for power without smoke.', 'Монголд нар элбэг. Түүгээр утаагүй цахилгаан гаргана.'],
+  solar_down: ['Makes no power during a dzud or a power shortage. Winter days are short and dark.', 'Зуд болон цахилгааны хомсдолын үед цахилгаан гаргахгүй. Өвлийн өдөр богино, харанхуй. [CHECK MN]'],
+  solar_fact: ['Sun made about 2.9% of the electricity produced in Mongolia in 2025 (our estimate).', '2025 онд Монголд үйлдвэрлэсэн цахилгааны 2.9% орчмыг нарнаас гаргасан (бидний тооцоо).'],
+  insulation: ['Home insulation', 'Гэрийн дулаалга'],
+  insulation_text: ['Wrap homes so they stay warm with less coal and less power.', 'Айл гэрийг дулаалж, нүүрс, цахилгаан бага хэрэглэдэг болгоно.'],
+  insulation_down: ['It gives building jobs only once, and it doesn’t earn money.', 'Барилгын ажлын байр ганц удаа л бий болно, мөнгө ч оруулахгүй.'],
+  insulation_fact: ['A full package of insulation, electric heating and an electric cooker costs about 900 US dollars per home.', 'Дулаалга, цахилгаан халаагуур, цахилгаан зуухны бүрэн багц нэг айлд 900 орчим ам.доллар болдог.'],
+  pasture: ['Pasture care', 'Бэлчээр хамгаалал'],
+  pasture_text: ['Agree on smaller herds and give tired land time to grow back.', 'Малын тоог тохиролцож цөөлөөд, ядарсан газрыг амрааж сэргээнэ.'],
+  pasture_down: ['Fewer animals mean less money for herders at first.', 'Мал цөөрвөл малчдын орлого эхэндээ буурна.'],
+  pasture_fact: ['In 2024, 42% of the pasture sites checked were badly or severely damaged (our estimate).', '2024 онд шалгасан бэлчээрийн цэгийн 42% нь хүчтэй эсвэл маш хүчтэй доройтсон байв (бидний тооцоо).'],
   schools: ['Engineering schools', 'Инженерийн сургууль'],
   schools_text: ['Train the people who can run everything else.', 'Бусад бүхнийг ажиллуулах хүмүүсийг бэлтгэнэ.'],
   schools_down: ['Slow. And skilled people can also leave.', 'Удаан. Бас чадвартай хүмүүс явж ч мэднэ.'],
@@ -510,6 +536,10 @@ const TEXT = {
   alibi_tourism_none: ['There are still few tourist camps, and the guest books are nearly empty.', 'Жуулчны бааз цөөхөн, зочдын дэвтэр бараг хоосон байна.'],
   alibi_wind_none: ['No new wind farm is running. The Gobi wind blows for free.', 'Шинэ салхин станц ажиллаагүй. Говийн салхи зүгээр л үлээж байна.'],
   alibi_schools_none: ['The new engineering school isn’t open, so nothing there could have changed much.', 'Шинэ инженерийн сургууль нээгдээгүй тул тэндээс их зүйл өөрчлөгдөх боломжгүй.'],
+  alibi_solar: ['The solar panels sat quietly in the sun. Their only visitors were birds.', 'Нарны хавтангууд наранд чимээгүй зогсоно. Зочид нь зөвхөн шувууд.'],
+  alibi_solar_none: ['No new solar farm is running. The sun is doing nothing suspicious.', 'Шинэ нарны станц ажиллаагүй. Нар сэжигтэй юм хийсэнгүй.'],
+  alibi_pasture: ['In the pasture care areas the herds got smaller and the soil stayed put.', 'Бэлчээр хамгаалсан газарт мал цөөрч, хөрс нь тогтворжсон.'],
+  alibi_pasture_none: ['Nobody has started pasture care yet, so it can’t have done this.', 'Бэлчээр хамгаалах ажил эхлээгүй тул үүнийг хийсэн байх боломжгүй.'],
   alibi_copper_none: ['There is no copper plant yet. The concentrate still leaves in bags.', 'Зэсийн үйлдвэр хараахан байхгүй. Баяжмал шуудайтайгаа гарсаар байна.'],
 
   // ---------- Results ----------
@@ -526,7 +556,7 @@ const TEXT = {
   cause_drift_air: ['coal stoves in a growing city', 'томорч буй хотын нүүрсний зуух'],
   cause_drift_jobs: ['more young people looking for work', 'ажил хайх залуус олширсон'],
   cause_drift_grass: ['too many animals', 'хэт олон мал'],
-  cause_drift_skills: ['no new schools', 'шинэ сургууль байхгүй'],
+  cause_drift_skills: ['skilled workers retiring', 'чадварлаг ажилчид тэтгэвэрт гарч байна'],
   cause_drift_variety: ['small businesses', 'жижиг бизнес'],
   cause_skills: ['skilled people', 'чадварлаг хүмүүс'],
   cause_leaving: ['skilled people leaving', 'чадварлаг хүмүүс явж байна'],
@@ -539,7 +569,7 @@ const TEXT = {
 
   // ---------- Links ----------
   link: ['You found a link!', 'Та холбоо оллоо!'],
-  linkCount: ['{n} of 9 found', '9-өөс {n} нь олдсон'],
+  linkCount: ['{n} of 10 found', '10-аас {n} нь олдсон'],
   link_power: ['Factories without enough power run at half speed.', 'Цахилгаан дутвал үйлдвэрүүд хагас хурдаар ажиллана.'],
   link_goats: ['More goats mean more cashmere, but they damage the grassland.', 'Ямаа олшрох тусам ноолуур нэмэгдэнэ, гэхдээ бэлчээр доройтно.'],
   link_smog: ['Tourism falls when the air is bad.', 'Агаар муу бол жуулчин цөөрнө.'],
@@ -549,6 +579,7 @@ const TEXT = {
   link_debt: ['Too much debt shrinks every future budget.', 'Хэт их өр ирээдүйн төсөв бүрийг багасгана.'],
 
   link_frozen: ['Meat plants stop during a dzud. There are no healthy animals to buy.', 'Зудын үеэр махны үйлдвэр зогсдог. Худалдаж авах эрүүл мал байхгүй.'],
+  link_dark: ['Solar farms make no power in the darkest part of winter. Plan something else for those days.', 'Өвлийн хамгийн харанхуй үед нарны станц цахилгаан гаргахгүй. Тэр өдрүүдэд өөр эх үүсвэр хэрэгтэй.'],
   link_cold: ['When power runs short, people light their coal stoves again.', 'Цахилгаан дутвал айлууд дахин нүүрсээ түлнэ.'],
 
   // ---------- Nomin. She is made up. ----------
@@ -605,6 +636,8 @@ const TEXT = {
   src_cashmere: ['Cashmere processed in Mongolia: about one-fifth', 'Дотооддоо боловсруулсан ноолуур: тавны нэг орчим'],
   src_engineers: ['Engineers and technicians needed over five years: 39,000', 'Таван жилд хэрэгтэй инженер, техникч: 39,000'],
   src_power: ['Electricity from abroad: 21.4% of supply. Wind and sun: 8.3% of what Mongolia produced', 'Гадаадаас авсан цахилгаан: 21.4%. Нар, салхи: Монголд үйлдвэрлэснийхээ 8.3%'],
+  src_solar: ['Electricity from the sun: 288.7 of the 9,911.9 million kWh produced, or 2.9%', 'Нарны цахилгаан: үйлдвэрлэсэн 9,911.9 сая кВт·ц-ийн 288.7 сая, өөрөөр хэлбэл 2.9%'],
+  src_package: ['Insulation, electric heating and cooking package for one home: 900 US dollars', 'Нэг айлын дулаалга, цахилгаан халаалт, хоол хийх зуухны багц: 900 ам.доллар'],
   src_smoke: ['Air pollution caused by coal stoves in ger districts: 55.6%', 'Гэр хорооллын нүүрсний зуухнаас гарах агаарын бохирдол: 55.6%'],
   src_dzud: ['Animals killed by dzud: about 8.1 million', 'Зудаар хорогдсон мал: 8.1 сая орчим'],
   src_railgoal: ['Goal for new railway by 2030: 1,960 km', '2030 он хүртэлх шинэ төмөр замын зорилт: 1,960 км'],
@@ -649,6 +682,14 @@ function makeEngine(eco, fac) {
   const eventOf = (s) => s.order[s.turn];
   const total = (s, id) => (s.level[id] || 0) + s.building.filter((b) => b.id === id).length;
 
+  // The projects on the table this turn: a random few of those that can still be finished.
+  function offer(s) {
+    const r = random(s.seed * 13 + s.turn * 101 + 5);
+    return Object.keys(PROJECTS).map((id) => [r(), id])
+      .filter(([, id]) => total(s, id) < MAX_LEVEL && s.turn + PROJECTS[id].delay < LAST)
+      .sort((a, b) => a[0] - b[0]).slice(0, eco.offered).map((x) => x[1]);
+  }
+
   function costOf(s, id) {
     return PROJECTS[id].cost + total(s, id) + (s.promiseKept === false ? eco.promise.extraCost : 0);
   }
@@ -667,8 +708,8 @@ function makeEngine(eco, fac) {
   // Power left over if everything finished were running. Includes a blackout this turn.
   function power(s, level = s.level) {
     let p = fac.sparePower;
-    for (const id in level) p += PROJECTS[id].power * level[id];
     const e = EVENTS[eventOf(s)];
+    for (const id in level) if (!(PROJECTS[id].weakInWinter && e && e.winter)) p += PROJECTS[id].power * level[id];
     if (e && e.power) p += e.power;
     return p;
   }
@@ -686,7 +727,7 @@ function makeEngine(eco, fac) {
     const spent = picks.reduce((a, id) => a + costOf(s0, id), 0);
     s.debt += borrow;
     s.coins += borrow - spent;
-    if (s.coins < 0 || s.debt < 0 || picks.length > MAX_PICKS) throw new Error('Not allowed');
+    if (s.coins < 0 || s.debt < 0 || picks.length > MAX_PICKS || picks.some((id) => !offer(s0).includes(id))) throw new Error('Not allowed');
 
     const opened = [];
     for (const id of picks) s.building.push({ id, ready: s.turn + PROJECTS[id].delay });
@@ -727,8 +768,10 @@ function makeEngine(eco, fac) {
         if (cold) { link('cold'); flags.cold = true; }
         add(k, p.fx[k] * (cold ? n * fac.coldHomesAir : sells ? good : n), id);
       }
+      if (p.weakInWinter && ev.winter) link('dark');
       coins += p.coins * good;
     }
+    for (const id of opened) for (const k in PROJECTS[id].once) add(k, PROJECTS[id].once[k], id);
     if (s.level.cashmere) link('goats');
     add('growth', (s.m.skills - eco.start.skills) * eco.skillGrowth, 'skills');
 
@@ -820,9 +863,9 @@ function makeEngine(eco, fac) {
   // that did not push it down in the model.
   function detective(s, r) {
     const pools = {
-      air: ['drift', 'copper', 'tourism', 'wind', 'schools'],
-      jobs: ['drift', 'crash', 'dzud', 'wind', 'schools', 'tourism'],
-      grass: ['drift', 'cashmere', 'dzud', 'video', 'wind', 'schools'],
+      air: ['drift', 'copper', 'tourism', 'wind', 'schools', 'pasture'],
+      jobs: ['drift', 'crash', 'dzud', 'wind', 'schools', 'tourism', 'solar'],
+      grass: ['drift', 'cashmere', 'dzud', 'video', 'wind', 'schools', 'solar'],
     };
     const fell = Object.keys(pools).map((k) => [k, r.after[k] - r.before[k]])
       .filter((x) => x[1] < -1.5).sort((a, b) => a[1] - b[1]);
@@ -847,11 +890,7 @@ function makeEngine(eco, fac) {
   function score(s) {
     const part = {
       income: clamp(Math.log(s.m.income / 9000) / Math.log(eco.incomeGoal / 9000), 0, 1),
-      jobs: clamp((s.m.jobs - 45) / 27, 0, 1),
-      air: clamp((s.m.air - 10) / 70, 0, 1),
-      skills: clamp((s.m.skills - 40) / 45, 0, 1),
-      grass: clamp((s.m.grass - 15) / 60, 0, 1),
-      variety: clamp((s.m.variety - 15) / 65, 0, 1),
+      ...Object.fromEntries(Object.entries(eco.scale).map(([k, [low, high]]) => [k, clamp((s.m[k] - low) / (high - low), 0, 1)])),
     };
     const v = METRICS.map((k) => Math.max(0.04, part[k]));
     const balanced = Math.exp(v.reduce((a, x) => a + Math.log(x), 0) / v.length); // multiplied together
@@ -862,7 +901,7 @@ function makeEngine(eco, fac) {
   }
 
   return { METRICS, PROJECTS, EVENTS, PROMISES, LAST, MAX_LEVEL, MAX_PICKS, eco, fac, random, newGame,
-    eventOf, total, costOf, canChoose, chooseEvent, power, levelsAfter, resolve, direction, question, detective, score };
+    eventOf, total, costOf, canChoose, chooseEvent, offer, power, levelsAfter, resolve, direction, question, detective, score };
 }
 
 // NOMIN'S STORY. Her life follows the player's choices. `abroad` is remembered in the game.
@@ -892,6 +931,9 @@ const ART = {
   meat: `<path d="M4 54V32l14-12 14 12v22z" fill="#a8402f"/><path d="M18 20l14 12v22H20V30z" fill="#8a3023"/><path d="M12 38h11v16H12z" fill="#f3f1ec"/><path d="M12 38l11 16M23 38L12 54" stroke="#a8402f" stroke-width="1.500"/><path d="M36 42q0-4 5-4h9q5 0 5 5v4h-2v7h-3v-6h-9v6h-3z" fill="#4d3527"/><path d="M50 36l6-1 2 5-4 4-4-2z" fill="#4d3527"/><path d="M42 39q4-1 5 2t-4 3-3-3z" fill="#f3f1ec"/>`,
   wind: `<g fill="#fff"><path d="M18.500 54l1-32h2l1 32zM41 54l1-24h2l1 24z"/><path d="M41 54l1-24h1v24z" fill="#cfdbe2"/><path d="M18.500 54l1-32h1v32z" fill="#cfdbe2"/><g class="spin" style="transform-origin:20.5px 21px"><path d="M20.500 21l-2-9 2-10 2 10zM20.500 21l8.800 2.800 7.500 7-9.800-3.500zM20.500 21l-6.800 6.300-9.700 3.200 7.700-6.700z"/></g><g class="spin slow" style="transform-origin:43px 29px"><path d="M43 29l-1.500-7 1.500-8 1.500 8zM43 29l7 2 6 5.500-7.700-2.700zM43 29l-5.400 5-7.600 2.500 6-5.200z"/></g></g><circle cx="20.500" cy="21" r="2" fill="#b4511e"/><circle cx="43" cy="29" r="1.700" fill="#b4511e"/>`,
   heating: `<path d="M10 54V32l20-16 20 16v22z" fill="#f3f1ec"/><path d="M30 16l20 16v22H34z" fill="#ddd6c9"/><path d="M5 33L30 12l25 21-3 4-22-18L8 37z" fill="#2b6e4f"/><path d="M17 38h26v13H17z" fill="#b4511e"/><path d="M20 38v13M25 38v13M30 38v13M35 38v13M40 38v13" stroke="#f0a06a" stroke-width="2.400"/>`,
+  solar: `<circle cx="47" cy="13" r="7" fill="#ffd23f"/><path d="M47 1v3M59 13h-3M38 5l2 2M56 5l-2 2" stroke="#ffd23f" stroke-width="2.200" stroke-linecap="round"/><path d="M17 40h3v14h-3zM41 40h3v14h-3z" fill="#8d9aa3"/><path d="M12 18h30l14 25H4z" fill="#f3f1ec"/><path d="M13.500 20.500h12.500l-1.500 9H9.500zM28.500 20.500h12l5.500 9H29z" fill="#1f5f8f"/><path d="M8.500 31.500h15.700l-1.500 9H4.500zM29.200 31.500h18l5 9H30z" fill="#174a70"/><path d="M19.500 20.500l-6 20M35 20.500l6.500 20" stroke="#bfe0f2" stroke-width="1.200"/>`,
+  insulation: `<path d="M8 54V36q0-4 5-6l17-8 17 8q5 2 5 6v18z" fill="#fff"/><path d="M8 36q0-4 5-6l17-8 17 8q5 2 5 6-22-6-44 0z" fill="#e4ddd0"/><path d="M5 40q25-7 50 0v14H5z" fill="#4fa074"/><path d="M5 40q25-7 50 0v3.500q-25-7-50 0z" fill="#2b6e4f"/><path d="M12 42v12M19 41v13M41 41v13M48 42v12" stroke="#2b6e4f" stroke-width="1.500" stroke-dasharray="3 2.500"/><path d="M24 41h12v13H24z" fill="#b4511e"/><path d="M27 22h6l-1-3h-4z" fill="#8f3c12"/><path d="M30 14C24 9 25 4 28 4q2 0 2 2 0-2 2-2c3 0 4 5-2 10z" fill="#e0563f"/>`,
+  pasture: `<path d="M2 54V42q14-9 28-5t28-3v20z" fill="#5fa648"/><path d="M2 54v-6q16-6 30-2t26-3v11z" fill="#478a37"/><path d="M12 38q-1-10-6-13 8 1 8 13zM15 38q0-14 6-20-2 9-3 20zM19 38q3-8 9-9-6 4-7 9z" fill="#7cc25e"/><path d="M5 50h50" stroke="#7a5b3a" stroke-width="2"/><path d="M8 45v9M20 45v9M32 45v9M44 45v9M54 45v9" stroke="#7a5b3a" stroke-width="2.600"/><path d="M36 29q0-5 5-5h7q5 0 5 5v3h-2v5h-2.500v-4H41v4h-2.500v-5H36z" fill="#fff"/><path d="M51 24l5-1 2 4-4 3-3-2z" fill="#4d3527"/>`,
   schools: `<path d="M5 54V32h50v22z" fill="#f2c14e"/><path d="M5 32h50v4H5z" fill="#d49e2a"/><path d="M20 54V24l10-8 10 8v30z" fill="#fff1c9"/><path d="M30 16l10 8v30h-6V24z" fill="#ead9a6"/><path d="M26 42h8v12h-8z" fill="#1f5f8f"/><circle cx="30" cy="31" r="4.500" fill="#1f5f8f"/><path d="M30 28.500V31h2.200" stroke="#fff" stroke-width="1.300" fill="none"/><path d="M9 40h7v6H9zM44 40h7v6h-7z" fill="#1f5f8f"/><path d="M30 16V5" stroke="#5c4a36" stroke-width="1.500"/><path d="M30 5h9l-2.500 3L39 11h-9z" fill="#b4511e"/>`,
   rail: `<path d="M2 50h56M6 54h48" stroke="#5c4a36" stroke-width="3"/><path d="M6 46V24q0-4 4-4h26l14 12q4 3 4 7v7z" fill="#1f5f8f"/><path d="M6 36h47q1 2 1 3v7H6z" fill="#174a70"/><path d="M36 20l14 12H36z" fill="#bfe0f2"/><path d="M11 25h8v7h-8zM23 25h8v7h-8z" fill="#bfe0f2"/><path d="M6 36h47v2.500H6z" fill="#f0924e"/><g fill="#2c3a42"><circle cx="15" cy="47" r="4"/><circle cx="27" cy="47" r="4"/><circle cx="45" cy="47" r="4"/></g>`,
   tourism: `<path d="M8 54V38q0-4 5-6l17-8 17 8q5 2 5 6v16z" fill="#fff"/><path d="M8 38q0-4 5-6l17-8 17 8q5 2 5 6-22-6-44 0z" fill="#e4ddd0"/><path d="M8 42q22-6 44 0v3q-22-6-44 0z" fill="#1f5f8f"/><path d="M25 40h11v14H25z" fill="#b4511e"/><path d="M30.500 40v14" stroke="#8f3c12" stroke-width="1.300"/><path d="M27 24h7l-1-4h-5z" fill="#8f3c12"/><path d="M38 41v13M20 41v13M46 40v14M14 40v14" stroke="#e4ddd0" stroke-width="1.200"/>`,
@@ -924,11 +966,13 @@ const PLACES = {
   copper: [[364, 261, 100], [302, 271, 79]],
   meat: [[608, 152, 92], [682, 161, 77]],
   wind: [[536, 182, 105], [108, 170, 90]],
+  solar: [[440, 196, 80], [520, 255, 64]],
+  pasture: [[372, 196, 72], [585, 104, 62]],
   schools: [[499, 90, 84], [330, 106, 74]],
   tourism: [[230, 81, 79], [157, 102, 72]],
 };
 const goat = (x, y) => `<g transform="translate(${x} ${y})"><path d="M0 0h8v5H6V3H2v2H0z" fill="#fff"/><path d="M7-2l4 1-1 3H7z" fill="#5c4a36"/></g>`;
-const ger = (x, y) => `<g transform="translate(${x} ${y})"><path d="M0 12V6q0-2 2-3l6-3 6 3q2 1 2 3v6z" fill="#fff"/><path d="M8 0l6 3q2 1 2 3v6h-5z" fill="#d8d0c2"/><path d="M6 6h4v6H6z" fill="#b4511e"/></g>`;
+const ger = (x, y) => `<g transform="translate(${x} ${y})"><path d="M0 12V6q0-2 2-3l6-3 6 3q2 1 2 3v6z" fill="#fff"/><path d="M8 0l6 3q2 1 2 3v6h-5z" fill="#d8d0c2"/><path class="wrap" d="M-1 6.500q9-3 18 0V12H-1z"/><path d="M6 6h4v6H6z" fill="#b4511e"/></g>`;
 const puff = (x, y, d) => `<g class="puff" style="animation-delay:${d}s"><circle cx="${x}" cy="${y}" r="5"/><circle cx="${x + 5}" cy="${y - 6}" r="6.500"/><circle cx="${x + 1}" cy="${y - 14}" r="8"/></g>`;
 const tower = (x, y, w, h, c, c2) => {
   let win = '';
@@ -980,6 +1024,8 @@ function updateMap(s, engine) {
   for (const id in PLACES) for (const n of [1, 2]) document.getElementById(`spot-${id}-${n}`).setAttribute('class', 'spot ' + built(id, n));
   for (const n of [1, 2]) document.getElementById('rail-' + n).setAttribute('class', 'newrail ' + built('rail', n));
   for (const n of [1, 2]) $('.t' + n).style.display = built('rail', n) === 'on' ? '' : 'none';
+  // Insulated homes wear a green coat: half of them, then all of them.
+  root.querySelectorAll('#homes .wrap').forEach((x, i) => { x.style.display = i % 2 < (s.level.insulation || 0) ? '' : 'none'; });
   const wins = root.querySelectorAll('.win'), lit = Math.min(1, Math.log(s.m.income / 5000) / 2);
   wins.forEach((w, i) => w.classList.toggle('lit', ((i * 37) % 100) / 100 < lit));
   root.classList.toggle('e1', s.m.income > 12000);
@@ -990,7 +1036,7 @@ function updateMap(s, engine) {
 
 // THE SCREENS. This connects the engine, the text and the map.
 const engine = makeEngine(ECONOMICS, FACTORIES);
-const SAVE = 'nextgolia-v1';
+const SAVE = 'nextgolia-v2'; // change this when the rules change, so old games don't break
 const $ = (id) => document.getElementById(id);
 
 // Saving on this device. If the browser says no, the game carries on without it.
@@ -1062,7 +1108,7 @@ const sourceLine = (id) => {
   const s = SOURCES[id];
   return `<small>${cap(t(s.kind))}, ${s.year}. <a href="${s.url}" target="_blank" rel="noopener">${s.who}</a></small>`;
 };
-const FACTS = { cashmere: 'cashmere', copper: 'exports', meat: 'herd', wind: 'power', heating: 'smoke', schools: 'engineers', rail: 'railgoal', tourism: 'tourists', dzud: 'dzud', crash: 'exports', boom: 'exports', blackout: 'power', video: 'tourists' };
+const FACTS = { cashmere: 'cashmere', copper: 'exports', meat: 'herd', wind: 'power', heating: 'smoke', solar: 'solar', insulation: 'package', pasture: 'pasture', schools: 'engineers', rail: 'railgoal', tourism: 'tourists', dzud: 'dzud', crash: 'exports', boom: 'exports', blackout: 'power', video: 'tourists' };
 const nomin = (line, age) => `<div class="story">${nominArt(age)}<div><h3>${t('nominAge', { age })}</h3><p>${t(line)}</p></div></div>`;
 
 function causeName(cause, metric) {
@@ -1096,19 +1142,19 @@ const screens = {
 
   invest() {
     const g = app.game, spend = app.picks.reduce((a, id) => a + engine.costOf(g, id), 0), left = g.coins + app.borrow - spend;
-    const cards = Object.keys(engine.PROJECTS).map((id) => {
+    const cards = engine.offer(g).map((id) => {
       const p = engine.PROJECTS[id], n = engine.total(g, id), on = app.picks.includes(id), cost = engine.costOf(g, id);
-      const full = n >= engine.MAX_LEVEL, late = g.turn + p.delay >= engine.LAST;
-      const off = full || late || (!on && (cost > left || app.picks.length >= engine.MAX_PICKS));
+      const off = !on && (cost > left || app.picks.length >= engine.MAX_PICKS);
       const waiting = g.building.some((b) => b.id === id);
-      const state = full ? t('builtTwice') : late ? t('tooLate') : [t('readyNow'), t('ready1'), t('ready2')][p.delay];
+      const state = t(p.delay ? 'ready1' : 'readyNow');
       return `<div class="card ${on ? 'picked' : ''}"><button class="pick" data-act="pick" data-k="${id}" aria-pressed="${on}" ${off ? 'disabled' : ''}>${art(id)}<h3>${t(id)}</h3><span class="price">${cost}</span><p>${t(id + '_text')}</p></button>
         <div class="tags">${arrows(id)}${p.power ? `<span class="tag ${p.power > 0 ? 'good' : ''}">${t(p.power > 0 ? 'makesPower' : 'usesPower', { n: Math.abs(p.power) })}</span>` : ''}<span class="tag time">${state}</span>${n ? `<span class="tag">${waiting ? t('coming') : t('built')}${n > 1 ? ' ×2' : ''}</span>` : ''}</div>
         <details><summary>${t('more')}</summary><p>${t(id + '_down')}</p><p>${t(id + '_fact')} ${sourceLine(FACTS[id])}</p></details></div>`;
     }).join('');
+    const have = Object.keys(engine.PROJECTS).filter((id) => engine.total(g, id)).map((id) => t(id) + (engine.total(g, id) > 1 ? ' ×2' : '')).join(', ');
     const canBorrow = app.borrow + 2 <= ECONOMICS.borrowLimit;
     const canRepay = g.debt + app.borrow > 0 && left >= Math.min(2, g.debt + app.borrow);
-    return `<h2 tabindex="-1">${t('invest')}</h2><p>${t('investText')}</p><div class="cards">${cards}</div>
+    return `<h2 tabindex="-1">${t('invest')}</h2><p>${t('investText')}</p>${have ? `<p class="small">${t('builtSoFar', { list: have })}</p>` : ''}<div class="cards">${cards}</div>
       <div class="dock">${purse(g)}<div class="row"><b>${t('left', { n: left })}</b><span>${btn('borrow', t('borrow'), 'pill', canBorrow ? '' : 'disabled')} ${btn('repay', t('repay'), 'pill', canRepay ? '' : 'disabled')}</span></div>
       ${g.debt + app.borrow > 0 ? `<small>${t('interest')}</small>` : ''}${btn('build', app.picks.length ? `${t('confirm')} (${app.picks.length}/3)` : t('confirmNone'))}</div>`;
   },
@@ -1151,13 +1197,13 @@ const screens = {
 
   end() {
     const g = app.game, s = engine.score(g), first = { ...ECONOMICS.start, ...FACTORIES.start };
-    const band = s.total >= 650 ? 'endHigh' : s.total >= 380 ? 'endMid' : 'endLow', goal = ECONOMICS.incomeGoal;
+    const band = s.total >= 600 ? 'endHigh' : s.total >= 350 ? 'endMid' : 'endLow', goal = ECONOMICS.incomeGoal;
     return `<h2 tabindex="-1">${t('endTitle')}</h2><div class="score"><b>${s.total}</b><span>${t('points')}</span></div><p><b>${t(band)}</b></p>
       <h3>${t('whyScore')}</h3><ol class="why"><li>${t('score1', { best: t(s.best) })}</li><li>${t('score2', { worst: t(s.worst) })}</li><li>${t(s.debt ? 'score3debt' : 'score3', { think: s.think, debt: s.debt })}</li></ol>
       ${nomin(app.line, 33)}
       <hr><h3>${t('goalTitle')}</h3><div><div class="goal"><i style="width:${Math.min(100, g.m.income / goal * 100)}%"></i><i style="width:${first.income / goal * 100}%"></i></div><p>${t('goalText', { goal: money(goal), you: money(g.m.income), start: money(first.income) })}</p>${sourceLine('goal')}</div>
       <hr><h3>${t('fromTo')}</h3><div>${engine.METRICS.map((k) => `<div class="change"><span>${t(k)}</span><b class="${g.m[k] >= first[k] ? 'good' : 'poor'}">${show(k, first[k])} → ${show(k, g.m[k])}</b></div>`).join('')}
-      <div class="change"><span>${t('linksFound')}</span><b>${g.links.length}/9</b></div></div>
+      <div class="change"><span>${t('linksFound')}</span><b>${g.links.length}/10</b></div></div>
       ${btn('again', t('again'))}${btn('about', t('numbers'), 'big alt')}<p class="small">${t('modelNote')}</p>`;
   },
 };

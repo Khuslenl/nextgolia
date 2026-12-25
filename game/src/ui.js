@@ -1,6 +1,6 @@
 // THE SCREENS. This connects the engine, the text and the map.
 const engine = makeEngine(ECONOMICS, FACTORIES);
-const SAVE = 'nextgolia-v1';
+const SAVE = 'nextgolia-v2'; // change this when the rules change, so old games don't break
 const $ = (id) => document.getElementById(id);
 
 // Saving on this device. If the browser says no, the game carries on without it.
@@ -72,7 +72,7 @@ const sourceLine = (id) => {
   const s = SOURCES[id];
   return `<small>${cap(t(s.kind))}, ${s.year}. <a href="${s.url}" target="_blank" rel="noopener">${s.who}</a></small>`;
 };
-const FACTS = { cashmere: 'cashmere', copper: 'exports', meat: 'herd', wind: 'power', heating: 'smoke', schools: 'engineers', rail: 'railgoal', tourism: 'tourists', dzud: 'dzud', crash: 'exports', boom: 'exports', blackout: 'power', video: 'tourists' };
+const FACTS = { cashmere: 'cashmere', copper: 'exports', meat: 'herd', wind: 'power', heating: 'smoke', solar: 'solar', insulation: 'package', pasture: 'pasture', schools: 'engineers', rail: 'railgoal', tourism: 'tourists', dzud: 'dzud', crash: 'exports', boom: 'exports', blackout: 'power', video: 'tourists' };
 const nomin = (line, age) => `<div class="story">${nominArt(age)}<div><h3>${t('nominAge', { age })}</h3><p>${t(line)}</p></div></div>`;
 
 function causeName(cause, metric) {
@@ -106,19 +106,19 @@ const screens = {
 
   invest() {
     const g = app.game, spend = app.picks.reduce((a, id) => a + engine.costOf(g, id), 0), left = g.coins + app.borrow - spend;
-    const cards = Object.keys(engine.PROJECTS).map((id) => {
+    const cards = engine.offer(g).map((id) => {
       const p = engine.PROJECTS[id], n = engine.total(g, id), on = app.picks.includes(id), cost = engine.costOf(g, id);
-      const full = n >= engine.MAX_LEVEL, late = g.turn + p.delay >= engine.LAST;
-      const off = full || late || (!on && (cost > left || app.picks.length >= engine.MAX_PICKS));
+      const off = !on && (cost > left || app.picks.length >= engine.MAX_PICKS);
       const waiting = g.building.some((b) => b.id === id);
-      const state = full ? t('builtTwice') : late ? t('tooLate') : [t('readyNow'), t('ready1'), t('ready2')][p.delay];
+      const state = t(p.delay ? 'ready1' : 'readyNow');
       return `<div class="card ${on ? 'picked' : ''}"><button class="pick" data-act="pick" data-k="${id}" aria-pressed="${on}" ${off ? 'disabled' : ''}>${art(id)}<h3>${t(id)}</h3><span class="price">${cost}</span><p>${t(id + '_text')}</p></button>
         <div class="tags">${arrows(id)}${p.power ? `<span class="tag ${p.power > 0 ? 'good' : ''}">${t(p.power > 0 ? 'makesPower' : 'usesPower', { n: Math.abs(p.power) })}</span>` : ''}<span class="tag time">${state}</span>${n ? `<span class="tag">${waiting ? t('coming') : t('built')}${n > 1 ? ' ×2' : ''}</span>` : ''}</div>
         <details><summary>${t('more')}</summary><p>${t(id + '_down')}</p><p>${t(id + '_fact')} ${sourceLine(FACTS[id])}</p></details></div>`;
     }).join('');
+    const have = Object.keys(engine.PROJECTS).filter((id) => engine.total(g, id)).map((id) => t(id) + (engine.total(g, id) > 1 ? ' ×2' : '')).join(', ');
     const canBorrow = app.borrow + 2 <= ECONOMICS.borrowLimit;
     const canRepay = g.debt + app.borrow > 0 && left >= Math.min(2, g.debt + app.borrow);
-    return `<h2 tabindex="-1">${t('invest')}</h2><p>${t('investText')}</p><div class="cards">${cards}</div>
+    return `<h2 tabindex="-1">${t('invest')}</h2><p>${t('investText')}</p>${have ? `<p class="small">${t('builtSoFar', { list: have })}</p>` : ''}<div class="cards">${cards}</div>
       <div class="dock">${purse(g)}<div class="row"><b>${t('left', { n: left })}</b><span>${btn('borrow', t('borrow'), 'pill', canBorrow ? '' : 'disabled')} ${btn('repay', t('repay'), 'pill', canRepay ? '' : 'disabled')}</span></div>
       ${g.debt + app.borrow > 0 ? `<small>${t('interest')}</small>` : ''}${btn('build', app.picks.length ? `${t('confirm')} (${app.picks.length}/3)` : t('confirmNone'))}</div>`;
   },
@@ -161,13 +161,13 @@ const screens = {
 
   end() {
     const g = app.game, s = engine.score(g), first = { ...ECONOMICS.start, ...FACTORIES.start };
-    const band = s.total >= 650 ? 'endHigh' : s.total >= 380 ? 'endMid' : 'endLow', goal = ECONOMICS.incomeGoal;
+    const band = s.total >= 600 ? 'endHigh' : s.total >= 350 ? 'endMid' : 'endLow', goal = ECONOMICS.incomeGoal;
     return `<h2 tabindex="-1">${t('endTitle')}</h2><div class="score"><b>${s.total}</b><span>${t('points')}</span></div><p><b>${t(band)}</b></p>
       <h3>${t('whyScore')}</h3><ol class="why"><li>${t('score1', { best: t(s.best) })}</li><li>${t('score2', { worst: t(s.worst) })}</li><li>${t(s.debt ? 'score3debt' : 'score3', { think: s.think, debt: s.debt })}</li></ol>
       ${nomin(app.line, 33)}
       <hr><h3>${t('goalTitle')}</h3><div><div class="goal"><i style="width:${Math.min(100, g.m.income / goal * 100)}%"></i><i style="width:${first.income / goal * 100}%"></i></div><p>${t('goalText', { goal: money(goal), you: money(g.m.income), start: money(first.income) })}</p>${sourceLine('goal')}</div>
       <hr><h3>${t('fromTo')}</h3><div>${engine.METRICS.map((k) => `<div class="change"><span>${t(k)}</span><b class="${g.m[k] >= first[k] ? 'good' : 'poor'}">${show(k, first[k])} → ${show(k, g.m[k])}</b></div>`).join('')}
-      <div class="change"><span>${t('linksFound')}</span><b>${g.links.length}/9</b></div></div>
+      <div class="change"><span>${t('linksFound')}</span><b>${g.links.length}/10</b></div></div>
       ${btn('again', t('again'))}${btn('about', t('numbers'), 'big alt')}<p class="small">${t('modelNote')}</p>`;
   },
 };

@@ -7,11 +7,13 @@ const PLACES = {
   copper: [[364, 261, 100], [302, 271, 79]],
   meat: [[608, 152, 92], [682, 161, 77]],
   wind: [[536, 182, 105], [108, 170, 90]],
+  solar: [[440, 196, 80], [520, 255, 64]],
+  pasture: [[372, 196, 72], [585, 104, 62]],
   schools: [[499, 90, 84], [330, 106, 74]],
   tourism: [[230, 81, 79], [157, 102, 72]],
 };
 const goat = (x, y) => `<g transform="translate(${x} ${y})"><path d="M0 0h8v5H6V3H2v2H0z" fill="#fff"/><path d="M7-2l4 1-1 3H7z" fill="#5c4a36"/></g>`;
-const ger = (x, y) => `<g transform="translate(${x} ${y})"><path d="M0 12V6q0-2 2-3l6-3 6 3q2 1 2 3v6z" fill="#fff"/><path d="M8 0l6 3q2 1 2 3v6h-5z" fill="#d8d0c2"/><path d="M6 6h4v6H6z" fill="#b4511e"/></g>`;
+const ger = (x, y) => `<g transform="translate(${x} ${y})"><path d="M0 12V6q0-2 2-3l6-3 6 3q2 1 2 3v6z" fill="#fff"/><path d="M8 0l6 3q2 1 2 3v6h-5z" fill="#d8d0c2"/><path class="wrap" d="M-1 6.500q9-3 18 0V12H-1z"/><path d="M6 6h4v6H6z" fill="#b4511e"/></g>`;
 const puff = (x, y, d) => `<g class="puff" style="animation-delay:${d}s"><circle cx="${x}" cy="${y}" r="5"/><circle cx="${x + 5}" cy="${y - 6}" r="6.500"/><circle cx="${x + 1}" cy="${y - 14}" r="8"/></g>`;
 const tower = (x, y, w, h, c, c2) => {
   let win = '';
@@ -63,6 +65,8 @@ function updateMap(s, engine) {
   for (const id in PLACES) for (const n of [1, 2]) document.getElementById(`spot-${id}-${n}`).setAttribute('class', 'spot ' + built(id, n));
   for (const n of [1, 2]) document.getElementById('rail-' + n).setAttribute('class', 'newrail ' + built('rail', n));
   for (const n of [1, 2]) $('.t' + n).style.display = built('rail', n) === 'on' ? '' : 'none';
+  // Insulated homes wear a green coat: half of them, then all of them.
+  root.querySelectorAll('#homes .wrap').forEach((x, i) => { x.style.display = i % 2 < (s.level.insulation || 0) ? '' : 'none'; });
   const wins = root.querySelectorAll('.win'), lit = Math.min(1, Math.log(s.m.income / 5000) / 2);
   wins.forEach((w, i) => w.classList.toggle('lit', ((i * 37) % 100) / 100 < lit));
   root.classList.toggle('e1', s.m.income > 12000);

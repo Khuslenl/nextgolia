@@ -37,6 +37,14 @@ function makeEngine(eco, fac) {
   const eventOf = (s) => s.order[s.turn];
   const total = (s, id) => (s.level[id] || 0) + s.building.filter((b) => b.id === id).length;
 
+  // The projects on the table this turn: a random few of those that can still be finished.
+  function offer(s) {
+    const r = random(s.seed * 13 + s.turn * 101 + 5);
+    return Object.keys(PROJECTS).map((id) => [r(), id])
+      .filter(([, id]) => total(s, id) < MAX_LEVEL && s.turn + PROJECTS[id].delay < LAST)
+      .sort((a, b) => a[0] - b[0]).slice(0, eco.offered).map((x) => x[1]);
+  }
+
   function costOf(s, id) {
     return PROJECTS[id].cost + total(s, id) + (s.promiseKept === false ? eco.promise.extraCost : 0);
   }
@@ -55,8 +63,8 @@ function makeEngine(eco, fac) {
   // Power left over if everything finished were running. Includes a blackout this turn.
   function power(s, level = s.level) {
     let p = fac.sparePower;
-    for (const id in level) p += PROJECTS[id].power * level[id];
     const e = EVENTS[eventOf(s)];
+    for (const id in level) if (!(PROJECTS[id].weakInWinter && e && e.winter)) p += PROJECTS[id].power * level[id];
     if (e && e.power) p += e.power;
     return p;
   }
@@ -74,7 +82,7 @@ function makeEngine(eco, fac) {
     const spent = picks.reduce((a, id) => a + costOf(s0, id), 0);
     s.debt += borrow;
     s.coins += borrow - spent;
-    if (s.coins < 0 || s.debt < 0 || picks.length > MAX_PICKS) throw new Error('Not allowed');
+    if (s.coins < 0 || s.debt < 0 || picks.length > MAX_PICKS || picks.some((id) => !offer(s0).includes(id))) throw new Error('Not allowed');
 
     const opened = [];
     for (const id of picks) s.building.push({ id, ready: s.turn + PROJECTS[id].delay });
@@ -115,8 +123,10 @@ function makeEngine(eco, fac) {
         if (cold) { link('cold'); flags.cold = true; }
         add(k, p.fx[k] * (cold ? n * fac.coldHomesAir : sells ? good : n), id);
       }
+      if (p.weakInWinter && ev.winter) link('dark');
       coins += p.coins * good;
     }
+    for (const id of opened) for (const k in PROJECTS[id].once) add(k, PROJECTS[id].once[k], id);
     if (s.level.cashmere) link('goats');
     add('growth', (s.m.skills - eco.start.skills) * eco.skillGrowth, 'skills');
 
@@ -208,9 +218,9 @@ function makeEngine(eco, fac) {
   // that did not push it down in the model.
   function detective(s, r) {
     const pools = {
-      air: ['drift', 'copper', 'tourism', 'wind', 'schools'],
-      jobs: ['drift', 'crash', 'dzud', 'wind', 'schools', 'tourism'],
-      grass: ['drift', 'cashmere', 'dzud', 'video', 'wind', 'schools'],
+      air: ['drift', 'copper', 'tourism', 'wind', 'schools', 'pasture'],
+      jobs: ['drift', 'crash', 'dzud', 'wind', 'schools', 'tourism', 'solar'],
+      grass: ['drift', 'cashmere', 'dzud', 'video', 'wind', 'schools', 'solar'],
     };
     const fell = Object.keys(pools).map((k) => [k, r.after[k] - r.before[k]])
       .filter((x) => x[1] < -1.5).sort((a, b) => a[1] - b[1]);
@@ -235,11 +245,7 @@ function makeEngine(eco, fac) {
   function score(s) {
     const part = {
       income: clamp(Math.log(s.m.income / 9000) / Math.log(eco.incomeGoal / 9000), 0, 1),
-      jobs: clamp((s.m.jobs - 45) / 27, 0, 1),
-      air: clamp((s.m.air - 10) / 70, 0, 1),
-      skills: clamp((s.m.skills - 40) / 45, 0, 1),
-      grass: clamp((s.m.grass - 15) / 60, 0, 1),
-      variety: clamp((s.m.variety - 15) / 65, 0, 1),
+      ...Object.fromEntries(Object.entries(eco.scale).map(([k, [low, high]]) => [k, clamp((s.m[k] - low) / (high - low), 0, 1)])),
     };
     const v = METRICS.map((k) => Math.max(0.04, part[k]));
     const balanced = Math.exp(v.reduce((a, x) => a + Math.log(x), 0) / v.length); // multiplied together
@@ -250,5 +256,5 @@ function makeEngine(eco, fac) {
   }
 
   return { METRICS, PROJECTS, EVENTS, PROMISES, LAST, MAX_LEVEL, MAX_PICKS, eco, fac, random, newGame,
-    eventOf, total, costOf, canChoose, chooseEvent, power, levelsAfter, resolve, direction, question, detective, score };
+    eventOf, total, costOf, canChoose, chooseEvent, offer, power, levelsAfter, resolve, direction, question, detective, score };
 }

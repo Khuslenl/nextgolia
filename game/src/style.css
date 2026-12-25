@@ -111,6 +111,7 @@ dialog .stack>button{width:100%}
 .newrail.off{display:none}.newrail.site-on .bed{opacity:.3}.newrail.site-on .ties{stroke:#f2a33a;stroke-dasharray:10 12}
 .spot.off,.spot.site-on .done,.spot.on .site{display:none}
 .spot.on .pop{animation:pop .5s cubic-bezier(.3,1.6,.6,1);transform-box:fill-box;transform-origin:50% 100%}
+.wrap{fill:#4fa074}
 .win{fill:#2b4557;opacity:.55;transition:fill 1s}.win.lit{fill:#ffd877;opacity:1}
 .extra{display:none}#map.e1 .extra.e1,#map.e2 .extra.e2{display:inline}
 #smog{transition:opacity 1.2s;fill:#6e5a4c;pointer-events:none}

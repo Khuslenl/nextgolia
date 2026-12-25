@@ -20,9 +20,10 @@ These are test choices, not final decisions.
 
 - **5 turns** that end in 2030, 2035, 2040, 2045 and 2050.
 - **"Variety"** (higher is better) instead of "mining dependence".
-- **The player gets about 10 coins a turn**, less as mining shrinks. Average costs are about 5.
+- **Money is tight:** 10 coins at the start, then about 7 a turn, falling to 4 as mining shrinks. A project costs 3 to 7.
+- **11 projects, but only 6 random ones are offered each turn**, so no two games can follow the same plan.
 - **Extras from the plan:** Nomin's story, the promise, predicting and one detective turn.
-- **Projects can be built twice**, because there are only 8.
+- **Projects can be built twice.** The second one costs 1 more.
 - **Changes to the factories draft** are listed at the top of `mongolia-factories.js`.
 
 ## Balance test
@@ -31,20 +32,24 @@ These are test choices, not final decisions.
 
 | Strategy | Average | Lowest | Highest |
 |---|---|---|---|
-| Balanced | 654 | 498 | 757 |
-| Green and tourism | 584 | 506 | 649 |
-| Heavy borrowing | 559 | 446 | 647 |
-| Trade and industry | 518 | 464 | 609 |
-| Random | 463 | 180 | 748 |
-| Copper, then clean up | 417 | 335 | 514 |
-| Only factories | 319 | 291 | 340 |
-| Only education | 206 | 201 | 207 |
-| Only mining | 183 | 168 | 186 |
-| Do nothing | 123 | 117 | 125 |
+| Thinks each turn | 544 | 307 | 672 |
+| Trade and industry | 484 | 194 | 633 |
+| Random | 432 | 175 | 678 |
+| Copper, then clean up | 425 | 173 | 657 |
+| Balanced | 423 | 199 | 651 |
+| Green and tourism | 392 | 187 | 623 |
+| Heavy borrowing | 320 | 9 | 577 |
+| Only factories | 228 | 123 | 311 |
+| Only education | 150 | 93 | 174 |
+| Only mining | 145 | 94 | 182 |
+| Do nothing | 98 | 94 | 100 |
 
-- **No strategy always wins.** Balanced won 755 of 1,000 sets of events.
-- **Different strategies can do well.** Four averaged above 500.
-- **Bad luck doesn't ruin a good game.** The worst Balanced game still scored 498.
-- **Every project appears in some of the best plans.** Copper is the weakest (3 of 12), then cashmere (8 of 12). Meat plants, wind, heating and schools are in all 12, which is a bit too predictable.
+"Thinks each turn" has no fixed plan. It looks at the weakest numbers and picks what helps them most. The other rows follow a fixed wish list, whatever the news.
+
+- **Thinking beats a fixed plan.** It won 664 of 1,000 sets of events. No strategy always wins.
+- **Doing one thing only scores badly.** All four of those stay under 312.
+- **No project is a must.** Leaving any one out costs a very good player at most about 29 points. In the first version it was up to 95.
+- **Every project appears in some of the best plans.** Copper is the weakest (2 of 12). Home insulation, schools and railways are in all 12.
+- **Still weak:** only one strategy averages above 500, and fixed plans do no better than random picks, partly because they often don't get offered what they want.
 
 Map outline: Natural Earth (public domain). Font: Rubik (`src/fonts/LICENSE-Rubik.txt`).

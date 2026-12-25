@@ -21,7 +21,8 @@ const ECONOMICS = {
 
   // Money is counted in game coins. They are not real prices. (rule)
   startCoins: 10,
-  miningCoins: [10, 10, 9, 8, 7],   // rule: what mining pays each turn. It shrinks.
+  miningCoins: [7, 7, 6, 5, 4],   // rule: what mining pays each turn. It shrinks.
+  offered: 6,            // rule: how many random projects you can choose from each turn
   miningGrowth: [12, 10, 8, 6, 4], // rule: % income growth per turn with no building at all
   borrowLimit: 6,        // rule: most you can borrow in one turn
   interest: 0.2,         // rule: paid each turn
@@ -32,6 +33,9 @@ const ECONOMICS = {
   // What changes each turn even if you do nothing. (rule)
   drift: { jobs: -3, skills: -1, variety: 1 },
 
+  // What counts as 0% and 100% for each number in the score. (rule)
+  scale: { jobs: [45, 78], air: [15, 92], skills: [45, 92], grass: [20, 88], variety: [15, 95] },
+
   brainDrain: { jobsBelow: 57, skills: -5, growth: -2 }, // rule
   boomPenalty: 0.5,      // rule: other exports sell half as much during a rushed mining boom
   railBoost: 0.4,        // rule: +40% for every export project, per level of rail
@@ -41,9 +45,9 @@ const ECONOMICS = {
 
   projects: {
     // cost in coins, delay in turns, effects per turn and per level. All rule.
-    schools: { cost: 4, delay: 2, coins: 0, power: 0, fx: { growth: 4, jobs: 1, skills: 11, variety: 2 } },
-    rail:    { cost: 5, delay: 1, coins: 1, power: 0, fx: { growth: 5, jobs: 1.5, variety: 2, grass: -1 } },
-    tourism: { cost: 3, delay: 0, coins: 1, power: 0, sells: true, fx: { growth: 4, jobs: 2.5, variety: 4, grass: -1 } },
+    schools: { cost: 4, delay: 1, coins: 0, power: 0, fx: { growth: 4, jobs: 1, skills: 10, variety: 2 } },
+    rail:    { cost: 5, delay: 1, coins: 1, power: 0, fx: { growth: 5, jobs: 1.5, variety: 2, skills: 1.5, grass: -1 } },
+    tourism: { cost: 3, delay: 0, coins: 1, power: 0, sells: true, fx: { growth: 4, jobs: 2.5, variety: 4, skills: 1, grass: -1 } },
   },
   tourismAir: { bad: 45, factor: 0.4 }, // rule: below 45 clean air, tourism earns 40%
 
