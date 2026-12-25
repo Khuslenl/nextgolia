@@ -5,7 +5,7 @@ Two students are making this game, each with their own Claude. Neither should ne
 ## Before you start
 
 - Read `docs/game-plan.md`, then the content file for the side you are working on.
-- **Don't write game code until an owner clearly asks you to start building.** Then build only the stage they ask for, stop, and report.
+- **Don't write game code until an owner clearly asks you to start building.** Then build only the version they ask for, stop, and report.
 - If you can't tell which owner you are talking to and it matters, ask.
 
 ## Who decides what
