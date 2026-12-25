@@ -20,7 +20,7 @@ After a change, Claude runs `node game/build.mjs` to rebuild the page and `node 
 
 - **Learn as you play:** the normal game, but only a few things are open at first and each turn adds one more. Everything is open from turn 5. The start never has debt, and the hardest events come later.
 - **Free game:** the normal game with everything open.
-- **Vision 2050:** 12 turns of two years, 44 projects, eight laws, more room and more crews. The goal is to finish all 47 real objectives. The full list, and what each one needs, is in `docs/vision-2050.md`.
+- **Vision 2050:** 12 turns of two years, 44 projects, eight laws (five at a time), more room and more crews. The goal is to finish all 47 real objectives. The full list, and what each one needs, is in `docs/vision-2050.md`.
 
 In all three, the player picks a project and then taps or drags it to a place on the map, which shows where it fits and why it doesn't.
 
@@ -62,7 +62,7 @@ Scored out of 900, thinking points left out. 300 games for each strategy, 40 for
 
 ## Vision 2050 mode test
 
-- **All 47 are possible.** A computer search finished all 47 in 2 of the 4 countries it tried, with 40 seconds each. In the other two it came close but ran out of time.
+- **All 47 are possible.** A computer search finished all 47 in 2 of the 4 countries it tried, with 40 seconds each. The other two ran out of time, so they are not proven.
 - **It is hard.** A careful simulated player who follows the list finishes about 34. A careless one finishes about 29.
 
 The 3D country is based on the factories owner's work in pull request 5. Its colors, shapes and effects come from the logo (`src/logo.svg`, `src/fx.js`): night blue, bright triangles and the rising arrow.
