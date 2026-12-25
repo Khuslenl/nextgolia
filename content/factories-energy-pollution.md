@@ -158,11 +158,13 @@ If everything is built, projects use 11 points. Energy projects add 8, which mak
 
 ## Events
 
+These are **game rules** too: first suggestions that you can change. Each event happens once and lasts one turn. "Healthy grassland" means grassland health is in the top half of its scale.
+
 | Event | What it does | Which past choices soften it | Hard choice, if any |
 |---|---|---|---|
-| Dzud (harsh winter) | TODO | TODO | TODO |
-| Drought | TODO | TODO | TODO |
-| Power shortage | TODO | TODO | TODO |
-| Cashmere trend | TODO | TODO | TODO |
+| Dzud (harsh winter) | Many animals die. Income -2, jobs -1. Meat processing stops and Solar adds no power this turn | Healthy grassland: income -1 instead of -2, because animals start winter stronger. If Cashmere is built, income falls 1 more, because more goats are at risk | **Buy emergency hay** (cost 3): income falls 1 less, but herds stay big, so grassland health -1. **Let herds shrink** (free): you take the full loss, but grassland health +1 |
+| Drought | Little grass grows. Grassland health -2. If a dzud comes next turn, its income loss is 1 bigger | Healthy grassland: -1 instead of -2. If Cashmere is built, grassland health falls 1 more, because of the extra goats | **Ask herders to sell animals early:** grassland health falls 1 less, but income -1. **Let them graze as usual:** income is safe, but grassland health falls 1 more |
+| Power shortage | You lose 2 power points this turn, and Solar adds none. If you still have enough power, nothing else happens. If not, make the hard choice | Power grid: lose 1 point instead of 2. Wind, Home insulation and any spare power also help | **Keep homes warm:** all factories run at half speed this turn. **Keep factories running:** homes burn more coal, so clean air -2 (this replaces the drop listed under Cleaner heating) |
+| Cashmere trend | The world wants cashmere and prices jump. Income +1 | Good news, so nothing to soften. If Cashmere is built, income +1 more, because you sell clothes and not only raw wool | **Let herds grow:** income +1 more, but grassland health -2. **Limit the herds:** no extra income, but the grassland is safe |
 
 Together the two files list 10 events. The plan needs at least 15, so add ideas here: TODO
