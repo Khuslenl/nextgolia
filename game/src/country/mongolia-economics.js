@@ -52,6 +52,8 @@ const ECONOMICS = {
   // Delivery decides how many work crews you have. [from this level, crews] (rule)
   crews: [[0, 2], [50, 3], [70, 4], [88, 5]],
 
+  thinkSolved: 10,       // rule: thinking points for stopping all three dangers of a problem
+
   brainDrain: { jobsBelow: 55, skills: -3, growth: -1.5 }, // rule
   skillGrowth: 0.2,      // rule: extra growth points for each point of skills above the start
 
@@ -86,12 +88,13 @@ const ECONOMICS = {
     office:  { where: ['center'], cost: 3, delay: 0, fx: { delivery: 7 } },
     culture: { where: ['west', 'north', 'center', 'east', 'south'], cost: 2, delay: 0, stay: true, fx: { jobs: 0.6, skills: 0.5, variety: 0.6 } },
     // Big projects. They need others running first, and can be built once.
+    // deal: before it is built, the player decides who pays, who buys and who works there.
     // A list inside needs means either one will do.
-    techpark:  { big: true, where: ['center', 'north'], cost: 6, delay: 0, crew: 2, coins: 1, power: -2, needs: ['schools', ['wind', 'solar']],
+    techpark:  { big: true, deal: ['pay', 'work'], where: ['center', 'north'], cost: 6, delay: 0, crew: 2, coins: 1, power: -2, needs: ['schools', ['wind', 'solar']],
       fx: { growth: 8, jobs: 2.5, skills: 2.5, variety: 4.5, delivery: 2 } },
-    brand:     { big: true, where: ['west', 'center'], cost: 5, delay: 0, crew: 1, coins: 2, sells: true, needs: ['cashmere', 'tourism'],
+    brand:     { big: true, deal: ['pay', 'buy', 'work'], where: ['west', 'center'], cost: 5, delay: 0, crew: 1, coins: 2, sells: true, needs: ['cashmere', 'tourism'],
       fx: { growth: 7, jobs: 2, variety: 5 } },
-    coldtrain: { big: true, where: ['east'], cost: 4, delay: 0, crew: 1, coins: 3, power: -1, sells: true, heavy: true, needs: ['meat', 'rail'],
+    coldtrain: { big: true, deal: ['pay', 'buy', 'work'], where: ['east'], cost: 4, delay: 0, crew: 1, coins: 3, power: -1, sells: true, heavy: true, needs: ['meat', 'rail'],
       fx: { growth: 6, jobs: 3, variety: 5 } },
   },
 

@@ -24,6 +24,7 @@ const SOURCES = {
   flood: { kind: 'real', year: '2023', who: 'Red Cross (IFRC)', url: 'https://reliefweb.int/report/mongolia/mongolia-floods-2023-dref-final-report-mdrmn019' },
   dust: { kind: 'real', year: '2021', who: 'NPR', url: 'https://www.npr.org/sections/goatsandsoda/2021/05/30/1000530563/buried-alive-in-mongolias-worst-sandstorms-in-a-decade' },
   fuel: { kind: 'real', year: '2026', who: 'AFP, in the Malay Mail', url: 'https://www.malaymail.com/news/world/2026/09/09/five-hour-queues-soaring-prices-mongolias-fuel-crisis-puts-energy-security-in-focus/234405' },
+  refinery: { kind: 'real', year: '2026', who: 'East Asia Forum', url: 'https://eastasiaforum.org/2026/06/24/mongolias-risky-fuel-strategy-gamble/' },
   thaw: { kind: 'real', year: '2026', who: 'GFDRR, World Bank', url: 'https://www.gfdrr.org/en/feature-story/hokkaido-mongolia-permafrost' },
   fire: { kind: 'real', year: '2022', who: 'Xinhua', url: 'https://english.news.cn/20220828/c95f4e8af1cf4cc882aefa93a562f40e/c.html' },
   dino: { kind: 'real', year: '2013', who: 'Live Science', url: 'https://www.livescience.com/29350-dinosaur-fossils-returned-to-mongolia.html' },

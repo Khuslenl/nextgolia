@@ -125,6 +125,8 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
     meat: () => group(build([['box', 'brick', [2.4, 1.4, 1.8], [-0.4, 0.7, 0]], ['roof', 'white', [2.7, 0.9, 2], [-0.4, 1.4, 0]], ['box', 'white', [0.8, 0.95, 0.06], [-0.4, 0.5, 0.92]], ['box', 'brick', [0.1, 1.1, 0.08], [-0.4, 0.5, 0.94], [0, 0, 0.7]], ['tube', 'steel2', [0.55, 0.55, 2.2, 12], [1.4, 1.1, -0.3]], ['ball', 'steel2', [0.55, 1], [1.4, 2.2, -0.3]],
       ...animal(INK.wood, 'dark', 1.6, 1.2, 1.5, 0.3), ...animal('white', 'wood', -0.4, 2, 1.4, 2.9), ...[-2, -1, 0, 1, 2].map((x) => ['box', 'wood', [0.1, 0.5, 0.1], [x, 0.25, 2.9]]), ['box', 'wood', [4.1, 0.09, 0.07], [0, 0.4, 2.9]]])),
     wind: () => group(turbine(-1.2, 0, 4.6, 1.5), turbine(1.1, 0.7, 3.8, 1.9), turbine(0.3, -1.5, 5.2, 1.2)),
+    refinery: () => group(build([['tube', 'white', [0.42, 0.42, 3.2, 10], [-1.4, 1.6, -0.4]], ['tube', 'steel2', [0.3, 0.3, 4.1, 10], [-0.5, 2.05, -0.5]], ['tube', 'brick', [0.44, 0.44, 0.3, 10], [-1.4, 2.5, -0.4]], ['tube', 'yellow', [0.32, 0.32, 0.3, 10], [-0.5, 3, -0.5]],
+      ['tube', 'yellow', [0.95, 0.95, 1.1, 14], [1.1, 0.55, -0.5]], ['tube', 'white', [0.8, 0.8, 0.8, 14], [0.7, 0.4, 1.2]], ['tube', 'copper', [0.1, 0.1, 2.4, 6], [0.2, 0.9, -0.5], [0, 0, Math.PI / 2]], ['box', 'dark', [1.5, 0.7, 0.9], [-1.1, 0.35, 1]], ['tube', 'copper', [0.02, 0.2, 0.55, 6], [-0.5, 4.35, -0.5]]])),
     heating: () => group(build([[-1.2, 0.4, 'copper'], [0.5, -0.5, 'yellow'], [0.9, 1.3, 'copper'], [-0.8, -1.4, 'yellow']].flatMap(([x, z, c]) => [['box', 'white', [1.15, 0.9, 1], [x, 0.45, z]], ['roof', 'green', [1.4, 0.6, 1.2], [x, 0.9, z]], ...[-0.36, -0.12, 0.12, 0.36].map((i) => ['box', c, [0.13, 0.55, 0.12], [x + i, 0.4, z + 0.53]])]))),
     schools: () => group(build([['box', 'yellow', [3.6, 1.3, 1.4], [0, 0.65, 0]], ['box', 'cream', [1.2, 2.3, 1.6], [0, 1.15, 0.05]], ['roof', 'blue', [1.5, 0.8, 1.8], [0, 2.3, 0.05]], ['box', 'blue', [0.5, 0.8, 0.06], [0, 0.4, 0.87]], ['tube', 'blue', [0.32, 0.32, 0.08, 12], [0, 1.65, 0.86], [Math.PI / 2, 0, 0]], ...[-1.4, -0.95, 0.95, 1.4].map((x) => ['box', 'blue', [0.28, 0.5, 0.06], [x, 0.7, 0.71]]),
       ['tube', 'dark', [0.04, 0.04, 1.6, 5], [0, 3.7, 0]], ['box', 'brick', [0.8, 0.45, 0.05], [0.42, 4.2, 0]], ...[0, 1, 2, 3, 4, 5].map((i) => ['box', 'steel', [1.7, 0.36, 0.28], [2.1, 0.75, 1.4], [0, 0, i * Math.PI / 6]]), ['tube', 'white', [0.3, 0.3, 0.34, 10], [2.1, 0.75, 1.4], [Math.PI / 2, 0, 0]]])),
@@ -529,7 +531,7 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
   function photos() {
     const w = 320, h = 230, out = {}, stage = new THREE.Scene(), lens = new THREE.PerspectiveCamera(26, w / h, 1, 60), l = new THREE.DirectionalLight('#ffe9cf', 2.9);
     l.position.set(-5, 9, 7); stage.add(new THREE.HemisphereLight('#e8ecff', '#7a5ab8', 2), l); gl.setPixelRatio(1); gl.setSize(w, h, false);
-    const tall = { wind: 5.6, copper: 4.6, schools: 3.8, greencity: 3.4, techpark: 3.8, water: 3.4, grid: 3.2, culture: 3.2 };
+    const tall = { wind: 5.6, refinery: 4.8, copper: 4.6, schools: 3.8, greencity: 3.4, techpark: 3.8, water: 3.4, grid: 3.2, culture: 3.2 };
     for (const id in MODELS) { const m = MODELS[id](), top = tall[id] || 2.6, d = Math.max(9.6, top * 3.5); stage.add(m); lens.position.set(d * 0.42, top / 2 + d * 0.42, d * 0.84); lens.lookAt(0.1, top * 0.42, 0); gl.render(stage, lens); const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(canvas, 0, 0); out[id] = c.toDataURL('image/png'); stage.remove(m); }
     return out;
   }

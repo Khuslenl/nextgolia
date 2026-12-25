@@ -1,30 +1,22 @@
-// MONGOLIA: the problems, and who can help. Looked after by both owners.
+// MONGOLIA: the problems, and the ways to answer them. Looked after by both owners.
 // Every number here is a game rule. The real facts shown next to a problem are in sources.js.
 //
-// A problem has three parts. Each part needs one ability. The player sends helpers who have it:
-// people and places Mongolia already has (basics), or anything the player built. A part nobody
-// takes care of does its damage (miss). In a happy event, a part taken care of pays off (hit).
+// A problem has three dangers. In a happy event they are three chances. The player picks two ways to
+// answer before knowing the result, pays for both, and can't take them back.
+//   parts: each danger does its damage (miss) unless a way stops it. A chance pays off (hit).
+//   ways: stops: which dangers it takes care of (0, 1, 2), if it works.
+//         if: what must be true in the country for it to work. All of a way's conditions must hold.
+//         cost: coins, paid even if it fails. crew: work crews it keeps busy this turn.
+//         side: what it changes at once. later: [turns, changes] that come back some years after.
+//   clash: ways that ruin each other when they are picked together.
+//
+// Conditions: ['line', id, place?] a railway, power line or water supply there. ['has', ids...] one of
+// them runs anywhere. ['here', ids...] one runs in this region. ['m', number, at least].
+// ['law', id]. ['power', units to spare]. ['grass'] good grass in another region. ['green'] good
+// grass here. ['debt', at most]. ['friend', partner] the partner trusts you.
 const HELP = {
-  abilities: ['food', 'shelter', 'transport', 'power', 'water', 'care', 'knowhow', 'trust', 'work', 'buyers'],
-  pay: 3,        // coins to solve a part with money. Each further part in the same turn costs 1 more.
-  travel: 1,     // coins to send a helper to another region, free if both have a railway
-  busySpeed: 0.5, // a building that helps works at half speed that turn, and its team rests the next
-  solved: { delivery: 2 }, // when all three parts are taken care of
-  ideaPoints: 20,          // thinking points for a clever idea
-
-  // Helpers the country has from the start.
-  basics: { herders: ['food', 'shelter'], oldrail: ['transport'], plant: ['power'], uni: ['knowhow'], miners: ['work'] },
-  // What each project can do as a helper. "any" takes care of one part, whatever it needs.
-  can: {
-    rail: ['transport'], schools: ['knowhow'], tourism: ['shelter', 'buyers'], office: ['trust'], culture: ['shelter', 'trust'],
-    techpark: ['knowhow', 'buyers'], brand: ['buyers', 'work'], coldtrain: ['transport', 'food'], grid: ['power'], water: ['water'],
-    cashmere: ['work', 'shelter'], copper: ['work'], meat: ['food'], wind: ['power'], solar: ['power', 'water'], heating: ['shelter', 'care'],
-    insulation: ['shelter', 'work'], pasture: ['food', 'water'], rescue: ['care', 'transport'], battery: ['power', 'buyers'], greencity: ['shelter', 'care'], park: ['water', 'buyers'],
-    hospital: ['care'], housing: ['shelter'], sports: ['care', 'trust'], farm: ['food', 'work'], port: ['transport', 'buyers'], guard: ['transport', 'care'],
-    reservoir: ['water', 'power'], satellite: ['shelter', 'work'], script: ['trust'], research: ['knowhow'], diaspora: ['knowhow', 'buyers'], kinder: ['care', 'work'],
-    startup: ['work', 'knowhow'], loans: ['work'], exchange: ['buyers'], fund: ['any'], emongolia: ['trust', 'knowhow'], civil: ['trust'], justice: ['trust'],
-    cyber: ['knowhow'], restore: ['water', 'work'], buses: ['transport'],
-  },
+  picks: 2,                // how many ways the player can choose
+  solved: { delivery: 2 }, // when all three dangers are stopped
 
   // Neighbors that help each other when both run in the same region.
   pairs: [
@@ -43,57 +35,224 @@ const HELP = {
   ],
 
   // look: the sky and scenery. view: where the camera goes. at: regions where it can happen.
-  // soft: with this number high enough, the damage is halved. good: a happy event.
-  // idea: helpers with a clever idea nobody expects, and the two parts it solves.
-  // winter: no sun power. power, price, heavy: power units, copper price and speed of heavy goods.
+  // soft: with this number high enough, the damage is halved. good: a happy event. late: not in the
+  // first turns. winter: no sun power. power, price, heavy: power units, copper price and speed of heavy goods.
   problems: {
-    dzud: { look: 'dzud', view: 'steppe', at: ['west', 'north', 'east'], winter: true, soft: ['grass', 55], idea: [['cashmere'], [0, 2]], late: 2,
-      parts: [{ need: 'food', miss: { growth: -4, jobs: -2, herd: -1.2 } }, { need: 'transport', miss: { growth: -4, jobs: -1 } }, { need: 'care', miss: { skills: -2, jobs: -1.5 } }] },
-    blackout: { look: 'blackout', view: 'city', at: ['center'], winter: true, power: -2, soft: ['air', 55], idea: [['oldrail', 'rail'], [0, 2]], late: 3,
-      parts: [{ need: 'power', miss: { air: -5, growth: -1 } }, { need: 'shelter', miss: { skills: -2.5, jobs: -0.5 } }, { need: 'work', miss: { growth: -5, jobs: -1 } }] },
-    drought: { look: 'drought', view: 'drought', soft: ['grass', 55], idea: [['miners', 'copper'], [0, 1]], late: 1,
-      parts: [{ need: 'water', miss: { graze: -8 } }, { need: 'food', miss: { growth: -4, herd: -0.6 } }, { need: 'trust', miss: { jobs: -2, delivery: -3 } }] },
-    border: { look: 'border', view: 'border', at: ['south', 'east'], soft: ['variety', 45], idea: [['culture'], [1, 2]], late: 1,
-      parts: [{ need: 'transport', miss: { price: 0.4, heavy: 0.3, growth: -2 } }, { need: 'buyers', miss: { growth: -4, variety: -1.5 } }, { need: 'shelter', miss: { jobs: -2, delivery: -2 } }] },
-    crash: { look: 'crash', view: 'mine', at: ['south'], price: 0.5, soft: ['variety', 45], idea: [['tourism'], [0, 1]], late: 1,
-      parts: [{ need: 'buyers', miss: { growth: -7 } }, { need: 'work', miss: { jobs: -4.5 } }, { need: 'trust', miss: { delivery: -4, growth: -1.5 } }] },
-    boom: { good: true, look: 'boom', view: 'mine', at: ['south'], price: 1.5, idea: [['insulation'], [1, 2]],
-      parts: [{ need: 'transport', hit: { coins: 3, growth: 2 } }, { need: 'work', hit: { jobs: 1.5, growth: 2 }, miss: { variety: -2 } }, { need: 'trust', hit: { delivery: 3, coins: 1 }, miss: { delivery: -3 } }] },
-    video: { good: true, look: 'video', view: 'camel', at: ['west', 'north'], idea: [['uni', 'schools'], [1, 2]],
-      parts: [{ need: 'shelter', hit: { growth: 4, coins: 2 } }, { need: 'transport', hit: { growth: 2, jobs: 1.5 }, miss: { graze: -4 } }, { need: 'buyers', hit: { variety: 2.5, coins: 1 } }] },
-    trend: { good: true, look: 'trend', view: 'trend', at: ['west', 'north'], idea: [['pasture'], [0, 2]],
-      parts: [{ need: 'buyers', hit: { growth: 4, coins: 2 } }, { need: 'work', hit: { jobs: 2, growth: 2 }, miss: { herd: 0.6 } }, { need: 'trust', hit: { variety: 2.5 }, miss: { variety: -1 } }] },
-    dust: { look: 'dust', view: 'south', at: ['south', 'east'], soft: ['grass', 55], idea: [['oldrail', 'rail'], [0, 1]],
-      parts: [{ need: 'care', miss: { skills: -2, jobs: -1 } }, { need: 'transport', miss: { jobs: -2, growth: -2, herd: -0.5 } }, { need: 'power', miss: { growth: -4, coins: -1 } }] },
-    flood: { look: 'flood', view: 'city', at: ['center'], idea: [['tourism'], [0, 2]],
-      parts: [{ need: 'shelter', miss: { jobs: -2, stoves: 1 } }, { need: 'water', miss: { skills: -2.5 } }, { need: 'work', miss: { growth: -5, delivery: -2 } }] },
-    fmd: { look: 'gray', view: 'steppe', at: ['west', 'north', 'east'], idea: [['wind'], [1, 2]],
-      parts: [{ need: 'care', miss: { growth: -4, herd: -0.6 } }, { need: 'knowhow', miss: { jobs: -2, growth: -2 } }, { need: 'trust', miss: { variety: -2, growth: -2 } }] },
-    strike: { look: 'gray', view: 'city', at: ['center'], soft: ['delivery', 60], idea: [['heating', 'insulation'], [0, 1]],
-      parts: [{ need: 'trust', miss: { delivery: -4 } }, { need: 'work', miss: { jobs: -2.5, skills: -1 } }, { need: 'care', miss: { skills: -2.5, jobs: -0.5 } }] },
-    measles: { look: 'gray', view: 'city', at: ['center'], soft: ['air', 55], idea: [['meat', 'coldtrain'], [0, 2]],
-      parts: [{ need: 'care', miss: { skills: -2.5 } }, { need: 'knowhow', miss: { delivery: -2.5, skills: -1 } }, { need: 'transport', miss: { jobs: -2, growth: -3 } }] },
-    youth: { look: 'gray', view: 'city', at: ['center'], soft: ['jobs', 60], idea: [['office'], [1, 2]],
-      parts: [{ need: 'work', miss: { skills: -2, growth: -3 } }, { need: 'knowhow', miss: { skills: -2.5 } }, { need: 'trust', miss: { delivery: -3, jobs: -1 } }] },
-    fire: { look: 'fire', view: 'east', at: ['east', 'north'], soft: ['delivery', 60], idea: [['herders', 'pasture'], [0, 2]],
-      parts: [{ need: 'water', miss: { graze: -14 } }, { need: 'transport', miss: { jobs: -2, growth: -3 } }, { need: 'food', miss: { herd: -0.8, growth: -3 } }] },
-    cyber: { look: 'blackout', view: 'city', at: ['center'], soft: ['skills', 70], idea: [['culture', 'script'], [0, 1]],
-      parts: [{ need: 'knowhow', miss: { delivery: -4, growth: -1 } }, { need: 'trust', miss: { delivery: -2, growth: -3 } }, { need: 'transport', miss: { growth: -3, jobs: -1.5 } }] },
-    fuel: { look: 'border', view: 'city', soft: ['air', 60], idea: [['herders'], [0, 2]],
-      parts: [{ need: 'transport', miss: { growth: -5, jobs: -1.5 } }, { need: 'power', miss: { growth: -3, jobs: -1 } }, { need: 'trust', miss: { delivery: -4 } }] },
-    scandal: { look: 'gray', view: 'city', at: ['center'], soft: ['delivery', 60], idea: [['uni', 'schools'], [0, 1]],
-      parts: [{ need: 'trust', miss: { delivery: -5 } }, { need: 'knowhow', miss: { delivery: -2, growth: -3 } }, { need: 'work', miss: { jobs: -3, coins: -1 } }] },
-    river: { look: 'gray', view: 'north', at: ['north'], idea: [['culture'], [1, 2]],
-      parts: [{ need: 'water', miss: { skills: -1.5, graze: -6 } }, { need: 'work', miss: { jobs: -2.5, graze: -4 } }, { need: 'knowhow', miss: { growth: -3, delivery: -2 } }] },
-    prices: { look: 'crash', view: 'city', soft: ['variety', 50], idea: [['solar', 'wind'], [1, 2]],
-      parts: [{ need: 'food', miss: { growth: -4, jobs: -1 } }, { need: 'trust', miss: { delivery: -3, growth: -2 } }, { need: 'work', miss: { jobs: -3, growth: -1 } }] },
-    naadam: { good: true, look: 'video', view: 'city', at: ['center'], idea: [['tourism'], [0, 1]],
-      parts: [{ need: 'food', hit: { coins: 2, growth: 2 } }, { need: 'transport', hit: { growth: 3, jobs: 1 }, miss: { air: -2 } }, { need: 'care', hit: { delivery: 3, skills: 1 }, miss: { delivery: -2 } }] },
-    data: { good: true, look: 'boom', view: 'north', at: ['north', 'center'], idea: [['heating', 'greencity'], [0, 2]],
-      parts: [{ need: 'power', hit: { growth: 4, coins: 2 } }, { need: 'knowhow', hit: { jobs: 2, skills: 1 } }, { need: 'trust', hit: { variety: 2.5, delivery: 1 } }] },
-    dino: { good: true, look: 'video', view: 'south', at: ['south'], idea: [['miners', 'copper'], [0, 1]],
-      parts: [{ need: 'knowhow', hit: { skills: 2.5, variety: 1 } }, { need: 'transport', hit: { growth: 2, coins: 1 } }, { need: 'buyers', hit: { variety: 2, growth: 2, coins: 1 } }] },
-    thaw: { look: 'flood', view: 'north', at: ['north', 'west'], idea: [['herders'], [1, 2]],
-      parts: [{ need: 'transport', miss: { growth: -4, jobs: -1 } }, { need: 'knowhow', miss: { delivery: -3, coins: -2 } }, { need: 'shelter', miss: { jobs: -2, stoves: 1 } }] },
+    dzud: { look: 'dzud', view: 'steppe', at: ['west', 'north', 'east'], winter: true, soft: ['grass', 55], late: 2, clash: [['train', 'move']],
+      parts: [{ icon: 'food', miss: { growth: -4, jobs: -2, herd: -1.2 } }, { icon: 'transport', miss: { growth: -4, jobs: -1 } }, { icon: 'care', miss: { skills: -2, jobs: -1.5 } }],
+      ways: {
+        train: { cost: 3, stops: [0, 1], if: [['line', 'rail']] },
+        buy: { cost: 2, stops: [0], if: [['has', 'meat', 'coldtrain']], side: { herd: -0.8 } },
+        move: { cost: 0, stops: [0], if: [['grass']], side: { grazeAway: -5 } },
+        plows: { cost: 2, crew: 1, stops: [1, 2], if: [['m', 'delivery', 48]] },
+        sleds: { cost: 1, stops: [2], if: [['here', 'rescue', 'hospital', 'guard']] },
+      } },
+    blackout: { look: 'blackout', view: 'city', at: ['center'], winter: true, power: -2, soft: ['air', 55], late: 3, clash: [['turns', 'night']],
+      parts: [{ icon: 'power', miss: { air: -5, growth: -1 } }, { icon: 'shelter', miss: { skills: -2.5, jobs: -0.5 } }, { icon: 'work', miss: { growth: -5, jobs: -1 } }],
+      ways: {
+        import: { cost: 3, stops: [0, 1], lean: { russia: 1 }, later: [1, { coins: -2 }] },
+        turns: { cost: 0, stops: [0], if: [['m', 'delivery', 50]], side: { growth: -1 } },
+        school: { cost: 1, stops: [1], side: { delivery: 1 } },
+        spare: { cost: 1, stops: [0, 2], if: [['power', 1]] },
+        night: { cost: 0, stops: [2], side: { jobs: -0.8 } },
+      } },
+    drought: { look: 'drought', view: 'drought', soft: ['grass', 55], late: 1, clash: [['import', 'sell']],
+      parts: [{ icon: 'water', miss: { graze: -8 } }, { icon: 'food', miss: { growth: -4, herd: -0.6 } }, { icon: 'trust', miss: { jobs: -2, delivery: -3 } }],
+      ways: {
+        wells: { cost: 3, stops: [0, 2], later: [2, { graze: -7 }] },
+        store: { cost: 0, stops: [1], if: [['has', 'pasture', 'farm']] },
+        import: { cost: 3, stops: [1] },
+        rules: { cost: 0, stops: [2], if: [['m', 'delivery', 52]] },
+        sell: { cost: 0, stops: [0, 1], if: [['has', 'meat', 'coldtrain']], side: { herd: -0.8, growth: -1 } },
+      } },
+    border: { look: 'border', view: 'border', at: ['south', 'east'], soft: ['variety', 45], late: 1, clash: [['north', 'hold']],
+      parts: [{ icon: 'transport', miss: { price: 0.4, heavy: 0.3, growth: -2 } }, { icon: 'buyers', miss: { growth: -4, variety: -1.5 } }, { icon: 'shelter', miss: { jobs: -2, delivery: -2 } }],
+      ways: {
+        north: { cost: 3, stops: [0, 1], if: [['line', 'rail']], lean: { russia: 1 } },
+        talk: { cost: 1, stops: [0, 2], if: [['friend', 'china']] },
+        camp: { cost: 2, stops: [2] },
+        fly: { cost: 1, stops: [1], if: [['has', 'cashmere', 'brand']] },
+        hold: { cost: 4, stops: [0], later: [1, { coins: 4 }] },
+      } },
+    crash: { look: 'crash', view: 'mine', at: ['south'], price: 0.5, soft: ['variety', 45], late: 1, clash: [['roads', 'cut']],
+      parts: [{ icon: 'buyers', miss: { growth: -7 } }, { icon: 'work', miss: { jobs: -4.5 } }, { icon: 'trust', miss: { delivery: -4, growth: -1.5 } }],
+      ways: {
+        teach: { cost: 2, stops: [1], if: [['has', 'schools']], side: { skills: 1, variety: 1 } },
+        other: { cost: 2, stops: [0], if: [['m', 'variety', 40]] },
+        safe: { cost: 0, stops: [2], if: [['debt', 4]] },
+        roads: { cost: 1, crew: 1, stops: [0, 1], later: [1, { coins: -3 }] },
+        cut: { cost: -1, stops: [2], side: { jobs: -2, skills: -1.5 }, mood: { families: -10 } },
+      } },
+    boom: { good: true, look: 'boom', view: 'mine', at: ['south'], price: 1.5, clash: [['night', 'train']],
+      parts: [{ icon: 'transport', hit: { coins: 3, growth: 2 } }, { icon: 'work', hit: { jobs: 1.5, growth: 2 }, miss: { variety: -2 } }, { icon: 'trust', hit: { delivery: 3, coins: 1 }, miss: { delivery: -3 } }],
+      ways: {
+        trains: { cost: 2, stops: [0] },
+        night: { cost: 0, stops: [0], side: { ore: -4, grazeSouth: -3 } },
+        save: { cost: 2, stops: [2], if: [['m', 'delivery', 50]], later: [2, { coins: 5 }] },
+        train: { cost: 1, stops: [1], if: [['has', 'schools']], side: { skills: 0.5 } },
+        list: { cost: 0, stops: [2], if: [['law', 'open']] },
+      } },
+    video: { good: true, look: 'video', view: 'camel', at: ['west', 'north'], clash: [['drive', 'gers']],
+      parts: [{ icon: 'shelter', hit: { growth: 4, coins: 2 } }, { icon: 'transport', hit: { growth: 2, jobs: 1.5 }, miss: { graze: -4 } }, { icon: 'buyers', hit: { variety: 2.5, coins: 1 } }],
+      ways: {
+        gers: { cost: 0, stops: [0], if: [['green']] },
+        camp: { cost: 1, stops: [0, 1], if: [['here', 'tourism', 'park']] },
+        train: { cost: 1, stops: [1], if: [['line', 'rail']] },
+        craft: { cost: 1, stops: [2], if: [['has', 'cashmere', 'brand', 'culture']] },
+        drive: { cost: 0, stops: [1], side: { graze: -8 } },
+      } },
+    trend: { good: true, look: 'trend', view: 'trend', at: ['west', 'north'], clash: [['raw', 'mark']],
+      parts: [{ icon: 'buyers', hit: { growth: 4, coins: 2 } }, { icon: 'work', hit: { jobs: 2, growth: 2 }, miss: { herd: 0.6 } }, { icon: 'trust', hit: { variety: 2.5 }, miss: { variety: -1 } }],
+      ways: {
+        shifts: { cost: 1, stops: [0, 1], if: [['has', 'cashmere']] },
+        raw: { cost: 0, stops: [0], side: { herd: 0.9, variety: -2 } },
+        mark: { cost: 1, stops: [2], if: [['m', 'delivery', 52]] },
+        home: { cost: 2, stops: [1] },
+        few: { cost: 1, stops: [0, 2], if: [['has', 'brand', 'culture']] },
+      } },
+    dust: { look: 'dust', view: 'south', at: ['south', 'east'], soft: ['grass', 55], clash: [],
+      parts: [{ icon: 'care', miss: { skills: -2, jobs: -1 } }, { icon: 'transport', miss: { jobs: -2, growth: -2, herd: -0.5 } }, { icon: 'power', miss: { growth: -4, coins: -1 } }],
+      ways: {
+        alarm: { cost: 1, stops: [0, 1], if: [['line', 'grid']] },
+        masks: { cost: 1, stops: [0] },
+        search: { cost: 0, stops: [1], if: [['here', 'rescue', 'guard']] },
+        local: { cost: 0, stops: [2], if: [['here', 'solar', 'wind']] },
+        fix: { cost: 1, crew: 1, stops: [2] },
+      } },
+    flood: { look: 'flood', view: 'city', at: ['center'], clash: [['same', 'meadow']],
+      parts: [{ icon: 'shelter', miss: { jobs: -2, stoves: 1 } }, { icon: 'water', miss: { skills: -2.5 } }, { icon: 'work', miss: { growth: -5, delivery: -2 } }],
+      ways: {
+        gers: { cost: 1, stops: [0], side: { stoves: 0.7 } },
+        tanks: { cost: 1, stops: [1] },
+        bridge: { cost: 1, crew: 1, stops: [2] },
+        same: { cost: 2, stops: [0, 2], later: [2, { growth: -5, jobs: -2 }] },
+        meadow: { cost: 2, stops: [1, 2], if: [['m', 'delivery', 54]] },
+      } },
+    fmd: { look: 'gray', view: 'steppe', at: ['west', 'north', 'east'], clash: [['stop', 'flee']],
+      parts: [{ icon: 'care', miss: { growth: -4, herd: -0.6 } }, { icon: 'knowhow', miss: { jobs: -2, growth: -2 } }, { icon: 'trust', miss: { variety: -2, growth: -2 } }],
+      ways: {
+        stop: { cost: 1, stops: [1], if: [['m', 'delivery', 48]], side: { growth: -1 } },
+        shots: { cost: 2, crew: 1, stops: [0, 1], if: [['m', 'skills', 63]] },
+        flee: { cost: 0, stops: [0], later: [1, { growth: -4, herd: -0.6, jobs: -1 }] },
+        cook: { cost: 1, stops: [2], if: [['has', 'meat', 'coldtrain']] },
+        lab: { cost: 2, stops: [1, 2], if: [['has', 'schools', 'techpark', 'research']] },
+      } },
+    strike: { look: 'gray', view: 'city', at: ['center'], soft: ['delivery', 60], clash: [['order', 'plan'], ['order', 'budget']],
+      parts: [{ icon: 'trust', miss: { delivery: -4 } }, { icon: 'work', miss: { jobs: -2.5, skills: -1 } }, { icon: 'care', miss: { skills: -2.5, jobs: -0.5 } }],
+      ways: {
+        raise: { cost: 2, stops: [0, 1], later: [1, { coins: -3 }] },
+        budget: { cost: 0, stops: [0], if: [['law', 'open']] },
+        plan: { cost: 1, stops: [0, 1], if: [['m', 'delivery', 56]] },
+        army: { cost: 1, stops: [2] },
+        order: { cost: 0, stops: [2], side: { skills: -2, delivery: -2 }, mood: { families: -12 } },
+      } },
+    measles: { look: 'gray', view: 'city', at: ['center'], soft: ['air', 55], clash: [['gyms', 'close']],
+      parts: [{ icon: 'care', miss: { skills: -2.5 } }, { icon: 'knowhow', miss: { delivery: -2.5, skills: -1 } }, { icon: 'transport', miss: { jobs: -2, growth: -3 } }],
+      ways: {
+        gyms: { cost: 1, stops: [0] },
+        elders: { cost: 0, stops: [1], if: [['has', 'culture', 'script', 'sports']] },
+        fridge: { cost: 0, stops: [2], if: [['has', 'meat', 'coldtrain']] },
+        doors: { cost: 1, crew: 1, stops: [1, 2], if: [['m', 'skills', 63]] },
+        close: { cost: 0, stops: [0], side: { skills: -3 }, mood: { families: -8 } },
+      } },
+    youth: { look: 'gray', view: 'city', at: ['center'], soft: ['jobs', 60], clash: [['seat', 'lock']],
+      parts: [{ icon: 'work', miss: { skills: -2, growth: -3 } }, { icon: 'knowhow', miss: { skills: -2.5 } }, { icon: 'trust', miss: { delivery: -3, jobs: -1 } }],
+      ways: {
+        back: { cost: 3, stops: [0], if: [['m', 'jobs', 59]], side: { skills: 1.5 } },
+        course: { cost: 2, stops: [1], if: [['has', 'schools', 'techpark']] },
+        seat: { cost: 0, stops: [2], if: [['m', 'delivery', 50]], mood: { young: 12 } },
+        first: { cost: 1, stops: [0, 1], if: [['has', 'cashmere', 'copper', 'battery', 'meat']] },
+        lock: { cost: 0, stops: [0], mood: { young: -20 }, later: [1, { skills: -4, delivery: -2 }] },
+      } },
+    fire: { look: 'fire', view: 'east', at: ['east', 'north'], soft: ['delivery', 60], clash: [['move', 'hay']],
+      parts: [{ icon: 'water', miss: { graze: -14 } }, { icon: 'transport', miss: { jobs: -2, growth: -3 } }, { icon: 'food', miss: { herd: -0.8, growth: -3 } }],
+      ways: {
+        strip: { cost: 1, crew: 1, stops: [0], side: { graze: -2 } },
+        planes: { cost: 4, stops: [0, 1] },
+        burn: { cost: 0, stops: [0], if: [['here', 'rescue', 'guard']], fail: { graze: -5 } },
+        move: { cost: 1, stops: [1, 2], if: [['grass']], side: { grazeAway: -4 } },
+        hay: { cost: 2, stops: [2], if: [['line', 'rail']] },
+      } },
+    cyber: { look: 'blackout', view: 'city', at: ['center'], soft: ['skills', 70], clash: [['pay', 'tell']],
+      parts: [{ icon: 'knowhow', miss: { delivery: -4, growth: -1 } }, { icon: 'trust', miss: { delivery: -2, growth: -3 } }, { icon: 'transport', miss: { growth: -3, jobs: -1.5 } }],
+      ways: {
+        pay: { cost: 2, stops: [0, 2], later: [1, { delivery: -4, coins: -3 }] },
+        paper: { cost: 0, crew: 1, stops: [0], side: { growth: -1 } },
+        tell: { cost: 0, stops: [1], if: [['m', 'delivery', 50]] },
+        vans: { cost: 2, stops: [2] },
+        rebuild: { cost: 1, stops: [0, 1], if: [['m', 'skills', 67]] },
+      } },
+    fuel: { look: 'border', view: 'city', soft: ['air', 60], clash: [['far', 'cap']],
+      parts: [{ icon: 'transport', miss: { growth: -5, jobs: -1.5 } }, { icon: 'power', miss: { growth: -3, jobs: -1 } }, { icon: 'trust', miss: { delivery: -4 } }],
+      ways: {
+        first: { cost: 0, stops: [0], side: { growth: -2 } },
+        far: { cost: 4, stops: [0, 2], lean: { third: 1 } },
+        sun: { cost: 0, stops: [1], if: [['has', 'solar', 'wind']] },
+        app: { cost: 1, stops: [2], if: [['m', 'delivery', 50]] },
+        cap: { cost: 0, stops: [2], later: [1, { growth: -5, jobs: -1 }] },
+      } },
+    scandal: { look: 'gray', view: 'city', at: ['center'], soft: ['delivery', 60], clash: [['quiet', 'court'], ['quiet', 'pages']],
+      parts: [{ icon: 'trust', miss: { delivery: -5 } }, { icon: 'knowhow', miss: { delivery: -2, growth: -3 } }, { icon: 'work', miss: { jobs: -3, coins: -1 } }],
+      ways: {
+        court: { cost: 1, stops: [0], if: [['m', 'delivery', 48]] },
+        pages: { cost: 0, stops: [0, 1], if: [['law', 'open']] },
+        class: { cost: 1, stops: [1], if: [['has', 'schools', 'research']], side: { skills: 0.5 } },
+        wages: { cost: 2, stops: [2] },
+        quiet: { cost: 1, stops: [0, 2], later: [1, { delivery: -8 }] },
+      } },
+    river: { look: 'gray', view: 'north', at: ['north'], clash: [['chase', 'legal'], ['chase', 'hire']],
+      parts: [{ icon: 'water', miss: { skills: -1.5, graze: -6 } }, { icon: 'work', miss: { jobs: -2.5, graze: -4 } }, { icon: 'knowhow', miss: { growth: -3, delivery: -2 } }],
+      ways: {
+        chase: { cost: 1, stops: [0], later: [1, { graze: -6, jobs: -1.5 }] },
+        hire: { cost: 3, stops: [0, 1] },
+        legal: { cost: 1, stops: [1], if: [['m', 'delivery', 52]], side: { coins: 1 } },
+        test: { cost: 0, stops: [2], if: [['has', 'schools', 'research']], side: { skills: 0.5 } },
+        truck: { cost: 1, stops: [0] },
+      } },
+    prices: { look: 'crash', view: 'city', soft: ['variety', 50], clash: [['rate', 'print']],
+      parts: [{ icon: 'food', miss: { growth: -4, jobs: -1 } }, { icon: 'trust', miss: { delivery: -3, growth: -2 } }, { icon: 'work', miss: { jobs: -3, growth: -1 } }],
+      ways: {
+        freeze: { cost: 0, stops: [0], later: [1, { growth: -4, jobs: -1 }] },
+        local: { cost: 1, stops: [0], if: [['has', 'meat', 'farm']] },
+        rate: { cost: 0, stops: [1, 2], side: { growth: -4 }, mood: { business: -12 } },
+        print: { cost: 0, stops: [2], later: [1, { growth: -6, delivery: -2 }] },
+        card: { cost: 2, stops: [0, 2], if: [['m', 'delivery', 55]] },
+      } },
+    naadam: { good: true, look: 'video', view: 'city', at: ['center'], clash: [['fields', 'buses']],
+      parts: [{ icon: 'food', hit: { coins: 2, growth: 2 } }, { icon: 'transport', hit: { growth: 3, jobs: 1 }, miss: { air: -2 } }, { icon: 'care', hit: { delivery: 3, skills: 1 }, miss: { delivery: -2 } }],
+      ways: {
+        fields: { cost: 1, crew: 1, stops: [1, 2] },
+        buses: { cost: 1, stops: [1], if: [['m', 'delivery', 50]] },
+        khuushuur: { cost: 0, stops: [0], if: [['has', 'meat', 'farm']] },
+        tents: { cost: 1, stops: [2], if: [['has', 'schools', 'rescue', 'hospital']] },
+        sponsor: { cost: -1, stops: [0], side: { delivery: -3 }, mood: { families: -8 } },
+      } },
+    data: { good: true, look: 'boom', view: 'north', at: ['north', 'center'], clash: [['same', 'gift']],
+      parts: [{ icon: 'power', hit: { growth: 4, coins: 2 } }, { icon: 'knowhow', hit: { jobs: 2, skills: 1 } }, { icon: 'trust', hit: { variety: 2.5, delivery: 1 } }],
+      ways: {
+        power: { cost: 0, stops: [0], if: [['power', 2]] },
+        heat: { cost: 1, stops: [0, 2], if: [['has', 'heating', 'greencity']], side: { stoves: -0.7 } },
+        engineers: { cost: 2, stops: [1], if: [['m', 'skills', 65]] },
+        same: { cost: 0, stops: [2], if: [['m', 'delivery', 55]] },
+        gift: { cost: 0, stops: [2], later: [1, { coins: -4 }] },
+      } },
+    dino: { good: true, look: 'video', view: 'south', at: ['south'], clash: [['sell', 'lend'], ['sell', 'museum']],
+      parts: [{ icon: 'knowhow', hit: { skills: 2.5, variety: 1 } }, { icon: 'transport', hit: { growth: 2, coins: 1 } }, { icon: 'buyers', hit: { variety: 2, growth: 2, coins: 1 } }],
+      ways: {
+        experts: { cost: 2, stops: [0], lean: { third: 1 } },
+        train: { cost: 1, stops: [1], if: [['line', 'rail']] },
+        museum: { cost: 2, stops: [1, 2], if: [['here', 'tourism']] },
+        lend: { cost: 0, stops: [2], if: [['m', 'delivery', 50]] },
+        sell: { cost: -3, stops: [], side: { delivery: -5, skills: -1 }, mood: { families: -10, young: -10 } },
+      } },
+    thaw: { look: 'flood', view: 'north', at: ['north', 'west'], clash: [['gravel', 'map']],
+      parts: [{ icon: 'transport', miss: { growth: -4, jobs: -1 } }, { icon: 'knowhow', miss: { delivery: -3, coins: -2 } }, { icon: 'shelter', miss: { jobs: -2, stoves: 1 } }],
+      ways: {
+        gravel: { cost: 1, stops: [0], later: [1, { growth: -4, coins: -1 }] },
+        stones: { cost: 2, crew: 1, stops: [0, 1], if: [['m', 'skills', 64]] },
+        map: { cost: 1, stops: [1], if: [['has', 'schools', 'research']] },
+        gers: { cost: 1, stops: [2], side: { stoves: 0.5 } },
+        ice: { cost: 0, stops: [0], later: [1, { jobs: -2, growth: -2 }] },
+      } },
   },
 };

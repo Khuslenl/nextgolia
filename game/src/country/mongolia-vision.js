@@ -21,7 +21,7 @@ const VISION = {
     housing:   { where: ['center', 'north'], cost: 4, delay: 0, covers: 2, power: -1, fx: { growth: 1, jobs: 0.8 } },
     sports:    { where: ['west', 'north', 'center', 'east', 'south'], cost: 2, delay: 0, stay: true, fx: { skills: 0.4, jobs: 0.3 } },
     farm:      { where: ['north', 'center', 'east'], cost: 3, delay: 0, crew: 1, coins: 1, power: -1, fx: { growth: 1.5, jobs: 1, variety: 1.5 } },
-    port:      { where: ['east', 'south'], cost: 4, delay: 0, crew: 1, coins: 2, power: -1, heavy: true, fx: { growth: 3, jobs: 1, variety: 1.5 } },
+    port:      { deal: ['pay', 'work'], where: ['east', 'south'], cost: 4, delay: 0, crew: 1, coins: 2, power: -1, heavy: true, fx: { growth: 3, jobs: 1, variety: 1.5 } },
     guard:     { where: ['west', 'east', 'south'], cost: 2, delay: 0, fx: { jobs: 0.5 } },
     reservoir: { where: ['north', 'west'], cost: 4, delay: 1, graze: 1, power: 1, fx: { jobs: 0.3 } },
     satellite: { big: true, where: ['north', 'south'], cost: 5, delay: 0, crew: 1, power: -1, covers: 2, needs: ['housing', 'rail'], fx: { growth: 3, jobs: 2, air: 0.6 } },
