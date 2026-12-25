@@ -45,19 +45,49 @@ Government targets for some of these are in [vision-2050.md](../docs/vision-2050
 
 - How much power each factory needs: first suggestion under each project below (game rule)
 - How much power each energy project adds: first suggestion under each project below (game rule)
-- What happens when power runs short (the plan says factories run at half speed): TODO
-- How much each factory and power source dirties the air: TODO
-- How fast air recovers: TODO
-- How goats damage grassland, and how fast it recovers: TODO
+- What happens when power runs short: see "Power" below
+- How much each factory and power source dirties the air: see "Clean air" below
+- How fast air recovers: see "Clean air" below
+- How goats damage grassland, and how fast it recovers: see "Grassland" below
+
+The rules below are all **game rules**: first suggestions that you can change. They use the effect sizes explained in the next section. "Halfway" means 50 on a scale of 0 to 100.
+
+**Power**
+
+- Power runs short when projects use more than there is. It doesn't matter by how much.
+- While it is short, all factories run at half speed. They bring half the income, half the jobs and half the change in mining dependence, but still do all their damage to air and grassland.
+- Cleaner heating gives clean air +1 instead of +3, because people burn coal again.
+- It ends as soon as there is enough power.
+- In a Power shortage event, the player chooses instead: slow the factories, or let the air get worse.
+
+**Clean air**
+
+- If you do nothing, clean air falls by 1 each turn, because the city grows and more homes burn coal.
+- Copper processing: -2 each turn.
+- Cashmere, Leather, Wool insulation and Meat processing are too small to matter alone. If 3 or more of them are built, clean air falls by 1 each turn in total.
+- Wind, Solar and Power grid don't dirty the air. The coal power Mongolia already has is part of the -1 above.
+- Air has no recovery of its own. It gets better only when projects add more than the city takes away.
+- Above halfway, each gain gets smaller the closer you are to 100. Going from bad to good is easier than going from good to perfect.
+
+**Grassland**
+
+- If you do nothing, grassland health falls by 1 every second turn, because herds are already big.
+- Cashmere brings more goats: -2 each turn. Leather: -1 each turn.
+- Pasture care repairs land: +2 each turn. So it cancels the goats, but you need more than that to improve.
+- Letting herds shrink in a dzud gives +1 once.
+- Very damaged land heals slowly. Below 25, every gain counts half.
+- Above halfway, gains get smaller, as with clean air.
 
 ## How to read the project drafts
 
 Every cost, delay, power number and effect below is a **game rule**: a first suggestion, made up so the game plays well. Change anything you like.
 
-- **Cost** is in budget points. We assumed the player gets about 10 points a turn. The economics owner decides the real budget.
-- **Delay** is how many turns pass before the project starts working. One turn is about 2 years.
+- **Cost** is in budget points. We assumed the player gets about 10 points a turn. The economics side has since suggested 6 or 7 for the full game. The economics owner decides.
+- **Delay** is how many turns pass before the project starts working. One turn is about 2 years. Version 1 has longer turns, so its delays are shorter.
 - **Power** is in power points. "Uses" takes power away and "adds" gives more. We assumed 2 spare points at the start.
 - **Effects:** +1 is small, +2 is medium, +3 is big. A minus means the number goes down. Mining dependence is better when it goes down.
+- Effects repeat **every turn** once a project is working, unless it says otherwise. Event effects happen once.
+- On a scale of 0 to 100, an effect of 1 is worth about 2 in the full 10-turn game. In the 5-turn version 1 it is worth about 4, because each turn covers more years.
 - Each project can be built once.
 
 If everything is built, projects use 11 points. Energy projects add 8, which makes 10 with the 2 spare. So the player has to choose.
@@ -156,15 +186,30 @@ If everything is built, projects use 11 points. Energy projects add 8, which mak
 - Downside: income -1, because heating bills go up. If power runs short, people burn coal again and clean air falls back by 2
 - Real fact and source: coal stoves in ger districts caused 55.6% of air pollution, from a 2024 government inventory (real data, [UNICEF](https://www.unicef.org/media/178416/file/260116_AirPollution_Mongolia.pdf.pdf))
 
+## Projects: Land
+
+### Pasture care
+
+Herders rest and rotate their pasture, and keep fewer animals on tired land.
+
+- Cost: 3
+- Delay (turns): 1
+- Power used or added: none
+- Benefits: grassland health +2
+- Downside: income -1, because herders sell fewer animals and less cashmere
+- Real fact and source: 42% of pasture monitoring sites were badly or severely degraded in 2024 (estimate, added up from the [National rangeland report 2026, in Mongolian](https://irimhe.namem.gov.mn/uploads/Rangeland_Health_Report_2026_46943cca7b.pdf))
+
 ## Events
 
-These are **game rules** too: first suggestions that you can change. Each event happens once and lasts one turn. "Healthy grassland" means grassland health is in the top half of its scale.
+These are **game rules** too: first suggestions that you can change. Each event happens once and lasts one turn. "Healthy grassland" means grassland health is above halfway.
 
 | Event | What it does | Which past choices soften it | Hard choice, if any |
 |---|---|---|---|
-| Dzud (harsh winter) | Many animals die. Income -2, jobs -1. Meat processing stops and Solar adds no power this turn | Healthy grassland: income -1 instead of -2, because animals start winter stronger. If Cashmere is built, income falls 1 more, because more goats are at risk | **Buy emergency hay** (cost 3): income falls 1 less, but herds stay big, so grassland health -1. **Let herds shrink** (free): you take the full loss, but grassland health +1 |
+| Dzud (harsh winter) | Many animals die. Income -2, jobs -1. Meat processing stops and Solar adds no power this turn | Healthy grassland: income -1 instead of -2, because animals start winter stronger. If Cashmere is built, income falls 1 more, because more goats are at risk | **Buy emergency hay** (cost 2): income falls 1 less and no jobs are lost, but herds stay big, so grassland health -1. **Let herds shrink** (free): you take the full loss, but grassland health +1 |
 | Drought | Little grass grows. Grassland health -2. If a dzud comes next turn, its income loss is 1 bigger | Healthy grassland: -1 instead of -2. If Cashmere is built, grassland health falls 1 more, because of the extra goats | **Ask herders to sell animals early:** grassland health falls 1 less, but income -1. **Let them graze as usual:** income is safe, but grassland health falls 1 more |
 | Power shortage | You lose 2 power points this turn, and Solar adds none. If you still have enough power, nothing else happens. If not, make the hard choice | Power grid: lose 1 point instead of 2. Wind, Home insulation and any spare power also help | **Keep homes warm:** all factories run at half speed this turn. **Keep factories running:** homes burn more coal, so clean air -2 (this replaces the drop listed under Cleaner heating) |
 | Cashmere trend | The world wants cashmere and prices jump. Income +1 | Good news, so nothing to soften. If Cashmere is built, income +1 more, because you sell clothes and not only raw cashmere | **Let herds grow:** income +1 more, but grassland health -2. **Limit the herds:** no extra income, but the grassland is safe |
+| Smog emergency | Only happens if clean air is below halfway. Thick smoke covers the city and people get sick. Income -1 | Clean air above halfway: nothing happens. Cleaner heating: no income is lost. If Copper processing is built, clean air also falls 1 | **Stop the factories for a while:** income -1 and jobs -1, but clean air +1. **Keep everything open:** no more money is lost, but clean air -1 and skills -1, because sick children miss school |
+| Animal disease | Other countries stop buying Mongolian meat. Income -1 and Meat processing stops this turn | Pasture care: no income is lost, because smaller herds are easier to keep healthy | **Vaccinate the herds** (cost 2): Meat processing runs at half speed instead of stopping. **Ban moving animals** (free): jobs -1 and grassland health -1, because herds stay on the same land |
 
-Together the two files list 10 events. The plan needs at least 15, so add ideas here: TODO
+Together the two files now list 12 events. The plan needs at least 15, so add ideas here: TODO
