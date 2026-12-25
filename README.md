@@ -1,8 +1,10 @@
 # Nextgolia
 
-A free browser game about Mongolia's economy, in English and Mongolian. You lead the country from 2027 to 2050. Mining pays the bills today, but that money won't last forever. **What do you build before the mine runs out?**
+**What should Mongolia build next?**
 
-The game is based on Vision 2050, Mongolia's real long-term development policy.
+Nextgolia is a student-led movement built around Vision 2050, Mongolia's real long-term development policy. It has city center stands with flyers, posts, and a free browser game in English and Mongolian where you lead the country from 2027 to 2050.
+
+We are students, not the government, and we don't support any political party.
 
 **Status:** planning. There is no game code yet. Nextgolia is a working name.
 
@@ -13,6 +15,7 @@ The game is based on Vision 2050, Mongolia's real long-term development policy.
 | [content/economics.md](content/economics.md) | Money, trade, jobs, skills | Economics owner |
 | [content/factories-energy-pollution.md](content/factories-energy-pollution.md) | Factories, power, air, grassland | Factories owner |
 | [docs/game-plan.md](docs/game-plan.md) | How the game works | Both |
+| [docs/movement.md](docs/movement.md) | The stands, flyers and posts | Both |
 | [docs/vision-2050.md](docs/vision-2050.md) | The real policy goals and targets | Both |
 | [CLAUDE.md](CLAUDE.md) | Rules that both of our Claudes follow | Both |
 
