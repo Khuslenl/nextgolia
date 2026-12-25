@@ -2,13 +2,10 @@
 // "real" = real data (source id from SOURCES in sources.js), "estimate" = worked out
 // from real data, "rule" = game rule, made up so the game plays well.
 const ECONOMICS = {
-  // Five turns. The last year of each turn, and Nomin's age in that year.
+  // Eight turns of three years, and Nomin's age at the end of each one.
   turns: [
-    { from: 2027, to: 2030, age: 13 },
-    { from: 2031, to: 2035, age: 18 },
-    { from: 2036, to: 2040, age: 23 },
-    { from: 2041, to: 2045, age: 28 },
-    { from: 2046, to: 2050, age: 33 },
+    { from: 2027, to: 2029, age: 12 }, { from: 2030, to: 2032, age: 15 }, { from: 2033, to: 2035, age: 18 }, { from: 2036, to: 2038, age: 21 },
+    { from: 2039, to: 2041, age: 24 }, { from: 2042, to: 2044, age: 27 }, { from: 2045, to: 2047, age: 30 }, { from: 2048, to: 2050, age: 33 },
   ],
 
   start: {
@@ -16,47 +13,95 @@ const ECONOMICS = {
     jobs: 57,      // real: % of people aged 15+ with a job, first quarter of 2026
     skills: 61,    // real: Human Capital Index 0.61, shown out of 100, 2020
     variety: 28,   // estimate: 100 minus the 72.4% of exports that were coal and copper concentrate, 2025
+    delivery: 42,  // rule: our own 0 to 100 scale for how well plans get carried out
   },
   incomeGoal: 38359, // real: Vision 2050 target for 2050. A goal, not a prediction.
 
   // Money is counted in game coins. They are not real prices. (rule)
-  startCoins: 10,
-  miningCoins: [7, 7, 6, 5, 4],   // rule: what mining pays each turn. It shrinks.
-  offered: 6,            // rule: how many random projects you can choose from each turn
-  miningGrowth: [12, 10, 8, 6, 4], // rule: % income growth per turn with no building at all
+  startCoins: 7,
+  ore: 40,               // rule: all the copper there is to dig. A made-up mine, not a real reserve.
+  // The player sets the speed of the mine every turn. One piece of copper sells for one coin,
+  // more in a boom and less in a crash. (rule)
+  mining: {
+    slow:   { dig: 3, fx: { growth: 2, variety: 0.5 } },
+    steady: { dig: 6, fx: { growth: 4.5 } },
+    fast:   { dig: 9, fx: { growth: 7, variety: -2 }, graze: -4 },
+  },
   borrowLimit: 6,        // rule: most you can borrow in one turn
-  interest: 0.2,         // rule: paid each turn
+  interest: 0.15,        // rule: paid each turn
   tooMuchDebt: 8,        // rule: above this, the budget and growth suffer
   tooMuchDebtCoins: 2,
-  tooMuchDebtGrowth: 5,
+  tooMuchDebtGrowth: 3,
 
   // What changes each turn even if you do nothing. (rule)
-  drift: { jobs: -3, skills: -1, variety: 1 },
+  drift: { jobs: -2, skills: -0.7, variety: 0.5, delivery: -1.5 },
 
-  // What counts as 0% and 100% for each number in the score. (rule)
-  scale: { jobs: [45, 78], air: [15, 92], skills: [45, 92], grass: [20, 88], variety: [15, 95] },
+  // Delivery decides how many work crews you have. [from this level, crews] (rule)
+  crews: [[0, 2], [50, 3], [70, 4], [88, 5]],
 
-  brainDrain: { jobsBelow: 57, skills: -5, growth: -2 }, // rule
-  boomPenalty: 0.5,      // rule: other exports sell half as much during a rushed mining boom
-  railBoost: 0.4,        // rule: +40% for every export project, per level of rail
-  skillGrowth: 0.22,     // rule: extra growth for each point of skills above the start
+  brainDrain: { jobsBelow: 55, skills: -3, growth: -1.5 }, // rule
+  boomPenalty: 0.5,      // rule: other businesses sell half as much during a rushed mining boom
+  skillGrowth: 0.12,     // rule: extra growth for each point of skills above the start
 
-  promise: { reward: 3, extraCost: 1 }, // rule: judged at the end of turn 3 (2040)
-
-  projects: {
-    // cost in coins, delay in turns, effects per turn and per level. All rule.
-    schools: { cost: 4, delay: 1, coins: 0, power: 0, fx: { growth: 4, jobs: 1, skills: 10, variety: 2 } },
-    rail:    { cost: 5, delay: 1, coins: 1, power: 0, fx: { growth: 5, jobs: 1.5, variety: 2, skills: 1.5, grass: -1 } },
-    tourism: { cost: 3, delay: 0, coins: 1, power: 0, sells: true, fx: { growth: 4, jobs: 2.5, variety: 4, skills: 1, grass: -1 } },
+  // Judged at the end of turn 5 (2041). A bold promise pays more and costs more. (rule)
+  promiseTurn: 4,
+  promise: {
+    safe: { reward: 3, extraCost: 1, goals: { air: 55, jobs: 63, variety: 50 } },
+    bold: { reward: 7, extraCost: 2, goals: { air: 70, jobs: 68, variety: 64 } },
   },
-  tourismAir: { bad: 45, factor: 0.4 }, // rule: below 45 clean air, tourism earns 40%
+
+  // The nine goals of Vision 2050, 100 points each. The goals are real. Only the income target
+  // is an official number: the other finish lines are game rules.
+  goals: {
+    values:  { safe: 40, bold: 60, culture: 20 },          // a kept promise, and each culture center (up to 2)
+    people:  { skills: [61, 92] },
+    life:    { jobs: [57, 74] },
+    economy: { income: 60, variety: [28, 88], varietyPoints: 40 },
+    governance: { delivery: [42, 90] },
+    green:   { grass: [45, 78] },
+    safety:  { ready: 10, rescue: 10 },                    // each event you were ready for, each rescue center (up to 2)
+    regions: { busy: 10, home: 10 },                       // each region with 2 projects, each that kept its people
+    city:    { air: [42, 82] },
+  },
+
+  // where: regions where it can be built. cost in coins, delay in turns, coins and fx for each
+  // turn it runs. crew: groups of workers it needs. heavy: needs a railway to sell. All rule.
+  projects: {
+    rail:    { line: 'rail', cost: 5, delay: 1, fx: { growth: 1.5, jobs: 0.8, variety: 0.6 } },
+    schools: { where: ['west', 'north', 'center', 'east', 'south'], cost: 4, delay: 1, crew: 1, stay: true, fx: { growth: 1.5, skills: 5, variety: 0.5 } },
+    tourism: { where: ['west', 'north', 'south'], cost: 3, delay: 0, crew: 1, coins: 1, sells: true, pretty: true, graze: -0.5,
+      fx: { growth: 2.5, jobs: 1.5, variety: 2.5, skills: 0.4 } },
+    office:  { where: ['center'], cost: 3, delay: 0, fx: { delivery: 7 } },
+    culture: { where: ['west', 'north', 'center', 'east', 'south'], cost: 2, delay: 0, stay: true, fx: { jobs: 0.6, skills: 0.5, variety: 0.6 } },
+    // Big projects. They need others running first, and can be built once.
+    // A list inside needs means either one will do.
+    techpark:  { big: true, where: ['center', 'north'], cost: 6, delay: 0, crew: 2, coins: 1, power: -2, needs: ['schools', ['wind', 'solar']],
+      fx: { growth: 8, jobs: 2.5, skills: 2.5, variety: 4.5, delivery: 2 } },
+    brand:     { big: true, where: ['west', 'center'], cost: 5, delay: 0, crew: 1, coins: 2, sells: true, needs: ['cashmere', 'tourism'],
+      fx: { growth: 7, jobs: 2, variety: 5 } },
+    coldtrain: { big: true, where: ['east'], cost: 4, delay: 0, crew: 1, coins: 3, power: -1, sells: true, heavy: true, needs: ['meat', 'rail'],
+      fx: { growth: 6, jobs: 3, variety: 5 } },
+  },
+
+  // Laws. Each takes one crew to pass or cancel. Two can be active at once. All rule.
+  maxLaws: 2,
+  laws: {
+    herds: { stopHerds: true, fx: { growth: -1.5 } },
+    coal:  { stoves: 0.55, coldSkills: -1.5 },              // without clean heating, homes get cold
+    open:  { coins: -1, fx: { delivery: 5 } },
+    local: { fx: { jobs: 1.8, growth: -2 } },
+    tax:   { mineCoins: 2, fx: { growth: -3 } },
+  },
 
   events: {
-    crash: { growth: -9, coins: -3, softVariety: 42, softCoins: 4,
-      options: [{ jobs: -7, growth: -3 }, { debt: 3 }] },
-    boom: { growth: 5, coins: 0,
-      options: [{ cash: 6, growth: 6, variety: -8, air: -3, boom: true }, { cash: 3 }] },
-    video: { growth: 2, needAir: 45,
-      options: [{ growth: 4, jobs: 3, variety: 4, grass: -5 }, { growth: 2, jobs: 1, variety: 2 }] },
+    crash: { growth: -6, price: 0.5, softVariety: 45, softSaved: 3,
+      options: [{ jobs: -5, growth: -2 }, { debt: 3 }] },
+    boom: { growth: 3, price: 1.5, plantCoins: 2,
+      options: [{ cash: 4, growth: 4, variety: -5, boom: true }, { cash: 1 }] },
+    video: { growth: 1.5,
+      options: [{ growth: 2.5, jobs: 2, variety: 2.5, graze: -6 }, { growth: 1.5, jobs: 1, variety: 1.5 }] },
+    // The border shuts: heavy goods and copper pile up on this side.
+    border: { growth: -3, price: 0.4, heavy: 0.3, softVariety: 45,
+      options: [{ cash: -2, price: 0.8 }, { jobs: -3 }] },
   },
 };

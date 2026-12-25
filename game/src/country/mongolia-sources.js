@@ -19,5 +19,6 @@ const SOURCES = {
   herd: { kind: 'real', year: '2025', who: 'National Statistics Office, via Data.mn', url: 'https://data.mn/en/insights/livestock-after-2024-dzud' },
   smoke: { kind: 'real', year: '2024', who: 'Ministry of Environment, in a UNICEF report', url: 'https://www.unicef.org/media/178416/file/260116_AirPollution_Mongolia.pdf.pdf' },
   package: { kind: 'real', year: '2025', who: 'UNICEF', url: 'https://www.unicef.org/media/178416/file/260116_AirPollution_Mongolia.pdf.pdf' },
+  bti: { kind: 'real', year: '2026', who: 'BTI country report, Bertelsmann Stiftung', url: 'https://bti-project.org/en/reports/country-report/MNG' },
   dzud: { kind: 'real', year: '2023–24', who: 'UNDP', url: 'https://www.undp.org/sites/g/files/zskgke326/files/2025-06/en_summary_socio-economic_impact_assessment_of_dzud_2023-2024_dzud_resilience_strategy_policy_recommendations.pdf' },
 };

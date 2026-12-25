@@ -15,9 +15,12 @@ const ART = {
   crash: `<path d="M6 14l14 10 9-5 12 21" stroke="#fff" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M33 40l15 9-1-17z" fill="#fff"/><path d="M8 54V38h9v16zM21 54V44h9v10z" fill="#f0924e"/><path d="M34 54v-3h9v3z" fill="#f0924e"/>`,
   boom: `<path d="M6 40l12-8 10 5 16-20" stroke="#fff" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M35 15l17-7-3 18z" fill="#fff"/><path d="M8 54v-7h9v7zM21 54V43h9v11zM34 54V34h9v20zM47 54V29h8v25z" fill="#f0924e"/>`,
   blackout: `<path d="M8 54V20h18v34zM32 54V12h20v42z" fill="#2c3a42"/><path d="M12 25h4v4h-4zM19 25h4v4h-4zM12 34h4v4h-4zM19 34h4v4h-4zM36 18h4v4h-4zM44 18h4v4h-4zM36 27h4v4h-4zM36 36h4v4h-4zM44 36h4v4h-4z" fill="#53646e"/><path d="M44 27h4v4h-4z" fill="#ffd877"/><path d="M33 6L18 32h10l-5 22 19-28H31l7-20z" fill="#ffd23f" stroke="#7a5b00" stroke-width="1"/>`,
+  drought: `<circle cx="42" cy="16" r="10" fill="#ffd23f"/><path d="M0 60V38q15-6 30-2t30-3v27z" fill="#d99a4e"/><path d="M6 46l10 3-3 8M22 42l6 8-4 8M28 50l12 1 4 8M44 42l-3 9M50 48l8 2" stroke="#7a4a22" stroke-width="2.200" fill="none"/><path d="M18 40V24M18 31l-7-5M18 28l7-6" stroke="#5c3a1e" stroke-width="2.600" fill="none" stroke-linecap="round"/>`,
+  border: `<path d="M2 48h56v4H2z" fill="#53646e"/><path d="M4 28h24v17H4z" fill="#f0713a"/><path d="M28 33h9l5 7v5H28z" fill="#fff"/><g fill="#26242c"><circle cx="11" cy="46" r="4"/><circle cx="23" cy="46" r="4"/><circle cx="36" cy="46" r="4"/></g><path d="M48 50V20h4v30z" fill="#26242c"/><path d="M8 14h48v7H8z" fill="#fff"/><path d="M12 14h7l-4 7H8zM26 14h7l-4 7h-7zM40 14h7l-4 7h-7zM54 14h2v3l-2 4h-4z" fill="#b8231a"/>`,
+  trend: `<path d="M18 12l8-4q4 5 8 0l8 4 12 12-7 8-5-4v26H18V28l-5 4-7-8z" fill="#fff"/><path d="M18 30h24v4H18zM18 46h24v4H18z" fill="#f0713a"/><path d="M20 40l4-4 4 4 4-4 4 4 4-4" stroke="#2566c9" stroke-width="2.200" fill="none"/>`,
   video: `<path d="M8 53l3-22q1-7 6-7 4 0 5 6 3 2 4 0 2-9 7-9t6 9l2 4q4-2 5-8l1-12q1-5 7-4l4 3-1 4-5 1-1 14q-1 8-6 11l-2 10h-3l-1-9H18l-4 9z" fill="#c98f4b"/><path d="M8 53l3-22q1-7 6-7-3 9 0 17l1 3-4 9z" fill="#a87236"/><path d="M42 10h16v3H42z" fill="#7b2d1c"/><path d="M46 3h9v8h-9z" fill="#7b2d1c"/><path d="M46 8h9v2h-9z" fill="#ffd877"/>`,
 };
-const art = (id, size = 60) => `<svg class="art" viewBox="0 0 60 60" width="${size}" height="${size}" aria-hidden="true">${ART[id]}</svg>`;
+const art = (id, size = 60) => `<svg class="art" viewBox="0 0 60 60" width="${size}" height="${size}" aria-hidden="true">${ART[id] || ART.schools}</svg>`;
 
 // Nomin, drawn at each age from 10 to 33. Made up.
 function nominArt(age) {

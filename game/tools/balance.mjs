@@ -5,119 +5,83 @@ import os from 'node:os';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 const read = (f) => fs.readFileSync(new URL('../src/' + f, import.meta.url), 'utf8');
 const load = new Function(read('country/mongolia-economics.js') + read('country/mongolia-factories.js') +
-  read('engine.js') + 'return makeEngine(ECONOMICS, FACTORIES);');
+  read('country/mongolia-regions.js') + read('engine.js') + 'return makeEngine(ECONOMICS, FACTORIES, REGIONS, WORLDS);');
 const G = load();
-const GAMES = 1000;
+const GAMES = 300, THINKING = 40; // the thinking players are slow, so they play fewer
 const ALL = Object.keys(G.PROJECTS);
 
 // want: projects in order of preference. opt: event choices. borrow: coins borrowed each turn.
 // Thinking points are left out, so this measures the choices only.
-// The thinking player has no fixed list. Each turn they rank projects by how much they help the
-// numbers that are weakest right now, for the price, and avoid running short of power.
-function byNeed(s) {
-  const part = G.score(s).part, spare = G.power(s, G.levelsAfter(s, []));
-  const worth = (id) => {
-    const p = G.PROJECTS[id], turns = G.LAST - s.turn - p.delay;
-    let v = 0;
-    for (const k in p.fx) v += k === 'growth' ? (1 - part.income) * p.fx[k] * 0.4 : (1.1 - part[k]) * p.fx[k];
-    if (p.power < 0 && spare + p.power < 0) v *= 0.4;
-    if (p.power > 0 && spare < 2) v += 4;
-    return (v * turns) / (G.costOf(s, id) + 1);
-  };
-  return ALL.map((id) => [worth(id), id]).filter((x) => x[0] > 0).sort((a, b) => b[0] - a[0]).map((x) => x[1]);
-}
-function play(seed, plan) {
-  const rnd = G.random(seed * 31 + 7);
-  let s = G.newGame(seed);
-  while (s.turn < G.LAST) {
-    let c = plan.random ? Math.floor(rnd() * 2) : (plan.opt || {})[G.eventOf(s)] || 0;
-    if (!G.canChoose(s, c)) c = 1 - c;
-    s = G.chooseEvent(s, c);
-    const borrow = plan.random ? (rnd() < 0.25 ? 3 : 0) : s.turn < G.LAST - 1 ? plan.borrow || 0 : 0;
-    const table = G.offer(s);
-    const want = (plan.random ? ALL.slice().sort(() => rnd() - 0.5) : plan.think ? byNeed(s) : plan.want).filter((id) => table.includes(id));
-    const picks = [];
-    let left = s.coins + borrow;
-    for (const id of want) {
-      const have = G.total(s, id) + picks.filter((x) => x === id).length;
-      if (picks.length >= G.MAX_PICKS || picks.includes(id) || have >= G.MAX_LEVEL) continue;
-      const cost = G.costOf(s, id);
-      if (cost > left) { if (plan.wait) break; continue; }
-      if (plan.random && rnd() < 0.3) continue;
-      picks.push(id); left -= cost;
+// The two thinking players have no fixed list. For every choice they try each option and keep the
+// best one. "Turn by turn" only looks at the end of this turn. "Plans ahead" follows each option
+// to 2050, and sees that some projects lead to bigger ones.
+const idle = () => ({ choice: 0, builds: [], borrow: 0, speed: 'steady' });
+function think(s, ahead) {
+  const rest = G.LAST - s.turn - 1;
+  const value = (t) => {
+    const e = G.replay(0, null, [t, ...Array.from({ length: ahead ? rest : 0 }, idle)], s);
+    let v = G.score(e).country + e.coins * (ahead ? 0 : 5);
+    if (ahead && rest) for (const id in G.PROJECTS) { // half-finished big projects are worth something
+      const needs = (G.PROJECTS[id].needs || []).map((n) => [].concat(n));
+      if (needs.length && !e.level[id]) v += 10 * needs.filter((n) => n.some((x) => e.level[x])).length;
     }
-    s = G.resolve(s, picks, Math.max(borrow - left, 0) ? borrow - Math.min(left, borrow) : borrow).state;
+    return v;
+  };
+  let best = idle(), v = -1;
+  for (const choice of [0, 1]) for (const speed of Object.keys(G.eco.mining)) {
+    let t = { ...idle(), choice, speed, laws: s.laws }, now = value(t);
+    for (let n = 0; n < 5; n++) {
+      let add = null;
+      const tests = [...G.OPTIONS.filter((o) => !G.blocked(s, o.id, o.at)).map((o) => ({ ...t, builds: [...t.builds, o] })), ...Object.keys(G.eco.laws).filter((l) => !t.laws.includes(l)).map((l) => ({ ...t, laws: [...t.laws, l] }))];
+      for (const x of tests) { const w = value(x); if (w > now + 0.5) { now = w; add = x; } }
+      if (!add) break;
+      t = add;
+    }
+    if (now > v) { v = now; best = t; }
+  }
+  return best;
+}
+const shuffle = (list, rnd) => list.map((x) => [rnd(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+function play(seed, plan) {
+  const rnd = G.random(seed * 31 + 7), speeds = Object.keys(G.eco.mining);
+  let s = G.newGame(seed);
+  s.promise = plan.random ? G.PROMISES[Math.floor(rnd() * G.PROMISES.length)] : { size: 'safe', metric: 'jobs' };
+  while (s.turn < G.LAST) {
+    const last = s.turn === G.LAST - 1;
+    const t = plan.think ? think(s, plan.ahead) : plan.random
+      ? { choice: rnd() < 0.5 ? 0 : 1, speed: speeds[Math.floor(rnd() * 3)], borrow: rnd() < 0.2 ? 2 : 0, builds: shuffle(G.OPTIONS, rnd), laws: rnd() < 0.2 ? shuffle(Object.keys(G.eco.laws), rnd).slice(0, 1) : s.laws }
+      : { choice: (plan.opt || {})[G.eventOf(s)] || 0, speed: plan.speed || 'steady', borrow: last ? 0 : plan.borrow || 0, laws: plan.laws || [],
+        builds: plan.want.flatMap((x) => { const [id, at] = x.split('@'); return at ? [{ id, at }] : G.OPTIONS.filter((o) => o.id === id); }) };
+    s = G.wish(s, t).state;
   }
   return s;
 }
 const strategies = {
-  'Random': { random: true },
+  'Random clicking': { random: true },
   'Do nothing': { want: [] },
-  'Only mining': { want: ['copper'] },
+  'Only mining': { want: ['water@south', 'grid@south', 'copper'], speed: 'fast' },
   'Only factories': { want: ['cashmere', 'copper', 'meat'] },
-  'Only education': { want: ['schools'], opt: { boom: 1 } },
-  'Thinks each turn': { think: true, opt: { boom: 1, video: 1 } },
-  'Balanced': { want: ['schools', 'insulation', 'pasture', 'solar', 'rail', 'meat', 'heating', 'wind', 'tourism', 'cashmere', 'copper'], opt: { boom: 1, video: 1 } },
-  'Heavy borrowing': { want: ['schools', 'insulation', 'pasture', 'solar', 'rail', 'meat', 'heating', 'wind', 'tourism', 'cashmere', 'copper'], borrow: 6, opt: { boom: 1, video: 1 } },
-  'Green and tourism': { want: ['pasture', 'insulation', 'tourism', 'solar', 'wind', 'heating', 'schools', 'meat', 'rail'], opt: { boom: 1, video: 1 } },
-  'Trade and industry': { want: ['rail', 'solar', 'cashmere', 'pasture', 'insulation', 'tourism', 'meat', 'wind', 'copper', 'schools', 'heating'], opt: { boom: 1 } },
-  'Copper, then clean up': { want: ['copper', 'solar', 'insulation', 'wind', 'pasture', 'rail', 'heating', 'schools', 'tourism', 'meat'], opt: { boom: 1, video: 1 } },
+  'Only education': { want: ['schools', 'culture'] },
+  'Plans ahead': { think: true, ahead: true },
+  'Turn by turn': { think: true },
+  'City first': { want: ['greencity', 'office', 'heating', 'insulation', 'solar@south', 'grid@south', 'schools@center', 'techpark', 'culture@center'], laws: ['coal'] },
+  'Countryside first': { want: ['park', 'brand', 'coldtrain', 'tourism@north', 'pasture', 'meat@east', 'rail@east', 'culture', 'cashmere@west', 'schools', 'rescue', 'office'], laws: ['herds'] },
+  'Copper giant': { want: ['battery@south', 'water@south', 'grid@south', 'copper', 'wind@south', 'heating', 'office', 'insulation'], laws: ['tax'] },
+  'Borrow and build': { want: ['office', 'park', 'greencity', 'techpark', 'schools', 'solar', 'tourism', 'pasture', 'heating', 'insulation', 'culture'], borrow: 4 },
 };
 const stats = (a) => { a = a.slice().sort((x, y) => x - y); const q = (p) => a[Math.floor(p * (a.length - 1))];
   return { avg: Math.round(a.reduce((x, y) => x + y, 0) / a.length), low: q(0.05), high: q(0.95), min: a[0], max: a.at(-1) }; };
 // Is every project useful? For each set of events, start from random plans and keep improving
 // them. Then ban one project and search again: a useful project costs points when banned.
-const SEEDS = 12, STARTS = 4, STEPS = 900;
-function run(seed, plan) {
-  let s = G.newGame(seed);
-  while (s.turn < G.LAST) {
-    const p = plan[s.turn];
-    s = G.chooseEvent(s, G.canChoose(s, p.opt) ? p.opt : 1 - p.opt);
-    const picks = []; let left = s.coins + p.borrow;
-    const table = G.offer(s);
-    for (const id of p.want) {
-      if (!table.includes(id) || picks.length >= G.MAX_PICKS || G.total(s, id) >= G.MAX_LEVEL || G.costOf(s, id) > left) continue;
-      picks.push(id); left -= G.costOf(s, id);
-    }
-    s = G.resolve(s, picks, p.borrow).state;
-  }
-  return s;
-}
+const SEEDS = 8, STARTS = 2, STEPS = 1500;
 function search(seed, ban) {
-  const rnd = G.random(seed * 97 + 3), ids = ALL.filter((x) => x !== ban);
-  const turn = () => ({ opt: rnd() < 0.5 ? 0 : 1, borrow: [0, 0, 0, 2, 4, 6][Math.floor(rnd() * 6)],
-    want: ids.slice().sort(() => rnd() - 0.5).slice(0, Math.floor(rnd() * 4)) });
-  let best = null;
-  for (let a = 0; a < STARTS; a++) {
-    let plan = Array.from({ length: G.LAST }, turn), s = run(seed, plan), c = G.score(s).country;
-    for (let i = 0; i < STEPS; i++) {
-      const next = plan.slice(), t = Math.floor(rnd() * G.LAST), kind = rnd();
-      if (kind < 0.5) { // swap, add or drop one project
-        const want = next[t].want.slice(), id = ids[Math.floor(rnd() * ids.length)];
-        if (want.includes(id)) want.splice(want.indexOf(id), 1);
-        else if (want.length < 3) want.push(id);
-        else want[Math.floor(rnd() * 3)] = id;
-        next[t] = { ...next[t], want };
-      } else if (kind < 0.7) next[t] = turn();
-      else if (kind < 0.85) next[t] = { ...next[t], opt: 1 - next[t].opt };
-      else next[t] = { ...next[t], borrow: [0, 2, 4, 6][Math.floor(rnd() * 4)] };
-      const s2 = run(seed, next), c2 = G.score(s2).country;
-      if (c2 >= c) { plan = next; s = s2; c = c2; }
-    }
-    if (!best || c > best.c) best = { c, s };
-  }
-  return best;
+  const look = G.searcher(seed, G.OPTIONS.filter((x) => x.id !== ban));
+  for (let a = 0; a < STARTS; a++) { look.restart(); look.step(STEPS); }
+  return { c: look.best, s: look.state };
 }
 // The searches are split over the computer's cores.
 async function searchAll() {
-  const jobs = [undefined, ...ALL], out = {};
-  let next = 0;
-  await Promise.all(Array.from({ length: Math.min(4, os.cpus().length) }, async () => {
-    while (next < jobs.length) {
-      const ban = jobs[next++];
-      out[ban] = await new Promise((ok, bad) => new Worker(new URL(import.meta.url), { workerData: { ban } }).on('message', ok).on('error', bad));
-    }
-  }));
+  const jobs = [undefined, ...ALL], list = await spread(jobs.map((ban) => ({ ban }))), out = Object.fromEntries(jobs.map((ban, i) => [ban, list[i]]));
   const found = out[undefined], use = {};
   for (const id of ALL) {
     const lost = found.reduce((a, b, i) => a + b.c - out[id][i].c, 0) / SEEDS;
@@ -134,27 +98,38 @@ async function searchAll() {
   console.table(use);
 }
 
+const work = (workerData) => new Promise((ok, bad) => new Worker(new URL(import.meta.url), { workerData }).on('message', ok).on('error', bad));
+// Runs jobs on all of the computer's cores.
+async function spread(jobs) {
+  const out = []; let next = 0;
+  await Promise.all(Array.from({ length: Math.min(4, os.cpus().length) }, async () => { while (next < jobs.length) { const i = next++; out[i] = await work(jobs[i]); } }));
+  return out;
+}
 if (isMainThread) {
-  const table = {}, all = {};
-  for (const [name, plan] of Object.entries(strategies)) {
-    const games = Array.from({ length: GAMES }, (_, i) => play(i + 1, plan));
-    all[name] = games.map((s) => G.score(s).country);
-    const mean = (k) => Math.round(games.reduce((a, s) => a + s.m[k], 0) / GAMES);
-    table[name] = { ...stats(all[name]), income: mean('income'), jobs: mean('jobs'), air: mean('air'), skills: mean('skills'), grass: mean('grass'), variety: mean('variety') };
+  const table = {}, all = {}, names = Object.keys(strategies);
+  const jobs = names.flatMap((name) => (strategies[name].think ? [0, 1, 2, 3].map((part) => ({ name, from: part * THINKING / 4, count: THINKING / 4 })) : [{ name, from: 0, count: GAMES }]));
+  jobs.sort((a, b) => !!strategies[b.name].think - !!strategies[a.name].think);
+  const done = await spread(jobs);
+  for (const name of names) {
+    const games = done.filter((_, i) => jobs[i].name === name).flat();
+    all[name] = games.map((g) => g.country);
+    const mean = (f) => Math.round(games.reduce((a, g) => a + f(g), 0) / games.length);
+    table[name] = { ...stats(all[name]), ...Object.fromEntries(G.METRICS.map((k) => [k, mean((g) => g.m[k])])), ...Object.fromEntries(Object.keys(games[0].goals).map((k) => ['*' + k.slice(0, 6), mean((g) => g.goals[k])])) };
   }
-  console.log(`${GAMES} games for each strategy. Scores are out of 900 (thinking points left out).`);
+  console.log(`${GAMES} games for each strategy (${THINKING} for the two that think). Scores are out of 900, thinking points left out. * marks the nine goals.`);
   console.table(table);
   const wins = {};
-  for (let i = 0; i < GAMES; i++) {
-    const best = Object.keys(all).reduce((a, b) => (all[b][i] > all[a][i] ? b : a));
+  for (let i = 0; i < THINKING; i++) {
+    const best = names.reduce((a, b) => (all[b][i] > all[a][i] ? b : a));
     wins[best] = (wins[best] || 0) + 1;
   }
-  console.log('Which strategy won each set of events:', wins);
-  await searchAll();
+  console.log('Which strategy won each game:', wins);
+  if (!process.argv.includes('quick')) await searchAll();
+} else if (workerData.name) {
+  parentPort.postMessage(Array.from({ length: workerData.count }, (_, i) => { const s = play(workerData.from + i + 1, strategies[workerData.name]); const { country, goals } = G.score(s); return { country, goals, m: s.m }; }));
 } else {
   parentPort.postMessage(Array.from({ length: SEEDS }, (_, i) => {
     const b = search(i + 1, workerData.ban);
-    return { c: b.c, built: ALL.filter((id) => G.total(b.s, id)),
-      bag: ALL.flatMap((id) => Array.from({ length: G.total(b.s, id) }, (_, n) => id + n)) };
+    return { c: b.c, built: ALL.filter((id) => G.total(b.s, id)), bag: b.s.built.map((x) => x.id + x.at) };
   }));
 }

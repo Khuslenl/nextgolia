@@ -1,16 +1,17 @@
 // NOMIN'S STORY. Her life follows the player's choices. `abroad` is remembered in the game.
 function nominNext(state, report) {
   const m = state.m, abroad = !!state.abroad, goodJobs = m.jobs >= 57;
-  const school = state.level.schools || state.building.some((b) => b.id === 'schools');
+  const school = state.built.some((b) => b.id === 'schools');
   switch (report.turn) {
     case 0: return { line: m.air < 45 ? 'n13_smoke' : 'n13_clear', abroad: false };
-    case 1: return school ? { line: 'n18_school', abroad: false } : { line: 'n18_away', abroad: true };
-    case 2:
+    case 2: return school ? { line: 'n18_school', abroad: false } : { line: 'n18_away', abroad: true };
+    case 4:
       if (abroad) return goodJobs && m.variety >= 45 ? { line: 'n23_back', abroad: false } : { line: 'n23_stay', abroad: true };
       return { line: goodJobs ? 'n23_job' : 'n23_nojob', abroad: false };
-    case 3:
+    case 6:
       if (abroad) return goodJobs && m.air >= 50 ? { line: 'n28_back', abroad: false } : { line: 'n28_stay', abroad: true };
       return goodJobs ? { line: 'n28_lead', abroad: false } : { line: 'n28_leave', abroad: true };
+    case 1: case 3: case 5: return { line: null, abroad }; // no news from her this time
     default:
       if (abroad) return { line: 'n33_away', abroad: true };
       if (!goodJobs) return { line: 'n33_hard', abroad: false };

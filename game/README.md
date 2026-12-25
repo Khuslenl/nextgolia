@@ -1,4 +1,4 @@
-# The game: version 1 (Stage 1)
+# The game: version 2
 
 Open `index.html` in a browser to play. It is one file and works offline. It is built from the files in `src/`, so change those, never `index.html` itself.
 
@@ -10,46 +10,45 @@ Open `index.html` in a browser to play. It is one file and works offline. It is 
 | Any words, English or Mongolian | `src/text.js` | Both |
 | Nomin's story | `src/story.js` | Both |
 | How a turn is worked out | `src/engine.js` | Both |
-| Map, pictures, screens, colors | `src/map.js`, `src/art.js`, `src/ui.js`, `src/style.css` | Both |
+| Regions and starting conditions | `src/country/mongolia-regions.js` | Both |
+| 3D map, pictures, screens, colors | `src/scene.js`, `src/art.js`, `src/ui.js`, `src/style.css` | Both |
 
 After a change, Claude runs `node game/build.mjs` to rebuild the page and `node game/tools/balance.mjs` to check the balance.
 
-## What we picked for version 1
+## The rules in short
 
-These are test choices, not final decisions.
+These are test choices, not final decisions. All of them are game rules unless the game shows a source.
 
-- **5 turns** that end in 2030, 2035, 2040, 2045 and 2050.
-- **"Variety"** (higher is better) instead of "mining dependence".
-- **Money is tight:** 10 coins at the start, then about 7 a turn, falling to 4 as mining shrinks. A project costs 3 to 7.
-- **11 projects, but only 6 random ones are offered each turn**, so no two games can follow the same plan.
-- **Extras from the plan:** Nomin's story, the promise, predicting and one detective turn.
-- **Projects can be built twice.** The second one costs 1 more.
-- **Changes to the factories draft** are listed at the top of `mongolia-factories.js`.
+- **8 turns of about 3 years**, 2027 to 2050. The score is the nine goals of Vision 2050, 100 points each, plus up to 100 for predictions and detective work. Each debt coin takes away 8.
+- **No random offers.** All 22 projects are open from the start. Every event is on the calendar from the first turn, with what you need to be ready for it. Only the starting conditions and the order of events change between games, and a game code repeats them.
+- **Five regions** with their own people, animals, grass, railway, power and water. The same project works differently in each place.
+- **Limited work crews**, so you can't do everything. Better delivery gives you more.
+- **Other actions:** five laws (two at a time), mine speed, borrowing and paying back.
+- **Big projects** need two smaller ones first.
+- **Results are told as chains** ("no good grass, so families moved, so more coal stoves"). The numbers are one tap away.
 
 ## Balance test
 
-1,000 games for each strategy, scored out of 900 (the last 100 points are for predicting and detective work).
+Scored out of 900, thinking points left out. 300 games for each strategy, 40 for the two that think.
 
-| Strategy | Average | Lowest | Highest |
-|---|---|---|---|
-| Thinks each turn | 544 | 307 | 672 |
-| Trade and industry | 484 | 194 | 633 |
-| Random | 432 | 175 | 678 |
-| Copper, then clean up | 425 | 173 | 657 |
-| Balanced | 423 | 199 | 651 |
-| Green and tourism | 392 | 187 | 623 |
-| Heavy borrowing | 320 | 9 | 577 |
-| Only factories | 228 | 123 | 311 |
-| Only education | 150 | 93 | 174 |
-| Only mining | 145 | 94 | 182 |
-| Do nothing | 98 | 94 | 100 |
+| Strategy | Average |
+|---|---|
+| Plans ahead | 618 |
+| City first | 300 |
+| Countryside first | 288 |
+| Turn by turn | 235 |
+| Only education | 232 |
+| Random clicking | 205 |
+| Borrow and build | 163 |
+| Only factories | 162 |
+| Copper giant | 115 |
+| Only mining | 40 |
+| Do nothing | 29 |
 
-"Thinks each turn" has no fixed plan. It looks at the weakest numbers and picks what helps them most. The other rows follow a fixed wish list, whatever the news.
+- **Planning wins:** the planner beat every other strategy in all 40 games.
+- **Best plans differ:** they share about a third of their projects.
+- **Weak spots:** the copper plant and battery factory hardly appear in the best plans. Schools, tourist camps and the open government office are in all of them. Green development and the Ulaanbaatar goal are seldom reached. The two copper projects were made cheaper or stronger after the last full test, and only the quick test was run again.
 
-- **Thinking beats a fixed plan.** It won 664 of 1,000 sets of events. No strategy always wins.
-- **Doing one thing only scores badly.** All four of those stay under 312.
-- **No project is a must.** Leaving any one out costs a very good player at most about 29 points. In the first version it was up to 95.
-- **Every project appears in some of the best plans.** Copper is the weakest (2 of 12). Home insulation, schools and railways are in all 12.
-- **Still weak:** only one strategy averages above 500, and fixed plans do no better than random picks, partly because they often don't get offered what they want.
+The 3D look and its models are based on the factories owner's work in pull request 5.
 
-Map outline: Natural Earth (public domain). Font: Rubik (`src/fonts/LICENSE-Rubik.txt`).
+Map outline: Natural Earth (public domain). Fonts and their licenses: `src/fonts/`. 3D library: three.js (`src/vendor/`).

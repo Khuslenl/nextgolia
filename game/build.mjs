@@ -3,11 +3,11 @@
 import fs from 'node:fs';
 const at = (f) => new URL(f, import.meta.url);
 const read = (f) => fs.readFileSync(at('src/' + f), 'utf8');
-const font = (name, range) => `@font-face{font-family:Rubik;font-weight:300 900;font-display:swap;unicode-range:${range};src:url(data:font/woff2;base64,${fs.readFileSync(at(`src/fonts/rubik-${name}-wght-normal.woff2`)).toString('base64')}) format("woff2")}\n`;
-const style = font('cyrillic-ext', 'U+0460-052F,U+20B4') + font('cyrillic', 'U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116') +
-  font('latin', 'U+0000-00FF,U+2013-2014,U+2018-201A,U+201C-201E,U+2026,U+2212') + read('style.css');
-const script = ['country/mongolia-economics.js', 'country/mongolia-factories.js', 'country/mongolia-sources.js', 'text.js', 'engine.js', 'story.js', 'art.js', 'map.js', 'ui.js'].map(read).join('\n');
-const page = read('page.html').replace('/*STYLE*/', () => style).replace('/*SCRIPT*/', () => script);
+const font = (family, weight, file, range) => `@font-face{font-family:${family};font-weight:${weight};font-display:swap;unicode-range:${range};src:url(data:font/woff2;base64,${fs.readFileSync(at(`src/fonts/${file}.woff2`)).toString('base64')}) format("woff2")}\n`;
+const RANGES = { 'cyrillic-ext': 'U+0460-052F,U+20B4', cyrillic: 'U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116', latin: 'U+0000-00FF,U+2013-2014,U+2018-201A,U+201C-201E,U+2026,U+2212' };
+const style = Object.entries(RANGES).map(([k, r]) => font('Fira', 900, 'fira-' + k, r) + font('Onest', '100 900', 'onest-' + k, r)).join('') + read('style.css');
+const script = ['country/mongolia-economics.js', 'country/mongolia-factories.js', 'country/mongolia-regions.js', 'country/mongolia-sources.js', 'text.js', 'engine.js', 'story.js', 'art.js', 'map.js', 'scene.js', 'ui.js'].map(read).join('\n');
+const page = read('page.html').replace('/*STYLE*/', () => style).replace('/*THREE*/', () => read('vendor/three.min.js')).replace('/*SCRIPT*/', () => script);
 fs.writeFileSync(at('index.html'), page);
 
 // A list of the Mongolian lines that still need a native speaker.
