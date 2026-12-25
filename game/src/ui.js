@@ -23,6 +23,7 @@ function t(key, vars = {}) {
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const money = (n) => '$' + Math.round(n).toString().replace(/\B(?=(\d{3})+$)/g, ',');
 const show = (k, v) => (k === 'income' ? money(v) : Math.round(v));
+const brief = (k, v) => (k === 'income' && v >= 10000 && innerWidth < 900 ? '$' + (v / 1000).toFixed(1) + 'k' : show(k, v)); // fits on a phone
 const btn = (act, label, cls = 'big', extra = '') => `<button class="${cls}" data-act="${act}" ${extra}>${label}</button>`;
 const year = (i) => ECONOMICS.turns[i];
 
@@ -53,10 +54,11 @@ function meters(shown) {
       const diff = k === 'income' ? Math.round((v / old[k] - 1) * 100) : Math.round(v) - Math.round(old[k]);
       if (diff) d = `<i class="${diff > 0 ? 'good' : 'poor'}">${diff > 0 ? '+' : '−'}${Math.abs(diff)}${k === 'income' ? '%' : ''}</i>`;
     }
-    return `<button class="meter ${k !== 'income' && v < 35 ? 'low' : ''}" data-act="metric" data-k="${k}"><b>${show(k, v)}</b>${d}<span>${t(k)}</span><u style="--w:${w}%">${pledge ? `<s style="left:${target}%"></s>` : ''}</u></button>`;
+    return `<button class="meter ${k !== 'income' && v < 35 ? 'low' : ''}" data-act="metric" data-k="${k}"><b>${brief(k, v)}</b>${d}<span>${t(k)}</span><u style="--w:${w}%">${pledge ? `<s style="left:${target}%"></s>` : ''}</u></button>`;
   }).join('');
 }
-const coin = '<svg class="coin" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9"/><path d="M10 5l5 5-5 5-5-5z"/></svg>';
+const LOGO = `/*LOGO*/`, logo = (id) => LOGO.replace(/(["#])ar([")])/g, `$1ar${id}$2`); // each copy needs its own color name
+const coin = '<svg class="coin" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9"/><path d="M10 1l8 9H10z"/><path d="M10 19l8-9H10z"/></svg>';
 const crew = '<svg class="crew" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 11a7 7 0 0 1 14 0h2v3H1v-3zM8.500 3h3v6h-3z"/></svg>';
 const list = (names) => names.join(', ');
 
@@ -93,7 +95,7 @@ const say = (title, over = '', under = '', cls = '') => `<div class="say ${cls}"
 // every event from the start, and whether you are ready for it.
 const seam = () => {
   const g = app.game, at = app.step === 'end' ? engine.LAST : app.step === 'think' || app.step === 'results' ? app.report.turn : g.turn, show = !['start', 'end'].includes(app.step);
-  return `<button class="seam" data-act="calendar" aria-label="${t('calendar')}. ${t('turnOf', { n: Math.min(engine.LAST, at + 1) })}">${ECONOMICS.turns.map((y, i) => `<span class="${i < at ? 'dug' : i === at ? 'now' : ''}"><b>${y.to}</b>${show && i >= at ? `${art(g.order[i], 26)}<i class="${engine.isReady(g, g.order[i]) ? 'yes' : 'no'}"></i>` : ''}</span>`).join('')}</button>`;
+  return `<button class="seam" data-act="calendar" aria-label="${t('calendar')}. ${t('turnOf', { n: Math.min(engine.LAST, at + 1) })}">${ECONOMICS.turns.map((y, i) => `<span style="--c:${FX_COLORS[i + 1]}" class="${i < at ? 'dug' : i === at ? 'now' : ''}"><b>${y.to}</b>${show && i >= at ? `${art(g.order[i], 26)}<i class="${engine.isReady(g, g.order[i]) ? 'yes' : 'no'}"></i>` : ''}</span>`).join('')}</button>`;
 };
 const dock = (html, cls = '', foot = '') => `<div class="dock ${cls}">${seam()}<div class="in">${html}</div>${foot ? `<div class="foot">${foot}</div>` : ''}</div>`;
 const door = (act, attrs, title, sub = '', off = false, icon = '') => `<button class="door" data-act="${act}" ${attrs} ${off ? 'disabled' : ''}>${icon}<b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</button>`;
@@ -113,7 +115,7 @@ function mainCause(r, k) {
 
 // ---------- Screens ----------
 const screens = {
-  start: () => `<div class="say first"><h1 tabindex="-1">${words(t('question'))}</h1></div>
+  start: () => `<div class="say first"><div class="hero">${logo('h')}</div><h1 tabindex="-1">${words(t('question'))}</h1></div>
     ${dock(`<p class="lead">${t('intro')}</p><div class="story">${nominArt(10)}<p>${t('nominMeet')}</p></div><div class="go">${btn('begin', t('start'))}<label class="codeline">${t('codeText')} <input id="codebox" inputmode="numeric" maxlength="5" size="5" placeholder="${t('code')}"></label><p class="small">${t('modelNote')} ${t('version')}.</p></div>`, 'three')}`,
 
   promise() {
@@ -166,7 +168,7 @@ const screens = {
     }
     // At most six things, in the order they led to each other. New ones and bad news go first.
     const rank = (x) => (r.newLinks.includes(x.key) ? 0 : 2) + (x.good ? 1 : 0), best = r.tale.map((x, i) => [rank(x), i]).sort((p, q) => p[0] - q[0] || p[1] - q[1]).slice(0, 6).map((x) => x[1]);
-    const tale = r.tale.filter((_, i) => best.includes(i)).map((x) => `<li class="${x.good ? 'good' : 'poor'}">${x.at ? `<b>${t(x.at)}</b>` : ''}${r.newLinks.includes(x.key) ? `<i>${t('chainFound')}</i>` : ''}<span>${t('ch_' + x.key, { name: x.id ? t(x.id) : '' })}</span></li>`).join('');
+    const tale = r.tale.filter((_, i) => best.includes(i)).map((x, n) => `<li style="--n:${n}" class="${x.good ? 'good' : 'poor'}">${x.at ? `<b>${t(x.at)}</b>` : ''}${r.newLinks.includes(x.key) ? `<i>${t('chainFound')}</i>` : ''}<span>${t('ch_' + x.key, { name: x.id ? t(x.id) : '' })}</span></li>`).join('');
     return say(t('happened', y), '', verdict) + dock(`<div class="stack"><p class="lead">${t(`ev_${r.event}_${mood}`)} ${r.flags.ready ? `<b class="yes">${t('wasReady')}</b>` : mood === 'softer' ? '' : `<b class="no">${t('wasNot')}</b>`}</p>
       ${r.promise === null ? '' : `<p class="verdict ${r.promise ? '' : 'no'}">${t(r.promise ? 'promiseKept' : 'promiseBroken')}</p>`}${r.forced ? `<p><b>${t('forced', { n: r.forced })}</b></p>` : ''}${app.line ? nomin(app.line, y.age) : ''}</div>
       <div class="stack"><ol class="tale">${tale}</ol><p class="small">${t('chainsCount', { n: g.links.length, all: Object.keys(TEXT).filter((k) => k.startsWith('ch_')).length })}</p></div>`, 'two',
@@ -195,7 +197,7 @@ function regionScreen(at, sum, purse) {
   const g = app.game, state = planned(), here = state.built.filter((b) => b.at === at);
   const ids = Object.keys(engine.PROJECTS).filter((id) => engine.fits(id, at)).map((id) => ({ id, on: here.some((b) => b.id === id && b.isNew), done: here.some((b) => b.id === id && !b.isNew), no: cannot(id, at, sum) }));
   const rank = (x) => (x.on ? 0 : x.done ? 3 : x.no ? 2 : 1);
-  const cards = ids.sort((a, b) => rank(a) - rank(b)).map(({ id, on, done, no }) => `<li class="card ${on ? 'picked' : ''} ${done || (no && !on) ? 'off' : ''}"><button class="pick" data-act="info" data-k="${id}"><span class="pic">${world ? `<img src="${world.pictures[id]}" alt="">` : art(id)}</span>${done ? '' : `<span class="price">${on ? '✓' : engine.costOf(sum.trial, id) + coin}</span>`}${engine.PROJECTS[id].big ? `<span class="big-tag">${t('big')}</span>` : ''}<h3>${t(id)}</h3><p>${done ? t('no_built') : on || !no ? t(id + '_text') : no}</p></button></li>`).join('');
+  const cards = ids.sort((a, b) => rank(a) - rank(b)).map(({ id, on, done, no }, n) => `<li style="--n:${Math.min(n, 9)}" class="card ${on ? 'picked' : ''} ${done || (no && !on) ? 'off' : ''}"><button class="pick" data-act="info" data-k="${id}"><span class="pic">${world ? `<img src="${world.pictures[id]}" alt="">` : art(id)}</span>${done ? '' : `<span class="price">${on ? '✓' : engine.costOf(sum.trial, id) + coin}</span>`}${engine.PROJECTS[id].big ? `<span class="big-tag">${t('big')}</span>` : ''}<h3>${t(id)}</h3><p>${done ? t('no_built') : on || !no ? t(id + '_text') : no}</p></button></li>`).join('');
   return `<div class="say quiet"><h2 tabindex="-1" class="plain">${t(at)}</h2><p class="under">${t(at + '_text')}</p></div>` + dock(`${purse}${regionFacts(at)}${engine.leaving(state) === at ? `<p class="leave">${t('mayLeave')}</p>` : ''}<ul class="cards">${cards}</ul>`, 'build', btn('back', t('back')));
 }
 // The labels that float over the regions.
@@ -216,13 +218,6 @@ function paintCountry(view) {
   const g = app.game, live = app.step === 'news' || app.step === 'think';
   if (app.step === 'plan') app.mapState = { ...planned(), event: engine.eventOf(g) };
   const s = app.step === 'plan' || app.step === 'think' ? app.mapState : g, ev = !live ? null : app.step === 'think' ? s.event : engine.eventOf(g);
-  // The sky shows how clean the air is, unless today's news takes over.
-  const bad = Math.max(0, Math.min(1, (78 - s.m.air) / 62));
-  const sky = { dzud: '#d3e2ec', blackout: '#141c3d', crash: '#98a2b0', boom: '#ffb63d', drought: '#f0c676', border: '#a9aebb' }[ev] || (bad < 0.5 ? mixHex('#46aef5', '#a5c3bd', bad * 2) : mixHex('#a5c3bd', '#cf9c58', bad * 2 - 1));
-  const root = document.documentElement, grass = Math.max(0, Math.min(1, (s.m.grass - 15) / 60));
-  root.style.setProperty('--sky', sky); root.style.setProperty('--turf', ev === 'dzud' ? '#ffffff' : grass < 0.5 ? mixHex('#b0743b', '#c2b045', grass * 2) : mixHex('#c2b045', '#79bb3a', grass * 2 - 1));
-  root.classList.toggle('night', ev === 'blackout');
-  document.querySelector('meta[name=theme-color]').content = sky;
   if (!world) return updateMap(s, engine);
   world.update(s, engine, ev, s.turn, app.step === 'plan' ? app.at : null);
   if (view) world.focus(view);
@@ -238,7 +233,7 @@ let race = 0;
 function playYears(done) {
   const r = app.report, y = year(r.turn), el = $('years'), n = y.to - y.from + 1, len = 2600;
   if (prefs.still) return done();
-  document.body.classList.add('racing'); el.hidden = false; if (world) world.inset($('top').offsetHeight, 0);
+  document.body.classList.add('racing'); el.hidden = false; if (world) { world.inset($('top').offsetHeight, 0); world.arrow(1, len / 1000, 0); }
   const begin = performance.now(); let shown = 0;
   const finish = () => { cancelAnimationFrame(race); el.onclick = null; el.hidden = true; document.body.classList.remove('racing'); done(); };
   const step = (now) => {
@@ -273,16 +268,27 @@ function render(focus) {
     ($('panel').querySelector('h1,h2') || $('panel')).focus({ preventScroll: true });
   }
   if (app.step === 'end') lookBack();
+  if (focus) moment();
   store.set({ app, prefs });
 }
 // Redraw after a small change, without losing the player's place on the screen.
 function redraw(selector) {
+  const purse = () => [...$('panel').querySelectorAll('.purse p')], before = purse().map((p) => p.innerHTML);
   const keep = ['.in', '.cards'].map((q) => { const e = $('panel').querySelector(q); return [q, e ? e.scrollTop : 0, e ? e.scrollLeft : 0]; });
   $('panel').classList.remove('enter');
   render(false);
   keep.forEach(([q, y, x]) => { const e = $('panel').querySelector(q); if (e) { e.scrollTop = y; e.scrollLeft = x; } });
+  purse().forEach((p, i) => { if (before[i] !== undefined && p.innerHTML !== before[i]) p.classList.add('bump'); });
   const el = selector && $('panel').querySelector(selector);
   if (el) (el.disabled ? $('panel') : el).focus({ preventScroll: true });
+}
+// The special effect that belongs to each screen.
+function moment() {
+  const total = $('panel').querySelector('.total');
+  if (world) { if (app.step === 'start') world.arrow(1, 2.2, 0); else if (app.step === 'end') { world.arrow(Math.max(0.12, Math.min(1, engine.score(app.game).total / 800)), 2.4, 0); world.cheer(); } else world.arrow(0, 0.7); }
+  if (app.step === 'start' && !prefs.still) assembleLogo($('panel').querySelector('.hero'));
+  if (app.step === 'results' && app.answer && app.answer.ok) fx.burst($('panel').querySelector('.verdict'), 40);
+  if (total && !prefs.still) { const to = +total.textContent, begin = performance.now(), step = (now) => { const k = Math.min(1, (now - begin) / 1500); total.textContent = Math.round(to * (1 - (1 - k) ** 3)); if (k < 1 && total.isConnected) requestAnimationFrame(step); else fx.burst(total, 60, 1.6); }; total.textContent = 0; requestAnimationFrame(step); }
 }
 function go(step, notes = [440, 587]) { app.step = step; beep(notes); render(true); }
 
@@ -306,14 +312,15 @@ const act = {
     sheet(`<h2>${t('numbers')}</h2><p>${t('aboutText')}</p><p>${t('aboutRules')}</p><p>${t('aboutMining')}</p><h3>${t('realNumbers')}</h3>
       <ul class="sources">${Object.keys(SOURCES).map((id) => `<li>${t('src_' + id)}<br>${sourceLine(id)}</li>`).join('')}</ul>`);
   },
-  begin() {
+  begin(d, b) {
+    if (b) fx.burst(b, 40, 1.2);
     const typed = parseInt(($('codebox') || {}).value, 10);
     startGame(typed > 0 ? typed % 100000 : 1 + Math.floor(Math.random() * 9999));
   },
-  again() { $('sheet').close(); app = fresh(); go('start'); },
+  again() { $('sheet').close(); fx.wipe(() => { app = fresh(); go('start'); }); },
   same() { startGame(app.game.seed); },
   size(d) { app.bold = d.k === 'bold'; redraw(`[data-act=size][data-k=${d.k}]`); },
-  promise(d) { app.game.promise = { metric: d.k, size: app.bold ? 'bold' : 'safe' }; go('news'); },
+  promise(d) { app.game.promise = { metric: d.k, size: app.bold ? 'bold' : 'safe' }; fx.wipe(() => go('news')); },
   event(d) { app.game = engine.chooseEvent(app.game, +d.i); app.plan = emptyPlan(app.game); app.at = null; go('plan'); },
   region(d) { app.at = d.k; go('plan', [523]); },
   back() { app.at = null; go('plan', [392]); },
@@ -349,7 +356,7 @@ const act = {
       ${FACTS[id] ? `<p class="fact"><b>${t('realFact')}</b> ${t(id + '_fact')} ${sourceLine(FACTS[id])}</p>` : ''}
       ${done ? '' : on ? btn('undo', t('remove'), 'big', `data-k="${id}"`) : no ? `<p class="stop">${no}</p>` : btn('add', `${t('buildHere')} ${engine.costOf(sums().trial, id)}${coin}`, 'big', `data-k="${id}"`)}`);
   },
-  add(d) { if (cannot(d.k, app.at)) return; app.plan.builds.push({ id: d.k, at: app.at }); $('sheet').close(); beep([523, 659]); redraw(`[data-act=info][data-k=${d.k}]`); },
+  add(d, b) { if (cannot(d.k, app.at)) return; app.plan.builds.push({ id: d.k, at: app.at }); if (b) fx.burst(b, 34); $('sheet').close(); beep([523, 659]); redraw(`[data-act=info][data-k=${d.k}]`); },
   undo(d) { app.plan.builds = app.plan.builds.filter((b) => b.id !== d.k || b.at !== app.at); $('sheet').close(); beep([392]); redraw(`[data-act=info][data-k=${d.k}]`); },
   drop(d) { app.plan.builds.splice(+d.i, 1); beep([392]); redraw(); },
   borrow() { app.plan.borrow += 2; redraw('[data-act=borrow]'); },
@@ -373,10 +380,10 @@ const act = {
   },
   predict(d) { answer(d.k === engine.direction(app.report, app.ask)); },
   accuse(d) { answer(d.k === app.kase.cause); },
-  next() { go('news'); },
-  end() { go('end', [523, 659, 784, 1047]); },
+  next() { fx.wipe(() => go('news')); },
+  end() { fx.wipe(() => go('end', [523, 659, 784, 1047])); },
 };
-function startGame(seed) { app = fresh(); app.game = engine.newGame(seed); go('promise'); }
+function startGame(seed) { app = fresh(); app.game = engine.newGame(seed); fx.wipe(() => go('promise')); }
 function answer(ok) { app.answer = { ok }; if (ok) app.game.think += 20; showYears(ok ? [523, 659, 784] : [330, 294]); }
 function showYears(notes) { app.step = 'results'; store.set({ app, prefs }); $('panel').innerHTML = ''; tags(); paintCountry('all'); beep(notes); playYears(() => render(true)); }
 
@@ -405,7 +412,7 @@ function lookBack() {
 
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-act]');
-  if (b && !b.disabled) act[b.dataset.act](b.dataset);
+  if (b && !b.disabled) act[b.dataset.act](b.dataset, b);
   else if (e.target === $('sheet')) $('sheet').close();
 });
 
@@ -429,6 +436,8 @@ function moveTrains() {
   trainFrame = requestAnimationFrame(step);
 }
 
+$('mark').innerHTML = logo('t'); facetPatterns();
+const fx = makeFx($('fx'), () => prefs.still);
 const canvas = $('land'), world = makeWorld(canvas);
 if (world) { world.still(prefs.still); $('mapbox').remove(); } else { canvas.remove(); $('mapbox').innerHTML = mapSvg(); moveTrains(); }
 render(true);
@@ -437,7 +446,7 @@ addEventListener('resize', () => measure());
 if (document.fonts) document.fonts.ready.then(() => measure());
 // Tap a region on the map. The labels follow the map as it moves.
 const openRegion = (at) => { if (app.step !== 'plan' || $('sheet').open) return; if (at && at !== app.at) act.region({ k: at }); else if (app.at) act.back(); };
-if (world) world.listen(openRegion, (places) => { if (!$('tags').hidden) for (const el of $('tags').children) { const half = el.offsetWidth / 2 + 5, x = Math.max(half, Math.min(innerWidth - half, places[el.dataset.k][0])), y = places[el.dataset.k][1]; el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; } });
+if (world) world.listen(openRegion, (places) => { if (!$('tags').hidden) { const done = []; for (const el of $('tags').children) { const half = el.offsetWidth / 2 + 5, x = Math.max(half, Math.min(innerWidth - half, places[el.dataset.k][0])), high = el.offsetHeight / 2 + 3; let y = places[el.dataset.k][1]; for (const o of done) if (Math.abs(o.x - x) < o.half + half - 4 && Math.abs(o.y - y) < o.high + high) y = o.y + (y < o.y ? -1 : 1) * (o.high + high); done.push({ x, y, half, high }); el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; } } });
 else { document.body.classList.add('flat'); $('mapbox').append($('tags')); }
 // With a mouse, scrolling over the cards moves them sideways.
 $('panel').addEventListener('wheel', (e) => { const row = e.target.closest('.cards'); if (row && !e.shiftKey && Math.abs(e.deltaY) > Math.abs(e.deltaX) && row.scrollWidth > row.clientWidth) { row.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#a5c3bd">
+<meta name="theme-color" content="#0b1030">
 <title>Nextgolia</title>
 <meta name="claude:search" content="Nextgolia, a short browser strategy game about Mongolia's economy from 2027 to 2050, in English and Mongolian. The player plans five regions, builds railways, schools and wind farms, passes laws, prepares for events and is scored on the nine goals of Vision 2050. A 3D model of Mongolia fills the screen and changes with each choice. Economy simulator, country builder, educational game.">
 <style>/*STYLE*/</style>
@@ -11,7 +11,7 @@
 <body>
 <div id="world"><canvas id="land" role="img"></canvas><div id="mapbox"></div></div>
 <header id="top">
-  <p id="brand">Nextgolia <span id="when"></span></p>
+  <p id="brand"><span id="mark"></span><span id="when"></span></p>
   <div id="meters"></div>
   <div id="tools"><button id="lang" class="mini" data-act="lang"></button><button id="menu" class="mini" data-act="menu"></button></div>
 </header>
@@ -19,6 +19,7 @@
 <main id="panel" tabindex="-1"></main>
 <button id="years" hidden></button>
 <dialog id="sheet"></dialog>
+<canvas id="fx" aria-hidden="true"></canvas>
 <script>/*THREE*/</script>
 <script>
 {

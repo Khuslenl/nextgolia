@@ -49,6 +49,6 @@ Scored out of 900, thinking points left out. 300 games for each strategy, 40 for
 - **Best plans differ:** they share about a third of their projects.
 - **Weak spots:** the copper plant and battery factory hardly appear in the best plans. Schools, tourist camps and the open government office are in all of them. Green development and the Ulaanbaatar goal are seldom reached. The two copper projects were made cheaper or stronger after the last full test, and only the quick test was run again.
 
-The 3D look and its models are based on the factories owner's work in pull request 5.
+The 3D country is based on the factories owner's work in pull request 5. Its colors, shapes and effects come from the logo (`src/logo.svg`, `src/fx.js`): night blue, bright triangles and the rising arrow.
 
 Map outline: Natural Earth (public domain). Fonts and their licenses: `src/fonts/`. 3D library: three.js (`src/vendor/`).
