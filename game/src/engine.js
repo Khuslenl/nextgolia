@@ -31,6 +31,8 @@ function makeEngine(eco, fac, regions, worlds) {
       const j = Math.floor(r() * (i + 1));
       [order[i], order[j]] = [order[j], order[i]];
     }
+    // A longer game brings some events back.
+    while (order.length < LAST) order.push(order[(order.length * 3 + 1) % Object.keys(EVENTS).length]);
     const world = [pick(Object.keys(worlds.good)), pick(Object.keys(worlds.hard))], hard = worlds.hard[world[1]], land = {};
     for (const p of PLACES) land[p] = { people: regions[p].people, grass: regions[p].grass, herd: regions[p].herd + (p === CITY ? 0 : hard.herd || 0) };
     return {
@@ -52,24 +54,25 @@ function makeEngine(eco, fac, regions, worlds) {
   const law = (s, key) => sum(s.laws.map((l) => eco.laws[l][key] || 0));
 
   // ---------- What can be built, and where ----------
+  const free = (id) => !!(PROJECTS[id].line || PROJECTS[id].program); // needs no space on the map
   const live = (s) => s.built.filter((b) => b.from <= s.turn && !b.isNew); // isNew: only planned, not built yet
   const total = (s, id) => s.built.filter((b) => b.id === id).length;
-  const slotsUsed = (s, at) => s.built.filter((b) => b.at === at && !PROJECTS[b.id].line).length;
+  const slotsUsed = (s, at) => s.built.filter((b) => b.at === at && !free(b.id)).length;
   // Railway, power line or water at a place: there from the start, or built since.
   const has = (s, line, at, list = live(s)) => regions[at][line] || list.some((b) => b.id === line && b.at === at);
   const missing = (s, id) => (PROJECTS[id].needs || []).map((n) => [].concat(n)).filter((n) => !n.some((x) => live(s).some((b) => b.id === x)));
   const inTime = (s, id) => s.turn + PROJECTS[id].delay < LAST;
-  const fits = (id, at) => (PROJECTS[id].line ? !regions[at][id] : PROJECTS[id].where.includes(at));
+  const fits = (id, at) => (PROJECTS[id].program ? at === (PROJECTS[id].at || CITY) : PROJECTS[id].line ? !regions[at][id] : PROJECTS[id].where.includes(at));
   // Why something can't be built: null means it can.
   function blocked(s, id, at) {
     if (!fits(id, at)) return 'place';
-    if (s.built.some((b) => b.id === id && (b.at === at || PROJECTS[id].big))) return 'built';
+    if (s.built.some((b) => b.id === id && (b.at === at || PROJECTS[id].big || PROJECTS[id].program))) return 'built';
     if (!inTime(s, id)) return 'late';
     if (missing(s, id).length) return 'needs';
-    if (!PROJECTS[id].line && slotsUsed(s, at) >= regions[at].slots) return 'full';
+    if (!free(id) && slotsUsed(s, at) >= regions[at].slots) return 'full';
     return null;
   }
-  const costOf = (s, id) => Math.max(1, PROJECTS[id].cost + (PROJECTS[id].line ? 0 : total(s, id)) + extra(s, 'cost', id) + (s.promiseKept === false ? eco.promise[s.promise.size].extraCost : 0));
+  const costOf = (s, id) => Math.max(1, PROJECTS[id].cost + (free(id) ? 0 : total(s, id)) + extra(s, 'cost', id) + (s.promiseKept === false ? eco.promise[s.promise.size].extraCost : 0));
   const crews = (s) => eco.crews.filter(([from]) => s.m.delivery >= from).pop()[1];
   // What the mine pays at each speed this turn.
   function mine(s, speed) {
@@ -214,7 +217,7 @@ function makeEngine(eco, fac, regions, worlds) {
     for (const k in eco.mining[speed].fx) add(k, eco.mining[speed].fx[k] * pace, 'mining');
     if (s.ore === 0 && s0.ore > 0) tell('oregone');
     for (const k in eco.drift) add(k, eco.drift[k] + extra(s, 'drift', k), 'drift');
-    let coins = 0;
+    let coins = eco.yearly || 0;
 
     // Every building.
     const graze = Object.fromEntries(LANDS.map((r) => [r, []])), eat = (r, amount, cause) => { if (amount && graze[r]) graze[r].push([amount, cause]); };
@@ -367,13 +370,14 @@ function makeEngine(eco, fac, regions, worlds) {
   // The number the player predicts this turn, or null: predicting every turn gets boring.
   const ASK = [1, 3, 5, 6];
   function question(s) {
-    const i = ASK.indexOf(s.turn), list = ['air', 'jobs', 'grass', 'variety'];
+    const i = eco.objectives ? -1 : ASK.indexOf(s.turn), list = ['air', 'jobs', 'grass', 'variety'];
     return i < 0 ? null : list[(i + Math.floor(random(s.seed + 77)() * list.length)) % list.length];
   }
 
   // Detective turn: pick a number that fell, its true main cause, and two wrong suspects
   // that did not push it down in the model.
   function detective(s, r) {
+    if (eco.objectives) return null;
     const pools = {
       air: ['drift', 'copper', 'tourism', 'wind', 'schools', 'pasture'],
       jobs: ['drift', 'crash', 'dzud', 'wind', 'schools', 'tourism', 'solar'],
@@ -396,10 +400,42 @@ function makeEngine(eco, fac, regions, worlds) {
     return null;
   }
 
+  // ---------- The Vision 2050 mode: every objective, one by one ----------
+  // For each objective: its conditions as they stand now, and whether all of them hold.
+  function objectives(s) {
+    const run = running(s, live(s), null), out = {};
+    const works = (id) => run.filter((b) => b.id === id && b.v >= 0.9).length;
+    const now = ([kind, id, n]) => {
+      switch (kind) {
+        case 'built': return { have: works(id), need: n, slow: run.some((b) => b.id === id && b.v < 0.9) };
+        case 'metric': return { have: Math.round(s.m[id]), need: n };
+        case 'max': return { have: Math.round(id === 'debt' ? s.debt : homesWithCoal(s, run)), need: n, less: true };
+        case 'law': return { have: s.laws.includes(id) ? 1 : 0, need: 1 };
+        case 'promise': return { have: s.promiseKept ? 1 : 0, need: 1, lost: s.promiseKept === false };
+        case 'lines': return { have: run.filter((b) => b.id === id).length, need: n };
+        case 'any': return { have: run.filter((b) => id.includes(b.id)).length, need: n };
+        case 'kinds': return { have: id.filter((x) => run.some((b) => b.id === x && b.at === CITY)).length, need: n };
+        case 'grass': return { have: LANDS.filter((r) => s.land[r].grass >= fac.healthy).length, need: id };
+        default: return { have: s.ready, need: id };
+      }
+    };
+    for (const goal in eco.objectives) for (const id in eco.objectives[goal]) {
+      const parts = eco.objectives[goal][id].map((c) => { const x = now(c); return { kind: c[0], id: c[1], ...x, ok: x.less ? x.have <= x.need : x.have >= x.need }; });
+      out[id] = { goal, id, parts, done: parts.every((x) => x.ok), part: sum(parts.map((x) => (x.ok ? 1 : x.less ? 0 : clamp(x.have / x.need, 0, 1)))) / parts.length };
+    }
+    return out;
+  }
+  const homesWithCoal = (s, run) => Math.max(0, s.stoves - sum(run.map((b) => PROJECTS[b.id].covers || 0)));
+
   // ---------- The score: the nine goals of Vision 2050 ----------
   function goals(s) {
+    if (eco.objectives) {
+      const all = Object.values(objectives(s)), out = {};
+      for (const g in eco.objectives) { const list = all.filter((o) => o.goal === g); out[g] = Math.round(100 * list.filter((o) => o.done).length / list.length); }
+      return out;
+    }
     const g = eco.goals, part = (v, [from, to]) => clamp((v - from) / (to - from), 0, 1), count = (id) => Math.min(2, s.level[id] || 0);
-    const busy = PLACES.filter((r) => s.built.filter((b) => b.at === r && !PROJECTS[b.id].line).length >= 2).length;
+    const busy = PLACES.filter((r) => s.built.filter((b) => b.at === r && !free(b.id)).length >= 2).length;
     const home = PLACES.filter((r) => s.land[r].people >= regions[r].people).length;
     const out = {
       values: (s.promiseKept ? g.values[s.promise.size] : 0) + g.values.culture * count('culture'),
@@ -419,6 +455,10 @@ function makeEngine(eco, fac, regions, worlds) {
   }
   // 0 to 1000: 100 for each goal and 100 for good thinking.
   function score(s) {
+    if (eco.objectives) { // one point for each finished objective
+      const all = Object.values(objectives(s)), done = all.filter((o) => o.done).length;
+      return { total: done, country: done, climb: done + sum(all.map((o) => o.part)) * 0.3, of: all.length, debt: 0, think: 0, goals: goals(s) };
+    }
     const list = goals(s), names = Object.keys(list), debt = Math.min(200, s.debt * 8);
     const country = Math.max(0, sum(Object.values(list)) - debt);
     names.sort((a, b) => list[b] - list[a]);
@@ -480,6 +520,7 @@ function makeEngine(eco, fac, regions, worlds) {
   // A computer player for this exact game. It starts from random plans and keeps improving
   // them. Call step(n) a few times, then read best.
   function searcher(seed, options = OPTIONS, rnd = random(seed * 97 + 3)) {
+    const MOST = eco.crews.at(-1)[1] + 1; // more wishes than crews, so there is always a next best
     const any = (list) => list[Math.floor(rnd() * list.length)], speeds = Object.keys(eco.mining), lawIds = Object.keys(eco.laws);
     const turn = () => ({ choice: any([0, 1]), borrow: any([0, 0, 0, 2, 4]), speed: any(speeds), builds: [any(options), any(options), any(options)], laws: rnd() < 0.3 ? [any(lawIds)] : [] });
     const out = { best: -1, state: null, restart, step };
@@ -492,16 +533,16 @@ function makeEngine(eco, fac, regions, worlds) {
         if (kind < 0.58) {
           const builds = next[t].builds.slice();
           if (builds.length > 1 && rnd() < 0.3) builds.splice(Math.floor(rnd() * builds.length), 1);
-          else if (builds.length < 6) builds.splice(Math.floor(rnd() * (builds.length + 1)), 0, any(options)); else builds[Math.floor(rnd() * 6)] = any(options);
+          else if (builds.length < MOST) builds.splice(Math.floor(rnd() * (builds.length + 1)), 0, any(options)); else builds[Math.floor(rnd() * MOST)] = any(options);
           next[t] = { ...next[t], builds };
         } else if (kind < 0.7) { const u = Math.floor(rnd() * LAST); [next[t], next[u]] = [{ ...next[t], builds: next[u].builds }, { ...next[u], builds: next[t].builds }]; }
         else if (kind < 0.78) next[t] = { ...next[t], speed: any(speeds) };
         else if (kind < 0.84) next[t] = { ...next[t], choice: 1 - next[t].choice };
-        else if (kind < 0.91) next[t] = { ...next[t], borrow: any([0, 2, 4, 6]) };
-        else if (kind < 0.97) next[t] = { ...next[t], laws: rnd() < 0.4 ? [] : [any(lawIds)] };
+        else if (kind < 0.91) next[t] = { ...next[t], borrow: any(eco.objectives ? [0, 2, 6, -4, -12, -99] : [0, 2, 4, 6]) };
+        else if (kind < 0.97) next[t] = { ...next[t], laws: rnd() < 0.4 ? [] : eco.objectives ? [...new Set([...next[t].laws, any(lawIds)])] : [any(lawIds)] };
         else vow = any(PROMISES);
-        const s = replay(seed, vow, next), c = score(s).country;
-        if (c >= now) { plan = next; promise = vow; now = c; }
+        const s = replay(seed, vow, next), v = score(s), c = v.country, up = v.climb || c;
+        if (up >= now) { plan = next; promise = vow; now = up; }
         if (c > out.best) { out.best = c; out.state = s; }
       }
     }
@@ -510,6 +551,6 @@ function makeEngine(eco, fac, regions, worlds) {
   }
 
   return { METRICS, PROJECTS, EVENTS, PLACES, LANDS, CITY, LAST, PROMISES, OPTIONS, eco, fac, regions, random, newGame, conditions, eventOf, total, live, has, fits, blocked,
-    missing, inTime, slotsUsed, costOf, crews, mine, canChoose, chooseEvent, withPlan, powerOf, running, reasons, leaving, ready, isReady, preview, resolve,
+    missing, inTime, slotsUsed, costOf, crews, mine, canChoose, chooseEvent, withPlan, powerOf, running, reasons, leaving, ready, isReady, preview, resolve, free, objectives,
     direction, question, detective, goals, score, wish, replay, lookBack, searcher };
 }

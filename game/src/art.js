@@ -1,5 +1,6 @@
 // ORIGINAL ART, drawn in code. Small pictures (60 x 60) used on the map and on cards.
 const ART = {
+  plan: `<path d="M6 46L26 30l12 8 16-24-2 20-14 20-14-8z" fill="#ff8a3c"/><path d="M6 46L26 30l-2 16zM38 38l16-24-2 20z" fill="#ff5a4d"/><path d="M54 14l-12 4 10 8z" fill="#ffc93d"/>`,
   cashmere: `<path d="M6 54V26l12-9v9l12-9v9l12-9v37z" fill="#ece8f8"/><path d="M6 54V26l12-9v9l12-9v9l12-9v6L30 33v-7L18 33v-7L6 33z" fill="#c9bfe6"/><path d="M42 54V10h10v44z" fill="#ff5a4d"/><path d="M48 54V10h4v44z" fill="#cf3266"/><path d="M12 40h6v6h-6zM24 40h6v6h-6zM35 40h5v6h-5z" fill="#ffc93d"/><path d="M20 54q0-9 9-9t9 9z" fill="#fff"/><path d="M24 51q5-5 10 0M23 53q6-7 12 0" stroke="#c9bfe6" stroke-width="1.2" fill="none"/>`,
   copper: `<path d="M4 54V34h30v20z" fill="#626fff"/><path d="M4 34h30v5H4z" fill="#3b4bff"/><path d="M36 54l3-42h8l3 42z" fill="#ece8f8"/><path d="M44 12h3l3 42h-6z" fill="#b9b0e0"/><path d="M38.500 18h9l.4 5h-9.700z" fill="#ff5a4d"/><path d="M8 43h22v11H8z" fill="#1a2160"/><path d="M11 46h16v3H11z" fill="#ff9a3c"/><path d="M11 50h16v3H11z" fill="#ef7640"/>`,
   meat: `<path d="M4 54V32l14-12 14 12v22z" fill="#ff5a4d"/><path d="M18 20l14 12v22H20V30z" fill="#c02a4e"/><path d="M12 38h11v16H12z" fill="#ffffff"/><path d="M12 38l11 16M23 38L12 54" stroke="#ff5a4d" stroke-width="1.500"/><path d="M36 42q0-4 5-4h9q5 0 5 5v4h-2v7h-3v-6h-9v6h-3z" fill="#5a2d7e"/><path d="M50 36l6-1 2 5-4 4-4-2z" fill="#5a2d7e"/><path d="M42 39q4-1 5 2t-4 3-3-3z" fill="#ffffff"/>`,
@@ -20,7 +21,7 @@ const ART = {
   trend: `<path d="M18 12l8-4q4 5 8 0l8 4 12 12-7 8-5-4v26H18V28l-5 4-7-8z" fill="#fff"/><path d="M18 30h24v4H18zM18 46h24v4H18z" fill="#ff8a3c"/><path d="M20 40l4-4 4 4 4-4 4 4 4-4" stroke="#2f7bff" stroke-width="2.200" fill="none"/>`,
   video: `<path d="M8 53l3-22q1-7 6-7 4 0 5 6 3 2 4 0 2-9 7-9t6 9l2 4q4-2 5-8l1-12q1-5 7-4l4 3-1 4-5 1-1 14q-1 8-6 11l-2 10h-3l-1-9H18l-4 9z" fill="#ffae5b"/><path d="M8 53l3-22q1-7 6-7-3 9 0 17l1 3-4 9z" fill="#ef8d3e"/><path d="M42 10h16v3H42z" fill="#cf3266"/><path d="M46 3h9v8h-9z" fill="#cf3266"/><path d="M46 8h9v2h-9z" fill="#ffc93d"/>`,
 };
-const art = (id, size = 60) => `<svg class="art" viewBox="0 0 60 60" width="${size}" height="${size}" aria-hidden="true">${ART[id] || ART.schools}</svg>`;
+const art = (id, size = 60) => `<svg class="art" viewBox="0 0 60 60" width="${size}" height="${size}" aria-hidden="true">${ART[id] || ART.plan}</svg>`;
 
 // Nomin, drawn at each age from 10 to 33. Made up.
 function nominArt(age) {

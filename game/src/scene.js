@@ -7,13 +7,14 @@ const SCALE = 7; // map units in one 3D unit. A smaller number makes a bigger co
 const wx = (x) => (x - 400) / SCALE, wz = (y) => (y - 205) / SCALE; // map units to 3D units
 
 // Where things stand: the middle of each region, and the map position of each building slot.
+// The short game uses the first few slots of each region, the Vision 2050 mode uses more.
 const REGION_AT = { west: [150, 214], north: [322, 128], center: [478, 176], east: [662, 182], south: [440, 306] };
 const SITES = {
-  west: [[122, 186], [194, 206], [238, 250]],
-  north: [[256, 116], [352, 98], [390, 142]],
-  center: [[418, 150], [540, 142], [416, 206], [546, 208], [448, 242], [484, 108]],
-  east: [[632, 164], [696, 184], [610, 236]],
-  south: [[404, 318], [342, 290], [544, 338], [580, 272]],
+  west: [[122, 186], [194, 206], [238, 250], [150, 212], [126, 240], [174, 240]],
+  north: [[256, 116], [352, 98], [390, 142], [322, 128], [298, 156], [346, 156], [294, 104]],
+  center: [[418, 150], [540, 142], [416, 206], [546, 208], [448, 242], [484, 108], [510, 220], [506, 132], [454, 216]],
+  east: [[632, 164], [696, 184], [610, 236], [658, 188], [666, 144], [662, 232]],
+  south: [[404, 318], [342, 290], [544, 338], [580, 272], [438, 296], [398, 284]],
 };
 const CITY = [478, 176], MINE = [476, 330];
 // The old railway runs north to south. The other two are built by the player.
@@ -26,6 +27,8 @@ const RAIL_TO = [null, 'east', 'west'];
 // Lines of power poles from the city, and the water pipe to the south.
 const POLES = { west: [[440, 190], [340, 214], [160, 232]], east: [[510, 170], [580, 180], [664, 200]], south: [[470, 200], [440, 262], [436, 300]] };
 const PIPE = [[322, 100], [350, 190], [384, 262], [420, 310]];
+// Where the label of each railway, power line and pipe floats.
+const LINE_AT = { 'rail-west': [262, 178], 'rail-east': [586, 200], 'grid-west': [206, 228], 'grid-east': [612, 186], 'grid-south': [450, 248], 'water-south': [374, 250] };
 // What the camera looks at: [map x, map y, half of the width that must fit].
 const VIEWS = {
   all: [404, 212, 57, 30], plan: [404, 214, 54, 47], start: [408, 214, 58, 38], city: [478, 178, 15, 11], mine: [476, 322, 16, 11], steppe: [316, 254, 16, 11], camel: [338, 222, 16, 11],
@@ -133,6 +136,32 @@ function makeWorld(canvas) {
     coldtrain: () => { const t = engineCar(); t.scale.setScalar(1.35); t.position.set(1.3, 0.1, 1.1); return group(build([['box', 'steel2', [3.4, 1.5, 1.7], [-0.2, 0.75, -0.7]], ['roof', 'blue', [3.6, 0.6, 1.9], [-0.2, 1.5, -0.7]], ['box', 'white', [1.7, 0.75, 0.75], [-1.2, 0.6, 1.1]], ['box', 'blue', [1.72, 0.14, 0.77], [-1.2, 0.7, 1.1]], ['box', 'steel', [5, 0.08, 0.9], [0, 0.04, 1.1]]]), t); },
     water: () => group(build([['tube', 'blue', [1, 1, 1, 12], [0, 2.4, 0]], ['tube', 'white', [0.1, 1.15, 0.5, 12], [0, 3.1, 0]], ...[[-0.6, -0.6], [0.6, -0.6], [-0.6, 0.6], [0.6, 0.6]].map(([x, z]) => ['box', 'steel', [0.14, 2, 0.14], [x, 1, z]]), ['box', 'blue', [2.2, 0.25, 0.25], [1.2, 0.3, 0]]])),
     grid: () => group(build([-1.6, 1.6].flatMap((x) => [['box', 'dark', [0.16, 3.2, 0.16], [x, 1.6, 0]], ['box', 'dark', [0.14, 0.12, 1.6], [x, 2.9, 0]]]).concat([-0.7, 0.7].map((z) => ['box', 'yellow', [3.4, 0.09, 0.09], [0, 2.95, z]])))),
+  });
+  // The Vision 2050 mode. First its buildings, then a small picture for each national project.
+  const paper = (x, y, z, w, h, c = 'white') => ['box', c, [w, h, 0.08], [x, y, z]];
+  Object.assign(MODELS, {
+    hospital: () => group(build([['box', 'white', [3.4, 1.5, 1.7], [0, 0.75, 0]], ['box', 'cream', [1.5, 2.6, 1.8], [0, 1.3, 0]], ['box', 'blue', [3.5, 0.16, 1.8], [0, 1.5, 0]], ['box', 'brick', [0.28, 0.9, 0.08], [0, 1.95, 0.95]], ['box', 'brick', [0.9, 0.28, 0.08], [0, 1.95, 0.95]], ...[-1.35, -0.95, 0.95, 1.35].map((x) => ['box', 'glass', [0.26, 0.5, 0.06], [x, 0.8, 0.87]]), ['box', 'white', [1, 0.5, 0.5], [1.5, 0.35, 1.7]], ['box', 'brick', [1.02, 0.12, 0.52], [1.5, 0.35, 1.7]]])),
+    housing: () => group(build([[-1.5, 0.2, 'copper', 2.2], [0, -0.3, 'yellow', 2.9], [1.5, 0.2, 'glass', 2.2]].flatMap(([x, z, c, h]) => [['box', 'white', [1.2, h, 1.2], [x, h / 2, z]], ['roof', c, [1.4, 0.6, 1.4], [x, h, z]], ...[0.6, 1.2, 1.8].flatMap((y) => [-0.3, 0.3].map((d) => ['box', c, [0.26, 0.32, 0.06], [x + d, y, z + 0.61]]))]).concat(tree(-0.8, 1.5, 0.7), tree(0.9, 1.6, 0.7)))),
+    sports: () => group(build([['box', 'green', [4.4, 0.14, 2.8], [0, 0.07, 0.4]], ['box', 'white', [0.08, 0.16, 2.6], [0, 0.08, 0.4]], ['tube', 'white', [0.55, 0.55, 0.16, 14], [0, 0.081, 0.4]], ['tube', 'green', [0.47, 0.47, 0.17, 14], [0, 0.082, 0.4]], ...[-2, 2].flatMap((x) => [['box', 'white', [0.08, 0.8, 0.08], [x, 0.4, -0.1]], ['box', 'white', [0.08, 0.8, 0.08], [x, 0.4, 0.9]], ['box', 'white', [0.08, 0.08, 1.1], [x, 0.8, 0.4]]]), ...[0, 1, 2].map((i) => ['box', ['copper', 'yellow', 'brick'][i], [4, 0.36, 0.4], [0, 0.2 + i * 0.34, -1.3 - i * 0.4]]), ['ball', 'copper', [0.3], [0.8, 0.42, 1]]])),
+    farm: () => group(build([-1.4, 0, 1.4].flatMap((x) => [['tube', 'glass', [0.62, 0.62, 2.8, 8], [x, 0.4, 0], [Math.PI / 2, 0, 0]], ['box', 'white', [0.1, 0.1, 2.9], [x, 1.02, 0]], ['box', 'green', [0.8, 0.5, 0.1], [x, 0.3, 1.42]]]).concat([-1.6, -0.5, 0.6, 1.7].flatMap((x) => [['box', 'wood', [0.8, 0.12, 0.5], [x, 0.06, 2.1]], ['ball', 'green', [0.2], [x - 0.2, 0.24, 2.1]], ['ball', 'brick', [0.17], [x + 0.2, 0.22, 2.1]]])))),
+    port: () => group(build([['box', 'steel2', [4.4, 0.12, 3], [0, 0.06, 0.2]], ...[[-1.4, 0.35, 0.9, 'copper'], [-1.4, 0.9, 0.9, 'blue'], [-0.1, 0.35, 0.9, 'green'], [-0.1, 0.35, 0, 'yellow'], [-1.4, 0.35, 0, 'brick'], [-1.4, 0.9, 0, 'yellow']].map(([x, y, z, c]) => ['box', c, [1.2, 0.5, 0.6], [x, y, z]]), ['box', 'yellow', [0.16, 2.8, 0.16], [1.1, 1.4, 1.2]], ['box', 'yellow', [0.16, 2.8, 0.16], [1.1, 1.4, -0.8]], ['box', 'yellow', [3.8, 0.18, 0.18], [-0.1, 2.8, 0.2]], ['box', 'dark', [0.05, 0.9, 0.05], [-0.4, 2.3, 0.2]], ['box', 'copper', [1, 0.4, 0.5], [-0.4, 1.75, 0.2]]])),
+    guard: () => group(build([['box', 'steel', [2.4, 1, 1.4], [-0.7, 0.5, 0]], ['roof', 'green', [2.7, 0.6, 1.7], [-0.7, 1, 0]], ...[[1.1, -0.3], [1.7, -0.3], [1.1, 0.3], [1.7, 0.3]].map(([x, z]) => ['box', 'wood', [0.1, 2, 0.1], [x, 1, z]]), ['box', 'cream', [1, 0.7, 1], [1.4, 2.2, 0]], ['roof', 'green', [1.2, 0.5, 1.2], [1.4, 2.55, 0]], ['tube', 'dark', [0.04, 0.04, 2.6, 5], [-2.1, 1.3, 1.1]], ['box', 'brick', [0.8, 0.45, 0.05], [-1.7, 2.3, 1.1]], ...fence(4.6, 1.8)])),
+    reservoir: () => group(build([['tube', 'blue', [1.9, 1.9, 0.4, 8], [0, 0.3, -0.4]], ['tube', 'glass', [1.6, 1.6, 0.44, 8], [0, 0.31, -0.4]], ['box', 'cream', [4.4, 1.2, 0.5], [0, 0.6, 1.3]], ...[-1.2, 0, 1.2].map((x) => ['box', 'glass', [0.4, 1, 0.12], [x, 0.5, 1.6]]), ...[-1.8, -0.6, 0.6, 1.8].map((x) => ['box', 'white', [0.3, 1.6, 0.7], [x, 0.8, 1.35]]), ...tree(-2, -1.4, 0.8), ...tree(2, -1.3, 0.9)])),
+    satellite: () => group(build([[-1.7, -0.8, 2.2, 'blue'], [-0.6, -1.1, 3.4, 'glass'], [0.6, -1, 2.8, 'copper'], [1.7, -0.7, 2, 'yellow'], [-1.2, 0.5, 1.5, 'copper'], [1.2, 0.6, 1.7, 'blue']].flatMap(([x, z, h, c]) => [['box', 'white', [0.85, h, 0.85], [x, h / 2, z]], ...Array.from({ length: Math.floor(h / 0.5) }, (_, i) => ['box', c, [0.89, 0.2, 0.89], [x, 0.35 + i * 0.5, z]])]).concat([['tube', 'dark', [2.4, 2.4, 0.06, 16], [0, 0.03, 0]], ['tube', 'green', [2.1, 2.1, 0.08, 16], [0, 0.04, 0]]], tree(0, 0.9, 0.9), tree(-0.2, 1.7, 0.7)))),
+    script: () => group(build([['box', 'wood', [0.3, 3, 0.3], [-1.4, 1.5, 0]], ['box', 'wood', [0.3, 3, 0.3], [1.4, 1.5, 0]], ['box', 'cream', [2.6, 2.7, 0.14], [0, 1.6, 0]], ...[-0.8, 0, 0.8].flatMap((x, i) => [['box', 'dark', [0.13, 2.1, 0.08], [x, 1.6, 0.1]], ...[0, 1, 2, 3].map((k) => ['box', 'dark', [0.34, 0.12, 0.08], [x + (k % 2 ? 0.14 : -0.14), 0.9 + k * 0.46 + i * 0.06, 0.1], [0, 0, k % 2 ? 0.5 : -0.5]])])])),
+    research: () => group(build([['box', 'brick', [2.6, 0.5, 1.8], [0, 0.25, 0]], ['box', 'blue', [2.4, 0.5, 1.7], [0.1, 0.75, 0], [0, 0.15, 0]], ['box', 'yellow', [2.5, 0.5, 1.7], [-0.05, 1.25, 0], [0, -0.12, 0]], ['tube', 'copper', [0.1, 0.1, 1.2, 8], [0.7, 2.1, 0], [0, 0, 0.5]], ['ring', 'copper', [0.6, 0.11], [0.1, 2.8, 0], [0, 0, 0]], ['tube', 'glass', [0.52, 0.52, 0.06, 14], [0.1, 2.8, 0], [Math.PI / 2, 0, 0]]])),
+    diaspora: () => group(build([['ball', 'blue', [1.3, 1], [0, 1.4, 0]], ['ball', 'green', [0.75, 0], [-0.5, 1.7, 0.75]], ['ball', 'green', [0.6, 0], [0.7, 1, 0.8]], ['ring', 'yellow', [1.9, 0.06], [0, 1.4, 0], [1.2, 0.3, 0]], ['box', 'white', [1.1, 0.24, 0.24], [1.3, 2.5, 0.8], [0, 0, 0.5]], ['box', 'copper', [0.3, 0.08, 1.2], [1.3, 2.5, 0.8], [0, 0, 0.5]], ['box', 'copper', [0.1, 0.4, 0.08], [0.85, 2.45, 0.8], [0, 0, 0.5]]])),
+    kinder: () => group(build([['box', 'yellow', [2.8, 1.1, 1.6], [0, 0.55, -0.4]], ['roof', 'brick', [3.1, 0.8, 1.9], [0, 1.1, -0.4]], ...[-0.9, 0.9].map((x) => ['box', 'glass', [0.5, 0.5, 0.06], [x, 0.6, 0.42]]), ['box', 'blue', [0.5, 0.8, 0.06], [0, 0.4, 0.42]], ['box', 'green', [0.6, 0.6, 0.6], [-1.3, 0.3, 1.3]], ['box', 'copper', [0.6, 0.6, 0.6], [-0.6, 0.3, 1.4], [0, 0.4, 0]], ['box', 'blue', [0.6, 0.6, 0.6], [-0.95, 0.9, 1.35], [0, 0.2, 0]], ['ball', 'brick', [0.38], [1.2, 0.38, 1.3]]])),
+    startup: () => group(build([['tube', 'white', [0.55, 0.7, 1.9, 8], [0, 1.7, 0]], ['tube', 'copper', [0.02, 0.55, 0.9, 8], [0, 3.1, 0]], ['tube', 'glass', [0.26, 0.26, 0.1, 10], [0, 2.1, 0.58], [Math.PI / 2, 0, 0]], ...[0, 2.1, 4.2].map((a) => ['box', 'blue', [0.12, 0.9, 0.7], [Math.sin(a) * 0.8, 1, Math.cos(a) * 0.8], [0, a, 0]]), ['tube', 'yellow', [0.45, 0.05, 0.8, 8], [0, 0.4, 0]]])),
+    loans: () => group(build([...[0, 1, 2, 3].map((i) => ['tube', i % 2 ? 'copper' : 'yellow', [0.7, 0.7, 0.3, 14], [-1, 0.15 + i * 0.32, 0.5]]), ...[0, 1].map((i) => ['tube', i % 2 ? 'copper' : 'yellow', [0.7, 0.7, 0.3, 14], [0.6, 0.15 + i * 0.32, 0.9]]), ['box', 'white', [1.4, 1, 1.1], [0.9, 0.5, -0.8]], ['roof', 'brick', [1.7, 0.7, 1.4], [0.9, 1, -0.8]], ['box', 'blue', [0.35, 0.6, 0.06], [0.9, 0.3, -0.22]]])),
+    exchange: () => group(build([['box', 'dark', [4, 0.2, 1.8], [0, 0.1, 0]], ...[0.8, 1.3, 1.1, 2, 2.7].map((h, i) => ['box', ['blue', 'glass', 'green', 'yellow', 'copper'][i], [0.55, h, 0.7], [-1.5 + i * 0.75, 0.2 + h / 2, 0]]), ['box', 'white', [3.4, 0.12, 0.12], [-0.1, 2.4, 0.6], [0, 0, 0.5]], ['tube', 'white', [0.01, 0.3, 0.5, 4], [1.5, 3.3, 0.6], [0, 0, -1.07]]])),
+    fund: () => group(build([['box', 'steel', [2.8, 2.3, 1.6], [0, 1.15, -0.2]], ['box', 'steel2', [2.4, 1.9, 0.1], [0, 1.15, 0.64]], ['tube', 'yellow', [0.6, 0.6, 0.16, 8], [0, 1.2, 0.75], [Math.PI / 2, 0, 0]], ...[0, 1, 2].map((i) => ['box', 'yellow', [0.1, 1.5, 0.1], [0, 1.2, 0.86], [0, 0, i * Math.PI / 3]]), ...[-1.4, -0.6, 0.2, 1, 1.6].map((x, i) => ['box', i % 2 ? 'copper' : 'yellow', [0.65, 0.28, 0.4], [x, 0.14, 1.4]])])),
+    emongolia: () => group(build([['box', 'dark', [1.7, 3, 0.24], [0, 1.6, 0], [-0.12, 0, 0]], ['box', 'glass', [1.45, 2.5, 0.1], [0, 1.62, 0.12], [-0.12, 0, 0]], ...[0, 1, 2].flatMap((i) => [0, 1].map((j) => ['box', ['copper', 'yellow', 'green', 'blue', 'brick', 'white'][i * 2 + j], [0.46, 0.46, 0.1], [-0.32 + j * 0.64, 0.95 + i * 0.66, 0.26 - (0.95 + i * 0.66 - 1.6) * 0.12], [-0.12, 0, 0]]))])),
+    civil: () => group(build([['box', 'wood', [3, 0.16, 1.2], [0, 1, 0]], ['box', 'wood', [0.16, 1, 1.1], [-1.3, 0.5, 0]], ['box', 'wood', [0.16, 1, 1.1], [1.3, 0.5, 0]], paper(-0.8, 1.5, -0.1, 0.7, 0.9), ['box', 'dark', [1.1, 0.7, 0.08], [0.5, 1.5, 0]], ['box', 'glass', [0.95, 0.55, 0.09], [0.5, 1.5, 0.02]], ['tube', 'brick', [0.24, 0.24, 0.3, 10], [-0.2, 1.24, 0.3]], ['ball', 'cream', [0.36, 1], [0, 2.5, -0.9]], ['tube', 'blue', [0.35, 0.65, 0.9, 8], [0, 1.8, -0.9]]])),
+    justice: () => group(build([['tube', 'cream', [0.9, 1.1, 0.3, 8], [0, 0.15, 0]], ['tube', 'yellow', [0.1, 0.16, 2.8, 8], [0, 1.6, 0]], ['box', 'yellow', [3.2, 0.12, 0.12], [0, 2.8, 0]], ...[-1.5, 1.5].flatMap((x) => [['box', 'cream', [0.04, 1, 0.04], [x, 2.3, 0]], ['tube', 'copper', [0.65, 0.35, 0.25, 10], [x, 1.7, 0]]]), ['ball', 'copper', [0.24], [0, 3.05, 0]]])),
+    cyber: () => group(build([['box', 'yellow', [2.3, 1.7, 0.9], [0, 0.95, 0]], ['ring', 'steel2', [0.75, 0.17], [0, 1.9, 0]], ['tube', 'dark', [0.26, 0.26, 0.1, 10], [0, 1.1, 0.46], [Math.PI / 2, 0, 0]], ['box', 'dark', [0.16, 0.55, 0.1], [0, 0.8, 0.46]], ...[-1.6, 1.6].flatMap((x) => [['box', 'dark', [0.6, 1.7, 0.8], [x, 0.85, -0.2]], ...[0.4, 0.8, 1.2].map((y) => ['box', 'glass', [0.46, 0.1, 0.06], [x, y, 0.22]])])])),
+    restore: () => group(build([['tube', 'oxide', [2.1, 1.7, 0.35, 8], [0, 0.17, 0]], ['tube', 'copper', [1.6, 1.3, 0.38, 8], [0, 0.19, 0]], ['tube', 'green', [1.1, 0.9, 0.42, 8], [0, 0.21, 0]], ...tree(0, 0, 1.4), ...tree(-1, 0.6, 0.8), ...tree(1, 0.5, 0.9), ...tree(0.3, 1.1, 0.7)])),
+    buses: () => group(build([['box', 'green', [3.4, 1.2, 1.2], [0, 0.95, 0]], ['box', 'glass', [3.1, 0.5, 1.24], [0, 1.15, 0]], ['box', 'white', [3.42, 0.12, 1.22], [0, 1.6, 0]], ['box', 'glass', [0.06, 0.6, 1], [1.71, 1.1, 0]], ...[-1.1, 1.1].flatMap((x) => [0.6, -0.6].map((z) => ['tube', 'dark', [0.32, 0.32, 0.2, 10], [x, 0.32, z], [Math.PI / 2, 0, 0]])), ['box', 'yellow', [0.7, 0.16, 0.5], [-0.8, 1.75, 0]]])),
   });
   function engineCar() { return build([['box', 'yellow', [1.3, 0.55, 0.6], [0, 0.42, 0]], ['box', 'blue', [0.5, 0.45, 0.62], [-0.38, 0.86, 0]], ['box', 'glass', [0.3, 0.22, 0.64], [-0.36, 0.92, 0]], ['box', 'dark', [1.3, 0.16, 0.5], [0, 0.1, 0]], ['box', 'brick', [0.12, 0.3, 0.62], [0.65, 0.3, 0]]]); }
   function wagon() { return build([['box', 'copper', [1.25, 0.5, 0.58], [0, 0.42, 0]], ['box', 'dark', [1.25, 0.16, 0.46], [0, 0.1, 0]], ['box', 'oxide', [1.05, 0.12, 0.42], [0, 0.68, 0]]]); }
@@ -329,17 +358,18 @@ function makeWorld(canvas) {
   // ---------- Changing with the game ----------
   let picked = null, hop = null, wave = null, dirty = 0.5, dirtyTo = 0.5, snowTo = 0, night = 0, nightTo = 0, grey = 0, greyTo = 0, event = null, last = '', shadowFor = 2;
   const reach = (v, to, dt, s = 2.5) => (still ? to : v + (to - v) * Math.min(1, dt * s));
-  function update(s, engine, ev, turn, chosen = null) {
+  // glow: when a project waits to be placed, the regions where it could go stay bright.
+  function update(s, engine, ev, turn, chosen = null, glow = null) {
     event = ev; snowTo = ev === 'dzud' ? 1 : 0; nightTo = ev === 'blackout' ? 1 : 0; greyTo = ev === 'crash' || ev === 'border' ? 1 : 0;
     const grass = Object.fromEntries(Object.keys(s.land).map((r) => [r, clamp((s.land[r].grass - 15) / 60) * (ev === 'drought' ? 0.55 : 1)]));
     dirtyTo = clamp((78 - s.m.air) / 62);
     (SKIES[ev] || SKIES.clean).forEach((c, i) => { skyTo[i].set(c); if (!SKIES[ev]) skyTo[i].lerp(tmp.set(SKIES.dirty[i]), dirtyTo); });
     if (still) [skyU.uTop, skyU.uMid, skyU.uLow].forEach((u, i) => u.value.copy(skyTo[i]));
     if (chosen !== picked) { picked = chosen; if (chosen) hop = { at: chosen, t: 0 }; }
-    const seam = clamp(s.ore / engine.eco.ore), key = [...Object.values(grass).map((g) => Math.round(g * 40)), snowTo, Math.round(seam * 20), chosen].join();
+    const seam = clamp(s.ore / engine.eco.ore), key = [...Object.values(grass).map((g) => Math.round(g * 40)), snowTo, Math.round(seam * 20), chosen, glow && glow.join('+')].join();
     let origin = null;
     for (const slot of sites) {
-      const b = s.built.filter((x) => x.at === slot.at && !engine.PROJECTS[x.id].line)[slot.i], id = b ? b.id : null, st = !b ? 'off' : b.from < s.turn || (b.from <= s.turn && !b.isNew) ? 'on' : 'site';
+      const b = s.built.filter((x) => x.at === slot.at && !engine.free(x.id))[slot.i], id = b ? b.id : null, st = !b ? 'off' : b.from < s.turn || (b.from <= s.turn && !b.isNew) ? 'on' : 'site';
       if (id !== slot.id) { if (slot.done) scene.remove(slot.done); slot.done = null; slot.id = id; if (id) { slot.done = put(MODELS[id](), slot.x, slot.y); slot.done.traverse((o) => { if (o.userData.speed) spinners.push(o); }); } slot.state = 'off'; }
       if (st !== slot.state) { slot.state = st; slot.at0 = 0; slot.wait = st === 'off' || still ? 0 : 0.35 * Math.random(); if (st !== 'off') { origin = [slot.x, slot.y]; if (last) { const q = [wx(slot.x), heightAt(slot.x, slot.y), wz(slot.y)]; burst(...q, st === 'on' ? 34 : 20, DAWN, st === 'on' ? 1 : 0.7, slot.wait); beam(...q, slot.wait); } } shadowFor = 1.6; }
       slot.site.visible = st === 'site'; if (slot.done) slot.done.visible = st === 'on';
@@ -351,8 +381,8 @@ function makeWorld(canvas) {
     if (key !== last) {
       const first = !last; last = key;
       const from = ev === 'dzud' ? [90, 120] : origin || CITY, dug = clamp(1 - s.ore / engine.eco.ore) * 5;
-      tiles.forEach((t) => { t.a.copy(t.c); tint(t, grass[t.at], snowTo, t.b); if (chosen && t.at !== chosen) t.b.multiplyScalar(0.4); t.y0 = t.now; t.y1 = t.pit ? 0.2 - (Math.ceil(t.pit * 4) / 4) * (1.5 + dug * 0.52) : t.h; t.d = chosen ? 0 : Math.hypot(t.x - from[0], t.y - from[1]) / 620; });
-      wave = { t: first || still ? 9 : 0, seam0: uSeam.value, seam, calm: !!chosen || !origin };
+      tiles.forEach((t) => { t.a.copy(t.c); tint(t, grass[t.at], snowTo, t.b); if (glow ? !glow.includes(t.at) : chosen && t.at !== chosen) t.b.multiplyScalar(0.4); t.y0 = t.now; t.y1 = t.pit ? 0.2 - (Math.ceil(t.pit * 4) / 4) * (1.5 + dug * 0.52) : t.h; t.d = chosen || glow ? 0 : Math.hypot(t.x - from[0], t.y - from[1]) / 620; });
+      wave = { t: first || still ? 9 : 0, seam0: uSeam.value, seam, calm: !!chosen || !!glow || !origin };
     }
     const rich = clamp(0.3 + Math.log(s.m.income / 7000) / 2.2);
     towers.forEach((m) => { m.userData.to = m.userData.at <= rich ? 1 : 0; });
@@ -391,16 +421,25 @@ function makeWorld(canvas) {
     fingers.set(e.pointerId, [e.clientX, e.clientY]);
     if (fingers.size === 2) { const [a, b] = [...fingers.values()], g = Math.hypot(a[0] - b[0], a[1] - b[1]); if (gap) zoom(gap / g); gap = g; } wake();
   });
+  // Which region is under this point of the screen.
+  function pick(px, py) {
+    const box = canvas.getBoundingClientRect(), ray = new THREE.Raycaster(), hit = V(0, 0, 0);
+    ray.setFromCamera(new THREE.Vector2((px - box.left) / W * 2 - 1, 1 - (py - box.top) / H * 2), cam);
+    if (!ray.ray.intersectPlane(new THREE.Plane(V(0, 1, 0), 0), hit)) return null;
+    const x = hit.x * SCALE + 400, y = hit.z * SCALE + 205; return inside(x, y) ? regionAt(x, y) : null;
+  }
   // A tap on the land picks that region.
   canvas.addEventListener('pointerup', (e) => {
     if (!tap || !onTap || Math.hypot(e.clientX - tap[0], e.clientY - tap[1]) > 9) return;
-    const box = canvas.getBoundingClientRect(), ray = new THREE.Raycaster(), hit = V(0, 0, 0);
-    ray.setFromCamera(new THREE.Vector2((e.clientX - box.left) / W * 2 - 1, 1 - (e.clientY - box.top) / H * 2), cam);
-    if (ray.ray.intersectPlane(new THREE.Plane(V(0, 1, 0), 0), hit)) { const x = hit.x * SCALE + 400, y = hit.z * SCALE + 205; onTap(inside(x, y) ? regionAt(x, y) : null); }
+    onTap(pick(e.clientX, e.clientY));
   });
   for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, (e) => { fingers.delete(e.pointerId); gap = 0; });
   const zoom = (f) => { pan.zoom = clamp(pan.zoom * f, 6 / eye.r, 62 / eye.r); wake(); };
   canvas.addEventListener('wheel', (e) => { e.preventDefault(); zoom(Math.exp(e.deltaY * 0.0012)); }, { passive: false });
+
+  // Points on the land that labels hold on to.
+  const PINS = [...Object.entries(REGION_AT).map(([k, [x, y]]) => [k, x, y, k === 'center' ? 7 : 3.4]), ['mine', ...MINE, 1.2],
+    ...Object.entries(SITES).flatMap(([at, list]) => list.map(([x, y], i) => [`${at}-${i}`, x, y, 0.6])), ...Object.entries(LINE_AT).map(([k, [x, y]]) => [k, x, y, 0.8])];
 
   // ---------- Every frame ----------
   function frame(time, dt) {
@@ -442,7 +481,7 @@ function makeWorld(canvas) {
       if (!still) { for (let i = 0; i < n; i++) { let y = a.getY(i) + dt * (snow ? -(5 + (i % 5)) : dust ? Math.sin(time + i) * 0.8 : 0.5 + (i % 4) * 0.25); if (y < 0) y += 26; if (y > 26) y -= 26; a.setY(i, y); let x = a.getX(i) + dt * (snow ? 7 : dust ? 11 : Math.sin(time * 0.5 + i) * 0.6); if (x > 60) x -= 120; a.setX(i, x); } a.needsUpdate = true; } }
     if (nuggets.visible) { const e = new THREE.Euler(), q = new THREE.Quaternion(), p = V(0, 0, 0), u = V(1, 1, 1); for (let i = 0; i < 60; i++) { const k = ((still ? 0 : time * 0.42) + i / 60) % 1, a = i * 2.4, w = 1 + hash(i, 7) * 4.6; p.set(wx(MINE[0]) + Math.cos(a) * w * k, -1 + 34 * k * (1 - k) * (0.6 + hash(i, 8) * 0.5), wz(MINE[1]) + Math.sin(a) * w * k); q.setFromEuler(e.set(k * 9 + i, i, k * 5)); M.compose(p, q, u); nuggets.setMatrixAt(i, M); } nuggets.instanceMatrix.needsUpdate = true; }
     aim(time);
-    if (onMove) { cam.updateMatrixWorld(); const out = {}; for (const k in REGION_AT) { const p = V(wx(REGION_AT[k][0]), k === 'center' ? 7 : 3.4, wz(REGION_AT[k][1])).project(cam); out[k] = [(p.x + 1) / 2 * W, (1 - p.y) / 2 * H]; } onMove(out); }
+    if (onMove) { cam.updateMatrixWorld(); const out = {}; for (const [k, x, y, h] of PINS) { const p = V(wx(x), h, wz(y)).project(cam); out[k] = [(p.x + 1) / 2 * W, (1 - p.y) / 2 * H]; } onMove(out); }
     if (shadowFor > 0) { gl.shadowMap.needsUpdate = true; shadowFor -= dt; }
     gl.clear(); gl.render(back, flatCam); gl.clearDepth(); gl.render(scene, cam);
   }
@@ -468,7 +507,7 @@ function makeWorld(canvas) {
   }
   const pictures = photos(); gl.autoClear = false;
   addEventListener('resize', resize); resize();
-  return { update, focus, pictures, listen(tapped, moved) { onTap = tapped; onMove = moved; wake(); }, inset(top, bottom, left = 0, quick = false) { inset = { top, bottom, left }; if (quick) Object.assign(shown, inset); wake(); }, still(v) { still = v; wake(); },
+  return { update, focus, pictures, pick, listen(tapped, moved) { onTap = tapped; onMove = moved; wake(); }, inset(top, bottom, left = 0, quick = false) { inset = { top, bottom, left }; if (quick) Object.assign(shown, inset); wake(); }, still(v) { still = v; wake(); },
     // Send the arrow to a height from 0 to 1, in some seconds.
     arrow(to, len = 1.6, from) { Object.assign(arrow, { from: from ?? arrow.now, to, t: 0, len }); if (from !== undefined) arrow.now = from; wake(); },
     cheer() { for (let i = 0; i < 6; i++) burst(-24 + i * 10, 2, -4 + (i % 3) * 5, 34, DAWN, 1.5, i * 0.22); }, sky: () => ({ dirty: dirtyTo, event }) };

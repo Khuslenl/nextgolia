@@ -21,4 +21,14 @@ const SOURCES = {
   package: { kind: 'real', year: '2025', who: 'UNICEF', url: 'https://www.unicef.org/media/178416/file/260116_AirPollution_Mongolia.pdf.pdf' },
   bti: { kind: 'real', year: '2026', who: 'BTI country report, Bertelsmann Stiftung', url: 'https://bti-project.org/en/reports/country-report/MNG' },
   dzud: { kind: 'real', year: '2023–24', who: 'UNDP', url: 'https://www.undp.org/sites/g/files/zskgke326/files/2025-06/en_summary_socio-economic_impact_assessment_of_dzud_2023-2024_dzud_resilience_strategy_policy_recommendations.pdf' },
+  // The page of each of the nine goals.
+  goal_values: { kind: 'goal', year: '2050', who: 'Vision 2050, official site', url: 'https://vision2050.gov.mn/eng/vis1.html' },
+  goal_people: { kind: 'goal', year: '2050', who: 'Vision 2050, official site', url: 'https://vision2050.gov.mn/eng/vis2.html' },
+  goal_life: { kind: 'goal', year: '2050', who: 'Vision 2050, official site', url: 'https://vision2050.gov.mn/eng/vis3.html' },
+  goal_economy: { kind: 'goal', year: '2050', who: 'Vision 2050, official site', url: 'https://vision2050.gov.mn/eng/vis4.html' },
+  goal_governance: { kind: 'goal', year: '2050', who: 'Vision 2050, official site', url: 'https://vision2050.gov.mn/eng/vis5.html' },
+  goal_green: { kind: 'goal', year: '2050', who: 'Vision 2050, official site', url: 'https://vision2050.gov.mn/eng/vis6.html' },
+  goal_safety: { kind: 'goal', year: '2050', who: 'Vision 2050, official site', url: 'https://vision2050.gov.mn/eng/vis7.html' },
+  goal_regions: { kind: 'goal', year: '2050', who: 'Vision 2050, official site', url: 'https://vision2050.gov.mn/eng/vis8.html' },
+  goal_city: { kind: 'goal', year: '2050', who: 'Vision 2050, official site', url: 'https://vision2050.gov.mn/eng/vis9.html' },
 };

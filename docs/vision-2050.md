@@ -8,13 +8,13 @@ The last column is our proposal, not part of the policy.
 
 | Goal | In the game |
 |---|---|
-| Shared national values | Background only |
+| Shared national values | Vision mode: culture, script, history and Mongolians abroad |
 | Human development | Skills |
 | Quality of life and middle class | Income per person, jobs |
 | Economy | Income per person, mining dependence, savings |
 | Governance | "Cutting red tape" project |
 | Green development | Clean air, grassland health |
-| Safe and secure society | Background only |
+| Safe and secure society | Vision mode: border bases, rescue centers, justice and cyber security |
 | Regional and local development | Rail, border logistics, tourism |
 | Ulaanbaatar and satellite cities | Clean air, city on the map |
 
@@ -50,6 +50,76 @@ These are the government's **targets**, copied from the official site's indicato
 [u]: https://vision2050.gov.mn/eng/vis9.html
 
 "Blank" means the site gives no number there. Don't fill it in with a guess.
+
+## All 47 objectives in the Vision 2050 mode
+
+The game's Vision 2050 mode uses every goal and every objective, with none merged or left out. The names come from the official site, in both languages. **What you need is a game rule**, except the income number, which is the policy's own 2050 target. The rules are in `game/src/country/mongolia-vision.js`.
+
+| Goal | Objective | What you need in the game |
+|---|---|---|
+| Shared national values | National pride and unity | Culture center × 2 |
+| Shared national values | Mongolia as a nomadic civilization | Healthy grass in 3 regions |
+| Shared national values | Mongolian language and script | Mongolian script for everyone |
+| Shared national values | Academic research and enlightenment of the society | History and culture research |
+| Shared national values | World Mongolians | Mongolians around the world |
+| Human development | Education | Skills 80 or more |
+| Human development | Health | Hospital |
+| Human development | Family | Kindergartens for all |
+| Human development | Science, technology and innovation | Tech park |
+| Human development | Favorable living environment | Greenhouse farms; Clean air 55 or more |
+| Human development | Labor market | Jobs 68 or more |
+| Human development | Gene pool of Mongolians | Hospital × 2 |
+| Quality of life | Social welfare and social insurance reform | Law: fair social insurance |
+| Quality of life | Affordable housing | Affordable homes |
+| Quality of life | Employment and start-up business | Start-up fund |
+| Quality of life | Funding for the middle class | Fair small loans |
+| Quality of life | Healthy and active lifestyle | Sports ground |
+| Quality of life | Land relations | Law: clear land rights |
+| Economy | Affluent Mongolia | Income $38,359 (**policy number**); Debt 2 or less |
+| Economy | Priority economic sectors | Variety 75 or more |
+| Economy | Smart financial market | Modern stock market |
+| Economy | Regional cooperation | Dry port |
+| Economy | Competitive brand products | Mongolian fashion house |
+| Economy | National wealth fund | National wealth fund |
+| Governance | Smart governance | Keep your promise for 2040 |
+| Governance | Smart structure | Delivery 80 or more |
+| Governance | E-Mongolia | E-Mongolia |
+| Governance | Competent and ethical civil service | Civil service school |
+| Governance | Society that upholds human rights | Law: people have a say |
+| Governance | Corruption-free governance | Law: open contracts; Open government office |
+| Green development | Nature as the primary ecosystem | National park |
+| Green development | Benefits of natural resources | Heal the old mine land |
+| Green development | Water as a priceless wealth | Reservoir; 1 more water pipeline |
+| Green development | Low-carbon, efficient, inclusive green development | 3 of: Wind farms, Solar farms; 3 or fewer groups of homes burning coal |
+| Safe society | Armed forces | Border and rescue base |
+| Safe society | National border | Border and rescue base × 2 |
+| Safe society | Safety of people and society | Rescue center × 2; Ready for 6 events |
+| Safe society | Development of law enforcement | Police and court training |
+| Safe society | Information security | Cyber security center |
+| Regions | Infrastructure | 2 more railways; 3 more power lines |
+| Regions | Tourism | Tourist camps × 2 |
+| Regions | Sustainable agriculture | Pasture care × 2; Meat plants |
+| Ulaanbaatar | People-centered city | 3 of these in Ulaanbaatar: Culture center, Engineering schools, Hospital, Sports ground |
+| Ulaanbaatar | Environment-focused solutions | Clean air 65 or more |
+| Ulaanbaatar | Planning-centered development | Clean buses and new roads |
+| Ulaanbaatar | Good governance of the city | Law: raw coal ban |
+| Ulaanbaatar | Satellite cities | Satellite city |
+
+### Official numbers shown next to each goal
+
+The game shows these as the real plan's targets, with a link. A program read them from the site, so someone should compare them with the pages before launch.
+
+| Goal | Shown in the game | Page |
+|---|---|---|
+| Shared national values | By 2050 there should be 45 seats in theaters and other culture places for every 1,000 people. | [Goal 1](https://vision2050.gov.mn/eng/vis1.html) |
+| Human development | By 2050 people should live to 82 on average, and the country should spend 4% of its economy on research. | [Goal 2](https://vision2050.gov.mn/eng/vis2.html) |
+| Quality of life | By 2050 poverty should be 5%, and 95% of people should be middle class or above. | [Goal 3](https://vision2050.gov.mn/eng/vis3.html) |
+| Economy | By 2050 income should be 38,359 US dollars per person, with 6 million foreign visitors a year. | [Goal 4](https://vision2050.gov.mn/eng/vis4.html) |
+| Governance | By 2050 Mongolia should score 96.5% on the World Bank’s measure of controlling corruption. The plan’s starting level is 39.9%. | [Goal 5](https://vision2050.gov.mn/eng/vis5.html) |
+| Green development | By 2050 35% of the land should be under state protection, and forests should cover 10.5%. | [Goal 6](https://vision2050.gov.mn/eng/vis6.html) |
+| Safe society | By 2050 Mongolia should score 1 on the world peace index. Lower is more peaceful. The plan’s starting level is 1.79. | [Goal 7](https://vision2050.gov.mn/eng/vis7.html) |
+| Regions | By 2050 the plan counts 4,838 km of new railway and electricity for everyone. | [Goal 8](https://vision2050.gov.mn/eng/vis8.html) |
+| Ulaanbaatar | Smoke in Ulaanbaatar (PM2.5) should fall to 25 by 2030. The page gives no number for 2050. | [Goal 9](https://vision2050.gov.mn/eng/vis9.html) |
 
 ## Things to know
 

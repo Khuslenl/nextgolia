@@ -58,7 +58,7 @@ s{text-decoration:none}
 #when{font-variant-numeric:tabular-nums}
 #tools{display:flex;gap:16px;grid-column:-2/-1}
 .mini{min-height:44px;font-weight:650;font-size:14px}
-#meters{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:1.42fr repeat(6,1fr);gap:4px}
+#meters{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:1.42fr repeat(var(--n,6),1fr);gap:4px}
 .meter{display:grid;align-content:start;min-height:48px;justify-items:start}
 .meter b{font:800 17px/1.1 var(--num);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .meter i{grid-row:2;font:800 12.5px/1 var(--num);font-style:normal;padding:2px 5px;margin:0 0 2px;border-radius:3px;animation:pop .5s .5s var(--pop) both}.meter i~u{display:none}
@@ -129,14 +129,11 @@ s{text-decoration:none}
 .coin{width:17px;height:17px;fill:#ff9a3c;flex:none}
 .coin path{fill:#ffe98a}.coin path+path{fill:#ff5a4d}
 .crew{width:20px;height:20px;fill:var(--gold);margin-right:2px}.crew.used{fill:none;stroke:var(--line);stroke-width:1.500}
-.controls{display:grid;gap:9px}
-.speed{display:flex;align-items:center;gap:10px;font-weight:650;font-size:14px}.speed>.switch{flex:1}
 .switch{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;padding:3px;border-radius:8px;background:var(--deep)}
 .switch button{min-height:42px;border-radius:6px;text-align:center;font-weight:650;font-size:14px;line-height:1.1;padding:3px 6px;transition:background-color .2s}
 .switch button b{margin-left:5px;color:var(--gold)}
 .switch button[aria-pressed=true]{background:var(--gold);color:var(--ink)}.switch button[aria-pressed=true] b{color:var(--ink)}
-.what{display:flex;align-items:center;gap:6px;min-height:44px;font-weight:650}.what i{display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:var(--panel2);color:var(--gold);font:700 12px/1 var(--num)}
-.row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.row .pill{max-width:none;min-height:44px;padding:4px 6px;font-size:13.5px}
+.row{display:grid;grid-template-columns:repeat(var(--n,4),1fr);gap:8px}.row .pill{max-width:none;min-height:44px;padding:4px 6px;font-size:13.5px}
 .queue{display:flex;flex-wrap:wrap;gap:7px}
 .chip{min-height:40px;padding:4px 11px;border-radius:7px;background:var(--orange);color:var(--ink);font-weight:650;font-size:14px;animation:pop .4s var(--pop)}.chip small{color:#3a1030}
 .facts{display:flex;flex-wrap:wrap;gap:6px}
@@ -170,8 +167,9 @@ s{text-decoration:none}
 @media(hover:hover){.tag:hover{background:#2a36a8}}
 
 /* The calendar runs through the colors of the arrow */
-.seam{flex:none;display:grid;grid-template-columns:repeat(8,1fr);margin:0 var(--pad);font:800 12px/1 var(--num);color:var(--ink);gap:2px;text-align:left}
+.seam{flex:none;display:grid;grid-template-columns:repeat(var(--n,8),1fr);margin:0 var(--pad);font:800 12px/1 var(--num);color:var(--ink);gap:2px;text-align:left}
 .seam span{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:32px;padding:3px 2px;background:var(--c);clip-path:polygon(0 0,calc(100% - 5px) 0,100% 50%,calc(100% - 5px) 100%,0 100%,5px 50%)}
+.seam em{font-style:normal}
 .seam span:first-child{clip-path:polygon(0 0,calc(100% - 5px) 0,100% 50%,calc(100% - 5px) 100%,0 100%)}
 .seam span.dug{background:#2a3476;color:var(--soft)}.seam span.now{background:#fff}
 .seam i{position:absolute;right:8px;bottom:3px;width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 1.500px var(--ink)}.seam i.yes{background:var(--mint)}.seam i.no{background:#e2214a}
@@ -179,6 +177,64 @@ s{text-decoration:none}
 .calendar{display:grid;gap:14px}.calendar>li{display:grid;grid-template-columns:54px 1fr;gap:12px;align-items:start}.calendar>li>.art{background:#3f4fc4;border-radius:7px}
 .calendar h3{font-size:17px}.calendar p{margin:3px 0 6px}
 b.yes{color:var(--good)}b.no{color:var(--poor)}
+
+/* Learning: one short tip, one thing to do */
+.coach{position:relative;flex:none;padding:10px 44px 11px 13px;border-radius:9px;background:#fff;color:var(--ink);font-size:14.5px;line-height:1.35;font-weight:550}
+.coach b{color:#c02a55}.coach button{position:absolute;right:0;top:0;width:44px;height:44px;text-align:center;font-size:22px;color:#4a4f7c}
+.todo{position:relative;margin-top:6px;padding-left:24px;font-weight:750}.todo::before{content:"";position:absolute;left:1px;top:2px;width:15px;height:15px;border-radius:4px;box-shadow:inset 0 0 0 2px #8a4b9c}
+.todo.done::before{background:#1fce96;box-shadow:none}.todo.done::after{content:"";position:absolute;left:6px;top:4px;width:4px;height:8px;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(42deg)}
+.desk{display:grid;gap:10px}
+.purse .left b{gap:5px}.purse .left .coin{width:24px;height:24px;align-self:center}
+
+/* Small project cards in a row. Swipe sideways, or drag one up onto the map. */
+.shelf{display:flex;gap:8px;overflow-x:auto;margin:0 calc(var(--pad)*-1);padding:3px var(--pad) 5px;scrollbar-width:none}
+.shelf li{flex:0 0 108px;display:flex}
+.thumb{position:relative;width:100%;display:flex;flex-direction:column;background:var(--panel2);border-radius:9px;padding-bottom:8px;touch-action:pan-x;user-select:none;-webkit-user-select:none;transition:transform .2s var(--out)}
+.thumb .pic{height:62px}.thumb b{padding:7px 8px 0;font:700 13px/1.15 var(--num);letter-spacing:-.01em;overflow-wrap:break-word}.thumb small{padding:3px 8px 0;font-size:11.5px;line-height:1.2;color:var(--poor)}
+.thumb .price{top:5px;right:5px;height:23px;min-width:28px;font-size:14px;padding:0 6px;gap:3px}.thumb .coin{width:13px;height:13px}
+.thumb.off{background:#171d4a}.thumb.off b{color:#b6bce6}.thumb.off .pic{filter:saturate(.45) brightness(.62)}
+.thumb.picked{box-shadow:inset 0 0 0 2px var(--gold)}.thumb:active{transform:scale(.95)}
+.fresh{position:absolute;left:5px;top:5px;font:750 11px/1 var(--num);padding:5px 7px;border-radius:5px;background:var(--mint);color:var(--ink)}
+.pick .pic{touch-action:pan-x}.pic img{pointer-events:none}
+.ghost{position:fixed;left:0;top:0;z-index:12;width:104px;height:78px;border-radius:10px;pointer-events:none;box-shadow:0 0 0 2px var(--gold),0 12px 30px #060920aa}
+.dragging{cursor:grabbing}.dragging .dock{opacity:.35;transition:opacity .2s}
+.arm{display:grid;grid-template-columns:96px minmax(0,1fr);gap:13px;align-items:center}.arm .pic{height:74px;border-radius:9px}.arm p{font-size:14.5px;margin-top:4px}
+.cost{white-space:nowrap;color:var(--gold)}.cost .coin{vertical-align:-3px;margin-left:3px}
+.nudge{animation:nudge .5s var(--pop)}
+@keyframes nudge{30%{transform:translateX(-14px)}65%{transform:translateX(7px)}}
+
+/* The Vision 2050 board: nine tabs, and the objectives of one goal */
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:0 calc(var(--pad)*-1);padding:0 var(--pad);scrollbar-width:none}
+.tabs button{flex:none;min-height:44px;padding:4px 12px;border-radius:7px;background:var(--panel2);font-weight:650;font-size:14px;white-space:nowrap}.tabs b{margin-left:4px;color:var(--gold);font-variant-numeric:tabular-nums}
+.tabs .full b{color:var(--good)}.tabs [aria-pressed=true]{background:var(--gold);color:var(--ink)}.tabs [aria-pressed=true] b{color:var(--ink)}
+.shelf li:has(.ob){flex-basis:138px}.ob b{flex:1}.ob u{display:block;height:6px;margin:8px 8px 0;background:#ffffff24;border-radius:1px;overflow:hidden}.ob u::after{content:"";display:block;height:100%;width:var(--w);background:var(--dawn)}
+.ob.done{background:#0f5a55}.ob.done u::after{background:var(--mint)}
+.gain{display:grid;gap:8px}.gain h3{font-size:15px}.gain>u,.oreline u{display:block;height:9px;background:#ffffff24;border-radius:1px;overflow:hidden;text-decoration:none}.gain>u::after,.oreline u::after{content:"";display:block;height:100%;width:var(--w);background:var(--dawn)}
+.enter .gain>u::after{animation:fill 1.2s .4s var(--out) backwards}
+.facts.won li{background:var(--mint);color:var(--ink)}.enter .won li{animation:pop .5s .6s var(--pop) backwards}.facts.lost li{background:#6d1c45}
+.checks{display:grid;gap:4px}.checks button{position:relative;width:100%;min-height:44px;padding:8px 10px 8px 36px;border-radius:7px;background:#ffffff12;font-weight:600;font-size:15px;line-height:1.25}
+.checks button::before{content:"";position:absolute;left:11px;top:14px;width:15px;height:15px;border-radius:4px;box-shadow:inset 0 0 0 2px var(--line)}.checks .done{background:#0f5a55}.checks .done::before{background:var(--mint);box-shadow:none}
+
+/* Inside pages */
+.pros{display:grid;gap:6px;font-size:14.5px;line-height:1.3}.pros b{margin-right:5px}.pros .yes b{color:var(--good)}.pros .no b{color:var(--poor)}.pros .aim b{color:var(--gold)}
+.stick{position:sticky;bottom:-24px;padding:10px 0;margin-bottom:-10px;background:linear-gradient(transparent,#11173f 26%)}
+.oreline{display:grid;grid-template-columns:1fr auto;gap:5px 12px;align-items:end;font-weight:600}.oreline b{font:800 26px/1 var(--num);color:var(--gold)}.oreline u{grid-column:1/-1}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tip{display:grid;gap:9px;padding:13px;border-radius:9px;background:#ffffff12;overflow:hidden}.tip p{font-weight:550}.tip .shelf{margin:0 -13px;padding:0 13px 3px}
+dialog>.stack>.shelf{margin:0 -20px;padding:3px 20px 5px}.here b{font-variant-numeric:tabular-nums}
+
+/* On the map */
+.minetag{--edgec:var(--orange)}.minetag span{display:flex;align-items:center;gap:3px;font:700 12.5px/1 var(--num);color:var(--gold)}.minetag .coin{width:13px;height:13px}.minetag.new{animation:glow 1.3s infinite}
+@keyframes glow{50%{box-shadow:0 0 0 5px var(--gold)}}
+.tag small{text-align:center;max-width:120px;line-height:1.1}
+.tag.fit-ok{background:var(--mint);color:var(--ink);box-shadow:none;animation:glow 1.3s infinite}.tag.fit-slow{background:var(--gold);color:var(--ink);box-shadow:none}.fit-ok small,.fit-slow small{color:var(--ink)}
+.tag.fit-no{opacity:.85;--edgec:#5a62a8}.fit-no b{color:#b6bce6}
+.spot{position:absolute;left:0;top:0;pointer-events:auto;width:44px;height:44px;display:grid;place-items:center;font:800 19px/1 var(--num);color:#fff;isolation:isolate}
+.spot::before{content:"";position:absolute;inset:7px;z-index:-1;background:#0b1030d9;transform:rotate(45deg);border-radius:5px;box-shadow:0 0 0 2px #fff}
+.spot.full{font-size:15px;color:var(--ink)}.spot.good::before{background:var(--mint);inset:11px;box-shadow:none}.spot.slow::before{background:var(--red);inset:10px;box-shadow:none}.spot.plan::before{background:var(--gold);inset:10px;box-shadow:none}
+.tag.line{min-height:44px;padding:6px 9px;align-content:center}.tag.line b{font-size:12.5px}
+.count{font:700 12.5px/1 var(--num);color:var(--soft);font-variant-numeric:tabular-nums}
+.flat .spot{position:relative;display:inline-grid}
 
 /* Results */
 .story{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center}
@@ -270,6 +326,10 @@ summary{min-height:40px;display:flex;align-items:center;font-weight:650;cursor:p
   .quiet .under{display:none}.quiet .plain+.under{display:block}
   .build .in{gap:9px;padding-bottom:8px}.build .foot,[data-step=results] .foot{padding-top:8px;padding-bottom:calc(11px + env(safe-area-inset-bottom,0px))}[data-step=results] .dock{max-height:57dvh}
   [data-step=promise] .doors,:lang(mn) .doors:not(.guess){grid-auto-flow:row;grid-auto-columns:auto}[data-step=promise] .door,:lang(mn) .doors:not(.guess) .door{min-height:64px}
+  .dock.build{max-height:64dvh}.queue{flex-wrap:nowrap;overflow-x:auto;margin:0 calc(var(--pad)*-1);padding:0 var(--pad);scrollbar-width:none}.chip{flex:none}
+  [data-mode=vision] .tag{padding:6px 8px;align-content:center;gap:4px}[data-mode=vision] .tag b{font-size:12.5px}
+  [data-mode=vision] .seam em{display:none}[data-mode=vision] .seam{gap:1px}[data-mode=vision] .seam .art{width:19px;height:19px}[data-mode=vision] .seam i{right:5px;width:7px;height:7px}
+  .modes{grid-auto-flow:row!important}.modes .door{min-height:64px!important;padding:11px 14px 12px;gap:3px}
   .guess .door{padding-inline:6px}.guess .door b{font-size:14px}
   :lang(mn) .meter span{font-size:8.5px;letter-spacing:-.05em}
   .final~.dock .foot{flex-wrap:wrap}.final~.dock .foot .big{flex:1 0 100%;order:-1}.final~.dock .foot .pill{flex:1;max-width:none;min-height:44px}
@@ -277,8 +337,8 @@ summary{min-height:40px;display:flex;align-items:center;font-weight:650;cursor:p
 }
 @media(max-width:899px) and (max-height:700px){.say.loud h2{font-size:8.6vw}.dock{max-height:66dvh}.hero{width:76%}}
 @media(max-width:379px){
-  #tools{gap:12px}#brand .logo{height:27px}#meters{grid-template-columns:1.6fr repeat(6,1fr);gap:3px}.meter b{font-size:14.5px}.meter span{font-size:9px}.head h2{font-size:17px}
-  .speed{display:grid;gap:0}.what{min-height:32px}.switch button{font-size:13px;padding:3px}.switch button b{margin-left:3px}.purse{gap:6px}.purse span{font-size:10px;max-width:60px}.purse b{font-size:20px}.row .pill{font-size:12px;padding:4px}
+  #tools{gap:12px}#brand .logo{height:27px}#meters{grid-template-columns:1.6fr repeat(var(--n,6),1fr);gap:3px}.meter b{font-size:14.5px}.meter span{font-size:9px}.head h2{font-size:17px}
+  .switch button{font-size:13px;padding:3px}.switch button b{margin-left:3px}.purse{gap:6px}.purse span{font-size:10px;max-width:60px}.purse b{font-size:20px}.row .pill{font-size:12px;padding:4px}
   .big{font-size:16.5px;padding-inline:10px}.seam{font-size:10.5px}
 }
 /* Laptops */
@@ -296,6 +356,8 @@ summary{min-height:40px;display:flex;align-items:center;font-weight:650;cursor:p
   .total{font-size:min(17vw,30vh)}
   .dock{max-height:56dvh}
   .in{padding-top:18px;padding-bottom:22px;gap:18px clamp(24px,3.4vw,56px)}
+  .begin .in{grid-template-columns:minmax(0,1fr) minmax(0,2.1fr)}
+  .shelf li{flex-basis:136px}.shelf li:has(.ob){flex-basis:180px}.thumb .pic{height:80px}.thumb b{font-size:14.5px}.ob .pic{height:70px}
   .two .in{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}.three .in{grid-template-columns:repeat(3,minmax(0,1fr))}
   .lead{font-size:19px;line-height:1.38}
   .door{min-height:120px;padding:17px 18px}.door b{font-size:21px}.door small{font-size:15.5px}
@@ -305,9 +367,9 @@ summary{min-height:40px;display:flex;align-items:center;font-weight:650;cursor:p
   .seam{font-size:15px}.seam span{flex-direction:row;justify-content:space-between;padding:2px 12px 2px 14px;min-height:36px}.seam i{right:12px;bottom:4px}
   .purse{gap:28px}.purse .left b{font-size:42px}.purse b{font-size:26px}.purse span{font-size:12.5px}.crew{width:25px;height:25px}
   .changes{grid-template-columns:repeat(3,1fr)}
-  .build{max-height:64dvh}.build .in{gap:12px;padding:12px var(--pad) 10px;grid-template-columns:auto 1fr;align-items:center}.build .foot{padding-top:8px}
-  .build .in>.cards,.build .in>.facts,.build .in>.queue,.build .in>.leave{grid-column:1/-1}.controls{grid-template-columns:1.2fr 1fr;align-items:center;gap:20px}
-  .build .in>.purse:has(+.facts){grid-column:1/-1;justify-content:start}
+  .dock.build{max-height:64dvh}.build .in{gap:12px;padding:12px var(--pad) 10px}.build .foot{padding-top:8px}
+  .desk{grid-template-columns:auto minmax(0,560px);justify-content:space-between;align-items:center;gap:28px}
+  .build .in>.purse{justify-content:start}
   .card{flex:0 0 190px}.tag{padding:9px 13px 10px}.tag b{font-size:16px}.tale{font-size:16px}
 }
 @media(max-height:480px){
@@ -316,6 +378,15 @@ summary{min-height:40px;display:flex;align-items:center;font-weight:650;cursor:p
   .say h1,.say h2,.say.loud h2,:lang(mn) .say h1,:lang(mn) .say.loud h2,[data-step=results] .say h2{font-size:20px}
   .total{font-size:44px}.dock{max-height:62dvh}.meter span{display:none}.meter{min-height:32px}
 }
+
+/* Vision mode has more labels, so "people leaving" becomes a red dot. */
+[data-mode=vision] .tag:not([class*=fit-]) small{display:none}
+[data-mode=vision] .tag:not([class*=fit-]):has(small) b::after{content:'';display:inline-block;width:8px;height:8px;margin-left:5px;border-radius:50%;background:var(--red)}
+@media(max-height:720px) and (max-width:759px){.dock.build{max-height:59dvh}[data-step=plan] .coach .todo{display:none}.coach{padding:9px 40px 9px 12px;font-size:14px;line-height:1.3}
+  /* Small phones: projects first, extra buttons below them. */
+  .tag:not([class*=fit-]) small{display:none}.tag:not([class*=fit-]):has(small) b::after{content:'';display:inline-block;width:8px;height:8px;margin-left:5px;border-radius:50%;background:var(--red)}
+  .desk{display:contents}.desk .row{order:9}.purse b{font-size:19px}.purse .left b{font-size:24px}}
+@media(min-width:760px){.coach{display:flex;align-items:center;gap:18px;padding-right:48px}.coach .todo{margin:0;white-space:nowrap}[data-mode=vision] .dock.build{max-height:56dvh}}
 </style>
 </head>
 <body>
@@ -4371,6 +4442,74 @@ const WORLDS = {
   },
 };
 
+// MONGOLIA: the Vision 2050 mode. Looked after by both owners.
+// The 9 goals and 47 objectives are the real ones, named as on the official site
+// (https://vision2050.gov.mn/eng/index.html, read by a program on 2026-12-25). How the game
+// checks each one is a game rule. Only the income line (38,359 US dollars) is an official number.
+const VISION = {
+  // Twelve turns of two years, and Nomin's age at the end of each one.
+  turns: Array.from({ length: 12 }, (_, i) => ({ from: 2027 + i * 2, to: 2028 + i * 2, age: 11 + i * 2 })),
+  startCoins: 16,
+  yearly: 8,             // rule: coins from taxes every turn
+  crews: [[0, 4], [50, 5], [70, 6], [85, 7]],
+  maxLaws: 5,
+  promiseTurn: 6,        // rule: judged at the end of 2040
+  slots: { west: 6, north: 7, center: 9, east: 6, south: 6 }, // rule: more room than in the short game
+
+  // program: a national project. It needs no place on the map and can be done once. All rule.
+  projects: {
+    hospital:  { where: ['west', 'north', 'center', 'east', 'south'], cost: 3, delay: 0, crew: 1, stay: true, fx: { jobs: 0.6, skills: 0.8 } },
+    housing:   { where: ['center', 'north'], cost: 4, delay: 0, covers: 2, power: -1, fx: { growth: 1, jobs: 0.8 } },
+    sports:    { where: ['west', 'north', 'center', 'east', 'south'], cost: 2, delay: 0, stay: true, fx: { skills: 0.4, jobs: 0.3 } },
+    farm:      { where: ['north', 'center', 'east'], cost: 3, delay: 0, crew: 1, coins: 1, power: -1, fx: { growth: 1.5, jobs: 1, variety: 1.5 } },
+    port:      { where: ['east', 'south'], cost: 4, delay: 0, crew: 1, coins: 2, power: -1, heavy: true, fx: { growth: 3, jobs: 1, variety: 1.5 } },
+    guard:     { where: ['west', 'east', 'south'], cost: 2, delay: 0, fx: { jobs: 0.5 } },
+    reservoir: { where: ['north', 'west'], cost: 4, delay: 1, graze: 1, power: 1, fx: { jobs: 0.3 } },
+    satellite: { big: true, where: ['north', 'south'], cost: 5, delay: 0, crew: 1, power: -1, covers: 2, needs: ['housing', 'rail'], fx: { growth: 3, jobs: 2, air: 0.6 } },
+    script:    { program: true, cost: 2, delay: 0, fx: { skills: 0.4 } },
+    research:  { program: true, cost: 2, delay: 0, fx: { skills: 0.6 } },
+    diaspora:  { program: true, cost: 2, delay: 0, fx: { growth: 1, skills: 0.8 } },
+    kinder:    { program: true, cost: 3, delay: 0, fx: { jobs: 1.4, skills: 0.6 } },
+    startup:   { program: true, cost: 3, delay: 0, coins: 1, fx: { growth: 1.5, jobs: 1.5, variety: 1.5 } },
+    loans:     { program: true, cost: 3, delay: 0, fx: { growth: 1, jobs: 0.8, variety: 0.8 } },
+    exchange:  { program: true, cost: 4, delay: 0, coins: 1, fx: { growth: 2, variety: 0.8 } },
+    fund:      { program: true, cost: 9, delay: 0, coins: 2, fx: {} },
+    emongolia: { program: true, cost: 3, delay: 0, fx: { delivery: 4 } },
+    civil:     { program: true, cost: 2, delay: 0, fx: { delivery: 3 } },
+    justice:   { program: true, cost: 2, delay: 0, fx: { delivery: 1.5 } },
+    cyber:     { program: true, cost: 3, delay: 0, needs: ['emongolia'], fx: { jobs: 0.4, variety: 0.4 } },
+    restore:   { program: true, cost: 3, delay: 0, at: 'south', graze: 2, fx: { jobs: 0.5 } },
+    buses:     { program: true, cost: 4, delay: 0, power: -1, fx: { air: 1.6, jobs: 0.4 } },
+  },
+  laws: {
+    insurance: { coins: -1, fx: { jobs: 0.6, skills: 0.3 } },
+    land:      { fx: { growth: -1, variety: 0.6 } },
+    voice:     { fx: { delivery: 1.5, growth: -1 } },
+  },
+
+  // What the game checks for each objective. All of a line's conditions must hold in 2050.
+  // built: it runs at full speed in n places. metric, max: a number is high or low enough.
+  // law: active. lines: built everywhere it was missing. any: n of these projects in total.
+  // kinds: n different ones in Ulaanbaatar. grass: healthy in n regions. ready: ready for n events.
+  objectives: {
+    values: { pride: [['built', 'culture', 2]], nomad: [['grass', 3]], script: [['built', 'script', 1]], study: [['built', 'research', 1]], world: [['built', 'diaspora', 1]] },
+    people: { education: [['metric', 'skills', 80]], health: [['built', 'hospital', 1]], family: [['built', 'kinder', 1]], science: [['built', 'techpark', 1]],
+      living: [['built', 'farm', 1], ['metric', 'air', 55]], work: [['metric', 'jobs', 68]], genes: [['built', 'hospital', 2]] },
+    life: { welfare: [['law', 'insurance']], housing: [['built', 'housing', 1]], business: [['built', 'startup', 1]], middle: [['built', 'loans', 1]], active: [['built', 'sports', 1]], land: [['law', 'land']] },
+    economy: { rich: [['metric', 'income', 38359], ['max', 'debt', 2]], sectors: [['metric', 'variety', 75]], finance: [['built', 'exchange', 1]], trade: [['built', 'port', 1]], brands: [['built', 'brand', 1]], fund: [['built', 'fund', 1]] },
+    governance: { smart: [['promise']], structure: [['metric', 'delivery', 80]], digital: [['built', 'emongolia', 1]], service: [['built', 'civil', 1]], rights: [['law', 'voice']], honest: [['law', 'open'], ['built', 'office', 1]] },
+    green: { nature: [['built', 'park', 1]], benefit: [['built', 'restore', 1]], water: [['built', 'reservoir', 1], ['lines', 'water', 1]], carbon: [['any', ['wind', 'solar'], 3], ['max', 'stoves', 3]] },
+    safety: { army: [['built', 'guard', 1]], border: [['built', 'guard', 2]], public: [['built', 'rescue', 2], ['ready', 6]], justice: [['built', 'justice', 1]], info: [['built', 'cyber', 1]] },
+    regions: { infra: [['lines', 'rail', 2], ['lines', 'grid', 3]], travel: [['built', 'tourism', 2]], farming: [['built', 'pasture', 2], ['built', 'meat', 1]] },
+    city: { citizens: [['kinds', ['culture', 'schools', 'hospital', 'sports'], 3]], nature2: [['metric', 'air', 65]], planning: [['built', 'buses', 1]], cityrule: [['law', 'coal']], towns: [['built', 'satellite', 1]] },
+  },
+};
+// The rules of the Vision 2050 mode: the normal rules plus the ones above.
+const visionRules = (eco, regions) => {
+  const { slots, projects, laws, ...rest } = VISION;
+  return [{ ...eco, ...rest, projects: { ...eco.projects, ...projects }, laws: { ...eco.laws, ...laws } }, Object.fromEntries(Object.entries(regions).map(([k, r]) => [k, { ...r, slots: slots[k] }]))];
+};
+
 // MONGOLIA: where every real number in the game comes from.
 // kind: "real" = published by the source, "estimate" = worked out from it,
 // "goal" = a target from the official policy. A goal is not a fact about today.
@@ -4394,6 +4533,16 @@ const SOURCES = {
   package: { kind: 'real', year: '2025', who: 'UNICEF', url: 'https://www.unicef.org/media/178416/file/260116_AirPollution_Mongolia.pdf.pdf' },
   bti: { kind: 'real', year: '2026', who: 'BTI country report, Bertelsmann Stiftung', url: 'https://bti-project.org/en/reports/country-report/MNG' },
   dzud: { kind: 'real', year: '2023–24', who: 'UNDP', url: 'https://www.undp.org/sites/g/files/zskgke326/files/2025-06/en_summary_socio-economic_impact_assessment_of_dzud_2023-2024_dzud_resilience_strategy_policy_recommendations.pdf' },
+  // The page of each of the nine goals.
+  goal_values: { kind: 'goal', year: '2050', who: 'Vision 2050, official site', url: 'https://vision2050.gov.mn/eng/vis1.html' },
+  goal_people: { kind: 'goal', year: '2050', who: 'Vision 2050, official site', url: 'https://vision2050.gov.mn/eng/vis2.html' },
+  goal_life: { kind: 'goal', year: '2050', who: 'Vision 2050, official site', url: 'https://vision2050.gov.mn/eng/vis3.html' },
+  goal_economy: { kind: 'goal', year: '2050', who: 'Vision 2050, official site', url: 'https://vision2050.gov.mn/eng/vis4.html' },
+  goal_governance: { kind: 'goal', year: '2050', who: 'Vision 2050, official site', url: 'https://vision2050.gov.mn/eng/vis5.html' },
+  goal_green: { kind: 'goal', year: '2050', who: 'Vision 2050, official site', url: 'https://vision2050.gov.mn/eng/vis6.html' },
+  goal_safety: { kind: 'goal', year: '2050', who: 'Vision 2050, official site', url: 'https://vision2050.gov.mn/eng/vis7.html' },
+  goal_regions: { kind: 'goal', year: '2050', who: 'Vision 2050, official site', url: 'https://vision2050.gov.mn/eng/vis8.html' },
+  goal_city: { kind: 'goal', year: '2050', who: 'Vision 2050, official site', url: 'https://vision2050.gov.mn/eng/vis9.html' },
 };
 
 // ALL GAME TEXT LIVES HERE. Each line is  name: ['English', 'Монгол'].
@@ -4423,7 +4572,7 @@ const TEXT = {
   goal: ['official goal', 'албан ёсны зорилт'],
   rule: ['game rule', 'тоглоомын дүрэм'],
   mapLabel: ['Map of Mongolia. It changes with your choices.', 'Монголын газрын зураг. Таны сонголтоор өөрчлөгдөнө.'],
-  turnOf: ['Turn {n} of 8', '{n}/8 дахь ээлж'],
+  turnOf: ['Turn {n} of {all}', '{n}/{all} дахь ээлж'],
 
   // ---------- The six numbers ----------
   income: ['Income', 'Орлого'],
@@ -4447,9 +4596,9 @@ const TEXT = {
 
   // ---------- The promise ----------
   promiseTitle: ['Make one public promise', 'Ард түмэндээ нэг амлалт өг'],
-  promise_air: ['Clean air by 2041', '2041 он гэхэд цэвэр агаар'],
-  promise_jobs: ['More people in work by 2041', '2041 он гэхэд илүү олон ажлын байр'],
-  promise_variety: ['Not just mining by 2041', '2041 он гэхэд зөвхөн уурхай биш'],
+  promise_air: ['Clean air by {year}', '{year} он гэхэд цэвэр агаар'],
+  promise_jobs: ['More people in work by {year}', '{year} он гэхэд илүү олон ажлын байр'],
+  promise_variety: ['Not just mining by {year}', '{year} он гэхэд зөвхөн уурхай биш'],
   promiseNeed: ['{metric} from {from} to {to}', '{metric}: {from}-аас {to} хүртэл'],
   promiseKept: ['You kept your promise, and people trust you. More money comes in, and plans move faster.', 'Та амлалтаа биелүүллээ, ард түмэн танд итгэж байна. Мөнгө нэмэгдэж, ажил хурдасна.'],
   promiseBroken: ['You broke your promise. Every project now costs more, and plans move slower.', 'Та амлалтаа биелүүлсэнгүй. Одооноос төсөл бүр үнэтэй болж, ажил удааширна.'],
@@ -4631,7 +4780,7 @@ const TEXT = {
   dark: ['A dark winter is on the calendar. It will make no power then.', 'Хуанлид харанхуй өвөл бий. Тэр үед цахилгаан гаргахгүй.'],
   opens: ['A step toward: {name}', 'Дараагийн алхам: {name}'],
   helps: ['Speeds up: {name}', 'Хурдасгана: {name}'],
-  lawsText: ['Two laws at most. Passing or canceling one takes a work crew.', 'Ихдээ хоёр хууль. Батлах, цуцлахад нэг баг хэрэгтэй.'],
+  lawsText: ['At most {n} laws at a time. Passing or canceling one takes a work crew.', 'Нэг зэрэг ихдээ {n} хууль. Батлах, цуцлахад нэг баг хэрэгтэй.'],
   lawOn: ['Active', 'Хүчинтэй'],
   law_herds: ['Herd limit', 'Сүргийн хязгаар'],
   law_herds_text: ['Herds can’t grow anywhere. Herders earn a little less and grumble a lot.', 'Сүрэг хаана ч өсөхгүй. Малчдын орлого бага зэрэг буурч, их бухимдана.'],
@@ -4669,7 +4818,7 @@ const TEXT = {
   w_oldgrid: ['An old, weak power grid', 'Хуучин, сул цахилгааны сүлжээ'],
   w_young: ['Many young people need jobs', 'Олон залууд ажил хэрэгтэй'],
   w_olddebt: ['A big debt to pay back', 'Төлөх их өртэй'],
-  promiseText: ['Everyone checks in 2041. Keep it and people trust you. Break it and everything gets harder.', '2041 онд бүгд шалгана. Биелүүлбэл ард түмэн итгэнэ. Биелүүлэхгүй бол бүх зүйл хэцүү болно.'],
+  promiseText: ['Everyone checks in {year}. Keep it and people trust you. Break it and everything gets harder.', '{year} онд бүгд шалгана. Биелүүлбэл ард түмэн итгэнэ. Биелүүлэхгүй бол бүх зүйл хэцүү болно.'],
   safe: ['Safe promise', 'Болгоомжтой амлалт'],
   bold: ['Bold promise', 'Зоригтой амлалт'],
   boldText: ['Bold: harder to keep, but it pays more. Breaking it costs more too.', 'Зоригтой: биелүүлэхэд хэцүү ч ашиг их. Биелүүлэхгүй бол алдагдал ч их.'],
@@ -4945,7 +5094,7 @@ const TEXT = {
   computer: ['A computer tried {tries} plans for this same Mongolia. Its best got {n} of 900 for the nine goals. You got {you}.', 'Компьютер яг энэ Монголд {tries} төлөвлөгөө туршсан. Хамгийн сайн нь есөн зорилгод 900-аас {n} оноо авсан. Та {you} авлаа.'],
   computerWait: ['A computer is trying thousands of plans for this same Mongolia…', 'Компьютер яг энэ Монголд олон мянган төлөвлөгөө туршиж байна…'],
   sameAgain: ['Same Mongolia, better plan', 'Ижил Монгол, илүү сайн төлөвлөгөө'],
-  version: ['Test version: 8 turns', 'Туршилтын хувилбар: 8 ээлж'],
+  version: ['Test version 3', 'Туршилтын хувилбар 3'],
   points: ['out of 1000', '1000-аас'],
   whyScore: ['Why this score', 'Яагаад ийм оноо вэ'],
   score3: ['Good thinking added {think} of 100 points.', 'Зөв бодсон тань 100-аас {think} оноо нэмлээ.'],
@@ -4954,6 +5103,231 @@ const TEXT = {
   goalText: ['Mongolia’s official goal for 2050 is {goal} per person. You reached {you}, starting from {start}.', 'Монголын 2050 оны албан ёсны зорилт нэг хүнд {goal}. Та {start}-аас эхэлж {you}-д хүрлээ.'],
   fromTo: ['2027 to 2050', '2027–2050'],
   again: ['New Mongolia', 'Шинэ Монгол'],
+
+  // ---------- Ways to play ----------
+  modeAsk: ['How do you want to play?', 'Яаж тоглох вэ?'],
+  mode_learn: ['Learn as you play', 'Тоглонгоо сур'],
+  mode_learn_sub: ['Best for your first game. One new thing each turn.', 'Анхны тоглолтод тохиромжтой. Ээлж бүр нэг шинэ зүйл.'],
+  mode_full: ['Free game', 'Чөлөөт тоглоом'],
+  mode_full_sub: ['Everything is open from the start. 8 turns.', 'Бүх зүйл эхнээсээ нээлттэй. 8 ээлж.'],
+  mode_vision: ['Vision 2050', 'Алсын хараа-2050'],
+  mode_vision_sub: ['Finish all 47 objectives of the real plan. 12 turns, hard.', 'Бодит төлөвлөгөөний 47 зорилтыг бүгдийг биелүүл. 12 ээлж, хэцүү.'],
+
+  // ---------- Learning, one step each turn ----------
+  lessonOf: ['Step {n} of 5', '{n}/5 алхам'],
+  hide: ['Hide', 'Нуух'],
+  l0: ['Pick a project below, then tap a place on the map. Each one costs coins and one work crew.', 'Доороос төсөл сонгоод, газрын зураг дээр байрыг нь дар. Төсөл бүрд зоос, нэг баг хэрэгтэй.'],
+  l0_do: ['Plan one project', 'Нэг төсөл төлөвлө'],
+  l1: ['New: the mine. It pays your bills, but the copper runs out one day. You choose how fast to dig.', 'Шинэ: уурхай. Төлбөрийг тань төлдөг ч зэс нэг өдөр дуусна. Хэр хурдан ухахаа та шийднэ.'],
+  l1_do: ['Tap the mine on the map', 'Газрын зураг дээрх уурхайг дар'],
+  l2: ['New: factories and power. Factories need power, workers and a railway nearby. Without them they run at half speed.', 'Шинэ: үйлдвэр, цахилгаан. Үйлдвэрт цахилгаан, ажилчин, ойролцоо төмөр зам хэрэгтэй. Эдгээргүй бол хагас хурдаар ажиллана.'],
+  l2_do: ['Keep spare power at 0 or more', 'Илүү цахилгааныг 0-ээс доош бүү оруул'],
+  l3: ['New: what’s coming, and laws. You can see every event years ahead. Get ready before it hits.', 'Шинэ: юу болох вэ, хууль. Үйл явдал бүрийг олон жилийн өмнө харна. Болохоос нь өмнө бэлд.'],
+  l3_do: ['Tap the colored years to see what’s coming', 'Юу болохыг харахын тулд өнгөт жилүүдийг дар'],
+  l4: ['New: big projects and borrowing. Big projects need two smaller ones first. Now everything is open. Good luck!', 'Шинэ: том төсөл, зээл. Том төсөлд эхлээд хоёр жижиг төсөл хэрэгтэй. Одоо бүх зүйл нээлттэй. Амжилт!'],
+  l4_do: ['Plan one more project', 'Дахин нэг төсөл төлөвлө'],
+  lv: ['Tap a goal below, then an objective. It shows what you need to build.', 'Доороос зорилгоо, дараа нь зорилтоо дар. Юу барихыг харуулна.'],
+  lv_do: ['Plan your first project', 'Анхны төслөө төлөвлө'],
+
+  // ---------- Placing things on the map ----------
+  whereTo: ['Where should it go?', 'Хаана барих вэ?'],
+  whereHint: ['Tap a place on the map, or drag the picture there.', 'Газрын зураг дээр байрыг нь дар, эсвэл зургийг чирж тавь.'],
+  cancel: ['Cancel', 'Болих'],
+  fit_ok: ['Good place', 'Тохиромжтой'],
+  fit_slow: ['Has a problem', 'Асуудалтай'],
+  no_place: ['Can’t go here', 'Энд болохгүй'],
+  freeSpot: ['Empty place. Pick a project for it.', 'Хоосон газар. Төсөл сонго.'],
+  noProblem: ['No problems here. It will run at full speed.', 'Энд асуудалгүй. Бүрэн хүчээр ажиллана.'],
+  runsWell: ['It runs at full speed.', 'Бүрэн хүчээр ажиллаж байна.'],
+  notYet: ['Still being built.', 'Баригдаж байна.'],
+  helpsWith: ['Helps', 'Тусална'],
+  hurtsWith: ['Costs you', 'Хохироох зүйл'],
+  countsFor: ['Counts for', 'Биелүүлэх зорилт'],
+  more: ['More about this', 'Дэлгэрэнгүй'],
+  allProjects: ['All projects', 'Бүх төсөл'],
+  chooseProject: ['What do you want to build?', 'Юу барих вэ?'],
+  program: ['Whole country', 'Улс даяар'],
+  startProgram: ['Start it', 'Эхлүүлэх'],
+  mineTag: ['Mine', 'Уурхай'],
+
+  // ---------- Money and advice ----------
+  moneyButton: ['Money', 'Мөнгө'],
+  moneyText: ['You can borrow up to {max} coins a turn. Debt costs you coins every turn until you pay it back.', 'Нэг ээлжинд {max} хүртэл зоос зээлж болно. Өрөө төлөх хүртэл ээлж бүр зоос алдана.'],
+  moneyWarn: ['More than {n} debt slows the whole country down.', 'Өр {n}-аас их бол бүх улс удааширна.'],
+  adviceButton: ['Advice', 'Зөвлөгөө'],
+  adviceText: ['A few things worth thinking about. You decide.', 'Бодох хэдэн зүйл. Шийдэх нь таных.'],
+  adv_event: ['{event} comes in {year}, and you aren’t ready.', '{year} онд болно: {event}. Та бэлэн биш байна.'],
+  adv_slow: ['{name} in {place} runs too slowly.', '{name} ({place}) хэт удаан ажиллаж байна.'],
+  adv_goal: ['Your weakest goal is {goal}.', 'Хамгийн сул зорилго: {goal}.'],
+  adv_leave: ['People are about to leave {place}. Give them work, a school or a culture center.', 'Хүмүүс эндээс нүүх гэж байна: {place}. Ажил, сургууль эсвэл соёлын төв хэрэгтэй.'],
+  adv_power: ['You are using more power than you make.', 'Үйлдвэрлэхээсээ илүү цахилгаан хэрэглэж байна.'],
+  adv_none: ['Nothing urgent. A good time to build something big.', 'Яаралтай зүйл алга. Том зүйл барихад тохиромжтой үе.'],
+  couldHelp: ['Could help', 'Тус болох төсөл'],
+
+  // ---------- Vision 2050 mode ----------
+  objectivesTitle: ['The 47 objectives', '47 зорилт'],
+  objectivesText: ['These are the real 9 goals and 47 objectives of Vision 2050. How the game checks each one is a game rule. Only the income line is an official number.', 'Эдгээр нь «Алсын хараа-2050»-ийн бодит 9 зорилго, 47 зорилт. Тоглоом хэрхэн шалгах нь тоглоомын дүрэм. Зөвхөн орлогын тоо албан ёсны.'],
+  doneOf: ['{n} of {all} done', '{all}-аас {n} биелсэн'],
+  ofObjectives: ['of {all} objectives', '{all} зорилтоос'],
+  gameCheck: ['In this game you need', 'Тоглоомд хэрэгтэй зүйл'],
+  officialNumber: ['official number', 'албан ёсны тоо'],
+  realPlan: ['In the real plan', 'Бодит төлөвлөгөөнд'],
+  finished: ['Objectives finished', 'Биелсэн зорилт'],
+  lostOnes: ['No longer finished', 'Биелэхээ больсон'],
+  stillOpen: ['Not finished', 'Биелээгүй'],
+  allDone: ['Every objective of this goal is done.', 'Энэ зорилгын бүх зорилт биелсэн.'],
+  tooSlow: ['too slow here', 'хэт удаан'],
+  ob_ready: ['Events you were ready for', 'Бэлэн байсан үйл явдал'],
+  ob_grass: ['Regions with healthy grass', 'Эрүүл бэлчээртэй бүс'],
+  ob_promise: ['Keep your public promise', 'Амлалтаа биелүүл'],
+  ob_promise_lost: ['You broke your promise, so this one is lost.', 'Та амлалтаа биелүүлээгүй тул энэ боломжгүй болсон.'],
+  ob_law: ['Law: {name}', 'Хууль: {name}'],
+  ob_debt: ['Debt at most {n}, now {now}', 'Өр ихдээ {n}, одоо {now}'],
+  ob_stoves: ['At most {n} groups of homes burning coal, now {now}', 'Нүүрс түлдэг айлын хэсэг ихдээ {n}, одоо {now}'],
+  ob_kinds: ['Different public places in Ulaanbaatar', 'Улаанбаатар дахь өөр өөр нийтийн газар'],
+  band_all: ['All 47 objectives. On paper it took decades. You showed one way to do it.', '47 зорилт бүгд. Та нэг замыг нь харууллаа.'],
+  bestV: ['Your best decision: {what} in {year}. Without it, you would have finished {n} fewer objectives.', 'Хамгийн сайн шийдвэр: {year} онд {what}. Үүнгүйгээр {n} зорилт дутуу байх байсан.'],
+  regretV: ['One change would have helped most, in {year}: {what}. That finishes {n} more.', 'Хамгийн их тус болох байсан ганц өөрчлөлт, {year} онд: {what}. {n} зорилт нэмж биелэх байсан.'],
+  computerV: ['A computer tried {tries} plans for this same Mongolia. Its best finished {n} of 47. You finished {you}.', 'Компьютер яг энэ Монголд {tries} төлөвлөгөө туршсан. Хамгийн сайн нь 47-оос {n}-ыг биелүүлсэн. Та {you}-ыг биелүүллээ.'],
+
+  // Short names for the nine goals, and what the real plan aims for.
+  s_values: ['Values', 'Үнэт зүйл'], s_people: ['People', 'Хүн'], s_life: ['Life', 'Амьдрал'], s_economy: ['Economy', 'Эдийн засаг'], s_governance: ['Governance', 'Засаглал'],
+  s_green: ['Green', 'Ногоон'], s_safety: ['Safety', 'Аюулгүй'], s_regions: ['Regions', 'Бүс нутаг'], s_city: ['City', 'Хот'],
+  real_values: ['By 2050 there should be 45 seats in theaters and other culture places for every 1,000 people.', '2050 он гэхэд 1000 хүнд ногдох соёл, урлагийн байгууллагын суудлыг 45 болгох зорилттой.'],
+  real_people: ['By 2050 people should live to 82 on average, and the country should spend 4% of its economy on research.', '2050 он гэхэд дундаж наслалт 82, судалгаанд эдийн засгийн 4%-ийг зарцуулах зорилттой.'],
+  real_life: ['By 2050 poverty should be 5%, and 95% of people should be middle class or above.', '2050 он гэхэд ядуурал 5%, хүн амын 95% нь дундаж ба түүнээс дээш давхаргад байх зорилттой.'],
+  real_economy: ['By 2050 income should be 38,359 US dollars per person, with 6 million foreign visitors a year.', '2050 он гэхэд нэг хүнд 38,359 ам.доллар, жилд 6 сая гадаад жуулчин зорилттой.'],
+  real_governance: ['By 2050 Mongolia should score 96.5% on the World Bank’s measure of controlling corruption. The plan’s starting level is 39.9%.', '2050 он гэхэд Дэлхийн банкны авлигын хяналтын үзүүлэлт 96.5% байх зорилттой. Төлөвлөгөөний суурь түвшин 39.9%.'],
+  real_green: ['By 2050 35% of the land should be under state protection, and forests should cover 10.5%.', '2050 он гэхэд нутгийн 35% улсын тусгай хамгаалалтад, ойн талбай 10.5% байх зорилттой.'],
+  real_safety: ['By 2050 Mongolia should score 1 on the world peace index. Lower is more peaceful. The plan’s starting level is 1.79.', '2050 он гэхэд дэлхийн энх тайвны индекс 1 байх зорилттой. Бага байх тусам амар тайван. Суурь түвшин 1.79.'],
+  real_regions: ['By 2050 the plan counts 4,838 km of new railway and electricity for everyone.', '2050 он гэхэд 4,838 км шинэ төмөр зам, бүх хүнд цахилгаан хүргэх зорилттой.'],
+  real_city: ['Smoke in Ulaanbaatar (PM2.5) should fall to 25 by 2030. The page gives no number for 2050.', 'Улаанбаатарын утаа (PM2.5) 2030 он гэхэд 25 болж буурах зорилттой. 2050 оны тоо өгөөгүй.'],
+
+  // The 47 objectives, named as on the official site.
+  ob_pride: ['National pride and unity', 'Үндэсний бахархал, эв нэгдэл'],
+  ob_nomad: ['Mongolia as a nomadic civilization', 'Нүүдлийн соёл иргэншилт Монгол'],
+  ob_script: ['Mongolian language and script', 'Монгол хэл, бичиг'],
+  ob_study: ['Academic research and enlightenment of the society', 'Эрдэм судлал, нийгмийн соён гэгээрэл'],
+  ob_world: ['World Mongolians', 'Дэлхийн монгол'],
+  ob_education: ['Education', 'Боловсрол'],
+  ob_health: ['Health', 'Эрүүл мэнд'],
+  ob_family: ['Family', 'Гэр бүл'],
+  ob_science: ['Science, technology and innovation', 'Шинжлэх ухаан, инновац'],
+  ob_living: ['Favorable living environment', 'Хүнд ээлтэй амьдрах орчин'],
+  ob_work: ['Labor market', 'Хөдөлмөрийн зах зээл'],
+  ob_genes: ['Gene pool of Mongolians', 'Монгол хүний удмын сан'],
+  ob_welfare: ['Social welfare and social insurance reform', 'Нийгмийн хамгаалал ба даатгалын тогтолцооны шинэчлэл'],
+  ob_housing: ['Affordable housing', 'Орлогод нийцсэн орон байр'],
+  ob_business: ['Employment and start-up business', 'Хөдөлмөр эрхлэлт ба гарааны бизнес'],
+  ob_middle: ['Funding for the middle class', 'Дундаж давхаргыг дэмжсэн санхүүжилт'],
+  ob_active: ['Healthy and active lifestyle', 'Эрүүл, идэвхтэй амьдралын хэв маяг'],
+  ob_land: ['Land relations', 'Газрын харилцаа'],
+  ob_rich: ['Affluent Mongolia', 'Чинээлэг Монгол'],
+  ob_sectors: ['Priority economic sectors', 'Эдийн засгийн тэргүүлэх чиглэлүүд'],
+  ob_finance: ['Smart financial market', 'Ухаалаг санхүүгийн зах зээл'],
+  ob_trade: ['Regional cooperation', 'Бүс нутгийн хамтын ажиллагаа'],
+  ob_brands: ['Competitive brand products', 'Өрсөлдөх чадвартай брэнд бүтээгдэхүүн'],
+  ob_fund: ['National wealth fund', 'Үндэсний баялгийн сан'],
+  ob_smart: ['Smart governance', 'Ухаалаг засаглал'],
+  ob_structure: ['Smart structure', 'Ухаалаг бүтэц'],
+  ob_digital: ['E-Mongolia', 'Цахим Монгол'],
+  ob_service: ['Competent and ethical civil service', 'Чадварлаг, ёс зүйтэй төрийн алба'],
+  ob_rights: ['Society that upholds human rights', 'Хүний эрхийг дээдэлсэн нийгэм'],
+  ob_honest: ['Corruption-free governance', 'Авлигагүй засаглал'],
+  ob_nature: ['Nature as the primary ecosystem', 'Эх байгаль, анхдагч экосистем'],
+  ob_benefit: ['Benefits of natural resources', 'Байгалийн баялгийн үр өгөөж'],
+  ob_water: ['Water as a priceless wealth', 'Үнэт баялаг ус'],
+  ob_carbon: ['Low-carbon, efficient, inclusive green development', 'Нүүрстөрөгч багатай, бүтээмжтэй, хүртээмжтэй ногоон хөгжил'],
+  ob_army: ['Armed forces', 'Зэвсэгт хүчин'],
+  ob_border: ['National border', 'Дархан хил'],
+  ob_public: ['Safety of people and society', 'Хүн, нийгмийн амар тайван байдал'],
+  ob_justice: ['Development of law enforcement', 'Хууль сахиулах салбарын хөгжил'],
+  ob_info: ['Information security', 'Мэдээллийн аюулгүй байдал'],
+  ob_infra: ['Infrastructure', 'Дэд бүтэц'],
+  ob_travel: ['Tourism', 'Аялал жуулчлал'],
+  ob_farming: ['Sustainable agriculture', 'Тогтвортой хөдөө аж ахуй'],
+  ob_citizens: ['People-centered city', 'Хүн төвтэй хот'],
+  ob_nature2: ['Environment-focused solutions', 'Орчин төвтэй шийдэл'],
+  ob_planning: ['Planning-centered development', 'Төлөвлөлт төвтэй хөгжил'],
+  ob_cityrule: ['Good governance of the city', 'Хотын сайн засаглал'],
+  ob_towns: ['Satellite cities', 'Дагуул хот'],
+
+  // Projects of the Vision 2050 mode. All made up for the game.
+  hospital: ['Hospital', 'Эмнэлэг'],
+  hospital_text: ['Doctors close to home, so small problems stay small.', 'Гэрийн ойролцоо эмчтэй бол жижиг өвчин томрохгүй.'],
+  hospital_chain: ['Sick people get help early. | Healthy children learn more, and parents work more. | Families have a reason to stay.', 'Өвчтэй хүн эрт тусламж авна. | Эрүүл хүүхэд сайн сурч, эцэг эх нь ажлаа хийнэ. | Айлууд үлдэх шалтгаантай болно.'],
+  housing: ['Affordable homes', 'Боломжийн үнэтэй орон сууц'],
+  housing_text: ['Warm flats that a normal salary can pay for.', 'Энгийн цалингаар төлж чадах дулаан байр.'],
+  housing_chain: ['Families move out of cold homes. | They stop buying coal, so there is less smoke. | A home of your own is where a middle class begins.', 'Айлууд хүйтэн гэрээсээ нүүнэ. | Нүүрс авахаа болиод утаа багасна. | Өөрийн гэртэй болсноор дундаж давхарга бий болно.'],
+  sports: ['Sports ground', 'Спортын талбай'],
+  sports_text: ['A place to run, wrestle and shout.', 'Гүйж, барилдаж, хашгирах газар.'],
+  sports_chain: ['Children and grandparents move more. | People meet each other, and a town feels alive.', 'Хүүхэд, өвөө эмээ нар илүү хөдөлнө. | Хүмүүс уулзаж, суурин газар сэргэнэ.'],
+  farm: ['Greenhouse farms', 'Хүлэмжийн аж ахуй'],
+  farm_text: ['Fresh vegetables, even at minus 30.', '−30 градуст ч шинэ ногоо.'],
+  farm_chain: ['Food is grown here, not trucked in. | It is fresher and safer, and the money stays at home.', 'Хүнсээ гаднаас зөөхгүй, эндээ тарина. | Илүү шинэ, аюулгүй, мөнгө нь эх орондоо үлдэнэ.'],
+  port: ['Dry port', 'Хуурай боомт'],
+  port_text: ['A big yard near the border where trains swap loads fast.', 'Хилийн ойролцоо, галт тэрэг ачаагаа хурдан солих том талбай.'],
+  port_chain: ['Goods cross the border in hours, not days. | Neighbors trade more with you, and through you. | Without a railway it is just a parking lot.', 'Ачаа хилээр хоногоор биш, цагаар гарна. | Хөршүүд тантай, танаар дамжуулж илүү худалдаална. | Төмөр замгүй бол зүгээр л зогсоол.'],
+  guard: ['Border and rescue base', 'Хил, аврах анги'],
+  guard_text: ['People who protect the border and help first in a disaster.', 'Хил хамгаалж, гамшигт хамгийн түрүүнд тусалдаг хүмүүс.'],
+  guard_chain: ['The border is watched, day and night. | When something goes wrong nearby, trained people are already there.', 'Хилийг өдөр шөнөгүй манана. | Ойролцоо осол гарахад бэлтгэгдсэн хүмүүс тэнд байна.'],
+  reservoir: ['Reservoir', 'Усан сан'],
+  reservoir_text: ['Keep spring water for a dry summer.', 'Хаврын усыг хуурай зунд нөөцөлнө.'],
+  reservoir_chain: ['Water is stored instead of running away. | The grass nearby gets greener. | Falling water makes a little power too.', 'Ус урсаад алга болохгүй, хадгалагдана. | Ойролцоох өвс ногоорно. | Унах ус бага зэрэг цахилгаан ч гаргана.'],
+  satellite: ['Satellite city', 'Дагуул хот'],
+  satellite_text: ['A new city with its own jobs, so not everyone needs Ulaanbaatar.', 'Өөрийн ажлын байртай шинэ хот. Бүгд Улаанбаатарт байх албагүй.'],
+  satellite_chain: ['Families find homes and work outside the capital. | Fewer stoves, shorter traffic jams. | Trains connect the two cities.', 'Айлууд нийслэлийн гадна гэр, ажилтай болно. | Зуух цөөрч, түгжрэл богиносно. | Хоёр хотыг галт тэрэг холбоно.'],
+  script: ['Mongolian script for everyone', 'Монгол бичиг бүгдэд'],
+  script_text: ['Lessons, books and signs in the traditional script.', 'Монгол бичгийн хичээл, ном, хаяг.'],
+  script_chain: ['Children can read what their great-grandparents wrote. | The language stays alive, on paper and on phones.', 'Хүүхдүүд элэнцийнхээ бичсэнийг уншина. | Хэл маань цаасан дээр ч, утсан дээр ч амьд үлдэнэ.'],
+  research: ['History and culture research', 'Түүх, соёлын судалгаа'],
+  research_text: ['Researchers study Mongolia, and everyone can read the results.', 'Судлаачид Монголыг судалж, үр дүнг нь хүн бүр уншина.'],
+  research_chain: ['Old papers and songs are saved before they are lost. | Schools teach from facts, not guesses.', 'Хуучин бичиг, дууг алга болохоос нь өмнө хадгална. | Сургууль таамгаар биш, баримтаар заана.'],
+  diaspora: ['Mongolians around the world', 'Дэлхийн монголчууд'],
+  diaspora_text: ['Keep in touch with Mongolians abroad, and make it easy to come home.', 'Гадаад дахь монголчуудтай холбоотой байж, буцаж ирэхийг нь хялбар болгоно.'],
+  diaspora_chain: ['People abroad share what they learned. | Some come back and start something new.', 'Гадаадад байгаа хүмүүс сурснаа хуваалцана. | Зарим нь буцаж ирээд шинэ зүйл эхлүүлнэ.'],
+  kinder: ['Kindergartens for all', 'Хүүхэд бүрд цэцэрлэг'],
+  kinder_text: ['A place for every small child.', 'Бяцхан хүүхэд бүрд нэг байр.'],
+  kinder_chain: ['Small children learn by playing. | Parents can go back to work.', 'Бяцхан хүүхдүүд тоглонгоо сурна. | Эцэг эх нь ажилдаа эргэн орно.'],
+  startup: ['Start-up fund', 'Гарааны бизнесийн сан'],
+  startup_text: ['Small money for people with a big idea.', 'Том санаатай хүнд өгөх бага мөнгө.'],
+  startup_chain: ['Many new companies try. Some fail, a few grow. | Those few hire people and sell new things.', 'Олон шинэ компани оролдоно. Зарим нь бүтэхгүй, цөөн нь өснө. | Тэр цөөн нь хүн авч, шинэ зүйл зарна.'],
+  loans: ['Fair small loans', 'Шударга бага зээл'],
+  loans_text: ['Loans that families and small shops can really pay back.', 'Айл өрх, жижиг дэлгүүр үнэхээр төлж чадах зээл.'],
+  loans_chain: ['A baker can buy an oven, a family can fix a roof. | Small businesses grow into a middle class.', 'Талхчин зуух авч, айл дээврээ засна. | Жижиг бизнес өсөж, дундаж давхарга болно.'],
+  exchange: ['Modern stock market', 'Орчин үеийн хөрөнгийн зах зээл'],
+  exchange_text: ['Companies get money from many people, not one bank.', 'Компаниуд нэг банкнаас биш, олон хүнээс мөнгө босгоно.'],
+  exchange_chain: ['Good companies find money to grow. | People can own a small piece of them.', 'Сайн компани өсөх мөнгөө олно. | Хүмүүс жижиг хэсгийг нь эзэмшиж болно.'],
+  fund: ['National wealth fund', 'Үндэсний баялгийн сан'],
+  fund_text: ['Save mine money for people who aren’t born yet.', 'Уурхайн мөнгийг төрөөгүй хүмүүст хадгална.'],
+  fund_chain: ['It costs a lot now. | The savings earn a little every year, even after the copper is gone.', 'Одоо их мөнгө зарцуулна. | Хуримтлал жил бүр бага багаар өснө, зэс дууссан ч гэсэн.'],
+  emongolia: ['E-Mongolia', 'Цахим Монгол'],
+  emongolia_text: ['Every government paper on your phone.', 'Төрийн бүх бичиг баримт утсан дээр.'],
+  emongolia_chain: ['No more lines at the window. | Fewer hands touch each paper, so work gets done faster.', 'Цонхны урт дараалал байхгүй. | Бичиг цөөн гараар дамжиж, ажил хурдасна.'],
+  civil: ['Civil service school', 'Төрийн албаны сургууль'],
+  civil_text: ['Government workers are hired for skill, not for friends.', 'Төрийн ажилтныг танил талаар биш, чадвараар нь авна.'],
+  civil_chain: ['People who know the job run the office. | Plans don’t start over after every change.', 'Ажлаа мэддэг хүн албыг удирдана. | Өөрчлөлт бүрийн дараа төлөвлөгөө дахин эхлэхгүй.'],
+  justice: ['Police and court training', 'Цагдаа, шүүхийн сургалт'],
+  justice_text: ['Fair, well-trained people who protect everyone the same way.', 'Хүн бүрийг адил хамгаалдаг, шударга, сайн бэлтгэгдсэн хүмүүс.'],
+  justice_chain: ['Cases are solved faster and more fairly. | People trust the rules, so more of them follow them.', 'Хэргийг хурдан, шударга шийднэ. | Хүмүүс дүрэмд итгэж, илүү олон нь дагадаг болно.'],
+  cyber: ['Cyber security center', 'Кибер аюулгүй байдлын төв'],
+  cyber_text: ['Guards for everything you just put online.', 'Цахимд оруулсан бүхнийг хамгаалагчид.'],
+  cyber_chain: ['Attackers can’t read or change people’s papers. | People dare to use online services.', 'Халдагчид хүмүүсийн бичиг баримтыг харж, өөрчилж чадахгүй. | Хүмүүс цахим үйлчилгээг айхгүй хэрэглэнэ.'],
+  restore: ['Heal the old mine land', 'Уурхайн газрыг нөхөн сэргээх'],
+  restore_text: ['Fill the holes, bring back soil, plant grass.', 'Нүхийг дүүргэж, хөрсийг буцааж, өвс тарина.'],
+  restore_chain: ['Dust stops blowing over the Gobi. | Grass comes back where trucks used to turn.', 'Говиор тоос босохоо болино. | Машин эргэдэг байсан газарт өвс ургана.'],
+  buses: ['Clean buses and new roads', 'Цэвэр автобус, шинэ зам'],
+  buses_text: ['Electric buses on a city plan that makes sense.', 'Ухаалаг төлөвлөлттэй хотоор явах цахилгаан автобус.'],
+  buses_chain: ['People leave the car at home. | Streets get faster and the air gets cleaner.', 'Хүмүүс машинаа гэртээ үлдээнэ. | Гудамж чөлөөтэй, агаар цэвэр болно.'],
+  law_insurance: ['Fair social insurance', 'Шударга нийгмийн даатгал'],
+  law_insurance_text: ['Nobody falls through when they get sick or old. It costs 1 coin a turn.', 'Өвдөх, өтлөхөд хэн ч хаягдахгүй. Ээлж бүр 1 зоос.'],
+  law_land: ['Clear land rights', 'Газрын тодорхой эрх'],
+  law_land_text: ['Everyone knows who may use which land. Some deals take longer.', 'Хэн ямар газрыг ашиглахыг бүгд мэднэ. Зарим гэрээ удааширна.'],
+  law_voice: ['People have a say', 'Иргэдийн оролцоо'],
+  law_voice_text: ['Citizens are asked before big decisions. It is slower, and plans get better.', 'Том шийдвэрийн өмнө иргэдээс асууна. Удаан ч төлөвлөгөө сайжирна.'],
+  cause_law_insurance: ['the law: social insurance', 'хууль: нийгмийн даатгал'],
+  cause_law_land: ['the law: land rights', 'хууль: газрын эрх'],
+  cause_law_voice: ['the law: people have a say', 'хууль: иргэдийн оролцоо'],
 
   // ---------- About the numbers ----------
   aboutText: ['This is a simplified model. It can’t predict Mongolia’s future, and it isn’t policy advice. We are students, not the government. People, headlines and events in the game are made up.', 'Энэ бол хялбаршуулсан загвар. Монголын ирээдүйг таамаглаж чадахгүй, бодлогын зөвлөмж ч биш. Бид засгийн газар биш, оюутан сурагчид. Тоглоомын хүмүүс, мэдээ, үйл явдал зохиомол. [CHECK MN]'],
@@ -5013,6 +5387,8 @@ function makeEngine(eco, fac, regions, worlds) {
       const j = Math.floor(r() * (i + 1));
       [order[i], order[j]] = [order[j], order[i]];
     }
+    // A longer game brings some events back.
+    while (order.length < LAST) order.push(order[(order.length * 3 + 1) % Object.keys(EVENTS).length]);
     const world = [pick(Object.keys(worlds.good)), pick(Object.keys(worlds.hard))], hard = worlds.hard[world[1]], land = {};
     for (const p of PLACES) land[p] = { people: regions[p].people, grass: regions[p].grass, herd: regions[p].herd + (p === CITY ? 0 : hard.herd || 0) };
     return {
@@ -5034,24 +5410,25 @@ function makeEngine(eco, fac, regions, worlds) {
   const law = (s, key) => sum(s.laws.map((l) => eco.laws[l][key] || 0));
 
   // ---------- What can be built, and where ----------
+  const free = (id) => !!(PROJECTS[id].line || PROJECTS[id].program); // needs no space on the map
   const live = (s) => s.built.filter((b) => b.from <= s.turn && !b.isNew); // isNew: only planned, not built yet
   const total = (s, id) => s.built.filter((b) => b.id === id).length;
-  const slotsUsed = (s, at) => s.built.filter((b) => b.at === at && !PROJECTS[b.id].line).length;
+  const slotsUsed = (s, at) => s.built.filter((b) => b.at === at && !free(b.id)).length;
   // Railway, power line or water at a place: there from the start, or built since.
   const has = (s, line, at, list = live(s)) => regions[at][line] || list.some((b) => b.id === line && b.at === at);
   const missing = (s, id) => (PROJECTS[id].needs || []).map((n) => [].concat(n)).filter((n) => !n.some((x) => live(s).some((b) => b.id === x)));
   const inTime = (s, id) => s.turn + PROJECTS[id].delay < LAST;
-  const fits = (id, at) => (PROJECTS[id].line ? !regions[at][id] : PROJECTS[id].where.includes(at));
+  const fits = (id, at) => (PROJECTS[id].program ? at === (PROJECTS[id].at || CITY) : PROJECTS[id].line ? !regions[at][id] : PROJECTS[id].where.includes(at));
   // Why something can't be built: null means it can.
   function blocked(s, id, at) {
     if (!fits(id, at)) return 'place';
-    if (s.built.some((b) => b.id === id && (b.at === at || PROJECTS[id].big))) return 'built';
+    if (s.built.some((b) => b.id === id && (b.at === at || PROJECTS[id].big || PROJECTS[id].program))) return 'built';
     if (!inTime(s, id)) return 'late';
     if (missing(s, id).length) return 'needs';
-    if (!PROJECTS[id].line && slotsUsed(s, at) >= regions[at].slots) return 'full';
+    if (!free(id) && slotsUsed(s, at) >= regions[at].slots) return 'full';
     return null;
   }
-  const costOf = (s, id) => Math.max(1, PROJECTS[id].cost + (PROJECTS[id].line ? 0 : total(s, id)) + extra(s, 'cost', id) + (s.promiseKept === false ? eco.promise[s.promise.size].extraCost : 0));
+  const costOf = (s, id) => Math.max(1, PROJECTS[id].cost + (free(id) ? 0 : total(s, id)) + extra(s, 'cost', id) + (s.promiseKept === false ? eco.promise[s.promise.size].extraCost : 0));
   const crews = (s) => eco.crews.filter(([from]) => s.m.delivery >= from).pop()[1];
   // What the mine pays at each speed this turn.
   function mine(s, speed) {
@@ -5196,7 +5573,7 @@ function makeEngine(eco, fac, regions, worlds) {
     for (const k in eco.mining[speed].fx) add(k, eco.mining[speed].fx[k] * pace, 'mining');
     if (s.ore === 0 && s0.ore > 0) tell('oregone');
     for (const k in eco.drift) add(k, eco.drift[k] + extra(s, 'drift', k), 'drift');
-    let coins = 0;
+    let coins = eco.yearly || 0;
 
     // Every building.
     const graze = Object.fromEntries(LANDS.map((r) => [r, []])), eat = (r, amount, cause) => { if (amount && graze[r]) graze[r].push([amount, cause]); };
@@ -5349,13 +5726,14 @@ function makeEngine(eco, fac, regions, worlds) {
   // The number the player predicts this turn, or null: predicting every turn gets boring.
   const ASK = [1, 3, 5, 6];
   function question(s) {
-    const i = ASK.indexOf(s.turn), list = ['air', 'jobs', 'grass', 'variety'];
+    const i = eco.objectives ? -1 : ASK.indexOf(s.turn), list = ['air', 'jobs', 'grass', 'variety'];
     return i < 0 ? null : list[(i + Math.floor(random(s.seed + 77)() * list.length)) % list.length];
   }
 
   // Detective turn: pick a number that fell, its true main cause, and two wrong suspects
   // that did not push it down in the model.
   function detective(s, r) {
+    if (eco.objectives) return null;
     const pools = {
       air: ['drift', 'copper', 'tourism', 'wind', 'schools', 'pasture'],
       jobs: ['drift', 'crash', 'dzud', 'wind', 'schools', 'tourism', 'solar'],
@@ -5378,10 +5756,42 @@ function makeEngine(eco, fac, regions, worlds) {
     return null;
   }
 
+  // ---------- The Vision 2050 mode: every objective, one by one ----------
+  // For each objective: its conditions as they stand now, and whether all of them hold.
+  function objectives(s) {
+    const run = running(s, live(s), null), out = {};
+    const works = (id) => run.filter((b) => b.id === id && b.v >= 0.9).length;
+    const now = ([kind, id, n]) => {
+      switch (kind) {
+        case 'built': return { have: works(id), need: n, slow: run.some((b) => b.id === id && b.v < 0.9) };
+        case 'metric': return { have: Math.round(s.m[id]), need: n };
+        case 'max': return { have: Math.round(id === 'debt' ? s.debt : homesWithCoal(s, run)), need: n, less: true };
+        case 'law': return { have: s.laws.includes(id) ? 1 : 0, need: 1 };
+        case 'promise': return { have: s.promiseKept ? 1 : 0, need: 1, lost: s.promiseKept === false };
+        case 'lines': return { have: run.filter((b) => b.id === id).length, need: n };
+        case 'any': return { have: run.filter((b) => id.includes(b.id)).length, need: n };
+        case 'kinds': return { have: id.filter((x) => run.some((b) => b.id === x && b.at === CITY)).length, need: n };
+        case 'grass': return { have: LANDS.filter((r) => s.land[r].grass >= fac.healthy).length, need: id };
+        default: return { have: s.ready, need: id };
+      }
+    };
+    for (const goal in eco.objectives) for (const id in eco.objectives[goal]) {
+      const parts = eco.objectives[goal][id].map((c) => { const x = now(c); return { kind: c[0], id: c[1], ...x, ok: x.less ? x.have <= x.need : x.have >= x.need }; });
+      out[id] = { goal, id, parts, done: parts.every((x) => x.ok), part: sum(parts.map((x) => (x.ok ? 1 : x.less ? 0 : clamp(x.have / x.need, 0, 1)))) / parts.length };
+    }
+    return out;
+  }
+  const homesWithCoal = (s, run) => Math.max(0, s.stoves - sum(run.map((b) => PROJECTS[b.id].covers || 0)));
+
   // ---------- The score: the nine goals of Vision 2050 ----------
   function goals(s) {
+    if (eco.objectives) {
+      const all = Object.values(objectives(s)), out = {};
+      for (const g in eco.objectives) { const list = all.filter((o) => o.goal === g); out[g] = Math.round(100 * list.filter((o) => o.done).length / list.length); }
+      return out;
+    }
     const g = eco.goals, part = (v, [from, to]) => clamp((v - from) / (to - from), 0, 1), count = (id) => Math.min(2, s.level[id] || 0);
-    const busy = PLACES.filter((r) => s.built.filter((b) => b.at === r && !PROJECTS[b.id].line).length >= 2).length;
+    const busy = PLACES.filter((r) => s.built.filter((b) => b.at === r && !free(b.id)).length >= 2).length;
     const home = PLACES.filter((r) => s.land[r].people >= regions[r].people).length;
     const out = {
       values: (s.promiseKept ? g.values[s.promise.size] : 0) + g.values.culture * count('culture'),
@@ -5401,6 +5811,10 @@ function makeEngine(eco, fac, regions, worlds) {
   }
   // 0 to 1000: 100 for each goal and 100 for good thinking.
   function score(s) {
+    if (eco.objectives) { // one point for each finished objective
+      const all = Object.values(objectives(s)), done = all.filter((o) => o.done).length;
+      return { total: done, country: done, climb: done + sum(all.map((o) => o.part)) * 0.3, of: all.length, debt: 0, think: 0, goals: goals(s) };
+    }
     const list = goals(s), names = Object.keys(list), debt = Math.min(200, s.debt * 8);
     const country = Math.max(0, sum(Object.values(list)) - debt);
     names.sort((a, b) => list[b] - list[a]);
@@ -5462,6 +5876,7 @@ function makeEngine(eco, fac, regions, worlds) {
   // A computer player for this exact game. It starts from random plans and keeps improving
   // them. Call step(n) a few times, then read best.
   function searcher(seed, options = OPTIONS, rnd = random(seed * 97 + 3)) {
+    const MOST = eco.crews.at(-1)[1] + 1; // more wishes than crews, so there is always a next best
     const any = (list) => list[Math.floor(rnd() * list.length)], speeds = Object.keys(eco.mining), lawIds = Object.keys(eco.laws);
     const turn = () => ({ choice: any([0, 1]), borrow: any([0, 0, 0, 2, 4]), speed: any(speeds), builds: [any(options), any(options), any(options)], laws: rnd() < 0.3 ? [any(lawIds)] : [] });
     const out = { best: -1, state: null, restart, step };
@@ -5474,16 +5889,16 @@ function makeEngine(eco, fac, regions, worlds) {
         if (kind < 0.58) {
           const builds = next[t].builds.slice();
           if (builds.length > 1 && rnd() < 0.3) builds.splice(Math.floor(rnd() * builds.length), 1);
-          else if (builds.length < 6) builds.splice(Math.floor(rnd() * (builds.length + 1)), 0, any(options)); else builds[Math.floor(rnd() * 6)] = any(options);
+          else if (builds.length < MOST) builds.splice(Math.floor(rnd() * (builds.length + 1)), 0, any(options)); else builds[Math.floor(rnd() * MOST)] = any(options);
           next[t] = { ...next[t], builds };
         } else if (kind < 0.7) { const u = Math.floor(rnd() * LAST); [next[t], next[u]] = [{ ...next[t], builds: next[u].builds }, { ...next[u], builds: next[t].builds }]; }
         else if (kind < 0.78) next[t] = { ...next[t], speed: any(speeds) };
         else if (kind < 0.84) next[t] = { ...next[t], choice: 1 - next[t].choice };
-        else if (kind < 0.91) next[t] = { ...next[t], borrow: any([0, 2, 4, 6]) };
-        else if (kind < 0.97) next[t] = { ...next[t], laws: rnd() < 0.4 ? [] : [any(lawIds)] };
+        else if (kind < 0.91) next[t] = { ...next[t], borrow: any(eco.objectives ? [0, 2, 6, -4, -12, -99] : [0, 2, 4, 6]) };
+        else if (kind < 0.97) next[t] = { ...next[t], laws: rnd() < 0.4 ? [] : eco.objectives ? [...new Set([...next[t].laws, any(lawIds)])] : [any(lawIds)] };
         else vow = any(PROMISES);
-        const s = replay(seed, vow, next), c = score(s).country;
-        if (c >= now) { plan = next; promise = vow; now = c; }
+        const s = replay(seed, vow, next), v = score(s), c = v.country, up = v.climb || c;
+        if (up >= now) { plan = next; promise = vow; now = up; }
         if (c > out.best) { out.best = c; out.state = s; }
       }
     }
@@ -5492,7 +5907,7 @@ function makeEngine(eco, fac, regions, worlds) {
   }
 
   return { METRICS, PROJECTS, EVENTS, PLACES, LANDS, CITY, LAST, PROMISES, OPTIONS, eco, fac, regions, random, newGame, conditions, eventOf, total, live, has, fits, blocked,
-    missing, inTime, slotsUsed, costOf, crews, mine, canChoose, chooseEvent, withPlan, powerOf, running, reasons, leaving, ready, isReady, preview, resolve,
+    missing, inTime, slotsUsed, costOf, crews, mine, canChoose, chooseEvent, withPlan, powerOf, running, reasons, leaving, ready, isReady, preview, resolve, free, objectives,
     direction, question, detective, goals, score, wish, replay, lookBack, searcher };
 }
 
@@ -5500,7 +5915,9 @@ function makeEngine(eco, fac, regions, worlds) {
 function nominNext(state, report) {
   const m = state.m, abroad = !!state.abroad, goodJobs = m.jobs >= 57;
   const school = state.built.some((b) => b.id === 'schools');
-  switch (report.turn) {
+  // The long game has more turns, so her age decides which part of the story comes next.
+  const part = { 12: 0, 13: 0, 18: 2, 19: 2, 24: 4, 25: 4, 30: 6, 31: 6, 33: 7 }[report.age];
+  switch (part) {
     case 0: return { line: m.air < 45 ? 'n13_smoke' : 'n13_clear', abroad: false };
     case 2: return school ? { line: 'n18_school', abroad: false } : { line: 'n18_away', abroad: true };
     case 4:
@@ -5509,7 +5926,7 @@ function nominNext(state, report) {
     case 6:
       if (abroad) return goodJobs && m.air >= 50 ? { line: 'n28_back', abroad: false } : { line: 'n28_stay', abroad: true };
       return goodJobs ? { line: 'n28_lead', abroad: false } : { line: 'n28_leave', abroad: true };
-    case 1: case 3: case 5: return { line: null, abroad }; // no news from her this time
+    case undefined: return { line: null, abroad }; // no news from her this time
     default:
       if (abroad) return { line: 'n33_away', abroad: true };
       if (!goodJobs) return { line: 'n33_hard', abroad: false };
@@ -5519,6 +5936,7 @@ function nominNext(state, report) {
 
 // ORIGINAL ART, drawn in code. Small pictures (60 x 60) used on the map and on cards.
 const ART = {
+  plan: `<path d="M6 46L26 30l12 8 16-24-2 20-14 20-14-8z" fill="#ff8a3c"/><path d="M6 46L26 30l-2 16zM38 38l16-24-2 20z" fill="#ff5a4d"/><path d="M54 14l-12 4 10 8z" fill="#ffc93d"/>`,
   cashmere: `<path d="M6 54V26l12-9v9l12-9v9l12-9v37z" fill="#ece8f8"/><path d="M6 54V26l12-9v9l12-9v9l12-9v6L30 33v-7L18 33v-7L6 33z" fill="#c9bfe6"/><path d="M42 54V10h10v44z" fill="#ff5a4d"/><path d="M48 54V10h4v44z" fill="#cf3266"/><path d="M12 40h6v6h-6zM24 40h6v6h-6zM35 40h5v6h-5z" fill="#ffc93d"/><path d="M20 54q0-9 9-9t9 9z" fill="#fff"/><path d="M24 51q5-5 10 0M23 53q6-7 12 0" stroke="#c9bfe6" stroke-width="1.2" fill="none"/>`,
   copper: `<path d="M4 54V34h30v20z" fill="#626fff"/><path d="M4 34h30v5H4z" fill="#3b4bff"/><path d="M36 54l3-42h8l3 42z" fill="#ece8f8"/><path d="M44 12h3l3 42h-6z" fill="#b9b0e0"/><path d="M38.500 18h9l.4 5h-9.700z" fill="#ff5a4d"/><path d="M8 43h22v11H8z" fill="#1a2160"/><path d="M11 46h16v3H11z" fill="#ff9a3c"/><path d="M11 50h16v3H11z" fill="#ef7640"/>`,
   meat: `<path d="M4 54V32l14-12 14 12v22z" fill="#ff5a4d"/><path d="M18 20l14 12v22H20V30z" fill="#c02a4e"/><path d="M12 38h11v16H12z" fill="#ffffff"/><path d="M12 38l11 16M23 38L12 54" stroke="#ff5a4d" stroke-width="1.500"/><path d="M36 42q0-4 5-4h9q5 0 5 5v4h-2v7h-3v-6h-9v6h-3z" fill="#5a2d7e"/><path d="M50 36l6-1 2 5-4 4-4-2z" fill="#5a2d7e"/><path d="M42 39q4-1 5 2t-4 3-3-3z" fill="#ffffff"/>`,
@@ -5539,7 +5957,7 @@ const ART = {
   trend: `<path d="M18 12l8-4q4 5 8 0l8 4 12 12-7 8-5-4v26H18V28l-5 4-7-8z" fill="#fff"/><path d="M18 30h24v4H18zM18 46h24v4H18z" fill="#ff8a3c"/><path d="M20 40l4-4 4 4 4-4 4 4 4-4" stroke="#2f7bff" stroke-width="2.200" fill="none"/>`,
   video: `<path d="M8 53l3-22q1-7 6-7 4 0 5 6 3 2 4 0 2-9 7-9t6 9l2 4q4-2 5-8l1-12q1-5 7-4l4 3-1 4-5 1-1 14q-1 8-6 11l-2 10h-3l-1-9H18l-4 9z" fill="#ffae5b"/><path d="M8 53l3-22q1-7 6-7-3 9 0 17l1 3-4 9z" fill="#ef8d3e"/><path d="M42 10h16v3H42z" fill="#cf3266"/><path d="M46 3h9v8h-9z" fill="#cf3266"/><path d="M46 8h9v2h-9z" fill="#ffc93d"/>`,
 };
-const art = (id, size = 60) => `<svg class="art" viewBox="0 0 60 60" width="${size}" height="${size}" aria-hidden="true">${ART[id] || ART.schools}</svg>`;
+const art = (id, size = 60) => `<svg class="art" viewBox="0 0 60 60" width="${size}" height="${size}" aria-hidden="true">${ART[id] || ART.plan}</svg>`;
 
 // Nomin, drawn at each age from 10 to 33. Made up.
 function nominArt(age) {
@@ -5699,13 +6117,14 @@ const SCALE = 7; // map units in one 3D unit. A smaller number makes a bigger co
 const wx = (x) => (x - 400) / SCALE, wz = (y) => (y - 205) / SCALE; // map units to 3D units
 
 // Where things stand: the middle of each region, and the map position of each building slot.
+// The short game uses the first few slots of each region, the Vision 2050 mode uses more.
 const REGION_AT = { west: [150, 214], north: [322, 128], center: [478, 176], east: [662, 182], south: [440, 306] };
 const SITES = {
-  west: [[122, 186], [194, 206], [238, 250]],
-  north: [[256, 116], [352, 98], [390, 142]],
-  center: [[418, 150], [540, 142], [416, 206], [546, 208], [448, 242], [484, 108]],
-  east: [[632, 164], [696, 184], [610, 236]],
-  south: [[404, 318], [342, 290], [544, 338], [580, 272]],
+  west: [[122, 186], [194, 206], [238, 250], [150, 212], [126, 240], [174, 240]],
+  north: [[256, 116], [352, 98], [390, 142], [322, 128], [298, 156], [346, 156], [294, 104]],
+  center: [[418, 150], [540, 142], [416, 206], [546, 208], [448, 242], [484, 108], [510, 220], [506, 132], [454, 216]],
+  east: [[632, 164], [696, 184], [610, 236], [658, 188], [666, 144], [662, 232]],
+  south: [[404, 318], [342, 290], [544, 338], [580, 272], [438, 296], [398, 284]],
 };
 const CITY = [478, 176], MINE = [476, 330];
 // The old railway runs north to south. The other two are built by the player.
@@ -5718,6 +6137,8 @@ const RAIL_TO = [null, 'east', 'west'];
 // Lines of power poles from the city, and the water pipe to the south.
 const POLES = { west: [[440, 190], [340, 214], [160, 232]], east: [[510, 170], [580, 180], [664, 200]], south: [[470, 200], [440, 262], [436, 300]] };
 const PIPE = [[322, 100], [350, 190], [384, 262], [420, 310]];
+// Where the label of each railway, power line and pipe floats.
+const LINE_AT = { 'rail-west': [262, 178], 'rail-east': [586, 200], 'grid-west': [206, 228], 'grid-east': [612, 186], 'grid-south': [450, 248], 'water-south': [374, 250] };
 // What the camera looks at: [map x, map y, half of the width that must fit].
 const VIEWS = {
   all: [404, 212, 57, 30], plan: [404, 214, 54, 47], start: [408, 214, 58, 38], city: [478, 178, 15, 11], mine: [476, 322, 16, 11], steppe: [316, 254, 16, 11], camel: [338, 222, 16, 11],
@@ -5825,6 +6246,32 @@ function makeWorld(canvas) {
     coldtrain: () => { const t = engineCar(); t.scale.setScalar(1.35); t.position.set(1.3, 0.1, 1.1); return group(build([['box', 'steel2', [3.4, 1.5, 1.7], [-0.2, 0.75, -0.7]], ['roof', 'blue', [3.6, 0.6, 1.9], [-0.2, 1.5, -0.7]], ['box', 'white', [1.7, 0.75, 0.75], [-1.2, 0.6, 1.1]], ['box', 'blue', [1.72, 0.14, 0.77], [-1.2, 0.7, 1.1]], ['box', 'steel', [5, 0.08, 0.9], [0, 0.04, 1.1]]]), t); },
     water: () => group(build([['tube', 'blue', [1, 1, 1, 12], [0, 2.4, 0]], ['tube', 'white', [0.1, 1.15, 0.5, 12], [0, 3.1, 0]], ...[[-0.6, -0.6], [0.6, -0.6], [-0.6, 0.6], [0.6, 0.6]].map(([x, z]) => ['box', 'steel', [0.14, 2, 0.14], [x, 1, z]]), ['box', 'blue', [2.2, 0.25, 0.25], [1.2, 0.3, 0]]])),
     grid: () => group(build([-1.6, 1.6].flatMap((x) => [['box', 'dark', [0.16, 3.2, 0.16], [x, 1.6, 0]], ['box', 'dark', [0.14, 0.12, 1.6], [x, 2.9, 0]]]).concat([-0.7, 0.7].map((z) => ['box', 'yellow', [3.4, 0.09, 0.09], [0, 2.95, z]])))),
+  });
+  // The Vision 2050 mode. First its buildings, then a small picture for each national project.
+  const paper = (x, y, z, w, h, c = 'white') => ['box', c, [w, h, 0.08], [x, y, z]];
+  Object.assign(MODELS, {
+    hospital: () => group(build([['box', 'white', [3.4, 1.5, 1.7], [0, 0.75, 0]], ['box', 'cream', [1.5, 2.6, 1.8], [0, 1.3, 0]], ['box', 'blue', [3.5, 0.16, 1.8], [0, 1.5, 0]], ['box', 'brick', [0.28, 0.9, 0.08], [0, 1.95, 0.95]], ['box', 'brick', [0.9, 0.28, 0.08], [0, 1.95, 0.95]], ...[-1.35, -0.95, 0.95, 1.35].map((x) => ['box', 'glass', [0.26, 0.5, 0.06], [x, 0.8, 0.87]]), ['box', 'white', [1, 0.5, 0.5], [1.5, 0.35, 1.7]], ['box', 'brick', [1.02, 0.12, 0.52], [1.5, 0.35, 1.7]]])),
+    housing: () => group(build([[-1.5, 0.2, 'copper', 2.2], [0, -0.3, 'yellow', 2.9], [1.5, 0.2, 'glass', 2.2]].flatMap(([x, z, c, h]) => [['box', 'white', [1.2, h, 1.2], [x, h / 2, z]], ['roof', c, [1.4, 0.6, 1.4], [x, h, z]], ...[0.6, 1.2, 1.8].flatMap((y) => [-0.3, 0.3].map((d) => ['box', c, [0.26, 0.32, 0.06], [x + d, y, z + 0.61]]))]).concat(tree(-0.8, 1.5, 0.7), tree(0.9, 1.6, 0.7)))),
+    sports: () => group(build([['box', 'green', [4.4, 0.14, 2.8], [0, 0.07, 0.4]], ['box', 'white', [0.08, 0.16, 2.6], [0, 0.08, 0.4]], ['tube', 'white', [0.55, 0.55, 0.16, 14], [0, 0.081, 0.4]], ['tube', 'green', [0.47, 0.47, 0.17, 14], [0, 0.082, 0.4]], ...[-2, 2].flatMap((x) => [['box', 'white', [0.08, 0.8, 0.08], [x, 0.4, -0.1]], ['box', 'white', [0.08, 0.8, 0.08], [x, 0.4, 0.9]], ['box', 'white', [0.08, 0.08, 1.1], [x, 0.8, 0.4]]]), ...[0, 1, 2].map((i) => ['box', ['copper', 'yellow', 'brick'][i], [4, 0.36, 0.4], [0, 0.2 + i * 0.34, -1.3 - i * 0.4]]), ['ball', 'copper', [0.3], [0.8, 0.42, 1]]])),
+    farm: () => group(build([-1.4, 0, 1.4].flatMap((x) => [['tube', 'glass', [0.62, 0.62, 2.8, 8], [x, 0.4, 0], [Math.PI / 2, 0, 0]], ['box', 'white', [0.1, 0.1, 2.9], [x, 1.02, 0]], ['box', 'green', [0.8, 0.5, 0.1], [x, 0.3, 1.42]]]).concat([-1.6, -0.5, 0.6, 1.7].flatMap((x) => [['box', 'wood', [0.8, 0.12, 0.5], [x, 0.06, 2.1]], ['ball', 'green', [0.2], [x - 0.2, 0.24, 2.1]], ['ball', 'brick', [0.17], [x + 0.2, 0.22, 2.1]]])))),
+    port: () => group(build([['box', 'steel2', [4.4, 0.12, 3], [0, 0.06, 0.2]], ...[[-1.4, 0.35, 0.9, 'copper'], [-1.4, 0.9, 0.9, 'blue'], [-0.1, 0.35, 0.9, 'green'], [-0.1, 0.35, 0, 'yellow'], [-1.4, 0.35, 0, 'brick'], [-1.4, 0.9, 0, 'yellow']].map(([x, y, z, c]) => ['box', c, [1.2, 0.5, 0.6], [x, y, z]]), ['box', 'yellow', [0.16, 2.8, 0.16], [1.1, 1.4, 1.2]], ['box', 'yellow', [0.16, 2.8, 0.16], [1.1, 1.4, -0.8]], ['box', 'yellow', [3.8, 0.18, 0.18], [-0.1, 2.8, 0.2]], ['box', 'dark', [0.05, 0.9, 0.05], [-0.4, 2.3, 0.2]], ['box', 'copper', [1, 0.4, 0.5], [-0.4, 1.75, 0.2]]])),
+    guard: () => group(build([['box', 'steel', [2.4, 1, 1.4], [-0.7, 0.5, 0]], ['roof', 'green', [2.7, 0.6, 1.7], [-0.7, 1, 0]], ...[[1.1, -0.3], [1.7, -0.3], [1.1, 0.3], [1.7, 0.3]].map(([x, z]) => ['box', 'wood', [0.1, 2, 0.1], [x, 1, z]]), ['box', 'cream', [1, 0.7, 1], [1.4, 2.2, 0]], ['roof', 'green', [1.2, 0.5, 1.2], [1.4, 2.55, 0]], ['tube', 'dark', [0.04, 0.04, 2.6, 5], [-2.1, 1.3, 1.1]], ['box', 'brick', [0.8, 0.45, 0.05], [-1.7, 2.3, 1.1]], ...fence(4.6, 1.8)])),
+    reservoir: () => group(build([['tube', 'blue', [1.9, 1.9, 0.4, 8], [0, 0.3, -0.4]], ['tube', 'glass', [1.6, 1.6, 0.44, 8], [0, 0.31, -0.4]], ['box', 'cream', [4.4, 1.2, 0.5], [0, 0.6, 1.3]], ...[-1.2, 0, 1.2].map((x) => ['box', 'glass', [0.4, 1, 0.12], [x, 0.5, 1.6]]), ...[-1.8, -0.6, 0.6, 1.8].map((x) => ['box', 'white', [0.3, 1.6, 0.7], [x, 0.8, 1.35]]), ...tree(-2, -1.4, 0.8), ...tree(2, -1.3, 0.9)])),
+    satellite: () => group(build([[-1.7, -0.8, 2.2, 'blue'], [-0.6, -1.1, 3.4, 'glass'], [0.6, -1, 2.8, 'copper'], [1.7, -0.7, 2, 'yellow'], [-1.2, 0.5, 1.5, 'copper'], [1.2, 0.6, 1.7, 'blue']].flatMap(([x, z, h, c]) => [['box', 'white', [0.85, h, 0.85], [x, h / 2, z]], ...Array.from({ length: Math.floor(h / 0.5) }, (_, i) => ['box', c, [0.89, 0.2, 0.89], [x, 0.35 + i * 0.5, z]])]).concat([['tube', 'dark', [2.4, 2.4, 0.06, 16], [0, 0.03, 0]], ['tube', 'green', [2.1, 2.1, 0.08, 16], [0, 0.04, 0]]], tree(0, 0.9, 0.9), tree(-0.2, 1.7, 0.7)))),
+    script: () => group(build([['box', 'wood', [0.3, 3, 0.3], [-1.4, 1.5, 0]], ['box', 'wood', [0.3, 3, 0.3], [1.4, 1.5, 0]], ['box', 'cream', [2.6, 2.7, 0.14], [0, 1.6, 0]], ...[-0.8, 0, 0.8].flatMap((x, i) => [['box', 'dark', [0.13, 2.1, 0.08], [x, 1.6, 0.1]], ...[0, 1, 2, 3].map((k) => ['box', 'dark', [0.34, 0.12, 0.08], [x + (k % 2 ? 0.14 : -0.14), 0.9 + k * 0.46 + i * 0.06, 0.1], [0, 0, k % 2 ? 0.5 : -0.5]])])])),
+    research: () => group(build([['box', 'brick', [2.6, 0.5, 1.8], [0, 0.25, 0]], ['box', 'blue', [2.4, 0.5, 1.7], [0.1, 0.75, 0], [0, 0.15, 0]], ['box', 'yellow', [2.5, 0.5, 1.7], [-0.05, 1.25, 0], [0, -0.12, 0]], ['tube', 'copper', [0.1, 0.1, 1.2, 8], [0.7, 2.1, 0], [0, 0, 0.5]], ['ring', 'copper', [0.6, 0.11], [0.1, 2.8, 0], [0, 0, 0]], ['tube', 'glass', [0.52, 0.52, 0.06, 14], [0.1, 2.8, 0], [Math.PI / 2, 0, 0]]])),
+    diaspora: () => group(build([['ball', 'blue', [1.3, 1], [0, 1.4, 0]], ['ball', 'green', [0.75, 0], [-0.5, 1.7, 0.75]], ['ball', 'green', [0.6, 0], [0.7, 1, 0.8]], ['ring', 'yellow', [1.9, 0.06], [0, 1.4, 0], [1.2, 0.3, 0]], ['box', 'white', [1.1, 0.24, 0.24], [1.3, 2.5, 0.8], [0, 0, 0.5]], ['box', 'copper', [0.3, 0.08, 1.2], [1.3, 2.5, 0.8], [0, 0, 0.5]], ['box', 'copper', [0.1, 0.4, 0.08], [0.85, 2.45, 0.8], [0, 0, 0.5]]])),
+    kinder: () => group(build([['box', 'yellow', [2.8, 1.1, 1.6], [0, 0.55, -0.4]], ['roof', 'brick', [3.1, 0.8, 1.9], [0, 1.1, -0.4]], ...[-0.9, 0.9].map((x) => ['box', 'glass', [0.5, 0.5, 0.06], [x, 0.6, 0.42]]), ['box', 'blue', [0.5, 0.8, 0.06], [0, 0.4, 0.42]], ['box', 'green', [0.6, 0.6, 0.6], [-1.3, 0.3, 1.3]], ['box', 'copper', [0.6, 0.6, 0.6], [-0.6, 0.3, 1.4], [0, 0.4, 0]], ['box', 'blue', [0.6, 0.6, 0.6], [-0.95, 0.9, 1.35], [0, 0.2, 0]], ['ball', 'brick', [0.38], [1.2, 0.38, 1.3]]])),
+    startup: () => group(build([['tube', 'white', [0.55, 0.7, 1.9, 8], [0, 1.7, 0]], ['tube', 'copper', [0.02, 0.55, 0.9, 8], [0, 3.1, 0]], ['tube', 'glass', [0.26, 0.26, 0.1, 10], [0, 2.1, 0.58], [Math.PI / 2, 0, 0]], ...[0, 2.1, 4.2].map((a) => ['box', 'blue', [0.12, 0.9, 0.7], [Math.sin(a) * 0.8, 1, Math.cos(a) * 0.8], [0, a, 0]]), ['tube', 'yellow', [0.45, 0.05, 0.8, 8], [0, 0.4, 0]]])),
+    loans: () => group(build([...[0, 1, 2, 3].map((i) => ['tube', i % 2 ? 'copper' : 'yellow', [0.7, 0.7, 0.3, 14], [-1, 0.15 + i * 0.32, 0.5]]), ...[0, 1].map((i) => ['tube', i % 2 ? 'copper' : 'yellow', [0.7, 0.7, 0.3, 14], [0.6, 0.15 + i * 0.32, 0.9]]), ['box', 'white', [1.4, 1, 1.1], [0.9, 0.5, -0.8]], ['roof', 'brick', [1.7, 0.7, 1.4], [0.9, 1, -0.8]], ['box', 'blue', [0.35, 0.6, 0.06], [0.9, 0.3, -0.22]]])),
+    exchange: () => group(build([['box', 'dark', [4, 0.2, 1.8], [0, 0.1, 0]], ...[0.8, 1.3, 1.1, 2, 2.7].map((h, i) => ['box', ['blue', 'glass', 'green', 'yellow', 'copper'][i], [0.55, h, 0.7], [-1.5 + i * 0.75, 0.2 + h / 2, 0]]), ['box', 'white', [3.4, 0.12, 0.12], [-0.1, 2.4, 0.6], [0, 0, 0.5]], ['tube', 'white', [0.01, 0.3, 0.5, 4], [1.5, 3.3, 0.6], [0, 0, -1.07]]])),
+    fund: () => group(build([['box', 'steel', [2.8, 2.3, 1.6], [0, 1.15, -0.2]], ['box', 'steel2', [2.4, 1.9, 0.1], [0, 1.15, 0.64]], ['tube', 'yellow', [0.6, 0.6, 0.16, 8], [0, 1.2, 0.75], [Math.PI / 2, 0, 0]], ...[0, 1, 2].map((i) => ['box', 'yellow', [0.1, 1.5, 0.1], [0, 1.2, 0.86], [0, 0, i * Math.PI / 3]]), ...[-1.4, -0.6, 0.2, 1, 1.6].map((x, i) => ['box', i % 2 ? 'copper' : 'yellow', [0.65, 0.28, 0.4], [x, 0.14, 1.4]])])),
+    emongolia: () => group(build([['box', 'dark', [1.7, 3, 0.24], [0, 1.6, 0], [-0.12, 0, 0]], ['box', 'glass', [1.45, 2.5, 0.1], [0, 1.62, 0.12], [-0.12, 0, 0]], ...[0, 1, 2].flatMap((i) => [0, 1].map((j) => ['box', ['copper', 'yellow', 'green', 'blue', 'brick', 'white'][i * 2 + j], [0.46, 0.46, 0.1], [-0.32 + j * 0.64, 0.95 + i * 0.66, 0.26 - (0.95 + i * 0.66 - 1.6) * 0.12], [-0.12, 0, 0]]))])),
+    civil: () => group(build([['box', 'wood', [3, 0.16, 1.2], [0, 1, 0]], ['box', 'wood', [0.16, 1, 1.1], [-1.3, 0.5, 0]], ['box', 'wood', [0.16, 1, 1.1], [1.3, 0.5, 0]], paper(-0.8, 1.5, -0.1, 0.7, 0.9), ['box', 'dark', [1.1, 0.7, 0.08], [0.5, 1.5, 0]], ['box', 'glass', [0.95, 0.55, 0.09], [0.5, 1.5, 0.02]], ['tube', 'brick', [0.24, 0.24, 0.3, 10], [-0.2, 1.24, 0.3]], ['ball', 'cream', [0.36, 1], [0, 2.5, -0.9]], ['tube', 'blue', [0.35, 0.65, 0.9, 8], [0, 1.8, -0.9]]])),
+    justice: () => group(build([['tube', 'cream', [0.9, 1.1, 0.3, 8], [0, 0.15, 0]], ['tube', 'yellow', [0.1, 0.16, 2.8, 8], [0, 1.6, 0]], ['box', 'yellow', [3.2, 0.12, 0.12], [0, 2.8, 0]], ...[-1.5, 1.5].flatMap((x) => [['box', 'cream', [0.04, 1, 0.04], [x, 2.3, 0]], ['tube', 'copper', [0.65, 0.35, 0.25, 10], [x, 1.7, 0]]]), ['ball', 'copper', [0.24], [0, 3.05, 0]]])),
+    cyber: () => group(build([['box', 'yellow', [2.3, 1.7, 0.9], [0, 0.95, 0]], ['ring', 'steel2', [0.75, 0.17], [0, 1.9, 0]], ['tube', 'dark', [0.26, 0.26, 0.1, 10], [0, 1.1, 0.46], [Math.PI / 2, 0, 0]], ['box', 'dark', [0.16, 0.55, 0.1], [0, 0.8, 0.46]], ...[-1.6, 1.6].flatMap((x) => [['box', 'dark', [0.6, 1.7, 0.8], [x, 0.85, -0.2]], ...[0.4, 0.8, 1.2].map((y) => ['box', 'glass', [0.46, 0.1, 0.06], [x, y, 0.22]])])])),
+    restore: () => group(build([['tube', 'oxide', [2.1, 1.7, 0.35, 8], [0, 0.17, 0]], ['tube', 'copper', [1.6, 1.3, 0.38, 8], [0, 0.19, 0]], ['tube', 'green', [1.1, 0.9, 0.42, 8], [0, 0.21, 0]], ...tree(0, 0, 1.4), ...tree(-1, 0.6, 0.8), ...tree(1, 0.5, 0.9), ...tree(0.3, 1.1, 0.7)])),
+    buses: () => group(build([['box', 'green', [3.4, 1.2, 1.2], [0, 0.95, 0]], ['box', 'glass', [3.1, 0.5, 1.24], [0, 1.15, 0]], ['box', 'white', [3.42, 0.12, 1.22], [0, 1.6, 0]], ['box', 'glass', [0.06, 0.6, 1], [1.71, 1.1, 0]], ...[-1.1, 1.1].flatMap((x) => [0.6, -0.6].map((z) => ['tube', 'dark', [0.32, 0.32, 0.2, 10], [x, 0.32, z], [Math.PI / 2, 0, 0]])), ['box', 'yellow', [0.7, 0.16, 0.5], [-0.8, 1.75, 0]]])),
   });
   function engineCar() { return build([['box', 'yellow', [1.3, 0.55, 0.6], [0, 0.42, 0]], ['box', 'blue', [0.5, 0.45, 0.62], [-0.38, 0.86, 0]], ['box', 'glass', [0.3, 0.22, 0.64], [-0.36, 0.92, 0]], ['box', 'dark', [1.3, 0.16, 0.5], [0, 0.1, 0]], ['box', 'brick', [0.12, 0.3, 0.62], [0.65, 0.3, 0]]]); }
   function wagon() { return build([['box', 'copper', [1.25, 0.5, 0.58], [0, 0.42, 0]], ['box', 'dark', [1.25, 0.16, 0.46], [0, 0.1, 0]], ['box', 'oxide', [1.05, 0.12, 0.42], [0, 0.68, 0]]]); }
@@ -6021,17 +6468,18 @@ function makeWorld(canvas) {
   // ---------- Changing with the game ----------
   let picked = null, hop = null, wave = null, dirty = 0.5, dirtyTo = 0.5, snowTo = 0, night = 0, nightTo = 0, grey = 0, greyTo = 0, event = null, last = '', shadowFor = 2;
   const reach = (v, to, dt, s = 2.5) => (still ? to : v + (to - v) * Math.min(1, dt * s));
-  function update(s, engine, ev, turn, chosen = null) {
+  // glow: when a project waits to be placed, the regions where it could go stay bright.
+  function update(s, engine, ev, turn, chosen = null, glow = null) {
     event = ev; snowTo = ev === 'dzud' ? 1 : 0; nightTo = ev === 'blackout' ? 1 : 0; greyTo = ev === 'crash' || ev === 'border' ? 1 : 0;
     const grass = Object.fromEntries(Object.keys(s.land).map((r) => [r, clamp((s.land[r].grass - 15) / 60) * (ev === 'drought' ? 0.55 : 1)]));
     dirtyTo = clamp((78 - s.m.air) / 62);
     (SKIES[ev] || SKIES.clean).forEach((c, i) => { skyTo[i].set(c); if (!SKIES[ev]) skyTo[i].lerp(tmp.set(SKIES.dirty[i]), dirtyTo); });
     if (still) [skyU.uTop, skyU.uMid, skyU.uLow].forEach((u, i) => u.value.copy(skyTo[i]));
     if (chosen !== picked) { picked = chosen; if (chosen) hop = { at: chosen, t: 0 }; }
-    const seam = clamp(s.ore / engine.eco.ore), key = [...Object.values(grass).map((g) => Math.round(g * 40)), snowTo, Math.round(seam * 20), chosen].join();
+    const seam = clamp(s.ore / engine.eco.ore), key = [...Object.values(grass).map((g) => Math.round(g * 40)), snowTo, Math.round(seam * 20), chosen, glow && glow.join('+')].join();
     let origin = null;
     for (const slot of sites) {
-      const b = s.built.filter((x) => x.at === slot.at && !engine.PROJECTS[x.id].line)[slot.i], id = b ? b.id : null, st = !b ? 'off' : b.from < s.turn || (b.from <= s.turn && !b.isNew) ? 'on' : 'site';
+      const b = s.built.filter((x) => x.at === slot.at && !engine.free(x.id))[slot.i], id = b ? b.id : null, st = !b ? 'off' : b.from < s.turn || (b.from <= s.turn && !b.isNew) ? 'on' : 'site';
       if (id !== slot.id) { if (slot.done) scene.remove(slot.done); slot.done = null; slot.id = id; if (id) { slot.done = put(MODELS[id](), slot.x, slot.y); slot.done.traverse((o) => { if (o.userData.speed) spinners.push(o); }); } slot.state = 'off'; }
       if (st !== slot.state) { slot.state = st; slot.at0 = 0; slot.wait = st === 'off' || still ? 0 : 0.35 * Math.random(); if (st !== 'off') { origin = [slot.x, slot.y]; if (last) { const q = [wx(slot.x), heightAt(slot.x, slot.y), wz(slot.y)]; burst(...q, st === 'on' ? 34 : 20, DAWN, st === 'on' ? 1 : 0.7, slot.wait); beam(...q, slot.wait); } } shadowFor = 1.6; }
       slot.site.visible = st === 'site'; if (slot.done) slot.done.visible = st === 'on';
@@ -6043,8 +6491,8 @@ function makeWorld(canvas) {
     if (key !== last) {
       const first = !last; last = key;
       const from = ev === 'dzud' ? [90, 120] : origin || CITY, dug = clamp(1 - s.ore / engine.eco.ore) * 5;
-      tiles.forEach((t) => { t.a.copy(t.c); tint(t, grass[t.at], snowTo, t.b); if (chosen && t.at !== chosen) t.b.multiplyScalar(0.4); t.y0 = t.now; t.y1 = t.pit ? 0.2 - (Math.ceil(t.pit * 4) / 4) * (1.5 + dug * 0.52) : t.h; t.d = chosen ? 0 : Math.hypot(t.x - from[0], t.y - from[1]) / 620; });
-      wave = { t: first || still ? 9 : 0, seam0: uSeam.value, seam, calm: !!chosen || !origin };
+      tiles.forEach((t) => { t.a.copy(t.c); tint(t, grass[t.at], snowTo, t.b); if (glow ? !glow.includes(t.at) : chosen && t.at !== chosen) t.b.multiplyScalar(0.4); t.y0 = t.now; t.y1 = t.pit ? 0.2 - (Math.ceil(t.pit * 4) / 4) * (1.5 + dug * 0.52) : t.h; t.d = chosen || glow ? 0 : Math.hypot(t.x - from[0], t.y - from[1]) / 620; });
+      wave = { t: first || still ? 9 : 0, seam0: uSeam.value, seam, calm: !!chosen || !!glow || !origin };
     }
     const rich = clamp(0.3 + Math.log(s.m.income / 7000) / 2.2);
     towers.forEach((m) => { m.userData.to = m.userData.at <= rich ? 1 : 0; });
@@ -6083,16 +6531,25 @@ function makeWorld(canvas) {
     fingers.set(e.pointerId, [e.clientX, e.clientY]);
     if (fingers.size === 2) { const [a, b] = [...fingers.values()], g = Math.hypot(a[0] - b[0], a[1] - b[1]); if (gap) zoom(gap / g); gap = g; } wake();
   });
+  // Which region is under this point of the screen.
+  function pick(px, py) {
+    const box = canvas.getBoundingClientRect(), ray = new THREE.Raycaster(), hit = V(0, 0, 0);
+    ray.setFromCamera(new THREE.Vector2((px - box.left) / W * 2 - 1, 1 - (py - box.top) / H * 2), cam);
+    if (!ray.ray.intersectPlane(new THREE.Plane(V(0, 1, 0), 0), hit)) return null;
+    const x = hit.x * SCALE + 400, y = hit.z * SCALE + 205; return inside(x, y) ? regionAt(x, y) : null;
+  }
   // A tap on the land picks that region.
   canvas.addEventListener('pointerup', (e) => {
     if (!tap || !onTap || Math.hypot(e.clientX - tap[0], e.clientY - tap[1]) > 9) return;
-    const box = canvas.getBoundingClientRect(), ray = new THREE.Raycaster(), hit = V(0, 0, 0);
-    ray.setFromCamera(new THREE.Vector2((e.clientX - box.left) / W * 2 - 1, 1 - (e.clientY - box.top) / H * 2), cam);
-    if (ray.ray.intersectPlane(new THREE.Plane(V(0, 1, 0), 0), hit)) { const x = hit.x * SCALE + 400, y = hit.z * SCALE + 205; onTap(inside(x, y) ? regionAt(x, y) : null); }
+    onTap(pick(e.clientX, e.clientY));
   });
   for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, (e) => { fingers.delete(e.pointerId); gap = 0; });
   const zoom = (f) => { pan.zoom = clamp(pan.zoom * f, 6 / eye.r, 62 / eye.r); wake(); };
   canvas.addEventListener('wheel', (e) => { e.preventDefault(); zoom(Math.exp(e.deltaY * 0.0012)); }, { passive: false });
+
+  // Points on the land that labels hold on to.
+  const PINS = [...Object.entries(REGION_AT).map(([k, [x, y]]) => [k, x, y, k === 'center' ? 7 : 3.4]), ['mine', ...MINE, 1.2],
+    ...Object.entries(SITES).flatMap(([at, list]) => list.map(([x, y], i) => [`${at}-${i}`, x, y, 0.6])), ...Object.entries(LINE_AT).map(([k, [x, y]]) => [k, x, y, 0.8])];
 
   // ---------- Every frame ----------
   function frame(time, dt) {
@@ -6134,7 +6591,7 @@ function makeWorld(canvas) {
       if (!still) { for (let i = 0; i < n; i++) { let y = a.getY(i) + dt * (snow ? -(5 + (i % 5)) : dust ? Math.sin(time + i) * 0.8 : 0.5 + (i % 4) * 0.25); if (y < 0) y += 26; if (y > 26) y -= 26; a.setY(i, y); let x = a.getX(i) + dt * (snow ? 7 : dust ? 11 : Math.sin(time * 0.5 + i) * 0.6); if (x > 60) x -= 120; a.setX(i, x); } a.needsUpdate = true; } }
     if (nuggets.visible) { const e = new THREE.Euler(), q = new THREE.Quaternion(), p = V(0, 0, 0), u = V(1, 1, 1); for (let i = 0; i < 60; i++) { const k = ((still ? 0 : time * 0.42) + i / 60) % 1, a = i * 2.4, w = 1 + hash(i, 7) * 4.6; p.set(wx(MINE[0]) + Math.cos(a) * w * k, -1 + 34 * k * (1 - k) * (0.6 + hash(i, 8) * 0.5), wz(MINE[1]) + Math.sin(a) * w * k); q.setFromEuler(e.set(k * 9 + i, i, k * 5)); M.compose(p, q, u); nuggets.setMatrixAt(i, M); } nuggets.instanceMatrix.needsUpdate = true; }
     aim(time);
-    if (onMove) { cam.updateMatrixWorld(); const out = {}; for (const k in REGION_AT) { const p = V(wx(REGION_AT[k][0]), k === 'center' ? 7 : 3.4, wz(REGION_AT[k][1])).project(cam); out[k] = [(p.x + 1) / 2 * W, (1 - p.y) / 2 * H]; } onMove(out); }
+    if (onMove) { cam.updateMatrixWorld(); const out = {}; for (const [k, x, y, h] of PINS) { const p = V(wx(x), h, wz(y)).project(cam); out[k] = [(p.x + 1) / 2 * W, (1 - p.y) / 2 * H]; } onMove(out); }
     if (shadowFor > 0) { gl.shadowMap.needsUpdate = true; shadowFor -= dt; }
     gl.clear(); gl.render(back, flatCam); gl.clearDepth(); gl.render(scene, cam);
   }
@@ -6160,15 +6617,18 @@ function makeWorld(canvas) {
   }
   const pictures = photos(); gl.autoClear = false;
   addEventListener('resize', resize); resize();
-  return { update, focus, pictures, listen(tapped, moved) { onTap = tapped; onMove = moved; wake(); }, inset(top, bottom, left = 0, quick = false) { inset = { top, bottom, left }; if (quick) Object.assign(shown, inset); wake(); }, still(v) { still = v; wake(); },
+  return { update, focus, pictures, pick, listen(tapped, moved) { onTap = tapped; onMove = moved; wake(); }, inset(top, bottom, left = 0, quick = false) { inset = { top, bottom, left }; if (quick) Object.assign(shown, inset); wake(); }, still(v) { still = v; wake(); },
     // Send the arrow to a height from 0 to 1, in some seconds.
     arrow(to, len = 1.6, from) { Object.assign(arrow, { from: from ?? arrow.now, to, t: 0, len }); if (from !== undefined) arrow.now = from; wake(); },
     cheer() { for (let i = 0; i < 6; i++) burst(-24 + i * 10, 2, -4 + (i % 3) * 5, 34, DAWN, 1.5, i * 0.22); }, sky: () => ({ dirty: dirtyTo, event }) };
 }
 
 // THE SCREENS. This connects the engine, the text and the map.
-const engine = makeEngine(ECONOMICS, FACTORIES, REGIONS, WORLDS);
-const SAVE = 'nextgolia-v3'; // change this when the rules change, so old saved games don't break
+// Two sets of rules: the normal game, and the long Vision 2050 mode.
+const ENGINES = { normal: makeEngine(ECONOMICS, FACTORIES, REGIONS, WORLDS), vision: (([eco, places]) => makeEngine(eco, FACTORIES, places, WORLDS))(visionRules(ECONOMICS, REGIONS)) };
+let engine = ENGINES.normal;
+const useMode = (mode) => { engine = ENGINES[mode === 'vision' ? 'vision' : 'normal']; };
+const SAVE = 'nextgolia-v4'; // change this when the rules change, so old saved games don't break
 const $ = (id) => document.getElementById(id);
 
 // Saving on this device. If the browser says no, the game carries on without it.
@@ -6177,10 +6637,13 @@ const store = {
   set(v) { try { localStorage.setItem(SAVE, JSON.stringify(v)); } catch { /* fine */ } },
 };
 const wantsStill = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const fresh = () => ({ step: 'start', game: engine.newGame(1), plan: null, at: null, bold: false, report: null, before: null, answer: null, kase: null, ask: null });
+// mode: learn (one new thing each turn), full (everything open) or vision (47 objectives).
+// arm: a project waiting for a place on the map. saw: what the player has already opened.
+const fresh = () => ({ mode: 'full', arm: null, tab: null, saw: {}, hush: -1, step: 'start', game: engine.newGame(1), plan: null, at: null, bold: false, report: null, before: null, answer: null, kase: null, ask: null });
 const saved = store.get();
 let app = fresh();
 if (saved && saved.app && saved.app.game && saved.app.game.m) app = { ...app, ...saved.app };
+useMode(app.mode);
 const prefs = { lang: (navigator.language || '').startsWith('mn') ? 'mn' : 'en', sound: false, still: wantsStill(), ...(saved && saved.prefs) };
 
 function t(key, vars = {}) {
@@ -6193,7 +6656,7 @@ const money = (n) => '$' + Math.round(n).toString().replace(/\B(?=(\d{3})+$)/g, 
 const show = (k, v) => (k === 'income' ? money(v) : Math.round(v));
 const brief = (k, v) => (k === 'income' && v >= 10000 && innerWidth < 900 ? '$' + (v / 1000).toFixed(1) + 'k' : show(k, v)); // fits on a phone
 const btn = (act, label, cls = 'big', extra = '') => `<button class="${cls}" data-act="${act}" ${extra}>${label}</button>`;
-const year = (i) => ECONOMICS.turns[i];
+const year = (i) => engine.eco.turns[i];
 
 // Little sounds, off unless the player turns them on.
 let audio;
@@ -6210,13 +6673,30 @@ function beep(notes) {
   } catch { /* no sound */ }
 }
 
+// ---------- Learning one step at a time ----------
+// In the learning game, each turn opens a few more things. Everything is open from turn 5.
+const OPENS = { mine: 1, grass: 1, skills: 1, power: 2, variety: 2, calendar: 3, laws: 3, delivery: 3, money: 4 };
+const PROJECT_OPENS = { tourism: 0, schools: 0, insulation: 0, culture: 0, pasture: 0, rail: 1, office: 1, meat: 1, cashmere: 2, copper: 2, wind: 2, solar: 2, grid: 2, heating: 2, water: 2, rescue: 3 };
+const turnNow = () => (['think', 'results'].includes(app.step) && app.report ? app.report.turn : app.game.turn);
+const knows = (x) => app.mode !== 'learn' || turnNow() >= (OPENS[x] || 0);
+const known = (id) => app.mode !== 'learn' || turnNow() >= (id in PROJECT_OPENS ? PROJECT_OPENS[id] : 4);
+const isNew = (id) => app.mode === 'learn' && turnNow() > 0 && turnNow() < 5 && (id in PROJECT_OPENS ? PROJECT_OPENS[id] : 4) === turnNow();
+function coach() {
+  const n = app.game.turn, vision = app.mode === 'vision', key = vision ? 'lv' : 'l' + n;
+  if (app.hush === n || (vision ? n > 0 : app.mode !== 'learn' || n > 4)) return '';
+  const planned = app.plan.builds.length > 0, done = vision ? planned : [planned, app.saw.mine, sums().power >= 0, app.saw.calendar, planned][n];
+  return `<div class="coach"><p>${vision ? '' : `<b>${t('lessonOf', { n: n + 1 })}</b> `}${t(key)}</p><p class="todo ${done ? 'done' : ''}">${t(key + '_do')}</p><button data-act="learned" aria-label="${t('hide')}">×</button></div>`;
+}
+
 // ---------- Pieces ----------
 function meters(shown) {
   // While the player is predicting, the numbers still show the past.
   const now = shown || (app.step === 'think' ? app.before : app.game.m);
-  const old = shown ? null : app.step === 'results' ? app.report.before : app.step === 'end' ? { ...ECONOMICS.start, ...FACTORIES.start } : null;
-  $('meters').innerHTML = engine.METRICS.map((k) => {
-    const v = now[k], w = k === 'income' ? Math.min(100, v / ECONOMICS.incomeGoal * 100) : v, vow = app.game.promise, pledge = vow && vow.metric === k && app.game.promiseKept === null, target = pledge && ECONOMICS.promise[vow.size].goals[k];
+  const old = shown ? null : app.step === 'results' ? app.report.before : app.step === 'end' ? { ...engine.eco.start, ...engine.fac.start } : null;
+  const list = engine.METRICS.filter(knows);
+  $('meters').style.setProperty('--n', list.length - 1);
+  $('meters').innerHTML = list.map((k) => {
+    const v = now[k], w = k === 'income' ? Math.min(100, v / engine.eco.incomeGoal * 100) : v, vow = app.game.promise, pledge = vow && vow.metric === k && app.game.promiseKept === null, target = pledge && engine.eco.promise[vow.size].goals[k];
     let d = '';
     if (old) {
       const diff = k === 'income' ? Math.round((v / old[k] - 1) * 100) : Math.round(v) - Math.round(old[k]);
@@ -6262,8 +6742,8 @@ const say = (title, over = '', under = '', cls = '') => `<div class="say ${cls}"
 // The calendar: one part for each turn, dug out of the copper as the years go by. It shows
 // every event from the start, and whether you are ready for it.
 const seam = () => {
-  const g = app.game, at = app.step === 'end' ? engine.LAST : app.step === 'think' || app.step === 'results' ? app.report.turn : g.turn, show = !['start', 'end'].includes(app.step);
-  return `<button class="seam" data-act="calendar" aria-label="${t('calendar')}. ${t('turnOf', { n: Math.min(engine.LAST, at + 1) })}">${ECONOMICS.turns.map((y, i) => `<span style="--c:${FX_COLORS[i + 1]}" class="${i < at ? 'dug' : i === at ? 'now' : ''}"><b>${y.to}</b>${show && i >= at ? `${art(g.order[i], 26)}<i class="${engine.isReady(g, g.order[i]) ? 'yes' : 'no'}"></i>` : ''}</span>`).join('')}</button>`;
+  const g = app.game, at = app.step === 'end' ? engine.LAST : app.step === 'think' || app.step === 'results' ? app.report.turn : g.turn, show = !['start', 'end'].includes(app.step) && knows('calendar');
+  return `<button class="seam" data-act="calendar" aria-label="${t('calendar')}. ${t('turnOf', { n: Math.min(engine.LAST, at + 1), all: engine.LAST })}" style="--n:${engine.LAST}">${engine.eco.turns.map((y, i) => `<span style="--c:${FX_COLORS[1 + Math.floor(i * 8 / engine.LAST)]}" class="${i < at ? 'dug' : i === at ? 'now' : ''}"><b><em>20</em>${y.to - 2000}</b>${show && i >= at ? `${art(g.order[i], 26)}<i class="${engine.isReady(g, g.order[i]) ? 'yes' : 'no'}"></i>` : ''}</span>`).join('')}</button>`;
 };
 const dock = (html, cls = '', foot = '') => `<div class="dock ${cls}">${seam()}<div class="in">${html}</div>${foot ? `<div class="foot">${foot}</div>` : ''}</div>`;
 const door = (act, attrs, title, sub = '', off = false, icon = '') => `<button class="door" data-act="${act}" ${attrs} ${off ? 'disabled' : ''}>${icon}<b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</button>`;
@@ -6284,13 +6764,14 @@ function mainCause(r, k) {
 // ---------- Screens ----------
 const screens = {
   start: () => `<div class="say first"><div class="hero">${logo('h')}</div><h1 tabindex="-1">${words(t('question'))}</h1></div>
-    ${dock(`<p class="lead">${t('intro')}</p><div class="story">${nominArt(10)}<p>${t('nominMeet')}</p></div><div class="go">${btn('begin', t('start'))}<label class="codeline">${t('codeText')} <input id="codebox" inputmode="numeric" maxlength="5" size="5" placeholder="${t('code')}"></label><p class="small">${t('modelNote')} ${t('version')}.</p></div>`, 'three')}`,
+    ${dock(`<p class="lead">${t('intro')}</p><div class="stack"><h3>${t('modeAsk')}</h3><div class="doors modes">${['learn', 'full', 'vision'].map((k) => door('begin', `data-k="${k}"`, t('mode_' + k), t(`mode_${k}_sub`))).join('')}</div></div>
+      <div class="story">${nominArt(10)}<p>${t('nominMeet')}</p></div><div><label class="codeline">${t('codeText')} <input id="codebox" inputmode="numeric" maxlength="5" size="5" placeholder="${t('code')}"></label><p class="small">${t('modelNote')} ${t('version')}.</p></div>`, 'begin')}`,
 
   promise() {
-    const g = app.game, size = app.bold ? 'bold' : 'safe';
+    const g = app.game, size = app.bold ? 'bold' : 'safe', year = engine.eco.turns[engine.eco.promiseTurn].to;
     return say(t('promiseTitle')) + dock(`<div class="stack"><div class="conditions"><h3>${t('conditions')}</h3><p class="yes">${t('w_' + g.world[0])}</p><p class="no">${t('w_' + g.world[1])}</p></div>
-      <p>${t('promiseText')} ${t('boldText')}</p><div class="switch">${['safe', 'bold'].map((x) => `<button data-act="size" data-k="${x}" aria-pressed="${x === size}">${t(x)}</button>`).join('')}</div></div>
-      <div class="doors">${Object.entries(ECONOMICS.promise[size].goals).map(([k, to]) => door('promise', `data-k="${k}"`, t('promise_' + k), t('promiseNeed', { metric: t(k), from: g.m[k], to }))).join('')}</div>`, 'two');
+      <p>${t('promiseText', { year })} ${t('boldText')}</p><div class="switch">${['safe', 'bold'].map((x) => `<button data-act="size" data-k="${x}" aria-pressed="${x === size}">${t(x)}</button>`).join('')}</div></div>
+      <div class="doors">${Object.entries(engine.eco.promise[size].goals).map(([k, to]) => door('promise', `data-k="${k}"`, t('promise_' + k, { year }), t('promiseNeed', { metric: t(k), from: g.m[k], to }))).join('')}</div>`, 'two');
   },
 
   news() {
@@ -6302,16 +6783,15 @@ const screens = {
   // The planning table: the whole country, or one region.
   plan() {
     const g = app.game, p = app.plan, y = year(g.turn), sum = sums();
-    const purse = `<div class="purse"><p class="left" aria-live="polite"><b>${sum.left}</b><span>${t('coinsLeft')}</span></p>
-      <p class="${sum.crews ? '' : 'spent'}"><b>${Array.from({ length: sum.allCrews }, (_, i) => crew.replace('"crew"', `"crew ${i < sum.crews ? '' : 'used'}"`)).join('')}</b><span>${t('crews')}</span></p>
-      <p class="${sum.power < 0 ? 'warn' : ''}"><b>${sum.power < 0 ? '−' + -sum.power : sum.power}</b><span>${t('power')}</span></p><p><b>${g.ore}</b><span>${t('oreLeft')}</span></p><p class="${g.debt + p.borrow > ECONOMICS.tooMuchDebt ? 'warn' : ''}"><b>${g.debt + p.borrow}</b><span>${t('debt')}</span></p></div>`;
+    const purse = `<div class="purse"><p class="left" aria-live="polite"><b>${sum.left}${coin}</b><span>${t('coinsLeft')}</span></p>
+      <p class="${sum.crews ? '' : 'spent'}"><b class="crews">${Array.from({ length: sum.allCrews }, (_, i) => crew.replace('"crew"', `"crew ${i < sum.crews ? '' : 'used'}"`)).join('')}</b><span>${t('crews')}</span></p>
+      ${knows('power') ? `<p class="${sum.power < 0 ? 'warn' : ''}"><b>${sum.power < 0 ? '−' + -sum.power : sum.power}</b><span>${t('power')}</span></p>` : ''}${g.debt + p.borrow ? `<p class="${g.debt + p.borrow > engine.eco.tooMuchDebt ? 'warn' : ''}"><b>${g.debt + p.borrow}</b><span>${t('debt')}</span></p>` : ''}</div>`;
     if (app.at) return regionScreen(app.at, sum, purse);
-    const queue = p.builds.map((b, i) => `<button class="chip" data-act="drop" data-i="${i}" aria-label="${t('remove')}: ${t(b.id)}">${t(b.id)} <small>${t(b.at)}</small> ×</button>`).join('');
-    const repay = Math.min(2, g.debt + p.borrow);
-    return `<div class="say quiet"><h2 tabindex="-1" class="plain">${t('planTitle', y)}</h2><p class="under">${t('tapRegion')}</p></div>` + dock(`${purse}
-      <div class="controls"><div class="speed"><button class="what" data-act="mineHelp"><span id="mine-label">${t('mineSpeed')}</span><i>?</i></button><div class="switch" role="group" aria-labelledby="mine-label">${Object.keys(ECONOMICS.mining).map((k) => `<button data-act="speed" data-k="${k}" aria-pressed="${p.speed === k}">${t(k)}<b>+${engine.mine(g, k).coins}</b></button>`).join('')}</div></div>
-      <div class="row">${btn('goals', t('goalsButton'), 'pill')}${btn('laws', `${t('lawsButton')} ${p.laws.length}/${ECONOMICS.maxLaws}`, 'pill')}${btn('borrow', t('borrow'), 'pill', p.borrow + 2 <= ECONOMICS.borrowLimit ? '' : 'disabled')}${btn('repay', t('repay'), 'pill', repay > 0 && sum.left >= repay ? '' : 'disabled')}</div></div>
-      ${queue ? `<div class="queue">${queue}</div>` : ''}`, 'build', btn('build', t('goLabel', { year: g.turn + 1 < engine.LAST ? year(g.turn + 1).from : 2050 })));
+    if (app.arm) return `<div class="say quiet"><h2 tabindex="-1" class="plain">${t('whereTo')}</h2></div>` + dock(`<div class="arm">${pic(app.arm)}<div><h3>${t(app.arm)} <span class="cost">${engine.costOf(sum.trial, app.arm)}${coin}</span></h3><p>${t('whereHint')}</p></div></div>`, 'build', btn('disarm', t('cancel'), 'big alt'));
+    const queue = p.builds.map((b, i) => `<button class="chip" data-act="drop" data-i="${i}" aria-label="${t('remove')}: ${t(b.id)}">${t(b.id)} ${engine.PROJECTS[b.id].program ? '' : `<small>${t(b.at)}</small>`} ×</button>`).join('');
+    const pills = [btn('advice', t('adviceButton'), 'pill'), btn('goals', t('goalsButton'), 'pill'), knows('laws') ? btn('laws', `${t('lawsButton')} ${p.laws.length}/${engine.eco.maxLaws}`, 'pill') : '', knows('money') || g.debt ? btn('money', t('moneyButton'), 'pill') : ''].filter(Boolean);
+    return `<div class="say quiet"><h2 tabindex="-1" class="plain">${t('planTitle', y)}</h2></div>` + dock(`${coach()}<div class="desk">${purse}<div class="row" style="--n:${pills.length}">${pills.join('')}</div></div>
+      ${queue ? `<div class="queue">${queue}</div>` : ''}${app.mode === 'vision' ? board(sum) : shelf(Object.keys(engine.PROJECTS).filter(known), sum)}`, 'build', btn('build', t('goLabel', { year: g.turn + 1 < engine.LAST ? year(g.turn + 1).from : 2050 })));
   },
 
   think() {
@@ -6339,43 +6819,125 @@ const screens = {
     const tale = r.tale.filter((_, i) => best.includes(i)).map((x, n) => `<li style="--n:${n}" class="${x.good ? 'good' : 'poor'}">${x.at ? `<b>${t(x.at)}</b>` : ''}${r.newLinks.includes(x.key) ? `<i>${t('chainFound')}</i>` : ''}<span>${t('ch_' + x.key, { name: x.id ? t(x.id) : '' })}</span></li>`).join('');
     return say(t('happened', y), '', verdict) + dock(`<div class="stack"><p class="lead">${t(`ev_${r.event}_${mood}`)} ${r.flags.ready ? `<b class="yes">${t('wasReady')}</b>` : mood === 'softer' ? '' : `<b class="no">${t('wasNot')}</b>`}</p>
       ${r.promise === null ? '' : `<p class="verdict ${r.promise ? '' : 'no'}">${t(r.promise ? 'promiseKept' : 'promiseBroken')}</p>`}${r.forced ? `<p><b>${t('forced', { n: r.forced })}</b></p>` : ''}${app.line ? nomin(app.line, y.age) : ''}</div>
-      <div class="stack"><ol class="tale">${tale}</ol><p class="small">${t('chainsCount', { n: g.links.length, all: Object.keys(TEXT).filter((k) => k.startsWith('ch_')).length })}</p></div>`, 'two',
+      <div class="stack">${app.mode === 'vision' ? progress() : ''}<ol class="tale">${tale}</ol><p class="small">${t('chainsCount', { n: g.links.length, all: Object.keys(TEXT).filter((k) => k.startsWith('ch_')).length })}</p></div>`, 'two',
       `${btn('rows', t('numbersFor'), 'pill')}${g.turn < engine.LAST ? btn('next', t('nextTurn', { year: year(g.turn).from })) : btn('end', t('toEnd'))}`);
   },
 
   end() {
-    const g = app.game, s = engine.score(g), first = { ...ECONOMICS.start, ...FACTORIES.start }, goal = ECONOMICS.incomeGoal;
-    const band = s.total >= 600 ? 'band_high' : s.total >= 330 ? 'band_mid' : 'band_low';
-    return `<div class="say final"><p class="over">${t('endTitle')}</p><h2 tabindex="-1"><span class="total">${s.total}</span> <small>${t('points')}</small></h2></div>` + dock(`<div class="stack"><p class="lead">${t(band)}</p>${nomin(app.line, 33)}<p>${t(s.debt ? 'score3debt' : 'score3', { think: s.think, debt: s.debt })}</p>
+    const vision = app.mode === 'vision', g = app.game, s = engine.score(g), first = { ...engine.eco.start, ...engine.fac.start }, goal = engine.eco.incomeGoal;
+    const part = s.total / (vision ? s.of * 1.25 : 1000), band = vision && s.total === s.of ? 'band_all' : part >= 0.6 ? 'band_high' : part >= 0.33 ? 'band_mid' : 'band_low';
+    return `<div class="say final"><p class="over">${t('endTitle')}</p><h2 tabindex="-1"><span class="total">${s.total}</span> <small>${vision ? t('ofObjectives', { all: s.of }) : t('points')}</small></h2></div>` + dock(`<div class="stack"><p class="lead">${t(band)}</p>${nomin(app.line, 33)}${vision ? '' : `<p>${t(s.debt ? 'score3debt' : 'score3', { think: s.think, debt: s.debt })}</p>`}
       <h3>${t('goalTitle')}</h3><div><p>${t('goalText', { goal: money(goal), you: money(g.m.income), start: money(first.income) })}</p>${sourceLine('goal')}</div></div>
-      <div class="stack"><h3>${t('goalsTitle')}</h3>${goalBars(g)}</div>
+      <div class="stack"><h3>${t('goalsTitle')}</h3>${goalBars(g)}${vision ? btn('goals', t('objectivesTitle'), 'pill') : ''}</div>
       <div class="stack"><h3>${t('lookBack')}</h3><div id="back" class="stack"><p class="small">${t('computerWait')}</p></div><p>${t('code')}: <b class="code">${g.seed}</b></p><p class="small">${t('modelNote')}</p></div>`, 'three',
       `${btn('about', t('numbers'), 'pill')}${btn('again', t('again'), 'pill')}${btn('same', t('sameAgain'))}`);
   },
 };
 
 const goalBars = (g, help = false) => { const list = engine.goals(g); return `<ul class="goals">${Object.keys(list).map((k) => `<li><span>${t('g_' + k)}</span><b>${list[k]}</b><u style="--w:${list[k]}%"></u>${help ? `<small>${t(`g_${k}_text`)}</small>` : ''}</li>`).join('')}</ul>`; };
-const grassWord = (v) => (v >= FACTORIES.healthy ? 'good' : v >= FACTORIES.bareBelow + 5 ? 'thin' : 'bare');
+const grassWord = (v) => (v >= engine.fac.healthy ? 'good' : v >= engine.fac.bareBelow + 5 ? 'thin' : 'bare');
 function regionFacts(at) {
   const g = planned(), city = at === engine.CITY, used = engine.live(g).filter((b) => b.at === at).reduce((a, b) => a + (engine.PROJECTS[b.id].crew || 0), 0), free = g.land[at].people - used;
-  const lines = ['rail', 'grid', 'water'].filter((x) => x !== 'water' || !REGIONS[at].water).map((x) => { const ok = engine.has(g, x, at); return `<li class="${ok ? 'yes' : 'no'}">${t((ok ? 'yes_' : 'no_') + x)}</li>`; }).join('');
-  return `<ul class="facts"><li class="${free >= 0 ? '' : 'no'}">${free >= 0 ? t('peopleFree', { n: free }) : t('peopleShort')}</li>${city ? `<li class="no">${t('stoves', { n: g.stoves })}</li>` : `<li class="${grassWord(g.land[at].grass) === 'good' ? 'yes' : 'no'}">${t('grass_' + grassWord(g.land[at].grass))}</li>`}${lines}<li>${t('space', { n: REGIONS[at].slots - engine.slotsUsed(g, at) })}</li></ul>`;
+  const lines = ['rail', 'grid', 'water'].filter((x) => x !== 'water' || !engine.regions[at].water).map((x) => { const ok = engine.has(g, x, at); return `<li class="${ok ? 'yes' : 'no'}">${t((ok ? 'yes_' : 'no_') + x)}</li>`; }).join('');
+  return `<ul class="facts"><li class="${free >= 0 ? '' : 'no'}">${free >= 0 ? t('peopleFree', { n: free }) : t('peopleShort')}</li>${city ? `<li class="no">${t('stoves', { n: g.stoves })}</li>` : `<li class="${grassWord(g.land[at].grass) === 'good' ? 'yes' : 'no'}">${t('grass_' + grassWord(g.land[at].grass))}</li>`}${lines}<li>${t('space', { n: engine.regions[at].slots - engine.slotsUsed(g, at) })}</li></ul>`;
 }
+// ---------- Choosing projects and placing them ----------
+const pic = (id) => `<span class="pic">${world && world.pictures[id] ? `<img src="${world.pictures[id]}" alt="" draggable="false">` : art(id)}</span>`;
+const placesFor = (id) => engine.PLACES.filter((at) => engine.fits(id, at));
+// How good a place is for a project right now: 'no', 'slow' or 'ok', and why not.
+function fit(id, at, sum = sums()) {
+  const no = engine.fits(id, at) ? cannot(id, at, sum) : t('no_place');
+  if (no) return { is: 'no', no };
+  const see = engine.preview(app.game, id, at, app.plan);
+  return { is: see.speed < 0.9 || see.lines.some((x) => x.good === false && !['bad_stranded', 'herd_up'].includes(x.key)) ? 'slow' : 'ok', no: '' };
+}
+// A row of small project cards. Tap one, then tap a place. Or drag it onto the map.
+function shelf(ids, sum) {
+  const list = ids.map((id) => { const why = placesFor(id).map((at) => cannot(id, at, sum)), open = why.some((x) => !x), planned = app.plan.builds.some((b) => b.id === id); return { id, open, planned, why: open ? '' : why[0] }; });
+  const rank = (x) => (isNew(x.id) ? -1 : 0) + (x.open ? 0 : 2);
+  return `<ul class="shelf">${list.sort((a, b) => rank(a) - rank(b)).map(({ id, open, planned, why }) => `<li><button class="thumb ${open ? '' : 'off'} ${planned ? 'picked' : ''}" data-act="arm" data-k="${id}">${pic(id)}<span class="price">${engine.costOf(sum.trial, id)}${coin}</span>${isNew(id) ? `<i class="fresh">${t('chainFound')}</i>` : ''}<b>${t(id)}</b>${open ? '' : `<small>${why}</small>`}</button></li>`).join('')}</ul>`;
+}
+// The Vision 2050 mode: nine goals, and the objectives of the one you picked.
+function board(sum) {
+  const all = Object.values(engine.objectives(planned())), names = Object.keys(engine.eco.objectives), now = app.tab || names[0];
+  const tabs = [...names.map((k) => { const list = all.filter((o) => o.goal === k), n = list.filter((o) => o.done).length; return `<button data-act="tab" data-k="${k}" aria-pressed="${k === now}" class="${n === list.length ? 'full' : ''}">${t('s_' + k)} <b>${n}/${list.length}</b></button>`; }), `<button data-act="tab" data-k="all" aria-pressed="${now === 'all'}">${t('allProjects')}</button>`];
+  const list = now === 'all' ? shelf(Object.keys(engine.PROJECTS), sum) : `<ul class="shelf">${all.filter((o) => o.goal === now).sort((a, b) => a.done - b.done).map((o) => { const id = helpers(o)[0]; return `<li><button class="thumb ob ${o.done ? 'done' : ''}" data-act="objective" data-k="${o.id}">${pic(id || 'plan')}<b>${t('ob_' + o.id)}</b><u style="--w:${Math.round(o.part * 100)}%"></u></button></li>`; }).join('')}</ul>`;
+  return `<div class="tabs">${tabs.join('')}</div>${list}`;
+}
+// Which projects move an objective forward, or a number up.
+const raises = (k) => Object.entries(engine.PROJECTS).filter(([id, p]) => known(id) && ((k === 'income' ? p.fx.growth >= 3 : p.fx[k] >= (k === 'air' ? 0.6 : 1.4)) || (k === 'air' && p.covers) || (k === 'grass' && (p.herd < 0 || p.graze >= 1)))).map(([id]) => id);
+function helpers(o) {
+  const out = new Set(), put = (id) => { for (const need of engine.missing(app.game, id)) if (!need.some((x) => app.plan.builds.some((b) => b.id === x))) put(need[0]); out.add(id); };
+  for (const x of o.parts) {
+    if (x.kind === 'built' || x.kind === 'lines') put(x.id);
+    if (x.kind === 'any' || x.kind === 'kinds') x.id.forEach(put);
+    if (x.kind === 'metric') raises(x.id).slice(0, 6).forEach((id) => out.add(id));
+    if (x.kind === 'grass') raises('grass').forEach((id) => out.add(id));
+    if (x.kind === 'max' && x.id === 'stoves') Object.keys(engine.PROJECTS).filter((id) => engine.PROJECTS[id].covers).forEach((id) => out.add(id));
+    if (x.kind === 'ready') out.add('rescue');
+  }
+  return [...out];
+}
+// One condition of an objective, in words.
+function partLine(x) {
+  const count = x.need > 1 ? ` <b>${Math.min(x.have, 999999)}/${x.need}</b>` : '', where = { any: () => x.id.map((id) => t(id)).join(` ${t('or')} `), kinds: () => `${t('ob_kinds')}: ${list(x.id.map((id) => t(id)))}` }[x.kind];
+  if (x.kind === 'law') return t('ob_law', { name: t('law_' + x.id) });
+  if (x.kind === 'promise') return t(x.lost ? 'ob_promise_lost' : 'ob_promise');
+  if (x.kind === 'max') return t('ob_' + x.id, { n: x.need, now: x.have });
+  if (x.kind === 'grass' || x.kind === 'ready') return t('ob_' + x.kind) + count;
+  if (x.kind === 'metric') return `${t(x.id)} <b>${show(x.id, x.have)}/${show(x.id, x.need)}</b> <small>${t(x.id === 'income' ? 'officialNumber' : 'rule')}</small>`;
+  return `${where ? where() : t(x.id)}${count}${x.slow && !x.ok ? ` <small>${t('tooSlow')}</small>` : ''}`;
+}
+const partList = (o) => `<ul class="here">${o.parts.map((x) => `<li class="${x.ok ? 'yes' : 'no'}">${partLine(x)}</li>`).join('')}</ul>`;
+// What changed on the list of 47 this turn.
+function progress() {
+  const now = Object.values(engine.objectives(app.game)), done = now.filter((o) => o.done).map((o) => o.id), had = app.had || [], got = done.filter((x) => !had.includes(x)), lost = had.filter((x) => !done.includes(x));
+  const names = (ids) => ids.map((x) => `<li>${t('ob_' + x)}</li>`).join('');
+  return `<div class="gain"><p><b>${t('doneOf', { n: done.length, all: now.length })}</b></p><u style="--w:${done.length / now.length * 100}%"></u>${got.length ? `<h3>${t('finished')}</h3><ul class="facts won">${names(got)}</ul>` : ''}${lost.length ? `<h3>${t('lostOnes')}</h3><ul class="facts lost">${names(lost)}</ul>` : ''}</div>`;
+}
+// Things worth a look: an event you aren't ready for, a slow building, the weakest goal.
+function advice() {
+  const g = app.game, s = engine.withPlan(g, app.plan), tips = [], built = engine.live(s), name = { rescue: ['rescue'], tourism: ['tourism'], water: ['water'], pasture: ['pasture'], cashmere: ['cashmere'], copper: ['copper'], power: ['wind', 'solar'], grass: raises('grass'), variety: raises('variety') };
+  if (knows('power') && engine.powerOf(s).pool < 0) tips.push([t('adv_power'), ['wind', 'solar', 'insulation']]);
+  if (knows('calendar')) for (let i = g.turn + 1; i < Math.min(engine.LAST, g.turn + 3); i++) if (!engine.isReady(s, g.order[i], built)) { tips.push([t('adv_event', { event: t('ev_' + g.order[i]), year: year(i).from }), [...new Set(engine.ready(g, g.order[i]).flatMap((n) => name[n.need] || []))]]); break; }
+  const slow = engine.running(s, built, null).find((b) => b.bad.length && b.v < 0.9);
+  if (slow) tips.push([`${t('adv_slow', { name: t(slow.id), place: t(slow.at) })} ${t('bad_' + slow.bad[0])}`, { rail: ['rail'], grid: ['grid'], water: ['water'], power: ['wind', 'solar'], ugly: ['pasture'] }[slow.bad[0]] || []]);
+  const away = engine.leaving(s); if (away) tips.push([t('adv_leave', { place: t(away) }), ['schools', 'culture', 'tourism', 'pasture'].filter((id) => engine.fits(id, away))]);
+  const goals = engine.goals(g), weak = Object.keys(goals).filter((k) => app.mode === 'vision' || !['values', 'safety'].includes(k) || knows('calendar')).sort((a, b) => goals[a] - goals[b])[0];
+  const by = { values: ['culture'], people: raises('skills'), life: raises('jobs'), economy: raises('income'), governance: ['office'], green: raises('grass'), safety: ['rescue'], regions: ['tourism', 'schools', 'meat'], city: raises('air') };
+  tips.push([`${t('adv_goal', { goal: t('g_' + weak) })} ${app.mode === 'vision' ? '' : t(`g_${weak}_text`)}`, app.mode === 'vision' ? [...new Set(Object.values(engine.objectives(s)).filter((o) => o.goal === weak && !o.done).flatMap(helpers))] : by[weak]]);
+  return tips.slice(0, 3);
+}
+const suggest = (ids) => { const sum = sums(), ok = ids.filter((id) => known(id) && placesFor(id).some((at) => !engine.blocked(sum.trial, id, at) || engine.missing(app.game, id).length)).slice(0, 6); return ok.length ? shelf(ok, sum) : ''; };
+
+// ---------- One region ----------
 function regionScreen(at, sum, purse) {
-  const g = app.game, state = planned(), here = state.built.filter((b) => b.at === at);
-  const ids = Object.keys(engine.PROJECTS).filter((id) => engine.fits(id, at)).map((id) => ({ id, on: here.some((b) => b.id === id && b.isNew), done: here.some((b) => b.id === id && !b.isNew), no: cannot(id, at, sum) }));
+  const state = planned(), here = state.built.filter((b) => b.at === at);
+  const ids = Object.keys(engine.PROJECTS).filter((id) => known(id) && !engine.PROJECTS[id].program && engine.fits(id, at)).map((id) => ({ id, on: here.some((b) => b.id === id && b.isNew), done: here.some((b) => b.id === id && !b.isNew), no: cannot(id, at, sum) }));
   const rank = (x) => (x.on ? 0 : x.done ? 3 : x.no ? 2 : 1);
-  const cards = ids.sort((a, b) => rank(a) - rank(b)).map(({ id, on, done, no }, n) => `<li style="--n:${Math.min(n, 9)}" class="card ${on ? 'picked' : ''} ${done || (no && !on) ? 'off' : ''}"><button class="pick" data-act="info" data-k="${id}"><span class="pic">${world ? `<img src="${world.pictures[id]}" alt="">` : art(id)}</span>${done ? '' : `<span class="price">${on ? '✓' : engine.costOf(sum.trial, id) + coin}</span>`}${engine.PROJECTS[id].big ? `<span class="big-tag">${t('big')}</span>` : ''}<h3>${t(id)}</h3><p>${done ? t('no_built') : on || !no ? t(id + '_text') : no}</p></button></li>`).join('');
+  const cards = ids.sort((a, b) => rank(a) - rank(b)).map(({ id, on, done, no }, n) => `<li style="--n:${Math.min(n, 9)}" class="card ${on ? 'picked' : ''} ${done || (no && !on) ? 'off' : ''}"><button class="pick" data-act="info" data-k="${id}" data-at="${at}">${pic(id)}${done ? '' : `<span class="price">${on ? '✓' : engine.costOf(sum.trial, id) + coin}</span>`}${engine.PROJECTS[id].big ? `<span class="big-tag">${t('big')}</span>` : ''}<h3>${t(id)}</h3><p>${done ? t('no_built') : on || !no ? t(id + '_text') : no}</p></button></li>`).join('');
   return `<div class="say quiet"><h2 tabindex="-1" class="plain">${t(at)}</h2><p class="under">${t(at + '_text')}</p></div>` + dock(`${purse}${regionFacts(at)}${engine.leaving(state) === at ? `<p class="leave">${t('mayLeave')}</p>` : ''}<ul class="cards">${cards}</ul>`, 'build', btn('back', t('back')));
 }
-// The labels that float over the regions.
+// The labels on the map. The whole country: one for each region and the mine, or how well a
+// waiting project fits. One region: every building, empty place and missing line.
 function tags() {
-  const show = app.step === 'plan' && !app.at, box = $('tags');
-  box.hidden = !show;
-  if (!show) return;
-  const g = planned(), away = engine.leaving(g);
-  box.innerHTML = engine.PLACES.map((at) => { const n = engine.slotsUsed(g, at), fresh = app.plan.builds.filter((b) => b.at === at).length;
-    return `<button class="tag ${at === engine.CITY ? '' : grassWord(g.land[at].grass)}" data-act="region" data-k="${at}"><b>${t(at)}</b><span class="dots">${Array.from({ length: REGIONS[at].slots }, (_, i) => `<i class="${i < n - fresh ? 'full' : i < n ? 'new' : ''}"></i>`).join('')}</span>${away === at ? `<small>${t('leavingTag')}</small>` : ''}</button>`; }).join('');
+  const box = $('tags');
+  box.hidden = app.step !== 'plan';
+  if (box.hidden) return;
+  const g = planned(), away = engine.leaving(g), sum = sums();
+  if (app.at) {
+    const at = app.at, here = g.built.filter((b) => b.at === at && !engine.free(b.id)), run = engine.running(g, g.built, null);
+    const spots = Array.from({ length: engine.regions[at].slots }, (_, i) => { const b = here[i]; if (!b) return `<button class="spot" data-act="spot" data-pin="${at}-${i}" aria-label="${t('freeSpot')}">+</button>`; const slow = run.some((x) => x.id === b.id && x.at === at && x.v < 0.9); return `<button class="spot full ${b.isNew ? 'plan' : slow ? 'slow' : 'good'}" data-act="info" data-k="${b.id}" data-at="${at}" data-pin="${at}-${i}" aria-label="${t(b.id)}">${b.isNew ? '…' : slow ? '!' : '✓'}</button>`; });
+    const lines = ['rail', 'grid', 'water'].filter((id) => known(id) && engine.fits(id, at)).map((id) => { const b = g.built.find((x) => x.id === id && x.at === at); return `<button class="tag line ${b ? 'good' : 'bare'}" data-act="info" data-k="${id}" data-at="${at}" data-pin="${id}-${at}"><b>${b ? '✓' : '+'} ${t(id)}</b></button>`; });
+    box.innerHTML = spots.concat(lines).join('');
+    return;
+  }
+  const arm = app.arm, mine = !arm && knows('mine') ? `<button class="tag minetag ${app.saw.mine ? '' : 'new'}" data-act="mineHelp" data-pin="mine"><b>${t('mineTag')}</b><span>${t(app.plan.speed)} +${engine.mine(g, app.plan.speed).coins}${coin}</span></button>` : '';
+  box.innerHTML = engine.PLACES.map((at) => {
+    if (arm) { const f = fit(arm, at, sum); return `<button class="tag fit-${f.is}" data-act="region" data-k="${at}" data-pin="${at}"><b>${t(at)}</b><small>${f.is === 'no' ? f.no : t('fit_' + f.is)}</small></button>`; }
+    const n = engine.slotsUsed(g, at), fresh = app.plan.builds.filter((b) => b.at === at && !engine.free(b.id)).length;
+    return `<button class="tag ${at === engine.CITY ? '' : grassWord(g.land[at].grass)}" data-act="region" data-k="${at}" data-pin="${at}"><b>${t(at)}</b>${app.mode === 'vision' ? `<span class="count">${n}/${engine.regions[at].slots}</span>` : `<span class="dots">${Array.from({ length: engine.regions[at].slots }, (_, i) => `<i class="${i < n - fresh ? 'full' : i < n ? 'new' : ''}"></i>`).join('')}</span>`}${away === at ? `<small>${t('leavingTag')}</small>` : ''}</button>`;
+  }).join('') + mine;
 }
 
 // ---------- The country behind the screens ----------
@@ -6387,7 +6949,7 @@ function paintCountry(view) {
   if (app.step === 'plan') app.mapState = { ...planned(), event: engine.eventOf(g) };
   const s = app.step === 'plan' || app.step === 'think' ? app.mapState : g, ev = !live ? null : app.step === 'think' ? s.event : engine.eventOf(g);
   if (!world) return updateMap(s, engine);
-  world.update(s, engine, ev, s.turn, app.step === 'plan' ? app.at : null);
+  world.update(s, engine, ev, s.turn, app.step === 'plan' ? app.at : null, app.step === 'plan' && app.arm && !app.at ? engine.PLACES.filter((at) => fit(app.arm, at).is !== 'no') : null);
   if (view) world.focus(view);
 }
 function measure(quick) {
@@ -6418,13 +6980,13 @@ function render(focus) {
   const g = app.game, turn = Math.min(g.turn, engine.LAST - 1);
   document.documentElement.lang = prefs.lang;
   document.documentElement.classList.toggle('still', prefs.still);
-  document.body.dataset.step = app.step;
+  document.body.dataset.step = app.step; document.body.dataset.mode = app.mode; document.body.classList.toggle('arming', !!app.arm && app.step === 'plan' && !app.at);
   $('lang').textContent = prefs.lang === 'en' ? 'Монгол' : 'English';
   $('lang').lang = prefs.lang === 'en' ? 'mn' : 'en';
   $('menu').textContent = t('menu');
   const at = app.step === 'think' || app.step === 'results' ? app.report.turn : turn;
-  $('when').textContent = `${year(0).from}–${year(ECONOMICS.turns.length - 1).to}`; // always the whole game, 2027–2050
-  $('when').title = t('turnOf', { n: at + 1 });
+  $('when').textContent = `${year(0).from}–${year(engine.eco.turns.length - 1).to}`; // always the whole game, 2027–2050
+  $('when').title = t('turnOf', { n: at + 1, all: engine.LAST });
   ($('land') || $('map')).setAttribute('aria-label', t('mapLabel'));
   $('panel').innerHTML = screens[app.step]();
   meters();
@@ -6442,7 +7004,7 @@ function render(focus) {
 // Redraw after a small change, without losing the player's place on the screen.
 function redraw(selector) {
   const purse = () => [...$('panel').querySelectorAll('.purse p')], before = purse().map((p) => p.innerHTML);
-  const keep = ['.in', '.cards'].map((q) => { const e = $('panel').querySelector(q); return [q, e ? e.scrollTop : 0, e ? e.scrollLeft : 0]; });
+  const keep = ['.in', '.cards', '.shelf', '.tabs'].map((q) => { const e = $('panel').querySelector(q); return [q, e ? e.scrollTop : 0, e ? e.scrollLeft : 0]; });
   $('panel').classList.remove('enter');
   render(false);
   keep.forEach(([q, y, x]) => { const e = $('panel').querySelector(q); if (e) { e.scrollTop = y; e.scrollLeft = x; } });
@@ -6453,7 +7015,7 @@ function redraw(selector) {
 // The special effect that belongs to each screen.
 function moment() {
   const total = $('panel').querySelector('.total');
-  if (world) { if (app.step === 'start') world.arrow(1, 2.2, 0); else if (app.step === 'end') { world.arrow(Math.max(0.12, Math.min(1, engine.score(app.game).total / 800)), 2.4, 0); world.cheer(); } else world.arrow(0, 0.7); }
+  if (world) { if (app.step === 'start') world.arrow(1, 2.2, 0); else if (app.step === 'end') { world.arrow(Math.max(0.12, Math.min(1, engine.score(app.game).total / (app.mode === 'vision' ? 47 : 800))), 2.4, 0); world.cheer(); } else world.arrow(0, 0.7); }
   if (app.step === 'start' && !prefs.still) assembleLogo($('panel').querySelector('.hero'));
   if (app.step === 'results' && app.answer && app.answer.ok) fx.burst($('panel').querySelector('.verdict'), 40);
   if (total && !prefs.still) { const to = +total.textContent, begin = performance.now(), step = (now) => { const k = Math.min(1, (now - begin) / 1500); total.textContent = Math.round(to * (1 - (1 - k) ** 3)); if (k < 1 && total.isConnected) requestAnimationFrame(step); else fx.burst(total, 60, 1.6); }; total.textContent = 0; requestAnimationFrame(step); }
@@ -6478,57 +7040,113 @@ const act = {
   metric(d) { sheet(`<h2>${t(d.k)}</h2><p>${t(d.k + 'Help')}</p>`); },
   about() {
     sheet(`<h2>${t('numbers')}</h2><p>${t('aboutText')}</p><p>${t('aboutRules')}</p><p>${t('aboutMining')}</p><h3>${t('realNumbers')}</h3>
-      <ul class="sources">${Object.keys(SOURCES).map((id) => `<li>${t('src_' + id)}<br>${sourceLine(id)}</li>`).join('')}</ul>`);
+      <ul class="sources">${Object.keys(SOURCES).filter((id) => TEXT['src_' + id]).map((id) => `<li>${t('src_' + id)}<br>${sourceLine(id)}</li>`).join('')}</ul>`);
   },
   begin(d, b) {
     if (b) fx.burst(b, 40, 1.2);
     const typed = parseInt(($('codebox') || {}).value, 10);
-    startGame(typed > 0 ? typed % 100000 : 1 + Math.floor(Math.random() * 9999));
+    startGame(typed > 0 ? typed % 100000 : newSeed(d.k), d.k);
   },
-  again() { $('sheet').close(); fx.wipe(() => { app = fresh(); go('start'); }); },
-  same() { startGame(app.game.seed); },
+  again() { $('sheet').close(); fx.wipe(() => { app = fresh(); useMode(app.mode); go('start'); }); },
+  same() { startGame(app.game.seed, app.mode); },
   size(d) { app.bold = d.k === 'bold'; redraw(`[data-act=size][data-k=${d.k}]`); },
   promise(d) { app.game.promise = { metric: d.k, size: app.bold ? 'bold' : 'safe' }; fx.wipe(() => go('news')); },
   event(d) { app.game = engine.chooseEvent(app.game, +d.i); app.plan = emptyPlan(app.game); app.at = null; go('plan'); },
-  region(d) { app.at = d.k; go('plan', [523]); },
+  // Tapping a region opens it, or puts the waiting project there.
+  region(d) {
+    if (!app.arm) { app.at = d.k; return go('plan', [523]); }
+    const f = fit(app.arm, d.k);
+    if (f.is === 'ok') return act.add({ k: app.arm, at: d.k }, document.querySelector(`#tags [data-k="${d.k}"]`));
+    if (engine.fits(app.arm, d.k)) act.info({ k: app.arm, at: d.k }); else beep([220]);
+  },
   back() { app.at = null; go('plan', [392]); },
+  arm(d) {
+    if ($('sheet').open) $('sheet').close();
+    const places = placesFor(d.k), sum = sums();
+    if (engine.PROJECTS[d.k].program || places.every((at) => cannot(d.k, at, sum))) return act.info({ k: d.k, at: places[0] });
+    app.arm = d.k; app.at = null; go('plan', [523]);
+  },
+  disarm() { app.arm = null; go('plan', [392]); },
+  spot() { const row = $('panel').querySelector('.cards'); if (!row) return; row.scrollTo({ left: 0 }); row.classList.remove('nudge'); void row.offsetWidth; row.classList.add('nudge'); beep([523]); },
+  learned() { app.hush = app.game.turn; redraw(); },
+  tab(d) { app.tab = d.k; redraw(`[data-act=tab][data-k=${d.k}]`); const row = $('panel').querySelector('.shelf'); if (row) row.scrollLeft = 0; },
   speed(d) {
     const old = app.plan.speed; app.plan.speed = d.k;
     if (sums().left < 0) app.plan.speed = old;
-    redraw(`[data-act=speed][data-k=${app.plan.speed}]`);
+    redraw(); act.mineHelp();
   },
-  mineHelp() { sheet(`<h2>${t('mineSpeed')}</h2><p>${t('mineHelp')}</p>`); },
-  goals() { sheet(`<h2>${t('goalsTitle')}</h2><p>${t('goalsText')}</p>${goalBars(app.game, true)}<p>${sourceLine('goal')}</p>`); },
+  mineHelp() {
+    const g = app.game, p = app.plan;
+    if (!app.saw.mine) { app.saw.mine = true; redraw(); }
+    sheet(`<h2>${t('mineSpeed')}</h2><p>${t('mineHelp')}</p><div class="oreline"><span>${t('oreLeft')}</span><b>${g.ore}</b><u style="--w:${g.ore / engine.eco.ore * 100}%"></u></div>
+      <div class="switch">${Object.keys(engine.eco.mining).map((k) => `<button data-act="speed" data-k="${k}" aria-pressed="${p.speed === k}">${t(k)}<b>+${engine.mine(g, k).coins}</b></button>`).join('')}</div>`);
+  },
+  money() {
+    const g = app.game, p = app.plan, sum = sums(), debt = g.debt + p.borrow, back = Math.min(2, debt);
+    sheet(`<h2>${t('moneyButton')}</h2><p>${t('moneyText', { max: engine.eco.borrowLimit })} ${t('moneyWarn', { n: engine.eco.tooMuchDebt })}</p><div class="oreline"><span>${t('debt')}</span><b>${debt}</b></div>
+      <div class="pair">${btn('borrow', t('borrow'), 'pill', p.borrow + 2 <= engine.eco.borrowLimit ? '' : 'disabled')}${btn('repay', t('repay'), 'pill', back > 0 && sum.left >= back ? '' : 'disabled')}</div>`);
+  },
+  advice() { sheet(`<h2>${t('adviceButton')}</h2><p>${t('adviceText')}</p>${advice().map(([text, ids]) => { const row = suggest(ids); return `<div class="tip"><p>${text}</p>${row ? `<h3>${t('couldHelp')}</h3>${row}` : ''}</div>`; }).join('')}`); },
+  objective(d) {
+    const o = engine.objectives(app.step === 'plan' ? planned() : app.game)[d.k], ids = o.done || app.step !== 'plan' ? [] : helpers(o);
+    sheet(`<p class="over">${t('g_' + o.goal)}</p><h2>${t('ob_' + o.id)}</h2><h3>${t('gameCheck')}</h3>${partList(o)}${ids.length ? `<h3>${t('couldHelp')}</h3>${suggest(ids)}` : ''}${app.step === 'plan' && o.parts.some((x) => x.kind === 'law' && !x.ok) ? btn('laws', t('lawsButton'), 'pill') : ''}
+      <p class="fact"><b>${t('realPlan')}</b> ${t('real_' + o.goal)} ${sourceLine('goal_' + o.goal)}</p>`);
+  },
+  goals() {
+    if (app.mode === 'vision') {
+      const all = Object.values(engine.objectives(app.step === 'plan' ? planned() : app.game));
+      return sheet(`<h2>${t('objectivesTitle')}</h2><p><b>${t('doneOf', { n: all.filter((o) => o.done).length, all: all.length })}</b></p><p class="small">${t('objectivesText')}</p>${Object.keys(engine.eco.objectives).map((k) => `<h3>${t('g_' + k)}</h3><ul class="checks">${all.filter((o) => o.goal === k).map((o) => `<li><button data-act="objective" data-k="${o.id}" class="${o.done ? 'done' : ''}">${t('ob_' + o.id)}</button></li>`).join('')}</ul>`).join('')}`);
+    }
+    sheet(`<h2>${t('goalsTitle')}</h2><p>${t('goalsText')}</p>${goalBars(app.game, true)}<p>${sourceLine('goal')}</p>`);
+  },
   calendar() {
     const g = app.game;
-    if (app.step === 'start') return;
+    if (app.step === 'start' || !knows('calendar')) return;
+    if (!app.saw.calendar) { app.saw.calendar = true; if (app.step === 'plan') redraw(); }
     const from = Math.min(engine.LAST, app.step === 'results' ? g.turn : Math.min(g.turn, engine.LAST));
     sheet(`<h2>${t('calendar')}</h2><ul class="calendar">${g.order.slice(from).map((e, i) => { const need = engine.ready(g, e), ok = engine.isReady(g, e), y = year(from + i);
       return `<li>${art(e, 54)}<div><h3>${t('ev_' + e)}</h3><p>${y.from}–${y.to} <b class="${ok ? 'yes' : 'no'}">${t(ok ? 'readyFor' : 'notReady')}</b></p><ul class="facts">${need.map((n) => `<li class="${n.ok ? 'yes' : 'no'}">${t('need_' + n.need, { n: n.n })}</li>`).join('')}</ul>${need.length > 1 ? `<small>${t('anyOne')}</small>` : ''}</div></li>`; }).join('')}</ul>`);
   },
   laws() {
     const p = app.plan, sum = sums();
-    sheet(`<h2>${t('lawsButton')}</h2><p>${t('lawsText')}</p>${sum.crews ? '' : `<p class="stop">${t('no_crews')}</p>`}${Object.keys(ECONOMICS.laws).map((l) => { const on = p.laws.includes(l), undo = on !== app.game.laws.includes(l), ok = undo || (sum.crews > 0 && (on || p.laws.length < ECONOMICS.maxLaws));
+    sheet(`<h2>${t('lawsButton')}</h2><p>${t('lawsText', { n: engine.eco.maxLaws })}</p>${sum.crews ? '' : `<p class="stop">${t('no_crews')}</p>`}${Object.keys(engine.eco.laws).map((l) => { const on = p.laws.includes(l), undo = on !== app.game.laws.includes(l), ok = undo || (sum.crews > 0 && (on || p.laws.length < engine.eco.maxLaws));
       return `<button class="law" data-act="law" data-k="${l}" aria-pressed="${on}" ${ok ? '' : 'disabled'}><b>${t('law_' + l)}${on ? ` · ${t('lawOn')}` : ''}</b><span>${t(`law_${l}_text`)}</span></button>`; }).join('')}`);
   },
   law(d) { const p = app.plan, i = p.laws.indexOf(d.k); if (i < 0) p.laws.push(d.k); else p.laws.splice(i, 1); beep([i < 0 ? 523 : 392]); redraw(); act.laws(); },
-  // A project's page: what it leads to, and what would happen in this very place.
+  // A project's page: what it does, what it leads to, and what would happen in this very place.
   info(d) {
-    const id = d.k, at = app.at, p = engine.PROJECTS[id], g = app.game, on = app.plan.builds.some((b) => b.id === id && b.at === at), done = g.built.some((b) => b.id === id && b.at === at), no = on || done ? '' : cannot(id, at);
-    const see = engine.preview(g, id, at, app.plan), extra = [p.power ? t(p.power > 0 ? 'makesPower' : 'usesPower', { n: Math.abs(p.power) }) : '', p.crew ? t('workersNeeded', { n: p.crew }) : ''].filter(Boolean);
-    const fx = Object.entries({ ...p.fx, coins: p.coins }).filter(([, v]) => v).map(([k, v]) => `<li>${t(k === 'growth' ? 'income' : k === 'coins' ? 'coinsWord' : k)} <b>${v > 0 ? '+' : '−'}${Math.abs(v)}${k === 'growth' ? '%' : ''}</b></li>`).join('');
-    sheet(`<div class="head"><span class="pic">${world ? `<img src="${world.pictures[id]}" alt="">` : art(id)}</span><div><h2>${t(id)}</h2><p>${t(id + '_text')}</p></div></div>
-      <h3>${t('leadsTo')}</h3><ol class="chain">${t(id + '_chain').split(' | ').map((x) => `<li>${x}</li>`).join('')}</ol>
-      <h3>${t('ifHere')}: ${t(at)}</h3><ul class="here">${see.lines.map((x) => `<li class="${x.good ? 'yes' : 'no'}">${t(x.key, { name: t(x.big || x.id || '') })}</li>`).join('')}<li>${t(p.delay ? 'takesTurn' : 'works')}${extra.length ? ` (${list(extra)})` : ''}</li></ul>
-      <details><summary>${t('numbersFor')}</summary><p class="small">${t('perTurn')}</p><ul class="nums">${fx}</ul></details>
-      ${FACTS[id] ? `<p class="fact"><b>${t('realFact')}</b> ${t(id + '_fact')} ${sourceLine(FACTS[id])}</p>` : ''}
-      ${done ? '' : on ? btn('undo', t('remove'), 'big', `data-k="${id}"`) : no ? `<p class="stop">${no}</p>` : btn('add', `${t('buildHere')} ${engine.costOf(sums().trial, id)}${coin}`, 'big', `data-k="${id}"`)}`);
+    const id = d.k, at = d.at || app.at, p = engine.PROJECTS[id], g = app.game, on = app.plan.builds.some((b) => b.id === id && b.at === at), old = g.built.find((b) => b.id === id && b.at === at), no = on || old ? '' : cannot(id, at), here = `data-k="${id}" data-at="${at}"`;
+    const f = { ...p.fx }, up = [], down = [], name = (k) => t(k === 'growth' ? 'income' : k);
+    if (p.covers) f.air = 1; if (p.herd < 0 || p.graze > 0) f.grass = 1; if (p.herd > 0 || p.graze < 0) f.grass = -1;
+    if (p.coins) up.push(t('coinsWord')); if (p.power > 0) up.push(t('makesPower', { n: p.power }));
+    for (const k in f) if (Math.abs(f[k]) >= 0.5) (f[k] > 0 ? up : down).push(name(k));
+    if (p.power < 0) down.push(t('usesPower', { n: -p.power })); if (p.crew) down.push(t('workersNeeded', { n: p.crew }));
+    let state = '';
+    if (old) { const b = engine.running(g, g.built, null).find((x) => x.id === id && x.at === at); state = old.from > g.turn ? `<li>${t('notYet')}</li>` : b.bad.length ? b.bad.map((x) => `<li class="no">${t('bad_' + x)}</li>`).join('') : `<li class="yes">${t('runsWell')}</li>`; }
+    else if (!p.program || p.power) {
+      const see = engine.preview(g, id, at, app.plan), bad = see.lines.filter((x) => x.good === false), good = see.lines.filter((x) => x.good && !x.key.startsWith('ok_')).slice(0, 3);
+      state = bad.concat(good).map((x) => `<li class="${x.good ? 'yes' : 'no'}">${t(x.key, { name: t(x.big || x.id || '') })}</li>`).join('') + (bad.length ? '' : `<li class="yes">${t('noProblem')}</li>`) + (p.delay ? `<li>${t('takesTurn')}</li>` : '');
+    }
+    const serves = app.mode === 'vision' ? Object.values(engine.objectives(g)).filter((o) => o.parts.some((x) => x.id === id || (Array.isArray(x.id) && x.id.includes(id)))) : [];
+    const nums = Object.entries({ ...p.fx, coins: p.coins }).filter(([, v]) => v).map(([k, v]) => `<li>${k === 'coins' ? t('coinsWord') : name(k)} <b>${v > 0 ? '+' : '−'}${Math.abs(v)}${k === 'growth' ? '%' : ''}</b></li>`).join('');
+    sheet(`<div class="head">${pic(id)}<div><h2>${t(id)}</h2><p>${t(id + '_text')}</p></div></div>
+      <ul class="pros">${up.length ? `<li class="yes"><b>${t('helpsWith')}</b> ${list(up)}</li>` : ''}${down.length ? `<li class="no"><b>${t('hurtsWith')}</b> ${list(down)}</li>` : ''}${serves.length ? `<li class="aim"><b>${t('countsFor')}</b> ${list(serves.map((o) => t('ob_' + o.id)))}</li>` : ''}</ul>
+      <ol class="chain">${t(id + '_chain').split(' | ').map((x) => `<li>${x}</li>`).join('')}</ol>
+      ${state ? `<h3>${old || p.program ? t(p.program ? 'program' : at) : `${t('ifHere')}: ${t(at)}`}</h3><ul class="here">${state}</ul>` : ''}
+      ${nums || FACTS[id] ? `<details><summary>${t('more')}</summary><p class="small">${t('perTurn')}</p><ul class="nums">${nums}</ul>${FACTS[id] && TEXT[id + '_fact'] ? `<p class="fact"><b>${t('realFact')}</b> ${t(id + '_fact')} ${sourceLine(FACTS[id])}</p>` : ''}</details>` : ''}
+      ${old ? '' : `<div class="stick">${on ? btn('undo', t('remove'), 'big', here) : no ? `<p class="stop">${no}</p>` : btn('add', `${t(p.program ? 'startProgram' : 'buildHere')} ${engine.costOf(sums().trial, id)}${coin}`, 'big', here)}</div>`}`);
   },
-  add(d, b) { if (cannot(d.k, app.at)) return; app.plan.builds.push({ id: d.k, at: app.at }); if (b) fx.burst(b, 34); $('sheet').close(); beep([523, 659]); redraw(`[data-act=info][data-k=${d.k}]`); },
-  undo(d) { app.plan.builds = app.plan.builds.filter((b) => b.id !== d.k || b.at !== app.at); $('sheet').close(); beep([392]); redraw(`[data-act=info][data-k=${d.k}]`); },
+  add(d, b) {
+    const at = d.at || app.at; if (cannot(d.k, at)) return;
+    app.plan.builds.push({ id: d.k, at }); app.arm = null;
+    if (b) fx.burst(b, 34);
+    if ($('sheet').open) $('sheet').close();
+    beep([523, 659]); redraw(`[data-k=${d.k}]`); if (world && !app.at) world.focus('plan');
+  },
+  undo(d) { const at = d.at || app.at; app.plan.builds = app.plan.builds.filter((b) => b.id !== d.k || b.at !== at); $('sheet').close(); beep([392]); redraw(`[data-k=${d.k}]`); },
   drop(d) { app.plan.builds.splice(+d.i, 1); beep([392]); redraw(); },
-  borrow() { app.plan.borrow += 2; redraw('[data-act=borrow]'); },
-  repay() { app.plan.borrow -= Math.min(2, app.game.debt + app.plan.borrow); if (sums().left < 0) app.plan.borrow += 2; redraw('[data-act=repay]'); },
+  borrow() { app.plan.borrow += 2; redraw(); act.money(); },
+  repay() { app.plan.borrow -= Math.min(2, app.game.debt + app.plan.borrow); if (sums().left < 0) app.plan.borrow += 2; redraw(); act.money(); },
   rows() {
     const r = app.report;
     sheet(`<h2>${t('results', year(r.turn))}</h2><ul class="changes">${engine.METRICS.map((k) => { const d = r.after[k] - r.before[k], moved = Math.round(r.after[k]) !== Math.round(r.before[k]), why = moved && mainCause(r, k);
@@ -6537,7 +7155,9 @@ const act = {
   build() {
     if (sums().left < 0) return;
     const old = app.game, { state, report } = engine.resolve(old, app.plan);
-    app.before = old.m; app.report = report; app.game = state; app.answer = null; app.at = null;
+    report.age = year(report.turn).age;
+    app.had = app.mode === 'vision' ? Object.values(engine.objectives(old)).filter((o) => o.done).map((o) => o.id) : null;
+    app.before = old.m; app.report = report; app.game = state; app.answer = null; app.at = app.arm = null;
     app.ask = engine.question(old);
     app.kase = !app.ask && report.turn >= 4 && !state.detectiveDone ? engine.detective(state, report) : null;
     if (app.kase) { state.detectiveDone = true; app.kase.list = app.kase.suspects.slice().sort(); }
@@ -6548,10 +7168,19 @@ const act = {
   },
   predict(d) { answer(d.k === engine.direction(app.report, app.ask)); },
   accuse(d) { answer(d.k === app.kase.cause); },
-  next() { fx.wipe(() => go('news')); },
+  // In the learning game, the promise waits until the first turn is over.
+  next() { fx.wipe(() => go(app.game.promise ? 'news' : 'promise')); },
   end() { fx.wipe(() => go('end', [523, 659, 784, 1047])); },
 };
-function startGame(seed) { app = fresh(); app.game = engine.newGame(seed); fx.wipe(() => go('promise')); }
+// A first game shouldn't start with the hardest news.
+function newSeed(mode) {
+  const any = () => 1 + Math.floor(Math.random() * 9999), late = { blackout: 3, dzud: 3, crash: 2, border: 2, drought: 2 };
+  const hardStart = (g) => g.debt > 0 || Object.keys(late).some((e) => g.order.indexOf(e) < late[e]);
+  let seed = any();
+  if (mode === 'learn') for (let i = 0; i < 400 && hardStart(ENGINES.normal.newGame(seed)); i++) seed = any();
+  return seed;
+}
+function startGame(seed, mode) { app = fresh(); app.mode = mode || 'full'; useMode(app.mode); app.game = engine.newGame(seed); fx.wipe(() => go(app.mode === 'learn' ? 'news' : 'promise')); }
 function answer(ok) { app.answer = { ok }; if (ok) app.game.think += 20; showYears(ok ? [523, 659, 784] : [330, 294]); }
 function showYears(notes) { app.step = 'results'; store.set({ app, prefs }); $('panel').innerHTML = ''; tags(); paintCountry('all'); beep(notes); playYears(() => render(true)); }
 
@@ -6563,22 +7192,23 @@ function lookBack() {
   const show = (html) => { if (id === looking && $('back')) { $('back').innerHTML = html; measure(); } };
   setTimeout(() => {
     const { keep, change: c } = engine.lookBack(g);
-    let html = keep ? `<p>${t('best', { what: name(keep), year: when(keep.turn), n: keep.loss })}</p>` : '';
+    let html = keep ? `<p>${t(app.mode === 'vision' ? 'bestV' : 'best', { what: name(keep), year: when(keep.turn), n: keep.loss })}</p>` : '';
     if (!c) html += `<p>${t('noRegret')}</p>`;
-    else html += `<p>${t('regret', { year: when(c.turn), n: c.gain, what: c.speed ? t('mineAt', { speed: t(c.speed) }) : c.event ? t('chooseEv', { what: t(`ev_${c.event}_${c.choice}`) }) : c.in && c.out ? t('swap', { a: name(c.out), b: name(c.in) }) : c.in ? t('adding', { b: name(c.in) }) : t('skipping', { a: name(c.out) }) })}</p>`;
+    else html += `<p>${t(app.mode === 'vision' ? 'regretV' : 'regret', { year: when(c.turn), n: c.gain, what: c.speed ? t('mineAt', { speed: t(c.speed) }) : c.event ? t('chooseEv', { what: t(`ev_${c.event}_${c.choice}`) }) : c.in && c.out ? t('swap', { a: name(c.out), b: name(c.in) }) : c.in ? t('adding', { b: name(c.in) }) : t('skipping', { a: name(c.out) }) })}</p>`;
     show(html + `<p class="small">${t('computerWait')}</p>`);
     const look = engine.searcher(g.seed); let tries = 0;
     const more = () => {
       if (id !== looking || app.step !== 'end') return;
       look.step(40); tries += 40;
       if (tries % 1000 === 0) look.restart();
-      if (tries < 3000) setTimeout(more, 8); else show(html + `<p>${t('computer', { tries, n: look.best, you: engine.score(g).country })}</p>`);
+      if (tries < 3000) setTimeout(more, 8); else show(html + `<p>${t(app.mode === 'vision' ? 'computerV' : 'computer', { tries, n: look.best, you: engine.score(g).country })}</p>`);
     };
     more();
   }, 900);
 }
 
 document.addEventListener('click', (e) => {
+  if (dragged) { dragged = false; return; }
   const b = e.target.closest('[data-act]');
   if (b && !b.disabled) act[b.dataset.act](b.dataset, b);
   else if (e.target === $('sheet')) $('sheet').close();
@@ -6613,11 +7243,52 @@ measure(true);
 addEventListener('resize', () => measure());
 if (document.fonts) document.fonts.ready.then(() => measure());
 // Tap a region on the map. The labels follow the map as it moves.
-const openRegion = (at) => { if (app.step !== 'plan' || $('sheet').open) return; if (at && at !== app.at) act.region({ k: at }); else if (app.at) act.back(); };
-if (world) world.listen(openRegion, (places) => { if (!$('tags').hidden) { const done = []; for (const el of $('tags').children) { const half = el.offsetWidth / 2 + 5, x = Math.max(half, Math.min(innerWidth - half, places[el.dataset.k][0])), high = el.offsetHeight / 2 + 3; let y = places[el.dataset.k][1]; for (const o of done) if (Math.abs(o.x - x) < o.half + half - 4 && Math.abs(o.y - y) < o.high + high) y = o.y + (y < o.y ? -1 : 1) * (o.high + high); done.push({ x, y, half, high }); el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; } } });
+const openRegion = (at) => { if (app.step !== 'plan' || $('sheet').open) return; if (app.arm && !at) return; if (at && at !== app.at) act.region({ k: at }); else if (app.at) act.back(); };
+if (world) world.listen(openRegion, (places) => {
+  if ($('tags').hidden) return;
+  // Keep every label on the screen, and push apart the ones that touch.
+  const all = [...$('tags').children].map((el) => { const half = el.offsetWidth / 2 + 4, high = el.offsetHeight / 2 + 3, [x, y] = places[el.dataset.pin]; return { el, half, high, x: Math.max(half, Math.min(innerWidth - half, x)), y }; });
+  const spots = !!$('tags').querySelector('.spot'), title = document.querySelector('#screen h2, main h2'), dock = document.querySelector('.dock');
+  const head = title && document.createRange(); if (head) head.selectNodeContents(title);
+  const words = head ? head.getBoundingClientRect() : { right: 0, bottom: 0 }, bar = $('top').getBoundingClientRect().bottom + 4, high = spots || !dock ? innerHeight : dock.getBoundingClientRect().top - 4;
+  const hold = (a) => { a.y = Math.max((a.x - a.half > words.right ? bar : words.bottom + 4) + a.high, Math.min(high - a.high, a.y)); a.x = Math.max(a.half, Math.min(innerWidth - a.half, a.x)); };
+  if (!spots) all.forEach(hold);
+  for (let turn = 0; turn < (spots ? 0 : 14); turn++) for (let i = 0; i < all.length; i++) for (let j = 0; j < i; j++) {
+    const a = all[j], b = all[i], over = a.high + b.high - Math.abs(a.y - b.y), side = a.half + b.half - 4 - Math.abs(a.x - b.x); if (over <= 0 || side <= 0) continue;
+    if (side < over * 1.5) { const left = b.x < a.x ? 1 : -1; a.x += left * side / 2; b.x -= left * side / 2; }
+    else { const up = b.y < a.y ? 1 : -1; a.y += up * over / 2; b.y -= up * over / 2; }
+    hold(a); hold(b);
+  }
+  for (const { el, x, y } of all) el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`;
+});
 else { document.body.classList.add('flat'); $('mapbox').append($('tags')); }
 // With a mouse, scrolling over the cards moves them sideways.
 $('panel').addEventListener('wheel', (e) => { const row = e.target.closest('.cards'); if (row && !e.shiftKey && Math.abs(e.deltaY) > Math.abs(e.deltaX) && row.scrollWidth > row.clientWidth) { row.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+
+// Drag a project from the panel onto the map. Moving sideways scrolls the row instead.
+let drag = null, dragged = false;
+document.addEventListener('pointerdown', (e) => { dragged = false; const b = e.target.closest('.thumb[data-act=arm],.pick'); drag = b && e.isPrimary && app.step === 'plan' ? { id: b.dataset.k, x: e.clientX, y: e.clientY, img: b.querySelector('.pic'), on: false } : null; });
+document.addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  if (!drag.on) {
+    const up = drag.y - e.clientY; if (Math.hypot(e.clientX - drag.x, up) < 12) return;
+    if (up < Math.abs(e.clientX - drag.x) || engine.PROJECTS[drag.id].program || placesFor(drag.id).every((at) => cannot(drag.id, at))) { drag = null; return; }
+    drag.on = dragged = true; drag.ghost = drag.img.cloneNode(true); drag.ghost.className = 'pic ghost'; document.body.append(drag.ghost); document.body.classList.add('dragging');
+    if ($('sheet').open) $('sheet').close();
+    if (!app.at) { app.arm = drag.id; tags(); paintCountry(); }
+  }
+  drag.ghost.style.transform = `translate(${e.clientX}px,${e.clientY}px) translate(-50%,-70%)`;
+});
+function letGo(e) {
+  const was = drag; drag = null; if (!was || !was.on) return;
+  was.ghost.remove(); document.body.classList.remove('dragging');
+  const el = e.type === 'pointerup' ? document.elementFromPoint(e.clientX, e.clientY) : null, tag = el && el.closest('.tag'), onMap = el && !el.closest('.dock');
+  const at = !onMap ? null : app.at || (tag && engine.PLACES.includes(tag.dataset.k) ? tag.dataset.k : world ? world.pick(e.clientX, e.clientY) : null);
+  if (!at) { app.arm = null; return redraw(); }
+  if (app.at) { if (fit(was.id, at).is === 'ok') act.add({ k: was.id, at }); else act.info({ k: was.id, at }); return; }
+  act.region({ k: at }); if (app.arm) render(false);
+}
+document.addEventListener('pointerup', letGo); document.addEventListener('pointercancel', letGo);
 
 }
 </script>
