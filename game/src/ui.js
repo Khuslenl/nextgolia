@@ -574,9 +574,9 @@ function lookBack() {
     const look = engine.searcher(g.seed); let tries = 0;
     const more = () => {
       if (id !== looking || app.step !== 'end') return;
-      look.step(40); tries += 40;
-      if (tries % 1000 === 0) look.restart();
-      if (tries < 3000) setTimeout(more, 8); else show(html + `<p>${t(app.mode === 'vision' ? 'computerV' : 'computer', { tries, n: look.best, you: engine.score(g).country })}</p>`);
+      // Work for a few thousandths of a second, then let the page draw.
+      for (const stop = performance.now() + 5; tries < 3000 && performance.now() < stop;) { look.step(5); tries += 5; if (tries % 1000 === 0) look.restart(); }
+      if (tries < 3000) setTimeout(more, 12); else show(html + `<p>${t(app.mode === 'vision' ? 'computerV' : 'computer', { tries, n: look.best, you: engine.score(g).country })}</p>`);
     };
     more();
   }, 900);
@@ -611,7 +611,7 @@ function moveTrains() {
 
 $('mark').innerHTML = logo('t'); facetPatterns();
 const fx = makeFx($('fx'), () => prefs.still);
-const canvas = $('land'), world = makeWorld(canvas);
+const canvas = $('land'), world = makeWorld(canvas, Math.max(0, (prefs.look || 0) - 1), (n) => { prefs.look = n; store.set({ app, prefs }); });
 if (world) { world.still(prefs.still); $('mapbox').remove(); } else { canvas.remove(); $('mapbox').innerHTML = mapSvg(); moveTrains(); }
 render(true);
 measure(true);
@@ -619,13 +619,18 @@ addEventListener('resize', () => measure());
 if (document.fonts) document.fonts.ready.then(() => measure());
 // Tap a region on the map. The labels follow the map as it moves.
 const openRegion = (at) => { if (app.step !== 'plan' || $('sheet').open) return; if (app.arm && !at) return; if (at && at !== app.at) act.region({ k: at }); else if (app.at) act.back(); };
+let sizes = { at: 0 };
 if (world) world.listen(openRegion, (places) => {
   if ($('tags').hidden) return;
   // Keep every label on the screen, and push apart the ones that touch.
-  const all = [...$('tags').children].map((el) => { const half = el.offsetWidth / 2 + 4, high = el.offsetHeight / 2 + 3, [x, y] = places[el.dataset.pin]; return { el, half, high, x: Math.max(half, Math.min(innerWidth - half, x)), y }; });
-  const spots = !!$('tags').querySelector('.spot'), title = document.querySelector('#screen h2, main h2'), dock = document.querySelector('.dock');
-  const head = title && document.createRange(); if (head) head.selectNodeContents(title);
-  const words = head ? head.getBoundingClientRect() : { right: 0, bottom: 0 }, bar = $('top').getBoundingClientRect().bottom + 4, high = spots || !dock ? innerHeight : dock.getBoundingClientRect().top - 4;
+  const now = performance.now();
+  // Measuring the page is slow, so do it a few times a second, not for every picture.
+  if (sizes.of !== $('tags').firstChild || now - sizes.at > 250) {
+    const title = document.querySelector('main h2'), dock = document.querySelector('.dock'), head = title && document.createRange(); if (head) head.selectNodeContents(title);
+    sizes = { of: $('tags').firstChild, at: now, list: [...$('tags').children].map((el) => ({ el, half: el.offsetWidth / 2 + 4, high: el.offsetHeight / 2 + 3 })), spots: !!$('tags').querySelector('.spot'), words: head ? head.getBoundingClientRect() : { right: 0, bottom: 0 }, bar: $('top').getBoundingClientRect().bottom + 4, edge: dock ? dock.getBoundingClientRect().top - 4 : innerHeight };
+  }
+  const { spots, words, bar } = sizes, high = spots ? innerHeight : sizes.edge;
+  const all = sizes.list.map(({ el, half, high }) => { const [x, y] = places[el.dataset.pin]; return { el, half, high, x: Math.max(half, Math.min(innerWidth - half, x)), y }; });
   const hold = (a) => { a.y = Math.max((a.x - a.half > words.right ? bar : words.bottom + 4) + a.high, Math.min(high - a.high, a.y)); a.x = Math.max(a.half, Math.min(innerWidth - a.half, a.x)); };
   if (!spots) all.forEach(hold);
   for (let turn = 0; turn < (spots ? 0 : 14); turn++) for (let i = 0; i < all.length; i++) for (let j = 0; j < i; j++) {

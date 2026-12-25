@@ -6154,18 +6154,29 @@ const SKIES = {
   boom: ['#1a1040', '#8a2f5c', '#ffc93d'], drought: ['#1f1236', '#8f3f3c', '#ffb047'], border: ['#0b1030', '#2c3365', '#8a86b8'], trend: ['#120f3c', '#5a2a8a', '#ff8fa0'], video: ['#0e1140', '#3b3bc0', '#ff9a6a'],
 };
 
-function makeWorld(canvas) {
-  let gl;
-  try { gl = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch { return null; }
+// How the map is drawn, from prettiest to fastest. The game moves along this list by itself.
+// px: most points drawn, in millions. dpr: sharpness. idle: pictures a second when nothing big moves.
+const LOOKS = [
+  { px: 2.6, dpr: 1.5, shade: true, idle: 30 }, { px: 1.5, dpr: 1.25, shade: true, idle: 30 }, { px: 1, dpr: 1, shade: false, idle: 24 },
+  { px: 0.55, dpr: 0.8, shade: false, idle: 15 }, { px: 0.28, dpr: 0.6, shade: false, idle: 5 },
+];
+// level: where to start on that list. learned: called when the game settles on another place.
+function makeWorld(canvas, level = 0, learned = () => {}) {
+  let gl, weak = false;
+  // Without a graphics chip, everything is drawn by the main processor. Start with the fastest look.
+  { const probe = document.createElement('canvas').getContext('webgl2'), info = probe && probe.getExtension('WEBGL_debug_renderer_info');
+    if (probe) { weak = /swiftshader|llvmpipe|software|basic render/i.test(String(probe.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : probe.RENDERER))); const lose = probe.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext(); } }
+  if (weak) level = LOOKS.length - 1;
+  try { gl = new THREE.WebGLRenderer({ canvas, antialias: level < 3, alpha: true, powerPreference: 'high-performance' }); } catch { return null; }
   const V = (x, y, z) => new THREE.Vector3(x, y, z), C = (c) => new THREE.Color(c);
   const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const ease = (t) => 1 - Math.pow(1 - t, 4);
-  let still = false, quality = 1;
+  let still = false;
 
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28, 1, 1, 400);
-  gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFSoftShadowMap; gl.shadowMap.autoUpdate = false;
+  gl.shadowMap.enabled = true; gl.shadowMap.type = 0; /* hard edges: far cheaper, and they suit the flat shapes */ gl.shadowMap.autoUpdate = false;
   const sky = new THREE.HemisphereLight('#e8ecff', '#7a5ab8', 1.9), sun = new THREE.DirectionalLight('#ffe9cf', 2.7);
-  sun.position.set(-44, 57, 34); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+  sun.position.set(-44, 57, 34); sun.castShadow = LOOKS[level].shade; sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -64, right: 64, top: 46, bottom: -46, near: 1, far: 170 });
   sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.06;
   scene.add(sky, sun);
@@ -6592,19 +6603,35 @@ function makeWorld(canvas) {
     if (nuggets.visible) { const e = new THREE.Euler(), q = new THREE.Quaternion(), p = V(0, 0, 0), u = V(1, 1, 1); for (let i = 0; i < 60; i++) { const k = ((still ? 0 : time * 0.42) + i / 60) % 1, a = i * 2.4, w = 1 + hash(i, 7) * 4.6; p.set(wx(MINE[0]) + Math.cos(a) * w * k, -1 + 34 * k * (1 - k) * (0.6 + hash(i, 8) * 0.5), wz(MINE[1]) + Math.sin(a) * w * k); q.setFromEuler(e.set(k * 9 + i, i, k * 5)); M.compose(p, q, u); nuggets.setMatrixAt(i, M); } nuggets.instanceMatrix.needsUpdate = true; }
     aim(time);
     if (onMove) { cam.updateMatrixWorld(); const out = {}; for (const [k, x, y, h] of PINS) { const p = V(wx(x), h, wz(y)).project(cam); out[k] = [(p.x + 1) / 2 * W, (1 - p.y) / 2 * H]; } onMove(out); }
-    if (shadowFor > 0) { gl.shadowMap.needsUpdate = true; shadowFor -= dt; }
+    if (shadowFor > 0) { const n = shadowFor; shadowFor -= dt; if (LOOKS[level].shade && (++shadeTurn % 3 === 0 || (n > 0 && shadowFor <= 0))) gl.shadowMap.needsUpdate = true; }
     gl.clear(); gl.render(back, flatCam); gl.clearDepth(); gl.render(scene, cam);
   }
-  function resize() { W = canvas.clientWidth || 1; H = canvas.clientHeight || 1; gl.setPixelRatio(Math.min(devicePixelRatio || 1, 2) * quality); gl.setSize(W, H, false); focus(viewName, true); }
-  let raf = 0, before = 0, clock = 0, slowFrames = 0, calm = 0;
-  function loop(ms) {
-    raf = 0; const dt = Math.min(0.05, (ms - before) / 1000 || 0.016), real = ms - before; before = ms; clock += dt;
-    // On a slow phone, draw fewer pixels.
-    if (real > 40 && real < 400) { if (++slowFrames > 40 && quality > 0.6) { quality *= 0.75; slowFrames = 0; gl.setPixelRatio(Math.min(devicePixelRatio || 1, 2) * quality); gl.setSize(W, H, false); } } else if (slowFrames) slowFrames -= 0.5;
-    frame(still ? 0 : clock, dt);
-    if (!still || calm-- > 0) raf = requestAnimationFrame(loop);
+  function sharpness() { const look = LOOKS[level]; gl.setPixelRatio(Math.min(devicePixelRatio || 1, look.dpr, Math.sqrt(look.px * 1e6 / (W * H)))); gl.setSize(W, H, false); }
+  function resize() { W = canvas.clientWidth || 1; H = canvas.clientHeight || 1; sharpness(); focus(viewName, true); }
+  let raf = 0, before = 0, drawn = 0, clock = 0, calm = 0, busyTo = 0, shadeTurn = 0;
+  // Watch how long pictures take. Too slow: go down the list, two or more places at once if it is very slow.
+  let ticks = [], tried = null, rest = 0;
+  function setLook(n) { level = Math.max(0, Math.min(LOOKS.length - 1, n)); if (sun.castShadow !== LOOKS[level].shade) { sun.castShadow = LOOKS[level].shade; shadowFor = 1; } sharpness(); ticks = []; rest = 3; }
+  function watch(ms) {
+    if (rest > 0) { rest--; return; } // the first pictures after a change are always slow
+    ticks.push(ms); const total = ticks.reduce((a, b) => a + b, 0);
+    if (ticks.length < 3 || (ticks.length < 24 && total < 700)) return;
+    const row = [...ticks].sort((a, b) => a - b), mid = total / row.length, even = row[row.length >> 3] > 30 && row[row.length - 1 - (row.length >> 3)] < 37; ticks = [];
+    // A phone that saves power shows exactly 30 pictures a second, whatever is drawn. Then keep the pretty look.
+    if (tried && tried.even && even) { const back = tried.level; tried = { fixed: true }; setLook(back); return; }
+    if (tried && tried.fixed) { if (mid < 60) return; tried = null; }
+    if (mid > 27 && level < LOOKS.length - 1) { tried = { even, level }; setLook(level + (mid > 120 ? 4 : mid > 60 ? 2 : 1)); learned(level); } else tried = null;
   }
-  function wake() { calm = 4; if (!raf && !document.hidden) { before = performance.now(); raf = requestAnimationFrame(loop); } }
+  function loop(ms) {
+    raf = requestAnimationFrame(loop); const real = ms - before; before = ms; if (real > 0) watch(real);
+    const moving = ms < busyTo || trip || wave || hop || bits.length || beams.length || arrow.t < 1, covered = document.querySelector('dialog[open]');
+    if (still && !moving && calm <= 0) { cancelAnimationFrame(raf); raf = 0; return; }
+    // When nothing big moves, or a page covers the map, draw less often. It keeps the device cool.
+    if (ms - drawn < 1000 / (covered ? 4 : moving ? 200 : LOOKS[level].idle) - 4) return;
+    const dt = Math.min(0.2, (ms - drawn) / 1000 || 0.016); drawn = ms; clock += dt; calm--;
+    frame(still ? 0 : clock, dt);
+  }
+  function wake() { calm = 4; const now = performance.now(); busyTo = now + (still ? 0 : 900); if (!raf && !document.hidden) { before = drawn = now; ticks = []; rest = 2; raf = requestAnimationFrame(loop); } }
   document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else wake(); });
 
   // Small pictures of each project, taken from the 3D models.
@@ -6617,7 +6644,7 @@ function makeWorld(canvas) {
   }
   const pictures = photos(); gl.autoClear = false;
   addEventListener('resize', resize); resize();
-  return { update, focus, pictures, pick, listen(tapped, moved) { onTap = tapped; onMove = moved; wake(); }, inset(top, bottom, left = 0, quick = false) { inset = { top, bottom, left }; if (quick) Object.assign(shown, inset); wake(); }, still(v) { still = v; wake(); },
+  return { update, focus, pictures, pick, look: () => level, listen(tapped, moved) { onTap = tapped; onMove = moved; wake(); }, inset(top, bottom, left = 0, quick = false) { inset = { top, bottom, left }; if (quick) Object.assign(shown, inset); wake(); }, still(v) { still = v; wake(); },
     // Send the arrow to a height from 0 to 1, in some seconds.
     arrow(to, len = 1.6, from) { Object.assign(arrow, { from: from ?? arrow.now, to, t: 0, len }); if (from !== undefined) arrow.now = from; wake(); },
     cheer() { for (let i = 0; i < 6; i++) burst(-24 + i * 10, 2, -4 + (i % 3) * 5, 34, DAWN, 1.5, i * 0.22); }, sky: () => ({ dirty: dirtyTo, event }) };
@@ -7199,9 +7226,9 @@ function lookBack() {
     const look = engine.searcher(g.seed); let tries = 0;
     const more = () => {
       if (id !== looking || app.step !== 'end') return;
-      look.step(40); tries += 40;
-      if (tries % 1000 === 0) look.restart();
-      if (tries < 3000) setTimeout(more, 8); else show(html + `<p>${t(app.mode === 'vision' ? 'computerV' : 'computer', { tries, n: look.best, you: engine.score(g).country })}</p>`);
+      // Work for a few thousandths of a second, then let the page draw.
+      for (const stop = performance.now() + 5; tries < 3000 && performance.now() < stop;) { look.step(5); tries += 5; if (tries % 1000 === 0) look.restart(); }
+      if (tries < 3000) setTimeout(more, 12); else show(html + `<p>${t(app.mode === 'vision' ? 'computerV' : 'computer', { tries, n: look.best, you: engine.score(g).country })}</p>`);
     };
     more();
   }, 900);
@@ -7236,7 +7263,7 @@ function moveTrains() {
 
 $('mark').innerHTML = logo('t'); facetPatterns();
 const fx = makeFx($('fx'), () => prefs.still);
-const canvas = $('land'), world = makeWorld(canvas);
+const canvas = $('land'), world = makeWorld(canvas, Math.max(0, (prefs.look || 0) - 1), (n) => { prefs.look = n; store.set({ app, prefs }); });
 if (world) { world.still(prefs.still); $('mapbox').remove(); } else { canvas.remove(); $('mapbox').innerHTML = mapSvg(); moveTrains(); }
 render(true);
 measure(true);
@@ -7244,13 +7271,18 @@ addEventListener('resize', () => measure());
 if (document.fonts) document.fonts.ready.then(() => measure());
 // Tap a region on the map. The labels follow the map as it moves.
 const openRegion = (at) => { if (app.step !== 'plan' || $('sheet').open) return; if (app.arm && !at) return; if (at && at !== app.at) act.region({ k: at }); else if (app.at) act.back(); };
+let sizes = { at: 0 };
 if (world) world.listen(openRegion, (places) => {
   if ($('tags').hidden) return;
   // Keep every label on the screen, and push apart the ones that touch.
-  const all = [...$('tags').children].map((el) => { const half = el.offsetWidth / 2 + 4, high = el.offsetHeight / 2 + 3, [x, y] = places[el.dataset.pin]; return { el, half, high, x: Math.max(half, Math.min(innerWidth - half, x)), y }; });
-  const spots = !!$('tags').querySelector('.spot'), title = document.querySelector('#screen h2, main h2'), dock = document.querySelector('.dock');
-  const head = title && document.createRange(); if (head) head.selectNodeContents(title);
-  const words = head ? head.getBoundingClientRect() : { right: 0, bottom: 0 }, bar = $('top').getBoundingClientRect().bottom + 4, high = spots || !dock ? innerHeight : dock.getBoundingClientRect().top - 4;
+  const now = performance.now();
+  // Measuring the page is slow, so do it a few times a second, not for every picture.
+  if (sizes.of !== $('tags').firstChild || now - sizes.at > 250) {
+    const title = document.querySelector('main h2'), dock = document.querySelector('.dock'), head = title && document.createRange(); if (head) head.selectNodeContents(title);
+    sizes = { of: $('tags').firstChild, at: now, list: [...$('tags').children].map((el) => ({ el, half: el.offsetWidth / 2 + 4, high: el.offsetHeight / 2 + 3 })), spots: !!$('tags').querySelector('.spot'), words: head ? head.getBoundingClientRect() : { right: 0, bottom: 0 }, bar: $('top').getBoundingClientRect().bottom + 4, edge: dock ? dock.getBoundingClientRect().top - 4 : innerHeight };
+  }
+  const { spots, words, bar } = sizes, high = spots ? innerHeight : sizes.edge;
+  const all = sizes.list.map(({ el, half, high }) => { const [x, y] = places[el.dataset.pin]; return { el, half, high, x: Math.max(half, Math.min(innerWidth - half, x)), y }; });
   const hold = (a) => { a.y = Math.max((a.x - a.half > words.right ? bar : words.bottom + 4) + a.high, Math.min(high - a.high, a.y)); a.x = Math.max(a.half, Math.min(innerWidth - a.half, a.x)); };
   if (!spots) all.forEach(hold);
   for (let turn = 0; turn < (spots ? 0 : 14); turn++) for (let i = 0; i < all.length; i++) for (let j = 0; j < i; j++) {
