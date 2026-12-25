@@ -62,12 +62,12 @@ The game's Vision 2050 mode uses every goal and every objective, with none merge
 | Shared national values | Mongolian language and script | Mongolian script for everyone |
 | Shared national values | Academic research and enlightenment of the society | History and culture research |
 | Shared national values | World Mongolians | Mongolians around the world |
-| Human development | Education | Skills 80 or more |
+| Human development | Education | Skills 78 or more |
 | Human development | Health | Hospital |
 | Human development | Family | Kindergartens for all |
 | Human development | Science, technology and innovation | Tech park |
 | Human development | Favorable living environment | Greenhouse farms; Clean air 55 or more |
-| Human development | Labor market | Jobs 68 or more |
+| Human development | Labor market | Jobs 67 or more |
 | Human development | Gene pool of Mongolians | Hospital × 2 |
 | Quality of life | Social welfare and social insurance reform | Law: fair social insurance |
 | Quality of life | Affordable housing | Affordable homes |
@@ -76,7 +76,7 @@ The game's Vision 2050 mode uses every goal and every objective, with none merge
 | Quality of life | Healthy and active lifestyle | Sports ground |
 | Quality of life | Land relations | Law: clear land rights |
 | Economy | Affluent Mongolia | Income $38,359 (**policy number**); Debt 2 or less |
-| Economy | Priority economic sectors | Variety 75 or more |
+| Economy | Priority economic sectors | Variety 65 or more |
 | Economy | Smart financial market | Modern stock market |
 | Economy | Regional cooperation | Dry port |
 | Economy | Competitive brand products | Mongolian fashion house |

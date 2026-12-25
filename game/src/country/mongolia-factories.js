@@ -41,8 +41,7 @@ const FACTORIES = {
     heating:  { where: ['center'], cost: 4, delay: 0, power: -2, covers: 5, fx: { growth: -0.5 } },
     insulation: { where: ['center'], cost: 3, delay: 0, power: 1, covers: 3, once: { jobs: 2 }, fx: {} },
     pasture:  { where: ['west', 'north', 'east', 'south'], cost: 3, delay: 0, herd: -0.8, graze: 1.5, fx: { growth: -1 } },
-    // Rescue centers halve what a disaster does to their own region.
-    rescue:   { where: ['west', 'north', 'east', 'south'], cost: 2, delay: 0, rescue: true, fx: { jobs: 0.6 } },
+    rescue:   { where: ['west', 'north', 'east', 'south'], cost: 2, delay: 0, fx: { jobs: 0.6 } },
     // Big projects. They need others running first, and can be built once.
     battery:  { big: true, where: ['south', 'center'], cost: 6, delay: 0, crew: 2, coins: 4, power: -2, factory: true, sells: true, heavy: true, needs: ['copper', ['wind', 'solar']],
       fx: { growth: 15, jobs: 2.5, skills: 1, variety: 7 } },
@@ -51,16 +50,4 @@ const FACTORIES = {
       fx: { growth: 2, jobs: 1.5, variety: 2.5 } },
   },
 
-  events: {
-    // Hits each region on its own. Healthy grass and a rescue center each halve it.
-    dzud: { winter: true, jobs: -4, growth: -8, herd: -1,
-      options: [{ cash: -2, factor: 0.25, herd: 0 }, { graze: 3, herd: -0.6, factor: 1 }] },
-    // Nothing happens if there is still enough power. If not: warm homes or running factories.
-    blackout: { winter: true, power: -2,
-      options: [{}, { factoriesFirst: true, shortAir: -7 }] },
-    drought: { graze: -8, waterGraze: 5,
-      options: [{ herd: -1, growth: -2.5 }, { graze: -4 }] },
-    trend: { sells: 1.6, growth: 1,
-      options: [{ perPlant: 2, herd: 1 }, { perPlant: 1 }] },
-  },
 };

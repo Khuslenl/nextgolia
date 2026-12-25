@@ -27,6 +27,19 @@ const ECONOMICS = {
     steady: { dig: 6, fx: { growth: 4.5 } },
     fast:   { dig: 9, fx: { growth: 7, variety: -2 }, graze: -4 },
   },
+  // Income grows by a percentage each year. Projects, mining and skills add growth points, and the
+  // points turn into a speed: most * points / (points + half). So the first good projects matter
+  // a lot, and nothing can push the country past the top speed. (rule)
+  // Compare: Mongolia grew about 6.3% a year from 2015 to 2025 (estimate from World Bank numbers),
+  // and reaching the 2050 goal takes about 7% a year.
+  growth: { most: 13, half: 32, shrink: 0.3 },
+  // Highest value, and how early the climb slows down. No country has everybody in work. (rule)
+  limits: { jobs: [73, 28], variety: [82, 62], skills: [90, 55], air: [100, 50], delivery: [100, 55] },
+  // Coins every turn: taxes that grow when income doubles, and upkeep for each open building. (rule)
+  taxes: { base: 2, double: 1.5 },
+  upkeep: 0.34,
+  hire: { cost: 3, more: 2, most: 2 },   // rule: an extra crew for one turn, and how much more the next one costs
+  upgrade: { cost: 1, strength: 1.5, power: 1.5 }, // rule: added to the project's price; how much stronger it gets
   borrowLimit: 6,        // rule: most you can borrow in one turn
   interest: 0.15,        // rule: paid each turn
   tooMuchDebt: 8,        // rule: above this, the budget and growth suffer
@@ -34,32 +47,31 @@ const ECONOMICS = {
   tooMuchDebtGrowth: 3,
 
   // What changes each turn even if you do nothing. (rule)
-  drift: { jobs: -2, skills: -0.7, variety: 0.5, delivery: -1.5 },
+  drift: { growth: 3, jobs: -1.6, skills: -0.5, variety: 0.5, delivery: -1.5 },
 
   // Delivery decides how many work crews you have. [from this level, crews] (rule)
   crews: [[0, 2], [50, 3], [70, 4], [88, 5]],
 
   brainDrain: { jobsBelow: 55, skills: -3, growth: -1.5 }, // rule
-  boomPenalty: 0.5,      // rule: other businesses sell half as much during a rushed mining boom
-  skillGrowth: 0.12,     // rule: extra growth for each point of skills above the start
+  skillGrowth: 0.2,      // rule: extra growth points for each point of skills above the start
 
   // Judged at the end of turn 5 (2041). A bold promise pays more and costs more. (rule)
   promiseTurn: 4,
   promise: {
-    safe: { reward: 3, extraCost: 1, goals: { air: 55, jobs: 63, variety: 50 } },
-    bold: { reward: 7, extraCost: 2, goals: { air: 70, jobs: 68, variety: 64 } },
+    safe: { reward: 3, extraCost: 1, goals: { air: 55, jobs: 62, variety: 46 } },
+    bold: { reward: 7, extraCost: 2, goals: { air: 70, jobs: 66, variety: 57 } },
   },
 
   // The nine goals of Vision 2050, 100 points each. The goals are real. Only the income target
   // is an official number: the other finish lines are game rules.
   goals: {
     values:  { safe: 40, bold: 60, culture: 20 },          // a kept promise, and each culture center (up to 2)
-    people:  { skills: [61, 92] },
-    life:    { jobs: [57, 74] },
-    economy: { income: 60, variety: [28, 88], varietyPoints: 40 },
+    people:  { skills: [61, 88] },
+    life:    { jobs: [57, 70] },
+    economy: { income: 60, variety: [28, 75], varietyPoints: 40 },
     governance: { delivery: [42, 90] },
     green:   { grass: [45, 78] },
-    safety:  { ready: 10, rescue: 10 },                    // each event you were ready for, each rescue center (up to 2)
+    safety:  { ready: 10, rescue: 10 },                    // each problem solved completely, each rescue center (up to 2)
     regions: { busy: 10, home: 10 },                       // each region with 2 projects, each that kept its people
     city:    { air: [42, 82] },
   },
@@ -93,15 +105,4 @@ const ECONOMICS = {
     tax:   { mineCoins: 2, fx: { growth: -3 } },
   },
 
-  events: {
-    crash: { growth: -6, price: 0.5, softVariety: 45, softSaved: 3,
-      options: [{ jobs: -5, growth: -2 }, { debt: 3 }] },
-    boom: { growth: 3, price: 1.5, plantCoins: 2,
-      options: [{ cash: 4, growth: 4, variety: -5, boom: true }, { cash: 1 }] },
-    video: { growth: 1.5,
-      options: [{ growth: 2.5, jobs: 2, variety: 2.5, graze: -6 }, { growth: 1.5, jobs: 1, variety: 1.5 }] },
-    // The border shuts: heavy goods and copper pile up on this side.
-    border: { growth: -3, price: 0.4, heavy: 0.3, softVariety: 45,
-      options: [{ cash: -2, price: 0.8 }, { jobs: -3 }] },
-  },
 };

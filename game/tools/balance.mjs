@@ -1,16 +1,19 @@
 // BALANCE TEST. Plays thousands of games with different strategies and prints a table.
-// Run it with:  node game/tools/balance.mjs
+// Run it with:  node game/tools/balance.mjs         (add "quick" to leave out the search for best plans)
+//               node game/tools/balance.mjs vision  (can all 47 objectives be finished?)
 import fs from 'node:fs';
 import os from 'node:os';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 const read = (f) => fs.readFileSync(new URL('../src/' + f, import.meta.url), 'utf8');
 const load = new Function(read('country/mongolia-economics.js') + read('country/mongolia-factories.js') +
-  read('country/mongolia-regions.js') + read('engine.js') + 'return makeEngine(ECONOMICS, FACTORIES, REGIONS, WORLDS);');
+  read('country/mongolia-vision.js') + read('country/mongolia-regions.js') + read('country/mongolia-problems.js') + read('engine.js') +
+  'return (vision) => { const [eco, places] = vision ? visionRules(ECONOMICS, REGIONS) : [ECONOMICS, REGIONS]; return makeEngine(eco, FACTORIES, places, WORLDS, HELP); };')();
 const G = load();
 const GAMES = 300, THINKING = 40; // the thinking players are slow, so they play fewer
 const ALL = Object.keys(G.PROJECTS);
 
-// want: projects in order of preference. opt: event choices. borrow: coins borrowed each turn.
+// want: projects in order of preference. help: 0 nobody, 1 free helpers, 2 coins as well.
+// borrow: coins borrowed each turn.
 // Thinking points are left out, so this measures the choices only.
 // The two thinking players have no fixed list. For every choice they try each option and keep the
 // best one. "Turn by turn" only looks at the end of this turn. "Plans ahead" follows each option
@@ -28,11 +31,11 @@ function think(s, ahead) {
     return v;
   };
   let best = idle(), v = -1;
-  for (const choice of [0, 1]) for (const speed of Object.keys(G.eco.mining)) {
+  for (const choice of [0, 1, 2]) for (const speed of Object.keys(G.eco.mining)) {
     let t = { ...idle(), choice, speed, laws: s.laws }, now = value(t);
     for (let n = 0; n < 5; n++) {
       let add = null;
-      const tests = [...G.OPTIONS.filter((o) => !G.blocked(s, o.id, o.at)).map((o) => ({ ...t, builds: [...t.builds, o] })), ...Object.keys(G.eco.laws).filter((l) => !t.laws.includes(l)).map((l) => ({ ...t, laws: [...t.laws, l] }))];
+      const tests = [...G.OPTIONS.concat(G.UPS).filter((o) => o.up ? G.canUp(s, o.id, o.at) : !G.blocked(s, o.id, o.at)).map((o) => ({ ...t, builds: [...t.builds, o] })), ...Object.keys(G.eco.laws).filter((l) => !t.laws.includes(l)).map((l) => ({ ...t, laws: [...t.laws, l] }))];
       for (const x of tests) { const w = value(x); if (w > now + 0.5) { now = w; add = x; } }
       if (!add) break;
       t = add;
@@ -49,8 +52,8 @@ function play(seed, plan) {
   while (s.turn < G.LAST) {
     const last = s.turn === G.LAST - 1;
     const t = plan.think ? think(s, plan.ahead) : plan.random
-      ? { choice: rnd() < 0.5 ? 0 : 1, speed: speeds[Math.floor(rnd() * 3)], borrow: rnd() < 0.2 ? 2 : 0, builds: shuffle(G.OPTIONS, rnd), laws: rnd() < 0.2 ? shuffle(Object.keys(G.eco.laws), rnd).slice(0, 1) : s.laws }
-      : { choice: (plan.opt || {})[G.eventOf(s)] || 0, speed: plan.speed || 'steady', borrow: last ? 0 : plan.borrow || 0, laws: plan.laws || [],
+      ? { choice: Math.floor(rnd() * 3), speed: speeds[Math.floor(rnd() * 3)], borrow: rnd() < 0.2 ? 2 : 0, builds: shuffle(G.OPTIONS, rnd), laws: rnd() < 0.2 ? shuffle(Object.keys(G.eco.laws), rnd).slice(0, 1) : s.laws }
+      : { choice: plan.help ?? 1, speed: plan.speed || 'steady', borrow: last ? 0 : plan.borrow || 0, laws: plan.laws || [],
         builds: plan.want.flatMap((x) => { const [id, at] = x.split('@'); return at ? [{ id, at }] : G.OPTIONS.filter((o) => o.id === id); }) };
     s = G.wish(s, t).state;
   }
@@ -58,7 +61,7 @@ function play(seed, plan) {
 }
 const strategies = {
   'Random clicking': { random: true },
-  'Do nothing': { want: [] },
+  'Do nothing': { want: [], help: 0 },
   'Only mining': { want: ['water@south', 'grid@south', 'copper'], speed: 'fast' },
   'Only factories': { want: ['cashmere', 'copper', 'meat'] },
   'Only education': { want: ['schools', 'culture'] },
@@ -105,7 +108,15 @@ async function spread(jobs) {
   await Promise.all(Array.from({ length: Math.min(4, os.cpus().length) }, async () => { while (next < jobs.length) { const i = next++; out[i] = await work(jobs[i]); } }));
   return out;
 }
-if (isMainThread) {
+// Vision 2050 mode: searches four countries for at most 55 seconds each.
+if (isMainThread && process.argv.includes('vision')) {
+  const rows = await spread([1, 2, 3, 4].map((country) => ({ country })));
+  console.log('Objectives finished by the best plan found, out of 47:'); console.table(rows);
+} else if (workerData && workerData.country) {
+  const V = load(true), look = V.searcher(workerData.country), start = Date.now(); let plans = 0;
+  while (look.best < 47 && Date.now() - start < 55000) { look.step(100); plans += 100; }
+  parentPort.postMessage({ country: workerData.country, finished: look.best, income: Math.round(look.state.m.income), 'plans tried': plans });
+} else if (isMainThread) {
   const table = {}, all = {}, names = Object.keys(strategies);
   const jobs = names.flatMap((name) => (strategies[name].think ? [0, 1, 2, 3].map((part) => ({ name, from: part * THINKING / 4, count: THINKING / 4 })) : [{ name, from: 0, count: GAMES }]));
   jobs.sort((a, b) => !!strategies[b.name].think - !!strategies[a.name].think);
@@ -114,7 +125,7 @@ if (isMainThread) {
     const games = done.filter((_, i) => jobs[i].name === name).flat();
     all[name] = games.map((g) => g.country);
     const mean = (f) => Math.round(games.reduce((a, g) => a + f(g), 0) / games.length);
-    table[name] = { ...stats(all[name]), ...Object.fromEntries(G.METRICS.map((k) => [k, mean((g) => g.m[k])])), ...Object.fromEntries(Object.keys(games[0].goals).map((k) => ['*' + k.slice(0, 6), mean((g) => g.goals[k])])) };
+    table[name] = { ...stats(all[name]), solved: mean((g) => g.solved), coins: mean((g) => g.coins), ...Object.fromEntries(G.METRICS.map((k) => [k, mean((g) => g.m[k])])), ...Object.fromEntries(Object.keys(games[0].goals).map((k) => ['*' + k.slice(0, 6), mean((g) => g.goals[k])])) };
   }
   console.log(`${GAMES} games for each strategy (${THINKING} for the two that think). Scores are out of 900, thinking points left out. * marks the nine goals.`);
   console.table(table);
@@ -126,7 +137,7 @@ if (isMainThread) {
   console.log('Which strategy won each game:', wins);
   if (!process.argv.includes('quick')) await searchAll();
 } else if (workerData.name) {
-  parentPort.postMessage(Array.from({ length: workerData.count }, (_, i) => { const s = play(workerData.from + i + 1, strategies[workerData.name]); const { country, goals } = G.score(s); return { country, goals, m: s.m }; }));
+  parentPort.postMessage(Array.from({ length: workerData.count }, (_, i) => { const s = play(workerData.from + i + 1, strategies[workerData.name]); const { country, goals } = G.score(s); return { country, goals, m: s.m, coins: s.coins, solved: s.ready }; }));
 } else {
   parentPort.postMessage(Array.from({ length: SEEDS }, (_, i) => {
     const b = search(i + 1, workerData.ban);

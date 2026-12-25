@@ -42,6 +42,7 @@ const DAWN = ['#cf3266', '#e54572', '#f45662', '#ff6854', '#ff7f4b', '#ff9746', 
 const SKIES = {
   clean: ['#0b1030', '#26309a', '#ff7a5c'], dirty: ['#0b1030', '#33265e', '#a8505e'], dzud: ['#101a4a', '#4667c4', '#d8ecff'], blackout: ['#03061a', '#070c2a', '#141b4a'], crash: ['#0b1030', '#3a1a4c', '#cf3266'],
   boom: ['#1a1040', '#8a2f5c', '#ffc93d'], drought: ['#1f1236', '#8f3f3c', '#ffb047'], border: ['#0b1030', '#2c3365', '#8a86b8'], trend: ['#120f3c', '#5a2a8a', '#ff8fa0'], video: ['#0e1140', '#3b3bc0', '#ff9a6a'],
+  dust: ['#4a2430', '#b8602f', '#ffb65c'], flood: ['#0a1230', '#27407c', '#6f9fd8'], fire: ['#1a0a1e', '#7a2030', '#ff6a2c'], gray: ['#0b1030', '#30365f', '#8f7fa8'],
 };
 
 // How the map is drawn, from prettiest to fastest. The game moves along this list by itself.
@@ -371,8 +372,8 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
   const reach = (v, to, dt, s = 2.5) => (still ? to : v + (to - v) * Math.min(1, dt * s));
   // glow: when a project waits to be placed, the regions where it could go stay bright.
   function update(s, engine, ev, turn, chosen = null, glow = null) {
-    event = ev; snowTo = ev === 'dzud' ? 1 : 0; nightTo = ev === 'blackout' ? 1 : 0; greyTo = ev === 'crash' || ev === 'border' ? 1 : 0;
-    const grass = Object.fromEntries(Object.keys(s.land).map((r) => [r, clamp((s.land[r].grass - 15) / 60) * (ev === 'drought' ? 0.55 : 1)]));
+    event = ev; snowTo = ev === 'dzud' ? 1 : 0; nightTo = ev === 'blackout' ? 1 : 0; greyTo = ['crash', 'border', 'gray', 'flood'].includes(ev) ? 1 : 0;
+    const grass = Object.fromEntries(Object.keys(s.land).map((r) => [r, clamp((s.land[r].grass - 15) / 60) * (ev === 'drought' || ev === 'fire' ? 0.55 : ev === 'dust' ? 0.75 : 1)]));
     dirtyTo = clamp((78 - s.m.air) / 62);
     (SKIES[ev] || SKIES.clean).forEach((c, i) => { skyTo[i].set(c); if (!SKIES[ev]) skyTo[i].lerp(tmp.set(SKIES.dirty[i]), dirtyTo); });
     if (still) [skyU.uTop, skyU.uMid, skyU.uLow].forEach((u, i) => u.value.copy(skyTo[i]));
@@ -486,10 +487,10 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
     puffs.instanceMatrix.needsUpdate = true;
     for (let i = 0; i < 26; i++) { const a = i * 2.4, q = Math.sqrt((i + 0.5) / 26), z = (1.1 + hash(i, 5) * 1.5) * clamp(dirty * 1.75 - i / 26 * 0.75) * (1 + (still ? 0 : Math.sin(time * 0.5 + i) * 0.06)); M.makeScale(z * 1.5, z * 0.72, z).setPosition(wx(CITY[0]) + Math.cos(a) * q * 6.6, 3.6 + hash(i, 6) * 2.2, wz(CITY[1]) + Math.sin(a) * q * 3.7); smog.setMatrixAt(i, M); }
     smog.instanceMatrix.needsUpdate = true; smog.visible = dirty > 0.03;
-    // Drifting chips: snow in a dzud, dust in a drought, and on other days a few sparks that rise.
-    { const snow = event === 'dzud', dust = event === 'drought', g = flakes.geometry, a = g.attributes.position, n = snow ? 1400 : dust ? 420 : 70; g.setDrawRange(0, n); flakes.visible = event !== 'blackout';
-      flakes.material.color.set(snow ? '#ffffff' : dust ? '#ffb65c' : '#ffc93d'); flakes.material.size = snow ? 0.55 : dust ? 0.5 : 0.4;
-      if (!still) { for (let i = 0; i < n; i++) { let y = a.getY(i) + dt * (snow ? -(5 + (i % 5)) : dust ? Math.sin(time + i) * 0.8 : 0.5 + (i % 4) * 0.25); if (y < 0) y += 26; if (y > 26) y -= 26; a.setY(i, y); let x = a.getX(i) + dt * (snow ? 7 : dust ? 11 : Math.sin(time * 0.5 + i) * 0.6); if (x > 60) x -= 120; a.setX(i, x); } a.needsUpdate = true; } }
+    // Drifting chips: snow, dust, rain or sparks from a fire. On other days a few sparks rise.
+    { const snow = event === 'dzud', storm = event === 'dust', rain = event === 'flood', fire = event === 'fire', dust = event === 'drought' || storm, g = flakes.geometry, a = g.attributes.position, n = snow || storm || rain ? 1400 : fire ? 700 : dust ? 420 : 70; g.setDrawRange(0, n); flakes.visible = event !== 'blackout';
+      flakes.material.color.set(snow ? '#ffffff' : rain ? '#9fd0ff' : fire ? '#ff7a2c' : dust ? '#ffb65c' : '#ffc93d'); flakes.material.size = snow ? 0.55 : dust ? 0.5 : 0.4;
+      if (!still) { for (let i = 0; i < n; i++) { let y = a.getY(i) + dt * (rain ? -(22 + (i % 7)) : snow ? -(5 + (i % 5)) : dust ? Math.sin(time + i) * 0.8 : fire ? 2 + (i % 5) : 0.5 + (i % 4) * 0.25); if (y < 0) y += 26; if (y > 26) y -= 26; a.setY(i, y); let x = a.getX(i) + dt * (snow ? 7 : storm ? 26 : dust ? 11 : rain ? 3 : fire ? 5 : Math.sin(time * 0.5 + i) * 0.6); if (x > 60) x -= 120; a.setX(i, x); } a.needsUpdate = true; } }
     if (nuggets.visible) { const e = new THREE.Euler(), q = new THREE.Quaternion(), p = V(0, 0, 0), u = V(1, 1, 1); for (let i = 0; i < 60; i++) { const k = ((still ? 0 : time * 0.42) + i / 60) % 1, a = i * 2.4, w = 1 + hash(i, 7) * 4.6; p.set(wx(MINE[0]) + Math.cos(a) * w * k, -1 + 34 * k * (1 - k) * (0.6 + hash(i, 8) * 0.5), wz(MINE[1]) + Math.sin(a) * w * k); q.setFromEuler(e.set(k * 9 + i, i, k * 5)); M.compose(p, q, u); nuggets.setMatrixAt(i, M); } nuggets.instanceMatrix.needsUpdate = true; }
     aim(time);
     if (onMove) { cam.updateMatrixWorld(); const out = {}; for (const [k, x, y, h] of PINS) { const p = V(wx(x), h, wz(y)).project(cam); out[k] = [(p.x + 1) / 2 * W, (1 - p.y) / 2 * H]; } onMove(out); }
