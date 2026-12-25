@@ -1,4 +1,4 @@
-# The game: version 4
+# The game: version 5
 
 Open `index.html` in a browser to play. It is one file and works offline. It is built from the files in `src/`, so change those, never `index.html` itself.
 
@@ -6,7 +6,8 @@ Open `index.html` in a browser to play. It is one file and works offline. It is 
 |---|---|---|
 | Economy rules, costs, budget | `src/country/mongolia-economics.js` | Economics owner |
 | Factory, power, air, grassland rules | `src/country/mongolia-factories.js` | Factories owner |
-| The 24 problems, who can help with what, neighbors that help each other | `src/country/mongolia-problems.js` | Both |
+| The 24 problems, five ways to answer each, neighbors that help each other | `src/country/mongolia-problems.js` | Both |
+| The world: offers, factory deals, influence, demand, the four groups of people | `src/country/mongolia-world.js` | Both |
 | Vision 2050 mode: extra projects, laws and the 47 objectives | `src/country/mongolia-vision.js` | Both |
 | Sources for real numbers | `src/country/mongolia-sources.js` | Both |
 | Any words, English or Mongolian | `src/text.js` | Both |
@@ -19,9 +20,9 @@ After a change, Claude runs `node game/build.mjs` to rebuild the page and `node 
 
 ## Three ways to play
 
-- **Learn as you play:** the normal game, but only a few things are open at first and each turn adds one more. Everything is open from turn 5. The start never has debt, and the hardest problems come later.
+- **Learn as you play:** the normal game, but only a few things are open at first and each turn adds one more. Everything is open from turn 6. The start never has debt, and the hardest problems come later.
 - **Free game:** the normal game with everything open.
-- **Vision 2050:** 12 turns of two years, 44 projects, eight laws (five at a time), more room and more crews. The goal is to finish all 47 real objectives. The full list, and what each one needs, is in `docs/vision-2050.md`.
+- **Vision 2050:** 12 turns of two years, 46 projects, eight laws (five at a time), more room and more crews. The goal is to finish all 47 real objectives. The full list, and what each one needs, is in `docs/vision-2050.md`.
 
 In all three, the player picks a project and then taps or drags it to a place on the map, which shows where it fits and why it doesn't.
 
@@ -31,8 +32,8 @@ This is the normal game.
 
 These are test choices, not final decisions. All of them are game rules unless the game shows a source.
 
-- **8 turns of about 3 years**, 2027 to 2050. The score is the nine goals of Vision 2050, 100 points each, plus up to 100 for predictions and detective work. Each debt coin takes away 8.
-- **No random offers.** All 22 projects are open from the start in the free game. Every problem is on the calendar from the first turn, with what you need to be ready for it. Only the starting conditions and which problems come, when and where change between games, and a game code repeats them.
+- **8 turns of about 3 years**, 2027 to 2050. The score is the nine goals of Vision 2050, 100 points each, plus up to 100 for predictions and detective work. Each coin of debt takes away 8, and each coin of a cheap loan 4.
+- **No random offers.** All 24 projects are open from the start in the free game. Every problem is on the calendar from the first turn, with what you need to be ready for it. Only the starting conditions and which problems come, when and where change between games, and a game code repeats them.
 - **Five regions** with their own people, animals, grass, railway, power and water. The same project works differently in each place.
 - **Limited work crews**, so you can't do everything. Better delivery gives you more.
 - **Other actions:** five laws (two at a time), mine speed, borrowing and paying back.
@@ -41,12 +42,30 @@ These are test choices, not final decisions. All of them are game rules unless t
 
 ### Problems
 
-Each turn brings one of 24 problems (some are good news). It has three parts, such as food, transport and care. The player sends helpers: people who are there from the start, or anything they have built. A part can also be paid for: 3 coins, then 4, then 5. An open part does its damage.
+Each turn brings one of 24 problems (some are good news) with three dangers and five plans. The player has time for two plans, and pays for them even if they fail.
 
-- A building that helps works at half speed that turn and rests the next one. An upgraded building never rests.
-- Help from another region costs 1 coin, unless both regions have a railway.
-- Every problem has one **clever idea**: an unexpected helper that solves two parts at once. A riddle hints at it.
+- **Nothing is a lucky guess.** Each plan says what it needs, for example a railway in that region, 4 spare power, or Delivery at 54. If the country has it, the plan works. The screen never says whether it will work. The player has to check.
+- Some plans ruin each other, and the text gives a hint of why.
+- Some plans have results a few turns later, good or bad.
 - A country that is already strong in the right thing takes half the damage.
+- The calendar shows every problem years ahead, with its plans, so the player can build what they will need.
+
+### Factory deals
+
+Small projects are quick. Big ones need a signature: who pays (own budget, development bank, foreign company, people at home), who buys (China, Russia, third neighbors, people at home) and who works there (new workers, an experienced crew, graduates). Each answer changes the price, the speed, the profit and who has a say. The buyer can be changed later, and a foreign company can be bought out.
+
+### Foreign influence
+
+- Every partner has a share of the say in the country. It comes from who buys, who lends, who owns, and whose fuel and power is used.
+- Each turn one partner comes with an offer, 16 in all. The player signs, asks for more, or says no. Asking for more only works when a condition holds, so it has to be prepared.
+- Agreements can have duties ("keep the open contracts law"). Breaking one ends it and costs a lot of trust.
+- From 43% of the say, a partner stops offering and starts asking: a better price, buying its machines, or a fee at the border. **The same rules hold for every partner.** Nobody is a friend or an enemy.
+- Most offers are based on a real agreement or plan, shown with its source after the answer. The amounts in the game are game rules.
+
+### Demand and people
+
+- The world wants more or less copper, clothes, food and trips from turn to turn. The player sees it two turns ahead. Buyers at home never change.
+- Herders, city families, young people and business owners each have a mood from 0 to 100. Below 35 they slow the country down, above 65 they help. They expect a bit more every turn.
 
 ### Income
 
@@ -56,7 +75,7 @@ Income grows by a percentage each year: `13 x points / (points + 32)`. Projects,
 |---|---|
 | Mongolia, 2015 to 2025, in US dollars (estimate from World Bank numbers) | about 6.3% |
 | Needed to reach the 2050 goal of $38,359 (estimate) | about 7.3% |
-| A careful simulated player | about 4.1% |
+| A careful simulated player | about 3.6% |
 
 ### Money
 
@@ -68,28 +87,32 @@ Scored out of 900, thinking points left out. 300 games for each strategy, 40 for
 
 | Strategy | Average | Income in 2050 |
 |---|---|---|
-| Plans ahead | 627 | $23,700 |
-| City first | 388 | $17,000 |
-| Countryside first | 347 | $13,800 |
-| Only education | 302 | $17,000 |
-| Turn by turn | 256 | $14,200 |
-| Random clicking | 248 | $15,200 |
-| Borrow and build | 212 | $20,500 |
-| Only factories | 199 | $20,500 |
-| Copper giant | 164 | $16,200 |
-| Only mining | 42 | $14,400 |
-| Do nothing | 12 | $8,300 |
+| Plans ahead | 518 | $19,900 |
+| City first | 339 | $16,300 |
+| Balanced | 307 | $18,900 |
+| Balanced, signs every offer | 292 | $18,900 |
+| Only education | 274 | $15,100 |
+| Countryside first | 261 | $11,700 |
+| Balanced, ignores problems | 246 | $16,100 |
+| Balanced, guesses at problems | 233 | $16,500 |
+| Only factories | 142 | $18,700 |
+| Random clicking | 117 | $10,800 |
+| Copper giant | 113 | $13,900 |
+| Turn by turn | 109 | $10,000 |
+| Borrow and build | 38 | $18,800 |
+| Only mining | 33 | $13,000 |
+| Do nothing | 19 | $6,800 |
 
 - **Planning wins:** the planner beat every other strategy in all 40 games.
-- **Best plans differ:** they share about a third of their projects.
-- **Weak spots:** the copper plant, battery factory, cashmere factories, fashion house and cold trains are rarely in the best plans. Schools, tourist camps, culture centers, home insulation, the rescue center and the open government office are in all of them.
+- **Guessing doesn't pay:** a player who guesses at problems does a little worse than one who leaves them alone.
+- **Not measured for version 5:** how different the best plans are from each other, and which projects are rarely worth it. In version 4 the copper plant, battery factory, cashmere factories, fashion house and cold trains were weak.
 
 ## Vision 2050 mode test
 
 `node game/tools/balance.mjs vision`
 
-- **All 47 are possible.** A computer search finished all 47 in each of the 4 countries it tried, with income between $38,500 and $40,800. It needed 5,000 to 14,000 tries.
-- **It is hard.** A careful simulated player who follows the list finishes about 28. A random one finishes about 20.
+- **All 47 are possible.** A computer search finished all 47 in 3 of the 4 countries it tried, with income between $38,400 and $39,000, after 4,600 to 15,200 tries. In the fourth it reached 46 before its time ran out.
+- **It is hard.** A careful simulated player who follows the list finishes about 27. A random one finishes about 16.
 
 The 3D country is based on the factories owner's work in pull request 5. Its colors, shapes and effects come from the logo (`src/logo.svg`, `src/fx.js`): night blue, bright triangles and the rising arrow.
 

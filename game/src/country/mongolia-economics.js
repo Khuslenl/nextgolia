@@ -73,7 +73,7 @@ const ECONOMICS = {
     economy: { income: 60, variety: [28, 75], varietyPoints: 40 },
     governance: { delivery: [42, 90] },
     green:   { grass: [45, 78] },
-    safety:  { ready: 10, rescue: 10 },                    // each problem solved completely, each rescue center (up to 2)
+    safety:  { ready: 10, rescue: 10, balance: 25, share: [40, 30] }, // each problem solved completely, each rescue center (up to 2), and no partner with too much of a say
     regions: { busy: 10, home: 10 },                       // each region with 2 projects, each that kept its people
     city:    { air: [42, 82] },
   },
@@ -86,6 +86,7 @@ const ECONOMICS = {
     tourism: { where: ['west', 'north', 'south'], cost: 3, delay: 0, crew: 1, coins: 1, sells: true, pretty: true, graze: -0.5,
       fx: { growth: 2.5, jobs: 1.5, variety: 2.5, skills: 0.4 } },
     office:  { where: ['center'], cost: 3, delay: 0, fx: { delivery: 7 } },
+    missions: { program: true, cost: 3, delay: 0, fx: { growth: 1.2, variety: 1.2 } }, // trade offices in other countries
     culture: { where: ['west', 'north', 'center', 'east', 'south'], cost: 2, delay: 0, stay: true, fx: { jobs: 0.6, skills: 0.5, variety: 0.6 } },
     // Big projects. They need others running first, and can be built once.
     // deal: before it is built, the player decides who pays, who buys and who works there.

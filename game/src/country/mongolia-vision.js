@@ -5,8 +5,8 @@
 const VISION = {
   // Twelve turns of two years, and Nomin's age at the end of each one.
   turns: Array.from({ length: 12 }, (_, i) => ({ from: 2027 + i * 2, to: 2028 + i * 2, age: 11 + i * 2 })),
-  startCoins: 16,
-  taxes: { base: 9, double: 3 }, // rule: the budget is bigger here, because there is much more to build
+  startCoins: 20,
+  taxes: { base: 10, double: 3 }, // rule: the budget is bigger here, because there is much more to build
   // rule: four more turns than the short game, so each project moves the numbers a little less
   limits: { jobs: [73, 50], variety: [82, 110], skills: [90, 100], air: [100, 50], delivery: [100, 70] },
   drift: { growth: 3, jobs: -2.4, skills: -0.9, variety: 0.3, delivery: -2 },
@@ -49,16 +49,16 @@ const VISION = {
   // What the game checks for each objective. All of a line's conditions must hold in 2050.
   // built: it runs at full speed in n places. metric, max: a number is high or low enough.
   // law: active. lines: built everywhere it was missing. any: n of these projects in total.
-  // kinds: n different ones in Ulaanbaatar. grass: healthy in n regions. ready: ready for n events.
+  // share: no partner may have more of a say than this. kinds: n different ones in Ulaanbaatar. grass: healthy in n regions. ready: ready for n events.
   objectives: {
     values: { pride: [['built', 'culture', 2]], nomad: [['grass', 3]], script: [['built', 'script', 1]], study: [['built', 'research', 1]], world: [['built', 'diaspora', 1]] },
     people: { education: [['metric', 'skills', 78]], health: [['built', 'hospital', 1]], family: [['built', 'kinder', 1]], science: [['built', 'techpark', 1]],
       living: [['built', 'farm', 1], ['metric', 'air', 55]], work: [['metric', 'jobs', 67]], genes: [['built', 'hospital', 2]] },
     life: { welfare: [['law', 'insurance']], housing: [['built', 'housing', 1]], business: [['built', 'startup', 1]], middle: [['built', 'loans', 1]], active: [['built', 'sports', 1]], land: [['law', 'land']] },
-    economy: { rich: [['metric', 'income', 38359], ['max', 'debt', 2]], sectors: [['metric', 'variety', 65]], finance: [['built', 'exchange', 1]], trade: [['built', 'port', 1]], brands: [['built', 'brand', 1]], fund: [['built', 'fund', 1]] },
+    economy: { rich: [['metric', 'income', 38359], ['max', 'debt', 2]], sectors: [['metric', 'variety', 65]], finance: [['built', 'exchange', 1]], trade: [['built', 'port', 1], ['share', 40]], brands: [['built', 'brand', 1]], fund: [['built', 'fund', 1]] },
     governance: { smart: [['promise']], structure: [['metric', 'delivery', 80]], digital: [['built', 'emongolia', 1]], service: [['built', 'civil', 1]], rights: [['law', 'voice']], honest: [['law', 'open'], ['built', 'office', 1]] },
     green: { nature: [['built', 'park', 1]], benefit: [['built', 'restore', 1]], water: [['built', 'reservoir', 1], ['lines', 'water', 1]], carbon: [['any', ['wind', 'solar'], 3], ['max', 'stoves', 3]] },
-    safety: { army: [['built', 'guard', 1]], border: [['built', 'guard', 2]], public: [['built', 'rescue', 2], ['ready', 6]], justice: [['built', 'justice', 1]], info: [['built', 'cyber', 1]] },
+    safety: { army: [['built', 'guard', 1]], border: [['built', 'guard', 2]], public: [['built', 'rescue', 2], ['ready', 5]], justice: [['built', 'justice', 1]], info: [['built', 'cyber', 1]] },
     regions: { infra: [['lines', 'rail', 2], ['lines', 'grid', 3]], travel: [['built', 'tourism', 2]], farming: [['built', 'pasture', 2], ['built', 'meat', 1]] },
     city: { citizens: [['kinds', ['culture', 'schools', 'hospital', 'sports'], 3]], nature2: [['metric', 'air', 65]], planning: [['built', 'buses', 1]], cityrule: [['law', 'coal']], towns: [['built', 'satellite', 1]] },
   },

@@ -78,7 +78,7 @@ The game's Vision 2050 mode uses every goal and every objective, with none merge
 | Economy | Affluent Mongolia | Income $38,359 (**policy number**); Debt 2 or less |
 | Economy | Priority economic sectors | Variety 65 or more |
 | Economy | Smart financial market | Modern stock market |
-| Economy | Regional cooperation | Dry port |
+| Economy | Regional cooperation | Dry port, and no partner has more than 40% of the say |
 | Economy | Competitive brand products | Mongolian fashion house |
 | Economy | National wealth fund | National wealth fund |
 | Governance | Smart governance | Keep your promise for 2040 |
@@ -93,7 +93,7 @@ The game's Vision 2050 mode uses every goal and every objective, with none merge
 | Green development | Low-carbon, efficient, inclusive green development | 3 of: Wind farms, Solar farms; 3 or fewer groups of homes burning coal |
 | Safe society | Armed forces | Border and rescue base |
 | Safe society | National border | Border and rescue base × 2 |
-| Safe society | Safety of people and society | Rescue center × 2; Ready for 6 events |
+| Safe society | Safety of people and society | Rescue center × 2; Stop all three dangers of 5 problems |
 | Safe society | Development of law enforcement | Police and court training |
 | Safe society | Information security | Cyber security center |
 | Regions | Infrastructure | 2 more railways; 3 more power lines |

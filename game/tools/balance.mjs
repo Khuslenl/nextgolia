@@ -6,19 +6,20 @@ import os from 'node:os';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 const read = (f) => fs.readFileSync(new URL('../src/' + f, import.meta.url), 'utf8');
 const load = new Function(read('country/mongolia-economics.js') + read('country/mongolia-factories.js') +
-  read('country/mongolia-vision.js') + read('country/mongolia-regions.js') + read('country/mongolia-problems.js') + read('engine.js') +
-  'return (vision) => { const [eco, places] = vision ? visionRules(ECONOMICS, REGIONS) : [ECONOMICS, REGIONS]; return makeEngine(eco, FACTORIES, places, WORLDS, HELP); };')();
+  read('country/mongolia-vision.js') + read('country/mongolia-regions.js') + read('country/mongolia-problems.js') + read('country/mongolia-world.js') + read('engine.js') +
+  'return (vision) => { const [eco, places] = vision ? visionRules(ECONOMICS, REGIONS) : [ECONOMICS, REGIONS]; return makeEngine(eco, FACTORIES, places, WORLDS, HELP, WORLD); };')();
 const G = load();
 const GAMES = 300, THINKING = 40; // the thinking players are slow, so they play fewer
 const ALL = Object.keys(G.PROJECTS);
 
-// want: projects in order of preference. help: 0 nobody, 1 free helpers, 2 coins as well.
+// want: projects in order of preference. help: how a problem is answered: 0 not at all, 1 the best that costs
+// nothing, 2 the best, 'guess' two ways picked blindly. offer: 1 the best looking answer, or 'sign', 'talk', 'no', 'guess'.
 // borrow: coins borrowed each turn.
 // Thinking points are left out, so this measures the choices only.
 // The two thinking players have no fixed list. For every choice they try each option and keep the
 // best one. "Turn by turn" only looks at the end of this turn. "Plans ahead" follows each option
 // to 2050, and sees that some projects lead to bigger ones.
-const idle = () => ({ choice: 0, builds: [], borrow: 0, speed: 'steady' });
+const idle = () => ({ choice: 0, offer: 'no', builds: [], borrow: 0, speed: 'steady' });
 function think(s, ahead) {
   const rest = G.LAST - s.turn - 1;
   const value = (t) => {
@@ -32,7 +33,7 @@ function think(s, ahead) {
   };
   let best = idle(), v = -1;
   for (const choice of [0, 1, 2]) for (const speed of Object.keys(G.eco.mining)) {
-    let t = { ...idle(), choice, speed, laws: s.laws }, now = value(t);
+    let t = { ...idle(), choice, offer: 1, speed, laws: s.laws }, now = value(t);
     for (let n = 0; n < 5; n++) {
       let add = null;
       const tests = [...G.OPTIONS.concat(G.UPS).filter((o) => o.up ? G.canUp(s, o.id, o.at) : !G.blocked(s, o.id, o.at)).map((o) => ({ ...t, builds: [...t.builds, o] })), ...Object.keys(G.eco.laws).filter((l) => !t.laws.includes(l)).map((l) => ({ ...t, laws: [...t.laws, l] }))];
@@ -44,6 +45,8 @@ function think(s, ahead) {
   }
   return best;
 }
+// Two ways picked without reading anything.
+const guess = (s, rnd) => ({ ways: shuffle(Object.keys(G.EVENTS[G.eventOf(s)].ways), rnd).slice(0, 2) });
 const shuffle = (list, rnd) => list.map((x) => [rnd(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
 function play(seed, plan) {
   const rnd = G.random(seed * 31 + 7), speeds = Object.keys(G.eco.mining);
@@ -52,21 +55,27 @@ function play(seed, plan) {
   while (s.turn < G.LAST) {
     const last = s.turn === G.LAST - 1;
     const t = plan.think ? think(s, plan.ahead) : plan.random
-      ? { choice: Math.floor(rnd() * 3), speed: speeds[Math.floor(rnd() * 3)], borrow: rnd() < 0.2 ? 2 : 0, builds: shuffle(G.OPTIONS, rnd), laws: rnd() < 0.2 ? shuffle(Object.keys(G.eco.laws), rnd).slice(0, 1) : s.laws }
-      : { choice: plan.help ?? 1, speed: plan.speed || 'steady', borrow: last ? 0 : plan.borrow || 0, laws: plan.laws || [],
+      ? { choice: guess(s, rnd), offer: ['sign', 'talk', 'no'][Math.floor(rnd() * 3)], speed: speeds[Math.floor(rnd() * 3)], borrow: rnd() < 0.2 ? 2 : 0, builds: shuffle(G.OPTIONS, rnd), laws: rnd() < 0.2 ? shuffle(Object.keys(G.eco.laws), rnd).slice(0, 1) : s.laws }
+      : { choice: plan.help === 'guess' ? guess(s, rnd) : plan.help ?? 2, offer: plan.offer ?? 1, speed: plan.speed || 'steady', borrow: last ? 0 : plan.borrow || 0, laws: plan.laws || [],
         builds: plan.want.flatMap((x) => { const [id, at] = x.split('@'); return at ? [{ id, at }] : G.OPTIONS.filter((o) => o.id === id); }) };
     s = G.wish(s, t).state;
   }
   return s;
 }
+const BALANCED = ['schools', 'office', 'tourism', 'solar@south', 'insulation', 'pasture', 'culture', 'cashmere@north', 'rail@east', 'meat@east', 'heating', 'rescue'];
 const strategies = {
   'Random clicking': { random: true },
-  'Do nothing': { want: [], help: 0 },
+  'Do nothing': { want: [], help: 0, offer: 'no' },
   'Only mining': { want: ['water@south', 'grid@south', 'copper'], speed: 'fast' },
   'Only factories': { want: ['cashmere', 'copper', 'meat'] },
   'Only education': { want: ['schools', 'culture'] },
   'Plans ahead': { think: true, ahead: true },
   'Turn by turn': { think: true },
+  // The same plan four times: only the answers differ. Guessing must be worse than not answering.
+  'Balanced': { want: BALANCED },
+  'Balanced, guesses at problems': { want: BALANCED, help: 'guess' },
+  'Balanced, ignores problems': { want: BALANCED, help: 0 },
+  'Balanced, signs every offer': { want: BALANCED, offer: 'sign' },
   'City first': { want: ['greencity', 'office', 'heating', 'insulation', 'solar@south', 'grid@south', 'schools@center', 'techpark', 'culture@center'], laws: ['coal'] },
   'Countryside first': { want: ['park', 'brand', 'coldtrain', 'tourism@north', 'pasture', 'meat@east', 'rail@east', 'culture', 'cashmere@west', 'schools', 'rescue', 'office'], laws: ['herds'] },
   'Copper giant': { want: ['battery@south', 'water@south', 'grid@south', 'copper', 'wind@south', 'heating', 'office', 'insulation'], laws: ['tax'] },
