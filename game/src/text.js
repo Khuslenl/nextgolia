@@ -121,7 +121,6 @@ const TEXT = {
   // ---------- Invest ----------
   invest: ['Build what comes next', 'Дараагийнхыг бүтээ [CHECK MN]'],
   investText: ['Pick up to 3. Money you don’t spend becomes savings.', '3 хүртэлийг сонго. Үлдсэн мөнгө хуримтлал болно.'],
-  left: ['Coins left: {n}', 'Үлдсэн зоос: {n}'],
   borrow: ['Borrow 2', '2 зээлэх'],
   repay: ['Pay back 2', '2 төлөх'],
   interest: ['Debt costs you coins every turn.', 'Өр ээлж бүрт зоос иднэ.'],
@@ -134,7 +133,11 @@ const TEXT = {
   built: ['Built', 'Баригдсан'],
   builtTwice: ['Built twice, that’s the most', '2 удаа барьсан, дээд хэмжээ'],
   coming: ['On the way', 'Баригдаж байна'],
-  more: ['Downside and real fact', 'Сул тал ба бодит баримт'],
+  coinsLeft: ['coins left', 'зоос үлдсэн'],
+  details: ['Details', 'Дэлгэрэнгүй'],
+  downside: ['Downside', 'Сул тал'],
+  realFact: ['Real fact', 'Бодит баримт'],
+  skip: ['Tap to skip', 'Алгасах бол дар'],
   confirm: ['Build', 'Барих'],
   confirmNone: ['Build nothing', 'Юу ч барихгүй'],
 

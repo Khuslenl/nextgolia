@@ -10,9 +10,20 @@ Open `index.html` in a browser to play. It is one file and works offline. It is 
 | Any words, English or Mongolian | `src/text.js` | Both |
 | Nomin's story | `src/story.js` | Both |
 | How a turn is worked out | `src/engine.js` | Both |
-| Map, pictures, screens, colors | `src/map.js`, `src/art.js`, `src/ui.js`, `src/style.css` | Both |
+| The 3D country: land, buildings, weather, camera | `src/scene.js` | Both |
+| Screens and buttons | `src/ui.js` | Both |
+| Colors, type sizes, layout (colors are at the top) | `src/style.css` | Both |
+| Map outline, and the flat map for phones without 3D | `src/map.js`, `src/art.js` | Both |
 
 After a change, Claude runs `node game/build.mjs` to rebuild the page and `node game/tools/balance.mjs` to check the balance.
+
+## How the screens work
+
+- **The country fills the screen.** Headlines stand in the sky and choices sit underground, next to the copper.
+- **The orange bar is the mine.** It has one part for each turn, and a part is dug out as each turn ends. It shows turns, not real copper reserves.
+- **The scene shows the numbers.** Sky color follows clean air, ground color follows grassland, and city towers follow income. Each event has its own weather or light.
+- **Building sites appear as you pick.** Then the years race by before the results come up. Players can skip this.
+- **Drag to look around, pinch or scroll to zoom.** "Less motion" stops the movement.
 
 ## What we picked for version 1
 
@@ -47,4 +58,4 @@ These are test choices, not final decisions.
 - **Bad luck doesn't ruin a good game.** The worst Balanced game still scored 498.
 - **Every project appears in some of the best plans.** Copper is the weakest (3 of 12), then cashmere (8 of 12). Meat plants, wind, heating and schools are in all 12, which is a bit too predictable.
 
-Map outline: Natural Earth (public domain). Font: Rubik (`src/fonts/LICENSE-Rubik.txt`).
+Map outline: Natural Earth (public domain). Fonts: Fira Sans Extra Condensed and Onest (licenses in `src/fonts/`). Both have the Mongolian letters ө and ү. 3D: three.js 0.180 (`src/vendor/LICENSE-three.txt`), built into the page, so the game still works offline.
