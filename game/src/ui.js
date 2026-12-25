@@ -227,7 +227,7 @@ function render(focus) {
   $('lang').lang = prefs.lang === 'en' ? 'mn' : 'en';
   $('menu').textContent = t('menu');
   const at = app.step === 'think' || app.step === 'results' ? app.report.turn : turn;
-  $('when').textContent = app.step === 'start' ? '' : app.step === 'end' ? '2050' : `${year(at).from}–${year(at).to}`;
+  $('when').textContent = `${year(0).from}–${year(ECONOMICS.turns.length - 1).to}`; // always the whole game, 2027–2050
   $('when').title = t('turnOf', { n: at + 1 });
   ($('land') || $('map')).setAttribute('aria-label', t('mapLabel'));
   $('panel').innerHTML = screens[app.step]();
