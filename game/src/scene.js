@@ -36,7 +36,7 @@ const LAKES = [[322, 78, 8.5, 22], [142, 138, 13, 10], [104, 208, 9, 7]]; // mid
 const TOWNS = { west: [214, 232], north: [374, 104], east: [634, 262], south: [476, 272] };
 // What the camera looks at: [map x, map y, half of the width that must fit].
 const VIEWS = {
-  all: [404, 212, 50, 29], plan: [404, 214, 50, 45], start: [408, 212, 52, 36], city: [478, 178, 15, 11], mine: [476, 322, 16, 11], steppe: [316, 254, 16, 11], camel: [338, 222, 16, 11],
+  all: [404, 212, 50, 29], plan: [404, 214, 50, 45], start: [412, 212, 57, 36], city: [478, 178, 15, 11], mine: [476, 322, 16, 11], steppe: [316, 254, 16, 11], camel: [338, 222, 16, 11],
   end: [432, 214, 52, 38], drought: [220, 220, 24, 14], border: [540, 290, 18, 12], trend: [240, 230, 18, 12],
   west: [180, 216, 17, 13], north: [326, 128, 17, 13], center: [480, 174, 17, 13], east: [654, 192, 17, 13], south: [460, 304, 20, 14],
 };
@@ -380,7 +380,7 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
         }` })); m.frustumCulled = false; back.add(m); }
 
   // The logo's arrow. It runs behind the country, turns, and climbs. grow goes from 0 to 1.
-  const arrow = { now: 0, from: 0, to: 0, t: 1, len: 1, mesh: null, head: null, steps: 46, curve: new THREE.CatmullRomCurve3([[-44, -5.5], [-20, -6.5], [2, -6], [15, -3], [23, 3.5], [26, 12], [26.5, 21]].map(([x, y]) => V(x * BIG, y * BIG, -29 * BIG))) };
+  const arrow = { tall: 1, now: 0, from: 0, to: 0, t: 1, len: 1, mesh: null, head: null, steps: 46, curve: new THREE.CatmullRomCurve3([[-44, -5.5], [-20, -6.5], [2, -6], [15, -3], [23, 3.5], [26, 12], [26.5, 21]].map(([x, y]) => V(x * BIG, y * BIG, -29 * BIG))) };
   { const pos = [], col = [], n = arrow.steps, rim = []; for (let i = 0; i <= n; i++) { const p = arrow.curve.getPointAt(i / n), d = arrow.curve.getTangentAt(i / n), w = 2.7 * BIG; rim.push([[p.x - d.y * w, p.y + d.x * w, p.z], [p.x + d.y * w, p.y - d.x * w, p.z]]); }
     const tri = (k, f, ...q) => { const u = k * 7.4, c = C(DAWN[Math.floor(u)]).lerp(C(DAWN[Math.floor(u) + 1]), u % 1).multiplyScalar(f); for (const v of q) { pos.push(...v); col.push(c.r, c.g, c.b); } };
     for (let i = 0; i < n; i++) { const [a, b] = rim[i], [c, d] = rim[i + 1]; if (i % 2) { tri(i / n, 1.12, a, b, c); tri(i / n, 0.8, b, d, c); } else { tri(i / n, 1.02, a, b, d); tri(i / n, 0.88, a, d, c); } }
@@ -391,7 +391,7 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
   function growArrow(dt) {
     const a = arrow; if (a.t < 1) { a.t = still ? 1 : Math.min(1, a.t + dt / a.len); a.now = lerp(a.from, a.to, a.t * a.t * (3 - 2 * a.t)); }
     const n = Math.round(a.now * a.steps), u = n / a.steps, on = a.now > 0.02; a.mesh.visible = a.head.visible = on; if (!on) return;
-    a.mesh.geometry.setDrawRange(0, n * 6); const p = a.curve.getPointAt(u), d = a.curve.getTangentAt(u); a.head.position.copy(p); a.head.rotation.z = Math.atan2(-d.x, d.y); a.head.scale.setScalar(0.85 * BIG);
+    a.mesh.geometry.setDrawRange(0, n * 6); const p = a.curve.getPointAt(u), d = a.curve.getTangentAt(u); const low = -6 * BIG * (1 - a.tall); a.mesh.scale.y = a.tall; a.mesh.position.y = low; a.head.position.set(p.x, p.y * a.tall + low, p.z); a.head.rotation.z = Math.atan2(-d.x, d.y); a.head.scale.setScalar(0.85 * BIG);
   }
 
   // Triangles that fly out when something is built, and a beam of light over it.
@@ -645,8 +645,8 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
     // The mouse makes the country lean a little. It never asks for more pictures by itself.
     lean(x, y) { leanTo.x = still ? 0 : x; leanTo.y = still ? 0 : y; },
     look: () => level, listen(tapped, moved) { onTap = tapped; onMove = moved; wake(); }, inset(top, bottom, left = 0, quick = false) { inset = { top, bottom, left }; if (quick) Object.assign(shown, inset); wake(); }, still(v) { still = v; wake(); },
-    // Send the arrow to a height from 0 to 1, in some seconds.
-    arrow(to, len = 1.6, from) { Object.assign(arrow, { from: from ?? arrow.now, to, t: 0, len }); if (from !== undefined) arrow.now = from; wake(); },
+    // Send the arrow to a height from 0 to 1, in some seconds. tall: less than 1 makes it lower, to keep it clear of a headline.
+    arrow(to, len = 1.6, from, tall = 1) { Object.assign(arrow, { from: from ?? arrow.now, to, t: 0, len }); arrow.tall = tall; if (from !== undefined) arrow.now = from; wake(); },
     // Which wild animals stand on the map.
     animals(ids) { for (const k in wild) { const on = ids.includes(k); if (on && !wild[k].visible && last) { const p = wild[k].position; burst(p.x, p.y, p.z, 16, ['#4bf2b8', '#ffc93d'], 0.6); } wild[k].visible = on; } wake(); },
     // A picture of the country as it is now: w x h points.

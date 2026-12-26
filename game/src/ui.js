@@ -448,6 +448,8 @@ function measure(quick) {
   if (!world) return;
   world.fit();
   const under = free ? free.getBoundingClientRect().bottom - (side ? $('top').offsetHeight : 0) : 0;
+  // The first screen on a wide window: the words stand at the left, on the map, and the country moves to the right.
+  if (side && app.step === 'start') return world.inset($('top').offsetHeight * 0.6, 0, $('now').offsetWidth * 0.88, quick);
   world.inset(Math.max(barTop(), Math.min(under, innerHeight * 0.45)), side ? 0 : low, 0, quick);
 }
 // Shows where a row or the panel goes on past its edge.
@@ -575,7 +577,7 @@ function redraw(selector) {
 // The special effect that belongs to each screen.
 function moment() {
   const total = $('panel').querySelector('.total');
-  if (world) { if (app.step === 'start') world.arrow(1, 2.2, 0); else if (app.step === 'end') { world.arrow(Math.max(0.12, Math.min(1, engine.score(app.game).total / outOf())), 2.4, 0); } else world.arrow(0, 0.7); }
+  if (world) { if (app.step === 'start') world.arrow(1, 2.2, 0, SIDED.matches ? 1 : 0.62); else if (app.step === 'end') { world.arrow(Math.max(0.12, Math.min(1, engine.score(app.game).total / outOf())), 2.4, 0); } else world.arrow(0, 0.7); }
   if (app.step === 'start' && !prefs.still) assembleLogo($('panel').querySelector('.hero'));
   if (total && !prefs.still) { const to = +total.textContent, begin = performance.now(), step = (now) => { const k = Math.min(1, (now - begin) / 1500); total.textContent = Math.round(to * (1 - (1 - k) ** 3)); if (k < 1 && total.isConnected) requestAnimationFrame(step);; }; total.textContent = 0; requestAnimationFrame(step); }
 }

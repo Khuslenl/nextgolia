@@ -705,7 +705,7 @@ dialog.wide{width:min(760px,calc(100vw - 20px))}
 /* The simple flat map, for devices without 3D: it shrinks so that the names under it stay in sight */
 .flat:not([data-step=start],[data-step=end]) #mapbox{top:4%;max-width:min(900px,max(150px,(100dvh - var(--bar,64px) - var(--low,0px) - 96px)*1.7))}
 @media(max-width:899px) and (min-height:481px){.flat:not([data-step=start],[data-step=end]) #mapbox{top:calc(var(--bar,90px) + 2px);max-width:min(900px,max(120px,(100dvh - var(--bar,64px) - var(--low,0px) - 56px)*1.85))}}
-.flat[data-step=start] #mapbox{top:26%}
+.flat[data-step=start] #mapbox{top:31%}
 @media(max-width:899px) and (min-height:481px){.flat:not([data-step=start],[data-step=end])[data-step=plan] #mapbox{max-width:min(900px,max(110px,(100dvh - var(--bar,64px) - var(--low,0px) - 106px)*1.85))}}
 /* Small phones */
 .bill b{min-width:min-content;text-align:right}
@@ -772,3 +772,52 @@ body[data-step=plan] .say.quiet{position:absolute;width:1px;height:1px;overflow:
 .lever .switch button b{display:block;margin:3px 0 0}
 @media(max-width:340px){.pages button{font-size:12px;letter-spacing:-.04em}}
 .way.on .small,.way.on .meta small,.way.on .what,.way.on em{color:#33214a}
+
+/* ---------- The first screen: one picture. Words and buttons stand on the map, never beside it ---------- */
+[data-step=start] #top{background:none}
+[data-step=start] #when{display:none!important}
+.hero{position:relative}
+.first h1 .line{display:block;text-wrap:balance}
+/* The wide Latin numbers don't fit between Mongolian letters. */
+:lang(mn) .first .digits{font-family:var(--num);font-weight:850;letter-spacing:-.03em}
+.years{position:absolute;left:37.5%;bottom:1%;font:750 15px/1 var(--num);color:var(--gold);letter-spacing:0;font-variant-numeric:tabular-nums}
+.realplan{display:none}
+[data-step=start] .dock{background:none}
+@media(max-width:899px) and (min-height:481px){
+  [data-step=start] .say.free{padding-top:0;margin-top:-34px}
+  [data-step=start] .hero{width:min(74%,330px)}
+  [data-step=start] #now{background:linear-gradient(transparent,#0b1030d9 70px,#0b1030f2 45%);padding-top:44px}
+  .begin .in{gap:12px}
+  .begin .links .pill{flex:1 1 auto}
+}
+@media(min-width:900px),(min-width:640px) and (max-height:480px){
+  [data-step=start] #world{inset:0}
+  [data-step=start] #world::after{inset:0;height:auto;background:linear-gradient(#0b1030d9,#0b103099 50px,transparent 110px),linear-gradient(90deg,#0b1030f0,#0b1030d6 26%,#0b103080 44%,transparent 60%)}
+  [data-step=start] #now{left:0;right:auto;top:0;width:min(50vw,960px);background:none;justify-content:center;gap:clamp(12px,2.6vh,24px);padding:var(--bar,64px) 0 56px clamp(20px,4.4vw,72px)}
+  [data-step=start] .say.free{position:static;padding:0}
+  [data-step=start] .dock{flex:0 1 auto}.begin .in{flex:0 1 auto;padding:0;gap:clamp(12px,2.4vh,20px);max-width:clamp(330px,32vw,600px)}
+  [data-step=start] .hero{width:clamp(230px,24vw,440px)}
+  [data-step=start] .free h1{font-size:clamp(26px,min(3.3vw,6.4vh),68px);margin-top:clamp(12px,3vh,26px);max-width:13em}
+  .begin .lead{font-size:clamp(16px,1.35vw,24px)}
+  .begin .fine{position:fixed;left:clamp(20px,4.4vw,72px);bottom:16px;max-width:calc(56vw - 60px);margin:0}
+  [data-step=start]:lang(mn) #now{padding-bottom:70px}[data-step=start]:lang(mn) .free h1{font-size:clamp(24px,min(2.9vw,5.6vh),60px);max-width:16em}
+}
+@media(min-width:1240px) and (min-height:600px){
+  .realplan{display:block;position:fixed;right:clamp(20px,3vw,44px);bottom:16px;padding:12px 18px 13px;background:#0b1030e0}
+  .realplan h2{font:700 14px/1.2 var(--text,inherit);color:var(--soft);margin:0 0 9px}
+  .realplan ul{display:flex;gap:26px;list-style:none;margin:0;padding:0}
+  .realplan li{display:grid;gap:3px}.realplan span{font-size:13.5px;color:var(--soft)}
+  .realplan b{display:flex;align-items:center;gap:8px;font:800 20px/1.1 var(--num);letter-spacing:-.02em}.realplan em{color:var(--gold)}
+  .realplan b i{width:18px;height:2px;background:var(--soft);position:relative}.realplan b i::after{content:"";position:absolute;right:0;top:-3px;width:8px;height:8px;border:solid var(--soft);border-width:2px 2px 0 0;transform:rotate(45deg);box-sizing:border-box}
+  .realplan small{display:flex;justify-content:space-between;font-size:13px}.realplan small em{color:inherit}
+}
+@media(min-width:900px) and (max-height:640px){[data-step=start] .free h1{font-size:clamp(24px,min(3.1vw,5.6vh),34px)}}
+@media(min-width:900px) and (max-height:580px){.begin .lead{display:none}}
+@media(min-width:640px) and (max-height:480px){
+  [data-step=start] #now{width:56vw}.begin .in{max-width:370px!important}.begin .in:has(.second){grid-template-columns:1fr 1fr}.begin .in:has(.second) .links{grid-column:1/-1}.begin .in:has(.second) .play small{display:none}
+  [data-step=start] #now,[data-step=start]:lang(mn) #now{padding-top:10px;padding-bottom:46px;gap:10px;justify-content:start}
+  [data-step=start] .hero{width:190px}.years{font-size:13px}.begin .lead{display:none}.begin .in{gap:8px}
+  [data-step=start] .free h1,[data-step=start]:lang(mn) .free h1{font-size:clamp(20px,6.2vh,27px);margin-top:8px}
+  .begin .play{min-height:52px}.begin .play b{font-size:20px}.begin .fine{bottom:6px;font-size:13px;line-height:1.25;max-width:calc(100vw - 60px)}
+}
+@media(min-width:900px),(min-width:640px) and (max-height:480px){.flat[data-step=start] #mapbox{inset:24% 2% auto 46%}}

@@ -1,4 +1,4 @@
-# The game: version 15
+# The game: version 15.1
 
 Open `index.html` in a browser to play. It is one file and works offline. It is built from the files in `src/`, so change those, never `index.html` itself.
 

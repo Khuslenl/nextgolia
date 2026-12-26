@@ -231,11 +231,13 @@ const seedOf = (text) => { let h = 2166136261; for (const c of text) h = Math.im
 const extraScreens = {
   start() {
     const b = book.get(), last = b.last, best = b.daily[today()], p = app.parked;
-    return `<div class="say free first"><div class="hero">${logo('h')}</div><h1 tabindex="-1">${words(t('question'))}</h1></div>
-      ${dock(`<p class="lead">${t('introShort')}</p>${p ? btn('resume', t('goOn', { year: rulesFor(p.mode, p.level).eco.turns[Math.min(p.game.turn, rulesFor(p.mode, p.level).LAST - 1)].from }), 'big') : ''}
+    // Three of the real goals, with today's real number next to each. Only wide screens have room for them.
+    const plan = ['income', 'lifetime', 'poverty'].map((k) => `<li><span>${t('rl_' + k)}</span><b>${REAL[k].now}<i></i><em>${REAL[k].goal}</em></b><small>${SOURCES[REAL[k].from].year}<em>2050</em></small></li>`).join('');
+    return `<div class="say free first"><div class="hero">${logo('h')}<span class="years">${$('when').textContent}</span></div><h1 tabindex="-1">${t('question').split(/(?<=\.) /).map((x) => `<span class="line">${words(x).replace(/\d{4}/g, '<span class="digits">$&</span>')}</span>`).join(' ')}</h1></div>
+      ${dock(`${p ? '' : `<p class="lead">${t('introShort')}</p>`}${p ? btn('resume', t('goOn', { year: rulesFor(p.mode, p.level).eco.turns[Math.min(p.game.turn, rulesFor(p.mode, p.level).LAST - 1)].from }), 'big') : ''}
       <button class="big play ${p ? 'second' : ''}" data-act="${last ? 'more' : 'play'}"><b>${t(last ? 'playAnew' : 'play')}</b><small>${t(last ? 'playNewSub' : 'playFirst')}</small></button>
       <div class="links">${last ? '' : btn('more', t('skipGuide'), 'pill')}${btn('daily', best === undefined ? t('daily') : `${t('daily')}: ${best}%`, 'pill')}${last ? btn('book', t('bookButton'), 'pill') : ''}</div>
-      <p class="small fine">${t('modelNote')} ${t('version')}.</p>`, 'begin')}`;
+      <p class="small fine">${t('modelNote')} ${t('version')}.</p>`, 'begin')}<section class="realplan"><h2>${t('realTitle')}</h2><ul>${plan}</ul></section>`;
   },
   moment: () => momentScreens[app.mo.kind](),
   end() {
