@@ -129,6 +129,10 @@ function soundWorkshop() {
     news_good: [2.2, 0.44, (o) => { strum(o, 0, [5, 6, 8, 10, 11, 13], 0.075, 0.75); synth.bow(o, 0.3, NOTE[8], 1.3, 0.35, { to: NOTE[10] }); synth.bell(o, 0.5, 0.25, NOTE[13], 0.5); synth.valley(o, 0.35); }],
     phone: [2.1, 0.44, (o) => { [0, 0.95].forEach((t) => { for (let i = 0; i < 13; i++) synth.metal(o, t + i * 0.045, 0.5, i % 2 ? 1180 : 1400, 0.09); }); synth.valley(o, 0.2); }],
     found: [1.6, 0.42, (o) => { synth.air(o, 0, [[0, 700], [0.3, 1900]], [[0, 0], [0.15, 0.25], [0.4, 0]], 1); strum(o, 0.12, [10, 13, 15], 0.09, 0.7); synth.bell(o, 0.4, 0.35, NOTE[15], 0.45); synth.valley(o, 0.3); }],
+    // What answers a tap on the map
+    bleat: [0.7, 0.32, (o) => { synth.bow(o, 0, 430, 0.5, 0.8, { to: 360, attack: 0.03, shake: 0.09 }); synth.bow(o, 0.02, 868, 0.42, 0.3, { to: 720, attack: 0.03, shake: 0.09 }); }],
+    whistle: [1.3, 0.3, (o) => { [[0, 0.3], [0.38, 0.75]].forEach(([at, secs]) => { synth.bow(o, at, 466, secs, 0.5, { shake: 0, attack: 0.03 }); synth.bow(o, at, 587, secs, 0.45, { shake: 0, attack: 0.03 }); synth.air(o, at, [[0, 2400], [secs, 2300]], [[0, 0], [0.04, 0.3], [secs, 0]], 1); }); }],
+    bell: [2, 0.34, (o) => { synth.bell(o, 0, 0.9, 220, 1.1); synth.bell(o, 0, 0.4, 554, 0.7); }],
     offer: [2, 0.42, (o) => { [0, 0.16].forEach((t) => synth.wood(o, t, 0.9, 260)); synth.bell(o, 0.42, 0.35, 1320, 0.3); synth.bow(o, 0.5, NOTE[5], 0.5, 0.5); synth.bow(o, 0.95, NOTE[6], 0.85, 0.5); synth.valley(o, 0.3); }],
     // How it went
     all: [2.6, 0.5, (o) => { synth.drum(o, 0, 0.9); synth.bow(o, 0, NOTE[5], 0.32, 0.7); synth.bow(o, 0.28, NOTE[8], 0.32, 0.7); synth.bow(o, 0.56, NOTE[10], 1.4, 0.8); strum(o, 0.56, [5, 8, 10, 12, 13], 0.05, 0.55); synth.drum(o, 0.56, 1); synth.valley(o, 0.4); }],

@@ -168,10 +168,10 @@ s{text-decoration:none}
 
 /* The calendar runs through the colors of the arrow */
 .seam{flex:none;display:grid;grid-template-columns:repeat(var(--n,8),1fr);margin:0 var(--pad);font:800 12px/1 var(--num);color:var(--ink);gap:2px;text-align:left}
-.seam span{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:32px;padding:3px 2px;background:var(--c);clip-path:polygon(0 0,calc(100% - 5px) 0,100% 50%,calc(100% - 5px) 100%,0 100%,5px 50%)}
+
 .seam em{font-style:normal}
-.seam span:first-child{clip-path:polygon(0 0,calc(100% - 5px) 0,100% 50%,calc(100% - 5px) 100%,0 100%)}
-.seam span.dug{background:#2a3476;color:var(--soft)}.seam span.now{background:#fff}
+
+
 .seam i{position:absolute;right:8px;bottom:3px;width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 1.500px var(--ink)}.seam i.yes{background:var(--mint)}.seam i.no{background:#e2214a}
 [data-step=start] .seam{display:none}
 .calendar{display:grid;gap:14px}.calendar>li{display:grid;grid-template-columns:54px 1fr;gap:12px;align-items:start}.calendar>li>.art{background:#3f4fc4;border-radius:7px}
@@ -414,7 +414,7 @@ button.way:active{transform:scale(.98)}.way.on{background:#ffc93d;color:var(--in
   .guess .door{flex-direction:row;justify-content:center}
   .after{grid-column:1}.solve:has(+.after){grid-area:1/2/3/3}.foot{justify-content:flex-end}.foot .big{flex:0 1 420px}.pill{max-width:none;padding:6px 20px}
   .clues{grid-template-columns:repeat(3,1fr);gap:20px}
-  .seam{font-size:15px}.seam span{flex-direction:row;justify-content:space-between;padding:2px 12px 2px 14px;min-height:36px}.seam i{right:12px;bottom:4px}
+  .seam{font-size:15px}.seam button{flex-direction:row;justify-content:space-between;padding:2px 12px 2px 14px;min-height:36px}.seam i{right:12px;bottom:4px}
   .purse{gap:28px}.purse p:not(.left) span{max-width:none}.purse .left b{font-size:42px}.purse b{font-size:26px}.purse span{font-size:12.5px}.crew{width:25px;height:25px}
   .changes{grid-template-columns:repeat(3,1fr)}
   .dock.build{max-height:64dvh}.build .in{gap:12px;padding:12px var(--pad) 10px}.build .foot{padding-top:8px}
@@ -431,7 +431,7 @@ button.way:active{transform:scale(.98)}.way.on{background:#ffc93d;color:var(--in
 
 /* Small laptops: seven numbers need the room */
 @media(min-width:900px) and (max-height:760px){.news.dock{max-height:76dvh}.parts li{padding-block:5px}.news .solve{gap:7px}[data-step=news] .say.loud h2{font-size:clamp(26px,3.6vw,46px)}}
-@media(min-width:900px) and (max-width:1199px){:lang(mn) .row .pill{font-size:11.5px;gap:4px}#top{grid-template-columns:auto minmax(0,1fr) auto;gap:18px}#meters{gap:9px}#brand .logo{height:36px}#when{display:none}.meter b{font-size:19px}.meter span{font-size:11px;letter-spacing:-.03em}#tools{gap:12px}[data-mode=vision] .seam em{display:none}[data-mode=vision] .seam{font-size:13px}[data-mode=vision] .seam span{padding:2px 8px 2px 9px}[data-mode=vision] .seam .art{width:22px;height:22px}[data-mode=vision] .seam i{right:7px}}
+@media(min-width:900px) and (max-width:1199px){:lang(mn) .row .pill{font-size:11.5px;gap:4px}#top{grid-template-columns:auto minmax(0,1fr) auto;gap:18px}#meters{gap:9px}#brand .logo{height:36px}#when{display:none}.meter b{font-size:19px}.meter span{font-size:11px;letter-spacing:-.03em}#tools{gap:12px}[data-mode=vision] .seam em{display:none}[data-mode=vision] .seam{font-size:13px}[data-mode=vision] .seam button{padding:2px 8px 2px 9px}[data-mode=vision] .seam .art{width:22px;height:22px}[data-mode=vision] .seam i{right:7px}}
 
 /* Vision mode has more labels, so "people leaving" becomes a red dot. */
 [data-mode=vision] .tag:not([class*=fit-]) small{display:none}
@@ -560,6 +560,79 @@ h3 .count{margin-left:6px;color:var(--gold)}
 .way{grid-template-columns:minmax(0,1fr)}.way>b{overflow-wrap:anywhere}
 @media(max-width:899px){.purse{gap:6px}.crews .crew{width:18px;margin-right:0}}
 @media(max-width:899px){.final h2 small{white-space:normal;font-size:14px;line-height:1.1}}
+
+/* ---------- Version 10: things to touch ---------- */
+/* What the people, animals and machines on the map say. */
+#voice{position:fixed;left:0;top:0;z-index:4;max-width:min(270px,calc(100vw - 24px));padding:9px 14px 11px;border-radius:12px;background:#fff;color:var(--ink);pointer-events:none;box-shadow:0 8px 28px #060920a6}
+#voice small{display:block;color:#c02a55;font-weight:750;font-size:12.5px}#voice p{margin:1px 0 0;font-weight:600;font-size:15.5px;line-height:1.32;text-wrap:pretty}
+#voice::after{content:"";position:absolute;left:calc(50% + var(--tail,0px));bottom:-9px;margin-left:-9px;border:9px solid transparent;border-top-color:#fff;border-bottom:0}
+#voice.fresh small,#voice.fresh p{animation:up2 .35s var(--out) both}#voice.fresh p{animation-delay:.05s}
+@keyframes up2{from{transform:translateY(9px);opacity:0}}
+#voice.under::after{bottom:auto;top:-9px;border:9px solid transparent;border-bottom-color:#fff;border-top:0}
+/* Turn, zoom, whole view. */
+#look{position:fixed;right:var(--pad);bottom:calc(var(--dock,0px) + 26px);z-index:2;display:grid;grid-auto-flow:column;gap:6px;transition:opacity .3s}
+#look button{width:44px;height:44px;display:grid;place-items:center;border-radius:9px;background:#0b1030d9;box-shadow:inset 0 0 0 1.500px #7f8bff80;transition:transform .16s var(--out),background-color .16s}
+#look svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}
+#look button:active{transform:scale(.9)}#look [data-act=lookHome]{display:none}.looked #look [data-act=lookHome]{display:grid;background:var(--gold)}.looked #look [data-act=lookHome] svg{stroke:var(--ink)}
+.racing #look,.flat #look,[data-step=start] #look{display:none}
+@media(hover:hover){#look button:hover{background:#2a36a8}}
+/* Looking back along the timeline. */
+.seam button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:32px;padding:3px 2px;font:inherit;text-align:center;background:var(--c);clip-path:polygon(0 0,calc(100% - 5px) 0,100% 50%,calc(100% - 5px) 100%,0 100%,5px 50%);transition:background-color .2s}
+.seam button:first-child{clip-path:polygon(0 0,calc(100% - 5px) 0,100% 50%,calc(100% - 5px) 100%,0 100%)}
+.seam button.dug{background:#2a3476;color:var(--soft);touch-action:none}.seam button.now{background:#fff}.seam button.seen{background:var(--mint);color:var(--ink)}.seam button:disabled{cursor:default}
+.seam button:focus-visible{outline-offset:-4px}
+@media(hover:hover){.seam button.dug:not(:disabled):hover{background:#4552a8;color:#fff}.seam button.seen:hover{background:var(--mint)!important;color:var(--ink)!important}}
+#then{position:fixed;left:50%;bottom:calc(var(--dock,0px) + 24px);z-index:4;translate:-50% 0;display:grid;justify-items:center;gap:3px;padding:12px 26px 13px;border-radius:14px;background:#0b1030f2;box-shadow:0 0 0 2px var(--mint),0 10px 34px #060920a6;text-align:center}
+#then b{font:800 clamp(38px,7vw,60px)/.95 var(--big);letter-spacing:-.04em;color:var(--mint)}#then span{font-weight:650;font-size:14px}#then em{font-style:normal;font-weight:700;font-size:13.5px;color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+.peeking #tags,.peeking .say,.peeking #voice{visibility:hidden}.peeking #meters{filter:hue-rotate(95deg)}
+/* Ribbons on new buildings */
+.tag.ribbon{grid-auto-flow:column;align-items:center;gap:7px;padding:9px 13px;background:var(--facets) 0 0/100% 100% no-repeat,linear-gradient(100deg,#ff5a4d,#ff8a3c);color:var(--ink);box-shadow:0 0 0 2px #fff,0 6px 18px #06092080;animation:wag 2.4s infinite}
+.ribbon svg{width:20px;height:20px}.tag.ribbon b{font-size:14px;max-width:130px;line-height:1.05}
+.ribbon::before,.ribbon::after{content:"";position:absolute;top:50%;width:26px;height:7px;margin-top:-3.500px;background:#e0366f;z-index:-1}.ribbon::before{right:100%}.ribbon::after{left:100%}
+@keyframes wag{0%,72%,100%{rotate:0deg}78%{rotate:-4deg}84%{rotate:4deg}90%{rotate:-2deg}}
+.ribbons{display:flex;align-items:center;gap:10px;padding:9px 13px;border-radius:9px;background:linear-gradient(100deg,#e0366f,#ff5a4d);font-weight:650;line-height:1.25}.ribbons svg{width:20px;height:20px;flex:none}
+/* A line of the story that flies to its place */
+.tale button{display:inline;text-align:left;border-radius:6px}.tale .pin{width:14px;height:14px;margin-right:4px;vertical-align:-1.500px;fill:var(--gold)}
+.tale button b{text-decoration:underline;text-decoration-color:#ffc93d80;text-underline-offset:3px}.tale button[aria-pressed=true]{background:#ffffff1f;box-shadow:0 0 0 6px #ffffff1f}
+@media(hover:hover){.tale button:hover b{color:#fff}}
+/* Which numbers a project would move */
+.meter{position:relative}.meter b{transition:color .2s}
+.goes-up b::after,.goes-down b::after{content:"";display:inline-block;margin-left:5px;border:6px solid transparent;vertical-align:.1em}
+.goes-up b::after{border-bottom:9px solid var(--mint);border-top:0;animation:nudgeup .8s infinite alternate}.goes-down b::after{border-top:9px solid var(--red);border-bottom:0;animation:nudgeup .8s infinite alternate-reverse}
+.goes-up b{color:var(--mint)}.goes-down b{color:#ff9d92}
+@keyframes nudgeup{from{transform:translateY(2px)}to{transform:translateY(-2px)}}
+.ghost.over{width:64px;height:48px;opacity:.55}
+/* Who stops what, and the three dangers that fall one by one */
+.parts li{transition:box-shadow .2s,background-color .2s}.parts .by{display:block;margin-top:3px;font-style:normal;font-weight:700;font-size:13px;line-height:1.2;color:var(--gold)}.parts .by::before{content:"→ "}
+.parts .eyed:not(.aimed){box-shadow:inset 0 0 0 1.500px #ffc93d99;background:#ffffff1f}
+.face3{display:grid;gap:8px}.face3 li{position:relative;display:grid;grid-template-columns:26px minmax(0,1fr) 34px;gap:11px;align-items:center;padding:10px 12px;border-radius:10px;background:#5e1c44;overflow:hidden}
+.face3 li.good{background:#0f5a55}.face3 .sign{width:24px;height:24px;color:#ffb9ae}.face3 .good .sign{color:var(--mint)}.face3 b{font:750 16px/1.18 var(--num)}.face3 p{margin-top:2px;font-size:13.5px;line-height:1.3;color:#ffd8d2}.face3 .good p{color:#c8ffe9}
+.stamp{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font:800 19px/1 var(--num);background:var(--red);color:var(--ink)}.good .stamp{background:var(--mint)}
+.enter .face3 li{animation:face .42s var(--out) both;animation-delay:calc(var(--n)*.48s + .3s)}.enter .face3 li.poor{animation-name:hitme}.enter .stamp{animation:stamp .34s var(--pop) both;animation-delay:calc(var(--n)*.48s + .5s)}
+@keyframes face{from{transform:translateY(26px);opacity:0}}@keyframes hitme{0%{transform:scale(1.12);opacity:0}45%{transform:translateX(-9px)}65%{transform:translateX(8px)}82%{transform:translateX(-4px)}}@keyframes stamp{from{transform:scale(2.600) rotate(-24deg);opacity:0}}
+/* An offer: what you get against what it costs */
+.scale{display:grid;grid-template-columns:1fr 1fr;gap:9px}.scale>div{padding:11px 13px 12px;border-radius:10px;background:#0f5a55}.scale .no{background:#5e1c44}.scale h3{font-size:14px;margin-bottom:4px;color:var(--mint)}.scale .no h3{color:#ffb9ae}.scale p{font-size:15px;font-weight:550;line-height:1.34}
+/* Small things that make it feel finished */
+.way,.pickone,.thumb,.tag,.chip,.law{transition:transform .18s var(--out),box-shadow .18s,background-color .18s}
+.way.on{animation:choose .3s var(--pop)}@keyframes choose{40%{transform:scale(1.025)}}
+@media(hover:hover){.pickone:hover:not(:disabled):not([aria-pressed=true]){box-shadow:inset 0 0 0 2px var(--gold)}.thumb:not(.off):hover{transform:translateY(-4px);box-shadow:0 0 0 2px var(--gold)}.chip:hover{filter:brightness(1.12)}.tabs button:hover:not([aria-pressed=true]){background:#2a36a8}.climb:hover{filter:brightness(1.18)}.meter:hover span{color:#fff}.mini:hover{color:#fff}}
+.coach p{flex:1 1 auto}.coach .todo{flex:0 1 auto}
+.final .total{vertical-align:baseline}
+@media(min-width:900px){
+  .coach .todo{white-space:normal;max-width:42%}
+  .outcome .in{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.outcome .face3{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.outcome .face3 li{padding:14px 15px}
+  .scale{gap:12px;margin-bottom:3px}.scale>div{padding:14px 17px 16px}.scale p{font-size:16.5px}
+  .news .ways:not(.three){grid-template-columns:repeat(6,minmax(0,1fr))}.news .ways:not(.three)>li{grid-column:span 2}.news .ways:not(.three)>li:nth-child(n+4){grid-column:span 3}
+  .final .total{font-size:min(12.500vw,20vh)}.final h2 small{display:inline;font-size:20px}
+  [data-step=results] .say h2,[data-step=plan] .say h2{font-size:clamp(24px,2.5vw,42px)}
+  #voice{max-width:320px}#voice p{font-size:17px}
+}
+@media(max-width:899px){#look{display:none;bottom:calc(var(--dock,0px) + 20px)}.looked:not(.racing):not(.flat):not([data-step=start]) #look{display:grid}#look button:not([data-act=lookHome]){display:none}
+  .goes-up b::after,.goes-down b::after{margin-left:2px;border-width:4px}.goes-up b::after{border-bottom-width:7px}.goes-down b::after{border-top-width:7px}#then{padding:9px 20px 10px}}
+.still .enter .face3 li{opacity:1}
+/* The headline waits for the last of the three dangers. */
+[data-step=outcome] .enter .say h2{animation:stampin .5s var(--pop) 1.75s both}@keyframes stampin{from{transform:scale(1.35);opacity:0}}
+@media(min-width:900px){.outcome .in{grid-template-columns:minmax(0,1fr)}.outcome .results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.outcome .stack{grid-column:1}}
 </style>
 </head>
 <body>
@@ -570,6 +643,9 @@ h3 .count{margin-left:6px;color:var(--gold)}
   <div id="tools"><button id="mute" class="mini" data-act="mute"></button><button id="help" class="mini" data-act="help"></button><button id="lang" class="mini" data-act="lang"></button><button id="menu" class="mini" data-act="menu"></button></div>
 </header>
 <div id="tags" hidden></div>
+<div id="voice" role="status" hidden></div>
+<div id="look"></div>
+<button id="then" data-act="now" hidden></button>
 <main id="panel" tabindex="-1"></main>
 <button id="years" hidden></button>
 <div id="tour" hidden><i id="ring"></i><div id="bubble" role="status"></div></div>
@@ -6309,7 +6385,7 @@ const TEXT = {
   computer: ['A computer tried {tries} plans for this same Mongolia. Its best got {n} of 900 for the nine goals. You got {you}.', 'Компьютер яг энэ Монголд {tries} төлөвлөгөө туршлаа. Хамгийн сайн нь 900 онооноос {n} авсан. Та {you} оноо авлаа.'],
   computerWait: ['A computer is trying thousands of plans for this same Mongolia…', 'Компьютер яг энэ Монголд олон мянган төлөвлөгөө туршиж байна…'],
   sameAgain: ['Same Mongolia, better plan', 'Энэ Монголыг дахин тоглох'],
-  version: ['Test version 9', 'Туршилтын хувилбар 9'],
+  version: ['Test version 10', 'Туршилтын хувилбар 10'],
   points: ['out of 1000', '1000 онооноос'],
   score3: ['Good thinking added {think} of 100 points.', 'Зөв бодож олсны нэмэлт: 100 онооноос {think}.'],
   score3debt: ['Good thinking added {think} of 100 points. Debt took away {debt}.', 'Зөв бодож олсны нэмэлт: 100 онооноос {think}. Өрөөс болж {debt} оноо хасагдлаа.'],
@@ -7295,6 +7371,78 @@ const TEXT = {
   seatFine: ['Life is good here already. They still say thank you.', 'Эндхийн амьдрал аль хэдийн сайхан байна. Гэсэн ч баярлалаа гэж хэллээ.'],
   quote: ['“{x}”', '«{x}»'],
   ch_moment: ['After your answer on the red phone (“{event}”):', 'Улаан утсаар өгсөн хариунаас болж («{event}»):'],
+  // ---------- Voices on the map: one short line from whatever is touched. vw_: who is talking ----------
+  vw_goat: ['Goat', 'Ямаа'],
+  vw_herder: ['Herder', 'Малчин'],
+  vw_driver: ['Train driver', 'Машинист'],
+  vw_truck: ['Truck driver', 'Ковшны жолооч'],
+  vw_miner: ['Miner', 'Уурхайчин'],
+  vw_family: ['Family in a ger', 'Гэр хорооллын айл'],
+  vw_office: ['Office worker', 'Оффисын ажилтан'],
+  vw_window: ['Window cleaner', 'Цонх цэвэрлэгч'],
+  vw_worker: ['Worker', 'Ажилчин'],
+  vw_temple: ['Temple bell ringer', 'Сүмийн хонхчин'],
+  vw_lake: ['Fisher on the lake', 'Нуурын загасчин'],
+  vw_peak: ['Climber', 'Уулчин'],
+  vw_statue: ['Pigeon', 'Тагтаа'],
+  vw_camel: ['The famous camel', 'Алдартай тэмээ'],
+  v_goat_good: ['Meh. (The grass is excellent.)', 'Мээ. (Өвс нь сайхан байна.)'],
+  v_goat_thin: ['Meh? (Is this all the grass?)', 'Мээ? (Өвс нь ердөө энэ үү?)'],
+  v_goat_bare: ['Meh! (I ate a road sign yesterday.)', 'Мээ! (Өчигдөр замын тэмдэг идсэн.)'],
+  v_herder_good: ['My horses are fat and the children visit.', 'Адуу тарган, хүүхдүүд ч ирдэг.'],
+  v_herder_thin: ['The grass is getting thin. Fewer animals would help.', 'Бэлчээр тачирдаж байна. Мал цөөхөн бол дээр.'],
+  v_herder_bare: ['We walk two days to find grass.', 'Өвс хайж хоёр өдөр туудаг боллоо.'],
+  v_herder_leave: ['If nothing changes here, we move to the city.', 'Энд юу ч өөрчлөгдөхгүй бол хот руу нүүнэ.'],
+  v_train_old: ['Full going out, half empty coming home. Think about it.', 'Гарахдаа дүүрэн, буцахдаа хагас хоосон. Бодууштай.'],
+  v_train_new: ['New rails! Even the cows came to look.', 'Шинэ зам! Үнээнүүд хүртэл харахаар ирсэн.'],
+  v_truck_a: ['Down, up, out. All day.', 'Доош, дээш, гадагш. Өдөржин.'],
+  v_truck_b: ['The road down gets longer every year.', 'Доош буух зам жил бүр уртсаж байна.'],
+  v_mine_much: ['There is a lot of copper down here. But not forever.', 'Доор зэс их бий. Гэхдээ мөнхийн биш.'],
+  v_mine_less: ['The easy copper is gone. Now we dig deeper.', 'Амархан зэс нь дууссан. Одоо гүн ухна.'],
+  v_mine_low: ['My son asks what comes after the mine. Good question.', 'Уурхайн дараа яах вэ гэж хүү асуудаг. Зөв асуулт.'],
+  v_ger_smoke: ['It’s freezing outside. We burn coal or we freeze.', 'Гадаа тас хүйтэн. Нүүрс түлэхгүй бол хөлдөнө.'],
+  v_ger_warm: ['The fire is out and it’s still warm in here!', 'Гал унтарсан ч гэрт дулаахан хэвээр!'],
+  v_ger_clear: ['We can see the mountain from our door again.', 'Үүднээсээ уул хардаг боллоо.'],
+  v_jobs_many: ['We need two more people. Know anyone?', 'Дахиад хоёр хүн хэрэгтэй. Таних хүн байна уу?'],
+  v_jobs_some: ['Good job, terrible traffic.', 'Ажил сайхан, түгжрэл аймшигтай.'],
+  v_jobs_few: ['Three hundred people asked for my chair.', 'Миний суудалд гурван зуун хүн горилсон.'],
+  v_glass_gray: ['I clean the glass at nine. By noon it’s gray again.', 'Есөн цагт арчдаг, үд гэхэд дахиад саарал.'],
+  v_glass_clear: ['On a clear day I can see next week from here.', 'Цэлмэг өдөр эндээс ирэх долоо хоног харагдана.'],
+  v_temple: ['This bell has heard many plans. It likes the finished ones.', 'Энэ хонх олон төлөвлөгөө сонссон. Биелснийг нь илүүд үздэг.'],
+  v_lake: ['The water is so clear that the fish see you too.', 'Ус нь тунгалаг болохоор загас ч таныг харна.'],
+  v_peak: ['It’s quiet up here. No meetings.', 'Энд нам гүм. Хурал байхгүй.'],
+  v_statue: ['Nice view from your head.', 'Таны толгой дээрээс сайхан харагдана.'],
+  v_camel: ['Everybody wants a photo. Nobody brings snacks.', 'Бүгд зураг авахуулна. Идэх юм авчрах хүн алга.'],
+  v_wild: ['It looks at you. It is not impressed.', 'Таныг харлаа. Огт тоосонгүй.'],
+  v_site_wait: ['Ready in {year}. Watch out for the crane.', '{year} онд бэлэн болно. Краныг болгоомжлоорой.'],
+  v_site_ribbon: ['It’s ready! Somebody has to cut the ribbon.', 'Бэлэн болсон! Туузыг нь хайчлах хүн хэрэгтэй.'],
+  v_site_ok0: ['Everything works here. Even the coffee machine.', 'Энд бүгд ажиллаж байна. Кофены машин хүртэл.'],
+  v_site_ok1: ['No problems today. Suspicious.', 'Өнөөдөр асуудал алга. Сэжигтэй юм.'],
+  v_open0: ['Open! Somebody has already spilled the tea.', 'Нээгдлээ! Нэг нь цайгаа аль хэдийн асгачихаж.'],
+  v_open1: ['Open! The line started yesterday.', 'Нээгдлээ! Дараалал өчигдрөөс эхэлсэн.'],
+  v_open2: ['Open! Grandmother cried a little.', 'Нээгдлээ! Эмээ жаахан уйлчихлаа.'],
+  tapHint: ['Tap things on the map. We answer.', 'Газрын зураг дээр дараад үзээрэй. Бид хариулна.'],
+  // ---------- Things to touch ----------
+  thenBack: ['Back to now', 'Одоо руу буцах'],
+  thenLook: ['Look back at {year}', '{year} оныг эргэж харах'],
+  ribbonHint: ['Something new is ready. Cut the ribbon on the map!', 'Шинэ зүйл бэлэн боллоо. Газрын зураг дээр туузыг нь хайчлаарай!'],
+  cutRibbon: ['Cut the ribbon', 'Тууз хайчлах'],
+  taleHint: ['Tap a line to fly there.', 'Мөр дээр дарвал тэр газрыг харуулна.'],
+  stoppedBy: ['Stopped: {what}', 'Зогсоосон нь: {what}'],
+  wonBy: ['Won: {what}', 'Авчирсан нь: {what}'],
+  hitUs: ['Nobody stopped it.', 'Хэн ч зогсоосонгүй.'],
+  missedIt: ['Nobody took it.', 'Хэн ч ашигласангүй.'],
+  turnLeft: ['Turn left', 'Зүүн тийш эргүүлэх'],
+  turnRight: ['Turn right', 'Баруун тийш эргүүлэх'],
+  zoomIn: ['Closer', 'Ойртуулах'],
+  zoomOut: ['Farther', 'Холдуулах'],
+  lookHome: ['Whole view', 'Бүтнээр харах'],
+  mapHelp: ['The map', 'Газрын зураг'],
+  mapHelp_a: ['Tap people, animals, trains and buildings. They tell you how things are.', 'Хүн, амьтан, галт тэрэг, барилга дээр дараарай. Байдал ямар байгааг хэлж өгнө.'],
+  mapHelp_b: ['Drag to move, pinch to zoom, twist two fingers to turn.', 'Чирж хөдөлгөнө. Хоёр хуруугаар томруулж, эргүүлнэ.'],
+  mapHelp_c: ['Tap a past year on the timeline to see the country as it was.', 'Он цагийн зурвас дээр өнгөрсөн он дарвал тухайн үеийн улс харагдана.'],
+  keysTitle: ['Keyboard', 'Гарын товч'],
+  keysText: ['1 to 9: choose a card. Enter: go on. Esc: back. Arrows: turn the map. + and −: zoom. H: help. M: sound.', '1-9: карт сонгох. Enter: үргэлжлүүлэх. Esc: буцах. Сум: зураг эргүүлэх. + ба −: ойртуулж холдуулах. H: тусламж. M: дуу.'],
 };
 
 // THE GAME ENGINE. No text and no Mongolia facts live here, so another country can
@@ -8374,6 +8522,10 @@ function soundWorkshop() {
     news_good: [2.2, 0.44, (o) => { strum(o, 0, [5, 6, 8, 10, 11, 13], 0.075, 0.75); synth.bow(o, 0.3, NOTE[8], 1.3, 0.35, { to: NOTE[10] }); synth.bell(o, 0.5, 0.25, NOTE[13], 0.5); synth.valley(o, 0.35); }],
     phone: [2.1, 0.44, (o) => { [0, 0.95].forEach((t) => { for (let i = 0; i < 13; i++) synth.metal(o, t + i * 0.045, 0.5, i % 2 ? 1180 : 1400, 0.09); }); synth.valley(o, 0.2); }],
     found: [1.6, 0.42, (o) => { synth.air(o, 0, [[0, 700], [0.3, 1900]], [[0, 0], [0.15, 0.25], [0.4, 0]], 1); strum(o, 0.12, [10, 13, 15], 0.09, 0.7); synth.bell(o, 0.4, 0.35, NOTE[15], 0.45); synth.valley(o, 0.3); }],
+    // What answers a tap on the map
+    bleat: [0.7, 0.32, (o) => { synth.bow(o, 0, 430, 0.5, 0.8, { to: 360, attack: 0.03, shake: 0.09 }); synth.bow(o, 0.02, 868, 0.42, 0.3, { to: 720, attack: 0.03, shake: 0.09 }); }],
+    whistle: [1.3, 0.3, (o) => { [[0, 0.3], [0.38, 0.75]].forEach(([at, secs]) => { synth.bow(o, at, 466, secs, 0.5, { shake: 0, attack: 0.03 }); synth.bow(o, at, 587, secs, 0.45, { shake: 0, attack: 0.03 }); synth.air(o, at, [[0, 2400], [secs, 2300]], [[0, 0], [0.04, 0.3], [secs, 0]], 1); }); }],
+    bell: [2, 0.34, (o) => { synth.bell(o, 0, 0.9, 220, 1.1); synth.bell(o, 0, 0.4, 554, 0.7); }],
     offer: [2, 0.42, (o) => { [0, 0.16].forEach((t) => synth.wood(o, t, 0.9, 260)); synth.bell(o, 0.42, 0.35, 1320, 0.3); synth.bow(o, 0.5, NOTE[5], 0.5, 0.5); synth.bow(o, 0.95, NOTE[6], 0.85, 0.5); synth.valley(o, 0.3); }],
     // How it went
     all: [2.6, 0.5, (o) => { synth.drum(o, 0, 0.9); synth.bow(o, 0, NOTE[5], 0.32, 0.7); synth.bow(o, 0.28, NOTE[8], 0.32, 0.7); synth.bow(o, 0.56, NOTE[10], 1.4, 0.8); strum(o, 0.56, [5, 8, 10, 12, 13], 0.05, 0.55); synth.drum(o, 0.56, 1); synth.valley(o, 0.4); }],
@@ -8464,7 +8616,7 @@ function assembleLogo(box) {
 }
 
 function makeFx(canvas, isStill) {
-  const g = canvas.getContext('2d'); let W = 0, H = 0, sparks = [], wipe = null, raf = 0, last = 0;
+  const g = canvas.getContext('2d'); let W = 0, H = 0, sparks = [], coins = [], wipe = null, raf = 0, last = 0;
   const size = () => { const k = Math.min(devicePixelRatio || 1, 1.5); W = innerWidth; H = innerHeight; canvas.width = W * k; canvas.height = H * k; g.setTransform(k, 0, 0, k, 0, 0); };
   function loop(ms) {
     raf = 0; const dt = Math.min(0.09, (ms - last) / 1000); last = ms; g.clearRect(0, 0, W, H);
@@ -8476,7 +8628,9 @@ function makeFx(canvas, isStill) {
     }
     sparks = sparks.filter((s) => (s.t += dt) < s.life);
     for (const s of sparks) { s.vy += s.g * dt; s.x += s.vx * dt; s.y += s.vy * dt; const k = Math.min(1, (1 - s.t / s.life) * 2) * s.s, a = s.t * s.spin; g.fillStyle = s.c; g.beginPath(); for (let i = 0; i < 3; i++) g.lineTo(s.x + Math.cos(a + i * 2.1) * k, s.y + Math.sin(a + i * 2.1 + s.t * 2) * k); g.fill(); }
-    if (wipe || sparks.length) raf = requestAnimationFrame(loop); else g.clearRect(0, 0, W, H);
+    coins = coins.filter((c) => (c.t += dt) < c.life);
+    for (const c of coins) { if (c.t < 0) continue; const k = c.t / c.life, e = k * k * (3 - 2 * k), h = Math.sin(k * Math.PI), x = c.x + (c.X - c.x) * e + c.side * h, y = c.y + (c.Y - c.y) * e - c.up * h; g.fillStyle = '#ff9a3c'; g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill(); g.fillStyle = '#ffe98a'; g.beginPath(); g.arc(x, y, 6.5 * Math.abs(Math.cos(k * 9)) + 1, 0, 7); g.fill(); }
+    if (wipe || sparks.length || coins.length) raf = requestAnimationFrame(loop); else g.clearRect(0, 0, W, H);
   }
   const wake = () => { if (!raf) { size(); last = performance.now(); raf = requestAnimationFrame(loop); } };
   return {
@@ -8487,6 +8641,12 @@ function makeFx(canvas, isStill) {
       size(); canvas.style.pointerEvents = 'auto'; const cells = [], u = Math.max(90, Math.min(W, H) / 5), nx = Math.ceil(W / u) + 1, ny = Math.ceil(H / u) + 1, at = (i, j) => [(i - 0.5 + (fxRandom(i, j) - 0.5) * 0.5) * u, (j - 0.5 + (fxRandom(j, i) - 0.5) * 0.5) * u];
       for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const a = at(i, j), b = at(i + 1, j), c = at(i, j + 1), d = at(i + 1, j + 1); [[a, b, c], [b, d, c]].forEach((p, k) => { const x = (p[0][0] + p[1][0] + p[2][0]) / 3, y = (p[0][1] + p[1][1] + p[2][1]) / 3, v = Math.max(0, Math.min(1, (x / W + 1 - y / H) / 2)), r = fxRandom(i + k * 31, j); cells.push({ p, x, y, d: v, c: v < 0.3 && r < 0.6 ? ['#141b4b', '#26309a', '#2f7bff'][Math.floor(r * 5)] : FX_COLORS[Math.max(0, Math.min(8, Math.floor(v * 9 + r * 1.6 - 0.8)))] }); }); }
       wipe = { t: 0, cells, then, done: false }; wake();
+    },
+    // Coins that fly from one thing on the screen to another.
+    fly(from, to, n = 6) {
+      if (isStill() || !from || !to) return; const a = from.getBoundingClientRect(), b = to.getBoundingClientRect(); if (!a.width || !b.width) return;
+      const x = a.left + a.width / 2, y = a.top + a.height / 2, X = b.left + b.width / 2, Y = b.top + b.height / 2;
+      for (let i = 0; i < n; i++) coins.push({ x, y, X, Y, up: 60 + Math.random() * 90, side: (Math.random() - 0.5) * 70, t: -i * 0.06, life: 0.6 }); wake();
     },
     // Sparks from an element, or from a point on the screen.
     burst(from, n = 26, power = 1) {
@@ -8875,7 +9035,7 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
     const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, emissive: '#1c3cff', emissiveIntensity: 0.22 })); m.castShadow = true; return m;
   }
   const tall = put(sail(), CITY[0] + 6, CITY[1] + 2); tall.scale.setScalar(1.15);
-  put(build([['tube', 'white', [1, 1.25, 1.1, 4], [0, 0.55, 0], [0, Math.PI / 4, 0]], ['box', 'brick', [0.5, 0.65, 0.1], [0, 0.32, 0.85]], ['tube', 'yellow', [0.75, 1.5, 0.3, 4], [0, 1.2, 0], [0, Math.PI / 4, 0]], ['box', 'brick', [1.15, 0.6, 1.15], [0, 1.6, 0]], ['tube', 'green', [0.6, 1.35, 0.4, 4], [0, 2.05, 0], [0, Math.PI / 4, 0]], ['box', 'brick', [0.8, 0.45, 0.8], [0, 2.4, 0]], ['tube', 'green', [0.05, 1.15, 0.75, 4], [0, 2.95, 0], [0, Math.PI / 4, 0]], ['tube', 'yellow', [0.01, 0.09, 0.5, 5], [0, 3.5, 0]]]), CITY[0] - 16, CITY[1] + 14);
+  const temple = put(build([['tube', 'white', [1, 1.25, 1.1, 4], [0, 0.55, 0], [0, Math.PI / 4, 0]], ['box', 'brick', [0.5, 0.65, 0.1], [0, 0.32, 0.85]], ['tube', 'yellow', [0.75, 1.5, 0.3, 4], [0, 1.2, 0], [0, Math.PI / 4, 0]], ['box', 'brick', [1.15, 0.6, 1.15], [0, 1.6, 0]], ['tube', 'green', [0.6, 1.35, 0.4, 4], [0, 2.05, 0], [0, Math.PI / 4, 0]], ['box', 'brick', [0.8, 0.45, 0.8], [0, 2.4, 0]], ['tube', 'green', [0.05, 1.15, 0.75, 4], [0, 2.95, 0], [0, Math.PI / 4, 0]], ['tube', 'yellow', [0.01, 0.09, 0.5, 5], [0, 3.5, 0]]]), CITY[0] - 16, CITY[1] + 14);
   const gers = []; { const list = []; for (let i = 0; i < 15; i++) { const a = 2.2 + i * 0.29 + (i % 2) * 0.1, r = 34 + (i % 3) * 7, x = CITY[0] + Math.cos(a) * r, y = CITY[1] + 6 + Math.sin(-a) * r * 0.7; list.push(...gerParts(wx(x), wz(y), 1.05)); gers.push([wx(x), wz(y)]); } const m = build(list); m.position.y = 0.18; scene.add(m); }
   const pitTruck = build([['box', 'yellow', [1.5, 0.6, 1], [-0.2, 0.75, 0]], ['box', 'yellow', [0.5, 0.75, 0.9], [0.8, 0.75, 0]], ['box', 'glass', [0.08, 0.32, 0.7], [1.06, 0.9, 0]], ['box', 'copper', [1.2, 0.35, 0.8], [-0.25, 1.15, 0]], ...[[-0.6, 0.45], [-0.6, -0.45], [0.7, 0.45], [0.7, -0.45]].map(([x, z]) => ['tube', 'dark', [0.34, 0.34, 0.26, 10], [x, 0.34, z], [Math.PI / 2, 0, 0]])]); scene.add(pitTruck);
   put(build([['box', 'yellow', [0.24, 3.4, 0.24], [0, 1.7, 0]], ['box', 'yellow', [3.4, 0.22, 0.22], [1, 3.3, 0], [0, 0, 0.35]], ['box', 'dark', [1, 0.7, 0.9], [-0.2, 0.5, 0]], ['box', 'copper', [0.6, 0.5, 0.5], [2.5, 2.7, 0]], ['box', 'dark', [0.05, 1.1, 0.05], [2.5, 3.4, 0]]]), 512, 318).scale.setScalar(0.85);
@@ -8975,7 +9135,13 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
   }
 
   // ---------- Changing with the game ----------
-  let picked = null, hop = null, wave = null, dirty = 0.5, dirtyTo = 0.5, snowTo = 0, night = 0, nightTo = 0, grey = 0, greyTo = 0, event = null, last = '', shadowFor = 2;
+  let wrapped = [], ghost = null, picked = null, hop = null, wave = null, dirty = 0.5, dirtyTo = 0.5, snowTo = 0, night = 0, nightTo = 0, grey = 0, greyTo = 0, event = null, last = '', shadowFor = 2;
+  // The blocks around a point go up and down like water. Only the ones in this region, if it is named.
+  function ripple(x, y, far = 46, at = null) {
+    if (hop) for (const [i] of hop.list) place(tiles[i], i, tiles[i].y1);
+    const list = []; tiles.forEach((t, i) => { const d = Math.hypot(t.x - x, t.y - y); if (d < far && (!at || t.at === at)) list.push([i, d]); });
+    hop = { list, t: 0, high: far < 100 ? 0.8 : 1 }; wake();
+  }
   const reach = (v, to, dt, s = 2.5) => (still ? to : v + (to - v) * Math.min(1, dt * s));
   // glow: when a project waits to be placed, the regions where it could go stay bright.
   function update(s, engine, ev, turn, chosen = null, glow = null) {
@@ -8984,11 +9150,11 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
     dirtyTo = clamp((78 - s.m.air) / 62);
     (SKIES[ev] || SKIES.clean).forEach((c, i) => { skyTo[i].set(c); if (!SKIES[ev]) skyTo[i].lerp(tmp.set(SKIES.dirty[i]), dirtyTo); });
     if (still) [skyU.uTop, skyU.uMid, skyU.uLow].forEach((u, i) => u.value.copy(skyTo[i]));
-    if (chosen !== picked) { picked = chosen; if (chosen) hop = { at: chosen, t: 0 }; }
+    if (chosen !== picked) { picked = chosen; if (chosen) ripple(...REGION_AT[chosen], 400, chosen); }
     const seam = clamp(s.ore / engine.eco.ore), key = [...Object.values(grass).map((g) => Math.round(g * 40)), snowTo, Math.round(seam * 20), chosen, glow && glow.join('+')].join();
     let origin = null;
     for (const slot of sites) {
-      const b = s.built.filter((x) => x.at === slot.at && !engine.free(x.id))[slot.i], id = b ? b.id : null, st = !b ? 'off' : b.from < s.turn || (b.from <= s.turn && !b.isNew) ? 'on' : 'site';
+      const b = s.built.filter((x) => x.at === slot.at && !engine.free(x.id))[slot.i], id = b ? b.id : null, st = !b ? 'off' : (b.from < s.turn || (b.from <= s.turn && !b.isNew)) && !wrapped.includes(id + '@' + slot.at) ? 'on' : 'site';
       if (id !== slot.id) { if (slot.done) scene.remove(slot.done); slot.done = null; slot.id = id; if (id) { slot.done = put(MODELS[id](), slot.x, slot.y); slot.done.traverse((o) => { if (o.userData.speed) spinners.push(o); }); } slot.state = 'off'; }
       if (st !== slot.state) { slot.state = st; slot.at0 = 0; slot.wait = st === 'off' || still ? 0 : 0.35 * Math.random(); if (st !== 'off') { origin = [slot.x, slot.y]; if (last) { const q = [wx(slot.x), heightAt(slot.x, slot.y), wz(slot.y)]; burst(...q, st === 'on' ? 34 : 20, DAWN, st === 'on' ? 1 : 0.7, slot.wait); beam(...q, slot.wait); } } shadowFor = 1.6; }
       slot.site.visible = st === 'site'; if (slot.done) slot.done.visible = st === 'on';
@@ -9010,8 +9176,42 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
     shadowFor = Math.max(shadowFor, 1.6); wake();
   }
 
+  // ---------- Things to touch ----------
+  // Everything on the map that answers a tap: what it is, where it stands, and how big it is for a finger.
+  const jumps = [], LAKE = [322, 78], PEAK = [96, 178];
+  function things() {
+    const list = [], add = (kind, o, high, r, x = {}) => list.push({ kind, o, p: V(o.position.x, o.position.y + high, o.position.z), r, ...x }), spotOf = (kind, [x, y], h, r, z = {}) => list.push({ kind, p: V(wx(x), h, wz(y)), r, ...z });
+    goats.forEach((o) => { if (o.visible) add('goat', o, 0.7, 1.2, { at: o.userData.at, lives: true }); });
+    for (const id in wild) if (wild[id].visible) add('wild', wild[id], 1.4, 2.4, { id, lives: true });
+    for (const s of sites) if (s.state !== 'off') add('site', s.state === 'on' ? s.done : s.site, 1.4, 2.6, { id: s.id, at: s.at, slot: s.i, done: s.state === 'on' });
+    rails.forEach((r, i) => { if (r.on && r.cars[0].visible) add('train', r.cars[1], 0.6, 2.4, { id: i, lives: true }); });
+    add('truck', pitTruck, 0.5, 1.4, { lives: true }); spotOf('mine', MINE, -0.6, 3.6); add('sail', tall, 3, 1.8); add('temple', temple, 1.5, 1.6);
+    spotOf('tower', [CITY[0] - 2, CITY[1] - 4], 2, 2.4); gers.forEach(([x, z], i) => { if (i % 2) list.push({ kind: 'ger', p: V(x, 0.7, z), r: 1.3 }); });
+    spotOf('lake', LAKE, 0.2, 2.6); spotOf('peak', PEAK, 4, 3.4); if (monument) add('statue', monument, 4, 2.4); if (star.visible) add('camel', star, 2, 3);
+    return list;
+  }
+  // The thing nearest to a point of the screen, or null.
+  function thingAt(px, py) {
+    cam.updateMatrixWorld(); const box = canvas.getBoundingClientRect(), side = V(1, 0, 0).applyQuaternion(cam.quaternion); let best = null, far = 1;
+    for (const x of things()) { const a = x.p.clone().project(cam), b = x.p.clone().addScaledVector(side, x.r).project(cam), size = Math.max(15, (b.x - a.x) / 2 * W), d = Math.hypot((a.x + 1) / 2 * W + box.left - px, (1 - a.y) / 2 * H + box.top - py) / size; if (d < far) { far = d; best = x; } }
+    return best;
+  }
+  // It jumps, and the ground around it moves. Goats do it together.
+  function poke(x) {
+    const all = x.kind === 'goat' ? goats.filter((o) => o.visible && o.userData.at === x.at) : x.o ? [x.o] : [];
+    if (!still) for (const o of all) if (!jumps.some((j) => j.o === o)) jumps.push({ o, t: o === x.o ? 0 : -Math.random() * 0.35, y: o.position.y, high: x.kind === 'site' || x.kind === 'sail' || x.kind === 'temple' ? 0.7 : 1.5, lives: !!x.lives });
+    ripple(x.p.x * SCALE + 400, x.p.z * SCALE + 205); burst(x.p.x, x.p.y, x.p.z, 9, ['#ffc93d', '#ffe98a', '#4bf2b8'], 0.5);
+  }
+  // Before it is built: the project floats over the place where it would stand.
+  const glass = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.78, emissive: '#5a3a10' });
+  function float(id, at) {
+    if (ghost && ghost.id === id && ghost.at === at) return; if (ghost) { scene.remove(ghost.model); ghost = null; }
+    const slot = id && MODELS[id] && sites.find((s) => s.at === at && s.state === 'off'); wake(); if (!slot) return;
+    const model = MODELS[id](); model.traverse((o) => { if (o.isMesh) { o.material = glass; o.castShadow = false; } }); put(model, slot.x, slot.y); model.scale.setScalar(1.25); ghost = { id, at, model, y: model.position.y }; ripple(slot.x, slot.y, 34);
+  }
+
   // ---------- The camera ----------
-  const eye = { x: 0, z: 0, r: 40, el: 0.62, az: 0 }, goal = { ...eye }, pan = { x: 0, z: 0, zoom: 1 };
+  const eye = { x: 0, z: 0, r: 40, el: 0.62, az: 0 }, goal = { ...eye }, pan = { x: 0, z: 0, zoom: 1, turn: 0 }, soft = { zoom: 1, turn: 0, x: 0, y: 0 }, leanTo = { x: 0, y: 0 };
   let inset = { top: 0, bottom: 0, left: 0 }, W = 1, H = 1, trip = null, viewName = 'all';
   const shown = { top: 0, bottom: 0, left: 0 };
   function focus(name, quick) {
@@ -9019,26 +9219,30 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
     const tall = W < H * 0.9; let v = VIEWS[name];
     if (!v) v = VIEWS.all;
     Object.assign(goal, { x: wx(v[0]) - (tall && v[2] > 55 ? -2 : 0), z: wz(v[1]), r: tall ? v[3] : v[2], el: name === 'mine' ? 0.72 : v[2] > 40 ? (tall ? (v[3] > 45 ? 0.98 : 0.74) : 0.62) : 0.56, az: v[2] > 40 ? 0 : (v[0] - 400) / 1400 });
-    pan.x = pan.z = 0; pan.zoom = 1;
+    pan.x = pan.z = 0; pan.zoom = 1; pan.turn = 0;
     trip = still || quick ? null : { t: 0, from: { ...eye }, len: Math.abs(eye.r - goal.r) + Math.hypot(eye.x - goal.x, eye.z - goal.z) > 14 ? 1.5 : 0.95 };
-    if (!trip) Object.assign(eye, goal); wake();
+    if (!trip) Object.assign(eye, goal); if (still || quick) { soft.zoom = 1; soft.turn = 0; } wake();
   }
+  const moved = () => Math.abs(pan.x) + Math.abs(pan.z) > 0.5 || Math.abs(pan.zoom - 1) > 0.02 || Math.abs(pan.turn) > 0.02;
   function aim(time) {
-    const sway = still ? 0 : Math.sin(time * 0.17) * 0.05, r = eye.r * pan.zoom, az = eye.az + sway, tan = Math.tan(cam.fov * Math.PI / 360);
+    const sway = still ? 0 : Math.sin(time * 0.17) * 0.05, r = eye.r * soft.zoom, az = eye.az + sway + soft.turn + soft.x * 0.07, el = eye.el - soft.y * 0.035, tan = Math.tan(cam.fov * Math.PI / 360);
     const freeH = Math.max(120, H - shown.top - shown.bottom), px = Math.min((W - shown.left) * 0.98, freeH * 2.15);
     const d = 2 * r * H / (2 * tan * px), tx = eye.x + pan.x, tz = eye.z + pan.z;
-    cam.position.set(tx + Math.sin(az) * Math.cos(eye.el) * d, Math.sin(eye.el) * d, tz + Math.cos(az) * Math.cos(eye.el) * d); cam.lookAt(tx, 0.4, tz);
+    cam.position.set(tx + Math.sin(az) * Math.cos(el) * d, Math.sin(el) * d, tz + Math.cos(az) * Math.cos(el) * d); cam.lookAt(tx, 0.4, tz);
     cam.setViewOffset(W, H, -shown.left / 2, H / 2 - (shown.top + freeH * 0.52), W, H); cam.far = d + 120; cam.near = Math.max(1, d - 90); cam.updateProjectionMatrix();
   }
   // Drag to look around, pinch or scroll to zoom.
-  const fingers = new Map(); let gap = 0, tap = null, onTap = null, onMove = null;
-  canvas.addEventListener('pointerdown', (e) => { fingers.set(e.pointerId, [e.clientX, e.clientY]); canvas.setPointerCapture(e.pointerId); gap = 0; tap = fingers.size === 1 ? [e.clientX, e.clientY] : null; });
+  // Two fingers, the right mouse button or the Shift key turn it.
+  const fingers = new Map(); let gap = 0, slant = null, tap = null, onTap = null, onMove = null;
+  canvas.addEventListener('pointerdown', (e) => { fingers.set(e.pointerId, [e.clientX, e.clientY]); canvas.setPointerCapture(e.pointerId); gap = 0; slant = null; tap = fingers.size === 1 ? [e.clientX, e.clientY] : null; });
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   canvas.addEventListener('pointermove', (e) => {
     const f = fingers.get(e.pointerId); if (!f) return;
     const k = 2 * eye.r * pan.zoom / Math.min(W, 1400);
-    if (fingers.size === 1) { pan.x = clamp(pan.x - (e.clientX - f[0]) * k, -52 - eye.x, 52 - eye.x); pan.z = clamp(pan.z - (e.clientY - f[1]) * k * 1.4, -24 - eye.z, 24 - eye.z); }
+    if (fingers.size === 1 && (e.shiftKey || e.buttons === 2)) turn((e.clientX - f[0]) * -0.006);
+    else if (fingers.size === 1) { const a = eye.az + soft.turn, dx = (e.clientX - f[0]) * k, dz = (e.clientY - f[1]) * k * 1.4; pan.x = clamp(pan.x - dx * Math.cos(a) - dz * Math.sin(a), -52 - eye.x, 52 - eye.x); pan.z = clamp(pan.z + dx * Math.sin(a) - dz * Math.cos(a), -24 - eye.z, 24 - eye.z); }
     fingers.set(e.pointerId, [e.clientX, e.clientY]);
-    if (fingers.size === 2) { const [a, b] = [...fingers.values()], g = Math.hypot(a[0] - b[0], a[1] - b[1]); if (gap) zoom(gap / g); gap = g; } wake();
+    if (fingers.size === 2) { const [a, b] = [...fingers.values()], g = Math.hypot(a[0] - b[0], a[1] - b[1]); if (gap) zoom(gap / g); gap = g; const w = Math.atan2(a[1] - b[1], a[0] - b[0]); if (slant !== null) { const d = Math.atan2(Math.sin(w - slant), Math.cos(w - slant)); turn(d); } slant = w; } wake();
   });
   // Which region is under this point of the screen.
   function pick(px, py) {
@@ -9050,12 +9254,14 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
   // A tap on the land picks that region.
   canvas.addEventListener('pointerup', (e) => {
     if (!tap || !onTap || Math.hypot(e.clientX - tap[0], e.clientY - tap[1]) > 9) return;
-    onTap(pick(e.clientX, e.clientY));
+    if (e.button === 0) onTap(pick(e.clientX, e.clientY), e);
   });
-  for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, (e) => { fingers.delete(e.pointerId); gap = 0; });
+  for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, (e) => { fingers.delete(e.pointerId); gap = 0; slant = null; });
+  const turn = (d) => { pan.turn = clamp(pan.turn + d, -Math.PI * 0.75, Math.PI * 0.75); wake(); };
   const zoom = (f) => { pan.zoom = clamp(pan.zoom * f, 6 / eye.r, 62 / eye.r); wake(); };
   canvas.addEventListener('wheel', (e) => { e.preventDefault(); zoom(Math.exp(e.deltaY * 0.0012)); }, { passive: false });
 
+  let voiceAt = null; // the thing that is talking
   // Points on the land that labels hold on to.
   const PINS = [...Object.entries(REGION_AT).map(([k, [x, y]]) => [k, x, y, k === 'center' ? 7 : 3.4]), ['mine', ...MINE, 1.2],
     ...Object.entries(SITES).flatMap(([at, list]) => list.map(([x, y], i) => [`${at}-${i}`, x, y, 0.6])), ...Object.entries(LINE_AT).map(([k, [x, y]]) => [k, x, y, 0.8]), ...Object.entries(MOMENTS.animals).map(([k, { at }]) => ['wild-' + k, ...at, 4.4])];
@@ -9063,14 +9269,15 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
   // ---------- Every frame ----------
   function frame(time, dt) {
     if (trip) { trip.t += dt / trip.len; const k = trip.t >= 1 ? 1 : trip.t < 0.5 ? 8 * trip.t ** 4 : 1 - (-2 * trip.t + 2) ** 4 / 2; for (const n in eye) eye[n] = lerp(trip.from[n], goal[n], k); if (trip.t >= 1) trip = null; }
+    for (const n of ['zoom', 'turn']) soft[n] = reach(soft[n], pan[n], dt, 12); for (const n of ['x', 'y']) soft[n] = reach(soft[n], leanTo[n], dt, 3);
     shown.top = reach(shown.top, inset.top, dt, 6); shown.bottom = reach(shown.bottom, inset.bottom, dt, 6); shown.left = reach(shown.left, inset.left, dt, 6);
     if (wave) {
       wave.t += dt; let busy = false;
       tiles.forEach((t, i) => { const k = clamp((wave.t - t.d * 1.3) / 0.55), e = k * k * (3 - 2 * k); if (k < 1) busy = true; t.c.copy(t.a).lerp(t.b, e); land.setColorAt(i, t.c); place(t, i, lerp(t.y0, t.y1, e) + (!wave.calm && k > 0 && k < 1 ? Math.sin(k * Math.PI) * 0.42 : 0)); });
       uSeam.value = lerp(wave.seam0, wave.seam, clamp(wave.t / 1.4)); land.instanceMatrix.needsUpdate = true; land.instanceColor.needsUpdate = true; shadowFor = Math.max(shadowFor, 0.1); if (!busy) wave = null;
     }
-    // The region you pick answers with a ripple.
-    if (hop && !wave) { hop.t += dt; const [cx, cy] = REGION_AT[hop.at], busy = hop.t < 1.1 && !still; tiles.forEach((t, i) => { if (t.at !== hop.at) return; const k = clamp((hop.t - Math.hypot(t.x - cx, t.y - cy) / 240) / 0.4); place(t, i, t.y1 + (busy ? Math.sin(k * Math.PI) * 0.55 : 0)); }); land.instanceMatrix.needsUpdate = true; if (!busy) hop = null; }
+    // The place you touch answers with a ripple.
+    if (hop && !wave) { hop.t += dt; const busy = hop.t < 1.1 && !still; for (const [i, d] of hop.list) { const t = tiles[i], k = clamp((hop.t - d / 240) / 0.4); place(t, i, t.y1 + (busy ? Math.sin(k * Math.PI) * 0.55 * hop.high : 0)); } land.instanceMatrix.needsUpdate = true; if (!busy) hop = null; }
     [skyU.uTop, skyU.uMid, skyU.uLow].forEach((u, i) => u.value.lerp(skyTo[i], still ? 1 : Math.min(1, dt * 2.2)));
     skyU.uTime.value = time; skyU.uEdge.value = Math.max(-0.9, (shown.bottom / H) * 2 - 1 + 0.12);
     skyU.uFlash.value = still || event !== 'blackout' ? 0 : Math.max(0, skyU.uFlash.value - dt * 3); if (!still && event === 'blackout' && Math.random() < dt * 0.35) skyU.uFlash.value = 0.7;
@@ -9086,6 +9293,12 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
     { const a = still ? 0.6 : time * 0.35 * slow, rr = 2.7; pitTruck.position.set(wx(MINE[0]) + Math.cos(a) * rr, 0.05, wz(MINE[1]) + Math.sin(a) * rr * 0.8); pitTruck.rotation.y = -a - Math.PI / 2; pitTruck.scale.setScalar(0.75); }
     if (!still) goats.forEach((g) => { g.rotation.x = Math.max(0, Math.sin(time * 0.8 + g.userData.p)) * 0.16; g.position.y = 0.2 + Math.max(0, Math.sin(time * 6 + g.userData.p) - 0.94) * 2; });
     if (!still) for (const k in wild) { const m = wild[k], u = m.userData; if (m.visible) { m.position.y = u.y + Math.max(0, Math.sin(time * 3 + u.p) - 0.8) * 1.6; m.rotation.y = u.turn + Math.sin(time * 0.4 + u.p) * 0.5; } }
+    for (let i = jumps.length - 1; i >= 0; i--) {
+      const j = jumps[i]; j.t += dt; const k = clamp(j.t / 0.62), o = j.o, up = Math.abs(Math.sin(k * Math.PI * 2)) * (1 - k) * j.high;
+      if (!j.lives) o.position.y = j.y + (k < 1 ? up : 0); else o.position.y += k > 0 && k < 1 ? up : 0;
+      if (k >= 1 || still) { if (!j.lives) o.position.y = j.y; jumps.splice(i, 1); }
+    }
+    if (ghost) ghost.model.position.y = ghost.y + 0.7 + (still ? 0 : Math.sin(time * 4) * 0.22);
     if (star.visible && !still) { star.position.y = 0.2 + Math.abs(Math.sin(time * 2.2)) * 0.35; star.rotation.z = Math.sin(time * 2.2) * 0.05; }
 
     smokers.length = 0; const heat = clamp(dirty * 1.3);
@@ -9101,7 +9314,8 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
       if (!still) { for (let i = 0; i < n; i++) { let y = a.getY(i) + dt * (rain ? -(22 + (i % 7)) : snow ? -(5 + (i % 5)) : dust ? Math.sin(time + i) * 0.8 : fire ? 2 + (i % 5) : 0.5 + (i % 4) * 0.25); if (y < 0) y += 26; if (y > 26) y -= 26; a.setY(i, y); let x = a.getX(i) + dt * (snow ? 7 : storm ? 26 : dust ? 11 : rain ? 3 : fire ? 5 : Math.sin(time * 0.5 + i) * 0.6); if (x > 60) x -= 120; a.setX(i, x); } a.needsUpdate = true; } }
     if (nuggets.visible) { const e = new THREE.Euler(), q = new THREE.Quaternion(), p = V(0, 0, 0), u = V(1, 1, 1); for (let i = 0; i < 60; i++) { const k = ((still ? 0 : time * 0.42) + i / 60) % 1, a = i * 2.4, w = 1 + hash(i, 7) * 4.6; p.set(wx(MINE[0]) + Math.cos(a) * w * k, -1 + 34 * k * (1 - k) * (0.6 + hash(i, 8) * 0.5), wz(MINE[1]) + Math.sin(a) * w * k); q.setFromEuler(e.set(k * 9 + i, i, k * 5)); M.compose(p, q, u); nuggets.setMatrixAt(i, M); } nuggets.instanceMatrix.needsUpdate = true; }
     aim(time);
-    if (onMove) { cam.updateMatrixWorld(); const out = {}; for (const [k, x, y, h] of PINS) { const p = V(wx(x), h, wz(y)).project(cam); out[k] = [(p.x + 1) / 2 * W, (1 - p.y) / 2 * H]; } onMove(out); }
+    if (onMove) { cam.updateMatrixWorld(); const out = {}; for (const [k, x, y, h] of PINS) { const p = V(wx(x), h, wz(y)).project(cam); out[k] = [(p.x + 1) / 2 * W, (1 - p.y) / 2 * H]; }
+      if (voiceAt) { const p = (voiceAt.o ? voiceAt.o.position.clone().setY(voiceAt.o.position.y + (voiceAt.high || 1.6)) : voiceAt.p.clone()).project(cam); out.voice = [(p.x + 1) / 2 * W, (1 - p.y) / 2 * H]; } onMove(out); }
     if (shadowFor > 0) { const n = shadowFor; shadowFor -= dt; if (LOOKS[level].shade && (++shadeTurn % 3 === 0 || (n > 0 && shadowFor <= 0))) gl.shadowMap.needsUpdate = true; }
     gl.clear(); gl.render(back, flatCam); gl.clearDepth(); gl.render(scene, cam);
   }
@@ -9144,7 +9358,15 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
   }
   const pictures = photos(); gl.autoClear = false;
   addEventListener('resize', resize); resize();
-  return { update, focus, pictures, pick, look: () => level, listen(tapped, moved) { onTap = tapped; onMove = moved; wake(); }, inset(top, bottom, left = 0, quick = false) { inset = { top, bottom, left }; if (quick) Object.assign(shown, inset); wake(); }, still(v) { still = v; wake(); },
+  return { update, focus, pictures, pick, thingAt, poke, float, turn, zoom, moved,
+    home() { focus(viewName); }, ripple: (at) => ripple(...(REGION_AT[at] || MINE), 60),
+    // The mouse makes the country lean a little. It never asks for more pictures by itself.
+    lean(x, y) { leanTo.x = still ? 0 : x; leanTo.y = still ? 0 : y; },
+    talker(x) { voiceAt = x; wake(); }, spotAt: (at) => ({ p: V(wx((REGION_AT[at] || MINE)[0]), at === 'center' ? 5 : 2, wz((REGION_AT[at] || MINE)[1])) }),
+    siteAt(at, i) { const s = sites.find((x) => x.at === at && x.i === i); return s && s.done ? { kind: 'site', o: s.done, high: 3, p: s.done.position } : null; },
+    // New buildings that wait for their ribbon to be cut: ['schools@north'].
+    wrap(ids) { wrapped = ids; },
+    party(at, i) { const [x, y] = i === undefined ? REGION_AT[at] : SITES[at][i]; ripple(x, y, 60); for (let k = 0; k < 3; k++) burst(wx(x), heightAt(x, y) + 1, wz(y), 30, DAWN, 1.1, k * 0.16); }, look: () => level, listen(tapped, moved) { onTap = tapped; onMove = moved; wake(); }, inset(top, bottom, left = 0, quick = false) { inset = { top, bottom, left }; if (quick) Object.assign(shown, inset); wake(); }, still(v) { still = v; wake(); },
     // Send the arrow to a height from 0 to 1, in some seconds.
     arrow(to, len = 1.6, from) { Object.assign(arrow, { from: from ?? arrow.now, to, t: 0, len }); if (from !== undefined) arrow.now = from; wake(); },
     // Which wild animals stand on the map.
@@ -9155,7 +9377,7 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
     photo(w, h, view = 'end') {
       const was = { ...eye }, old = { ...shown }, zoomed = pan.zoom, name = viewName, watcher = onMove, c = document.createElement('canvas'), size0 = [W, H]; c.width = w; c.height = h;
       onMove = null; const keep = { ...inset }; inset = { top: 0, bottom: 0, left: 0 }; Object.assign(shown, inset); W = w; H = h; focus(view, true); gl.setPixelRatio(1); gl.setSize(w, h, false); if (wave) wave.t = 99; frame(still ? 0 : clock, 0.0001);
-      c.getContext('2d').drawImage(canvas, 0, 0, w, h); [W, H] = size0; inset = keep; Object.assign(shown, old); Object.assign(eye, was); pan.zoom = zoomed; viewName = name; onMove = watcher; sharpness(); wake(); return c;
+      c.getContext('2d').drawImage(canvas, 0, 0, w, h); [W, H] = size0; inset = keep; Object.assign(shown, old); Object.assign(eye, was); soft.zoom = pan.zoom = zoomed; viewName = name; onMove = watcher; sharpness(); wake(); return c;
     },
     cheer() { for (let i = 0; i < 6; i++) burst(-24 + i * 10, 2, -4 + (i % 3) * 5, 34, DAWN, 1.5, i * 0.22); }, sky: () => ({ dirty: dirtyTo, event }) };
 }
@@ -9529,6 +9751,155 @@ const extraActs = {
   },
 };
 
+// THINGS TO TOUCH: people, animals and machines on the map that answer a tap, looking back along the
+// timeline, ribbons on new buildings, the project that floats over the map before it is built,
+// the buttons that turn the map, and the keyboard. Nothing here changes the rules of the game.
+
+// ---------- Voices on the map ----------
+// What is touched says one line about how things really are. The words are in text.js (v_...).
+let talk = null, hushed = 0, spoken = 0;
+function speak(who, text, thing, long = 5200) {
+  clearTimeout(hushed); const box = $('voice'); if (!world) return;
+  box.innerHTML = `<small>${who}</small><p>${text}</p>`; box.hidden = false; box.classList.remove('fresh'); void box.offsetWidth; box.classList.add('fresh');
+  talk = { thing, wide: box.offsetWidth / 2 + 6, high: box.offsetHeight }; world.talker(thing); hushed = setTimeout(hush, long);
+}
+function hush() { clearTimeout(hushed); if (!talk) return; talk = null; $('voice').hidden = true; if (world) world.talker(null); }
+// The bubble stays over its place while the map moves, and stays on the screen.
+function holdVoice(places) {
+  if (!talk || !places.voice) return; const [x, y] = places.voice, low = $('panel').querySelector('.dock'), floor = low ? low.getBoundingClientRect().top : innerHeight, half = Math.min(talk.wide, innerWidth / 2);
+  const X = Math.max(half, Math.min(innerWidth - half, x)), under = y - talk.high < (innerWidth < 900 ? 168 : 96) && y + 40 + talk.high < floor, Y = under ? y + 40 : Math.max(talk.high + 74, Math.min(floor - 6, y - 8));
+  $('voice').style.transform = `translate(${X.toFixed(1)}px,${Y.toFixed(1)}px) translate(-50%,${under ? 0 : -100}%)`; $('voice').classList.toggle('under', under); $('voice').style.setProperty('--tail', `${Math.max(-half + 22, Math.min(half - 22, x - X))}px`);
+}
+const landWord = (g, at) => `${grassWord(g.land[at].grass)}`;
+function voiceOf(x) {
+  const g = peek === null ? app.game : pastCountry(peek), has = (...ids) => engine.has ? ids.some((id) => g.built.some((b) => b.id === id && b.from < g.turn)) : false, say2 = (who, key, vars) => [t('vw_' + who), t('v_' + key, vars)], ore = g.ore / engine.eco.ore;
+  if (x.kind === 'goat') return say2('goat', 'goat_' + landWord(g, x.at));
+  if (x.kind === 'land') return x.at === engine.CITY ? voiceOf({ kind: spoken % 2 ? 'ger' : 'tower' }) : say2('herder', engine.leaving(g) === x.at ? 'herder_leave' : 'herder_' + landWord(g, x.at));
+  if (x.kind === 'wild') return [t('an_' + x.id), t('v_wild')];
+  if (x.kind === 'train') return say2('driver', x.id ? 'train_new' : 'train_old');
+  if (x.kind === 'truck') return say2('truck', ore > 0.45 ? 'truck_a' : 'truck_b');
+  if (x.kind === 'mine') return say2('miner', ore > 0.62 ? 'mine_much' : ore > 0.3 ? 'mine_less' : 'mine_low');
+  if (x.kind === 'ger') return say2('family', has('insulation', 'heating') ? 'ger_warm' : g.m.air >= 55 ? 'ger_clear' : 'ger_smoke');
+  if (x.kind === 'tower') return say2('office', g.m.jobs >= 60 ? 'jobs_many' : g.m.jobs < 50 ? 'jobs_few' : 'jobs_some');
+  if (x.kind === 'sail') return say2('window', g.m.air < 50 ? 'glass_gray' : 'glass_clear');
+  if (x.kind === 'site') {
+    const b = g.built.find((y) => y.id === x.id && y.at === x.at), name = t(x.id); if (!b) return say2('worker', 'site_ok0');
+    if (!x.done) return [name, app.ribbons.some((r) => r.id === x.id && r.at === x.at) ? t('v_site_ribbon') : t('v_site_wait', { year: b.from < engine.LAST ? year(b.from).from : 2050 })];
+    const run = engine.running(g, g.built, true).find((y) => y.id === x.id && y.at === x.at); return [name, run && run.bad.length ? t('bad_' + run.bad[0]) : t('v_site_ok' + spoken % 2)];
+  }
+  return say2(x.kind, x.kind);
+}
+const VOICE_SOUND = { goat: 'bleat', camel: 'bleat', train: 'whistle', temple: 'bell', truck: 'build_factory', mine: 'build_factory', site: 'crew', lake: 'build_water', wild: 'found', peak: 'build_wind' };
+// A tap on the map. Some screens use it for something else first (see openRegion in ui.js).
+function touch(at, e) {
+  if (!world || !e || app.tour !== null) return false;
+  let x = world.thingAt(e.clientX, e.clientY); if (!x && at) x = { kind: 'land', at, ...world.spotAt(at) };
+  if (!x) { hush(); return false; }
+  spoken += 1; prefs.touched = true; world.poke({ r: 1, ...x });
+  if (x.kind === 'site' && !x.done) { const i = app.ribbons.findIndex((r) => r.id === x.id && r.at === x.at); if (i >= 0) { act.cut({ i }); return true; } }
+  if (x.kind === 'wild' && app.step !== 'start' && !book.get().animals.includes(x.id) && animalsNow(app.game).includes(x.id)) { act.animal({ k: x.id }); return true; }
+  play(VOICE_SOUND[x.kind] || 'pick'); const [who, text] = voiceOf(x); speak(who, text, x); return true;
+}
+// Once, on the first screen: a line that says the map can be touched.
+let invited = 0;
+function invite() { clearTimeout(invited); if (!world || prefs.touched || prefs.still) return; invited = setTimeout(() => { if (app.step === 'start' && !talk && !$('sheet').open) speak(t('vw_goat'), t('tapHint'), { kind: 'land', ...world.spotAt('east') }, 9000); }, 3200); }
+
+// ---------- Looking back along the timeline ----------
+let peek = null; // the part of the timeline that is shown on the map, or null for now
+function pastCountry(i) {
+  const g = app.game, s = turns.get(); if (i + 1 === g.turn) return g;
+  const x = s.seed === g.seed && s.mode === app.mode && s.level === app.level && s.list[i + 1]; return x && x.game.turn === i + 1 ? x.game : null;
+}
+function lookAt(i) {
+  const g = pastCountry(i); if (!g || i === peek) return; peek = i; hush(); play('tap');
+  document.body.classList.add('peeking'); $('panel').querySelectorAll('.seam [data-i]').forEach((b) => b.classList.toggle('seen', +b.dataset.i === i));
+  $('then').innerHTML = `<b>${year(i).to}</b><span>${t('climb')} ${points(g)}/${outOf()}</span><em>${t('thenBack')}</em>`; $('then').hidden = false; meters(g.m);
+  if (world) { world.wrap([]); world.focus(app.step === 'end' ? 'end' : 'all'); world.animals(animalsNow(g)); world.update(g, engine, null, g.turn); } else updateMap(g, engine);
+}
+// Back to now. quiet: the screen is about to be drawn again anyway.
+function lookNow(quiet) { if (peek === null) return; peek = null; document.body.classList.remove('peeking'); $('then').hidden = true; if (!quiet) { play('close'); render(false); if (world) world.focus(viewNow()); } }
+
+// ---------- New buildings: cut the ribbon ----------
+// Only for show: the building works the same if nobody cuts it.
+function findRibbons(r) {
+  const g = app.game; app.cuts = 0;
+  app.ribbons = g.built.filter((b) => b.from === r.turn && !engine.PROJECTS[b.id].program).slice(0, 5).map((b) => { const free = engine.free(b.id); return { id: b.id, at: b.at, slot: free ? undefined : g.built.filter((x) => x.at === b.at && !engine.free(x.id)).indexOf(b) }; });
+}
+const SCISSORS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8l12 11M8 16L20 5" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/><circle cx="5.500" cy="6" r="3" fill="none" stroke="currentColor" stroke-width="2.400"/><circle cx="5.500" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="2.400"/></svg>';
+const ribbonTags = () => app.ribbons.map((r, i) => `<button class="tag ribbon" data-act="cut" data-i="${i}" data-pin="${r.slot === undefined ? `${r.id}-${r.at}` : `${r.at}-${r.slot}`}" aria-label="${t('cutRibbon')}: ${t(r.id)}">${SCISSORS}<b>${t(r.id)}</b></button>`).join('');
+const wrappedNow = () => (app.step === 'results' ? app.ribbons.map((r) => `${r.id}@${r.at}`) : []);
+
+// ---------- Before it is built ----------
+// Which numbers a project pushes up or down. Only the direction, never how much.
+function pushes(id) {
+  const p = engine.PROJECTS[id], f = { ...p.fx }, out = {}; if (p.covers) f.air = 1; if (p.herd < 0 || p.graze > 0) f.grass = 1; if (p.herd > 0 || p.graze < 0) f.grass = -1;
+  for (const k in f) if (Math.abs(f[k]) >= 0.5) out[k === 'growth' ? 'income' : k] = Math.sign(f[k]); return out;
+}
+let aimed = null;
+function showPushes(id) { if (id === aimed && id === null) return; aimed = id; const go = id ? pushes(id) : {}; $('meters').querySelectorAll('.meter').forEach((m) => { const n = go[m.dataset.k]; m.classList.toggle('goes-up', n > 0); m.classList.toggle('goes-down', n < 0); }); }
+function hover(at) { if (world) world.float(app.arm && at && fit(app.arm, at).is !== 'no' ? app.arm : null, at); }
+
+// ---------- The map's own buttons ----------
+const LOOK = { turnLeft: 'M19 12a7 7 0 1 1-2.500-5.400M17 3v4.500h-4.500', turnRight: 'M5 12a7 7 0 1 0 2.500-5.400M7 3v4.500h4.500', zoomIn: 'M12 5v14M5 12h14', zoomOut: 'M5 12h14', lookHome: 'M4 11l8-7 8 7M6.500 9.500V20h11V9.500' };
+const lookButtons = () => { $('look').innerHTML = Object.keys(LOOK).map((k) => `<button data-act="${k}" aria-label="${t(k)}" title="${t(k)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${LOOK[k]}"/></svg></button>`).join(''); };
+const lookChanged = () => { if (world) document.body.classList.toggle('looked', world.moved()); };
+
+// ---------- Dangers, one after the other ----------
+let showing = [];
+function showdown(stopped, end) {
+  showing.forEach(clearTimeout); showing = []; if (prefs.still) return play(end);
+  stopped.forEach((ok, i) => showing.push(setTimeout(() => { if (app.step !== 'outcome') return; play(ok ? 'law' : 'no'); const el = $('panel').querySelectorAll('.face3 li')[i]; if (el && ok) fx.burst(el, 14, 0.8); }, 520 + i * 480)));
+  showing.push(setTimeout(() => { if (app.step === 'outcome') play(end); }, 620 + stopped.length * 480));
+}
+
+const handActs = {
+  then(d) { if (+d.i === peek) lookNow(); else lookAt(+d.i); },
+  now() { lookNow(); },
+  cut(d) {
+    const r = app.ribbons[+d.i]; if (!r) return; app.ribbons.splice(+d.i, 1); app.cuts += 1; const last = !app.ribbons.length;
+    paintCountry(); tags(); play(BUILD_SOUND[r.id] ? 'build_' + BUILD_SOUND[r.id] : 'build'); setTimeout(play, 420, last ? 'found' : 'better');
+    if (world) { world.party(r.at, r.slot); const x = { kind: 'site', ...world.spotAt(r.at) }; const y = r.slot !== undefined && world.siteAt(r.at, r.slot); speak(t(r.id), t('v_open' + (app.game.seed + app.game.turn + app.cuts) % 3), y || x, 3800); }
+    const el = $('panel').querySelector('.ribbons'); if (el && last) el.remove(); store.set({ app, prefs });
+  },
+  // A line of the story: fly there. Tap it again to see the whole country.
+  look(d, b) {
+    if (peek !== null) lookNow(true); const on = b.getAttribute('aria-pressed') === 'true'; $('panel').querySelectorAll('.tale [data-act=look]').forEach((x) => x.setAttribute('aria-pressed', 'false'));
+    b.setAttribute('aria-pressed', String(!on)); hush(); play(on ? 'close' : 'open'); if (!world) return; world.focus(on ? 'all' : d.k); if (!on) setTimeout(() => world.ripple(d.k), 700);
+  },
+  turnLeft() { world.turn(-0.5); play('tap'); lookChanged(); }, turnRight() { world.turn(0.5); play('tap'); lookChanged(); },
+  zoomIn() { world.zoom(0.75); play('tap'); lookChanged(); }, zoomOut() { world.zoom(1.34); play('tap'); lookChanged(); },
+  lookHome() { world.home(); play('close'); lookChanged(); },
+};
+
+// ---------- The keyboard and the mouse ----------
+let keyed = false; // the last choice was made with a number key, so Enter goes on instead of undoing it
+document.addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || document.body.classList.contains('racing')) return;
+  const open = $('sheet').open, box = open ? $('sheet') : $('panel'), seen = (q) => [...box.querySelectorAll(q)].filter((b) => !b.disabled && b.offsetParent), hit = (b) => { if (!b) return; e.preventDefault(); b.click(); };
+  if (/^[1-9]$/.test(e.key) && app.tour === null) { const b = seen(open ? '.pickone,.modes .door,.law,.thumb' : '.way,.doors .door,.trio .door,.pickone,.shelf .thumb,.cards .pick')[e.key - 1]; if (b) { hit(b); keyed = true; } return; }
+  if (e.key === 'Enter') { if (!keyed && e.target.closest('button,a,summary')) return; keyed = false; if (app.tour !== null && !$('tour').hidden) return hit($('bubble').querySelector('.big')); return hit(seen(open ? '.stick .big' : '.foot .big,.play').at(-1)); }
+  if (e.key === 'Escape') { if (open) return; if (peek !== null) return lookNow(); if (app.step === 'plan' && app.arm) return act.disarm(); if (app.step === 'plan' && app.at) return act.back(); return hush(); }
+  if (open) return;
+  const k = e.key.toLowerCase(), does = { h: 'help', '?': 'help', m: 'mute', ...(world ? { arrowleft: 'turnLeft', arrowright: 'turnRight', '+': 'zoomIn', '=': 'zoomIn', '-': 'zoomOut', 0: 'lookHome' } : {}) }[k];
+  if (does && !(k.startsWith('arrow') && e.target.closest('.seam'))) { e.preventDefault(); act[does](); }
+});
+document.addEventListener('pointerdown', () => { keyed = false; }, true);
+// Slide a finger along the timeline to run through the years.
+let sliding = false;
+document.addEventListener('pointerdown', (e) => { sliding = !!e.target.closest('.seam [data-act=then]'); });
+document.addEventListener('pointerup', () => { sliding = false; }); document.addEventListener('pointercancel', () => { sliding = false; });
+document.addEventListener('pointermove', (e) => {
+  if (sliding) { const el = document.elementFromPoint(e.clientX, e.clientY), b = el && el.closest('.seam [data-act=then]'); if (b && +b.dataset.i !== peek) { lookAt(+b.dataset.i); slid = true; } }
+  if (e.pointerType !== 'mouse') return;
+  if (world) world.lean(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1);
+  const on = e.target.closest ? e.target : document.body, card = app.step === 'plan' && !app.arm && on.closest('.thumb[data-act=arm],.pick'); showPushes(app.arm || (card ? card.dataset.k : null));
+  if (app.step === 'plan' && app.arm && !e.buttons) { const tag = on.closest('.tag'); hover(tag ? tag.dataset.k : on.id === 'land' ? world.pick(e.clientX, e.clientY) : null); }
+  const way = app.step === 'news' && on.closest('.way[data-k]'), aim = way ? engine.EVENTS[engine.eventOf(app.game)].ways[way.dataset.k].stops : []; if (app.step === 'news') $('panel').querySelectorAll('.parts li').forEach((li, i) => li.classList.toggle('eyed', aim.includes(i)));
+  // The hand shows what can be touched. Looking is cheap, but not for every small move.
+  if (on.id === 'land' && !e.buttons && performance.now() - felt0 > 90) { felt0 = performance.now(); on.style.cursor = (app.step === 'plan' && !app.at) || world.thingAt(e.clientX, e.clientY) ? 'pointer' : ''; }
+});
+let felt0 = 0, slid = false;
+
 // THE SCREENS. This connects the engine, the text and the map.
 // Two sets of rules, the normal game and the long Vision 2050 mode, and four levels of each.
 const ENGINES = {};
@@ -9552,7 +9923,7 @@ const wantsStill = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 // level: easy, normal, hard or real. tour: the step of the guided first turn, or null.
 // was: the score before this turn. fix: the shelf on the plan screen. mo: the moment between two turns. fin: the ending. parked: a game left halfway.
 // draft: the ways the player picked for this turn's problem. pick: the answer to an offer, before it is final. deal: a project being set up. arm: a project waiting for a place on the map. saw: what the player has already opened.
-const fresh = () => ({ mode: 'full', level: 'normal', tour: null, draft: [], pick: null, deal: null, arm: null, tab: null, saw: {}, hush: -1, was: null, idea: 0, fix: null, mo: null, jokes: [], joke: null, fin: null, page: null, rewound: 0, daily: null, battle: false, parked: null, step: 'start', game: engine.newGame(1), plan: null, at: null, bold: false, report: null, before: null, answer: null, kase: null, ask: null });
+const fresh = () => ({ mode: 'full', level: 'normal', tour: null, draft: [], pick: null, deal: null, arm: null, tab: null, saw: {}, hush: -1, was: null, idea: 0, fix: null, mo: null, ribbons: [], cuts: 0, jokes: [], joke: null, fin: null, page: null, rewound: 0, daily: null, battle: false, parked: null, step: 'start', game: engine.newGame(1), plan: null, at: null, bold: false, report: null, before: null, answer: null, kase: null, ask: null });
 const saved = store.get();
 let app = fresh();
 if (saved && saved.app && saved.app.game && saved.app.game.m) app = { ...app, ...saved.app };
@@ -9676,7 +10047,8 @@ const say = (title, over = '', under = '', cls = '') => `<div class="say ${cls}"
 // every event from the start, and whether you are ready for it.
 const seam = () => {
   const g = app.game, hidden = !!engine.eco.past, at = app.step === 'end' ? engine.LAST : app.step === 'think' || app.step === 'results' ? app.report.turn : g.turn, show = !['start', 'end'].includes(app.step) && knows('calendar');
-  return `<button class="seam" data-act="calendar" aria-label="${t('calendar')}. ${t('turnOf', { n: Math.min(engine.LAST, at + 1), all: engine.LAST })}" style="--n:${engine.LAST}">${engine.eco.turns.map((y, i) => `<span style="--c:${FX_COLORS[1 + Math.floor(i * 8 / engine.LAST)]}" class="${i < at ? 'dug' : i === at ? 'now' : ''}"><b><em>20</em>${y.to - 2000}</b>${show && hidden && i > at ? '<em class="q">?</em>' : show && i >= at ? `${art(g.order[i], 26)}<i class="${engine.isReady(g, i) ? 'yes' : 'no'}"></i>` : ''}</span>`).join('')}</button>`;
+  return `<div class="seam" style="--n:${engine.LAST}" role="group" aria-label="${t('calendar')}. ${t('turnOf', { n: Math.min(engine.LAST, at + 1), all: engine.LAST })}">${engine.eco.turns.map((y, i) => { const past = i < at && !!pastCountry(i), next = show && i >= at;
+    return `<button data-act="${past ? 'then' : 'calendar'}" ${past ? `data-i="${i}"` : ''} aria-label="${past ? t('thenLook', { year: y.to }) : `${y.to}${next && !hidden ? `, ${t('ev_' + g.order[i])}` : ''}`}" ${past || show ? '' : 'disabled'} style="--c:${FX_COLORS[1 + Math.floor(i * 8 / engine.LAST)]}" class="${i < at ? 'dug' : i === at ? 'now' : ''}"><b><em>20</em>${y.to - 2000}</b>${show && hidden && i > at ? '<em class="q">?</em>' : next ? `${art(g.order[i], 26)}<i class="${engine.isReady(g, i) ? 'yes' : 'no'}"></i>` : ''}</button>`; }).join('')}</div>`;
 };
 const dock = (html, cls = '', foot = '') => `<div class="dock ${cls}">${seam()}<div class="in">${html}</div>${foot ? `<div class="foot">${foot}</div>` : ''}</div>`;
 const door = (act, attrs, title, sub = '', off = false, icon = '') => `<button class="door" data-act="${act}" ${attrs} ${off ? 'disabled' : ''}>${icon}<b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</button>`;
@@ -9696,6 +10068,7 @@ function mainCause(r, k) {
 }
 
 // ---------- Screens ----------
+const PIN = '<svg class="pin" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1a6.500 6.500 0 0 1 6.500 6.500C16.500 12 10 19 10 19S3.500 12 3.500 7.500A6.500 6.500 0 0 1 10 1zm0 4a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5z"/></svg>';
 const screens = {
   promise() {
     const g = app.game, size = app.bold ? 'bold' : 'safe', year = engine.eco.turns[engine.eco.promiseTurn].to;
@@ -9708,7 +10081,7 @@ const screens = {
   // The screen never says whether a way will work. "Check your country" shows what is true today.
   news() {
     const g = app.game, e = engine.eventOf(g), E = engine.EVENTS[e], at = engine.placeOf(g), now = engine.solve(g, { ways: app.draft }), aim = new Set(app.draft.flatMap((id) => E.ways[id].stops));
-    const parts = E.parts.map((p, i) => `<li class="${E.good ? 'nice' : ''} ${aim.has(i) ? 'aimed' : ''}"><i class="num">${i + 1}</i><div><b>${t(`ev_${e}_${'abc'[i]}`)}</b><small>${t(`ev_${e}_${'abc'[i]}_if`)}</small></div>${sign(p.icon)}</li>`).join('');
+    const parts = E.parts.map((p, i) => { const by = app.draft.filter((id) => E.ways[id].stops.includes(i)); return `<li class="${E.good ? 'nice' : ''} ${aim.has(i) ? 'aimed' : ''}"><i class="num">${i + 1}</i><div><b>${t(`ev_${e}_${'abc'[i]}`)}</b><small>${t(`ev_${e}_${'abc'[i]}_if`)}</small>${by.length ? `<em class="by">${by.map((id) => t(`w_${e}_${id}`)).join(' + ')}</em>` : ''}</div>${sign(p.icon)}</li>`; }).join('');
     const full = app.draft.length >= engine.help.picks, cards = Object.keys(E.ways).map((id) => { const on = app.draft.includes(id), poor = !on && now.cost + E.ways[id].cost > g.coins; return `<li>${wayCard(e, id, at, on, poor || (full && !on))}</li>`; }).join('');
     const soft = E.soft ? `<p class="small">${t(engine.softened(g) ? 'softOn' : 'softOff', { metric: t(E.soft[0]), n: E.soft[1], now: Math.round(g.m[E.soft[0]]) })}</p>` : '';
     return say(t('ev_' + e), `${t(E.good ? 'chance' : 'problem')}, ${year(g.turn).from}${at ? ` · ${t(at)}` : ''}${past() ? ` · ${t('likeYears', past())}` : ''}`, '', 'loud') + dock(`<div class="lead1">${coach()}<p class="lead">${t(`ev_${e}_text`)}</p><h3>${t(E.good ? 'chances' : 'dangers')}</h3><ul class="parts">${parts}</ul>${soft}</div>
@@ -9719,10 +10092,11 @@ const screens = {
   // Right after the choice: which of the ways worked, and why not.
   outcome() {
     const g = app.game, e = engine.eventOf(g), E = engine.EVENTS[e], at = engine.placeOf(g), a = g.answer, n = a.stopped.filter(Boolean).length;
-    const story = a.ways.map((w, i) => `<li style="--n:${i * 3}" class="result ${w.ok ? 'good' : 'poor'}"><h3>${t(`w_${e}_${w.id}`)}</h3><p class="mark">${t(w.ok ? 'worked' : 'failed')}</p><p>${w.ok ? t(`w_${e}_${w.id}_ok`) : w.why === 'clash' ? t(`w_${e}_clash`) : `${t('failedNeed', { need: need(w.why, at) })} ${haveNow(w.why, g)}`}</p></li>`).join('') || `<li style="--n:0" class="result poor"><h3>${t('didNothing')}</h3></li>`;
-    const left = E.parts.map((p, i) => i).filter((i) => !a.stopped[i]).map((i, k) => `<li style="--n:${k + 7}" class="poor"><b>${t(`ev_${e}_${'abc'[i]}`)}.</b> <span>${E.good ? '' : t(`ev_${e}_${'abc'[i]}_if`)}</span></li>`).join('');
-    return say(n === 3 ? t(E.good ? 'allTaken' : 'allStopped') : t((E.good ? ['noneTaken', 'someTaken'] : ['noneStopped', 'someStopped'])[+!!n], { n }), t('ev_' + e)) + dock(`<ul class="results">${story}</ul>
-      <div class="stack">${left ? `<h3>${t(E.good ? 'notTaken' : 'notStopped')}</h3><ol class="tale">${left}</ol>${!E.good && engine.softened(g) ? `<p>${t('softened', { metric: t(E.soft[0]) })}</p>` : ''}` : ''}<p class="fact">${past() && past().key ? pastFact(past()) : TEXT['fact_' + e] ? `<b>${t('realFact')}.</b> ${t('fact_' + e)} ${sourceLine(FACTS[e])}` : t('fact_none')}</p></div>`, 'two', btn('table', t('toPlan')));
+    const story = a.ways.map((w, i) => `<li style="--n:${i * 2 + 9}" class="result ${w.ok ? 'good' : 'poor'}"><h3>${t(`w_${e}_${w.id}`)}</h3><p class="mark">${t(w.ok ? 'worked' : 'failed')}</p><p>${w.ok ? t(`w_${e}_${w.id}_ok`) : w.why === 'clash' ? t(`w_${e}_clash`) : `${t('failedNeed', { need: need(w.why, at) })} ${haveNow(w.why, g)}`}</p></li>`).join('') || `<li style="--n:9" class="result poor"><h3>${t('didNothing')}</h3></li>`;
+    const three = E.parts.map((p, i) => { const by = a.ways.filter((w) => w.ok && E.ways[w.id].stops.includes(i)).map((w) => t(`w_${e}_${w.id}`)), ok = a.stopped[i]; return `<li style="--n:${i}" class="${ok ? 'good' : 'poor'}">${sign(p.icon)}<div><b>${t(`ev_${e}_${'abc'[i]}`)}</b><p>${ok ? t(E.good ? 'wonBy' : 'stoppedBy', { what: list(by) }) : `${t(E.good ? 'missedIt' : 'hitUs')}${E.good ? '' : ` ${t(`ev_${e}_${'abc'[i]}_if`)}`}`}</p></div><i class="stamp" aria-hidden="true">${ok ? '✓' : '✗'}</i></li>`; }).join('');
+    const soft = n < 3 && !E.good && engine.softened(g) ? `<p>${t('softened', { metric: t(E.soft[0]) })}</p>` : '';
+    return say(n === 3 ? t(E.good ? 'allTaken' : 'allStopped') : t((E.good ? ['noneTaken', 'someTaken'] : ['noneStopped', 'someStopped'])[+!!n], { n }), t('ev_' + e)) + dock(`<ol class="face3">${three}</ol><ul class="results">${story}</ul>
+      <div class="stack">${soft}<p class="fact">${past() && past().key ? pastFact(past()) : TEXT['fact_' + e] ? `<b>${t('realFact')}.</b> ${t('fact_' + e)} ${sourceLine(FACTS[e])}` : t('fact_none')}</p></div>`, 'two outcome', btn('table', t('toPlan')));
   },
 
   // Another country at the table. Before the answer: what they offer and three ways to answer.
@@ -9739,8 +10113,8 @@ const screens = {
     const now = engine.influence(g), pick = app.pick, then = pick ? engine.influence(engine.answerOffer(g, pick)) : null;
     const card = (how, name, text, extra = '') => { const x = engine.talks(g, how, o), poor = x.ok && g.coins + (x.gets.coins || 0) < 0; return `<li><button class="way ${pick === how ? 'on' : ''}" data-act="lean" data-k="${how}" aria-pressed="${pick === how}" ${poor ? 'disabled' : ''}><b>${name}</b><span class="what">${text}</span>${extra}</button></li>`; };
     const cond = o.talk.if.map((c) => (hints() ? marked(c) : `<span class="only"><em>${t('talkNeeds')}</em> ${need(c)}. ${t('talkRisk')}</span>`)).join('');
-    return say(t(k), over, '', 'loud') + dock(`<div class="lead1">${coach()}<p class="lead">${t(k + '_t', { who })}</p>${o.demand ? `<p>${t('demandWhy', { who: t('who_' + o.who) })}</p>` : `<dl class="terms"><dt class="yes">${t('offerGet')}</dt><dd>${t(k + '_get')}</dd><dt class="no">${t('offerOwe')}</dt><dd>${t(k + '_owe')}</dd></dl>`}</div>
-      <div class="solve"><ul class="ways three">${card('sign', t(o.demand ? k + '_sign' : 'offerSign'), t(o.demand ? k + '_sign_t' : 'offerSign_t'))}${card('talk', t(k + '_talk'), t(k + '_talk_t'), cond)}${card('no', t(o.demand ? 'demandNo' : 'offerNo'), t(o.demand ? 'demandNo_t' : 'offerNo_t'))}</ul></div><div class="after">${sayBar(then || now, now)}</div>`, 'two news',
+    return say(t(k), over, '', 'loud') + dock(`<div class="lead1">${coach()}<p class="lead">${t(k + '_t', { who })}</p>${o.demand ? `<p>${t('demandWhy', { who: t('who_' + o.who) })}</p>` : ''}</div>
+      <div class="solve">${o.demand ? '' : `<div class="scale"><div class="yes"><h3>${t('offerGet')}</h3><p>${t(k + '_get')}</p></div><div class="no"><h3>${t('offerOwe')}</h3><p>${t(k + '_owe')}</p></div></div>`}<ul class="ways three">${card('sign', t(o.demand ? k + '_sign' : 'offerSign'), t(o.demand ? k + '_sign_t' : 'offerSign_t'))}${card('talk', t(k + '_talk'), t(k + '_talk_t'), cond)}${card('no', t(o.demand ? 'demandNo' : 'offerNo'), t(o.demand ? 'demandNo_t' : 'offerNo_t'))}</ul></div><div class="after">${sayBar(then || now, now)}</div>`, 'two news',
       btn('country', t('checkCountry'), 'pill') + btn('answer', pick ? t(pick === 'sign' ? (o.demand ? k + '_sign' : 'offerSign') : pick === 'no' ? (o.demand ? 'demandNo' : 'offerNo') : k + '_talk') : t('pickAnswer'), 'big', pick ? '' : 'disabled'));
   },
 
@@ -9781,10 +10155,10 @@ const screens = {
     }
     // At most seven things, in the order they led to each other. New ones and bad news go first.
     const rank = (x) => (/later|moment|offer_|pact_|squeezed/.test(x.key) ? -2 : 0) + (r.newLinks.includes(x.key) ? 0 : 2) + (x.good ? 1 : 0), best = r.tale.map((x, i) => [rank(x), i]).sort((p, q) => p[0] - q[0] || p[1] - q[1]).slice(0, 7).map((x) => x[1]);
-    const tale = r.tale.filter((_, i) => best.includes(i)).map((x, n) => `<li style="--n:${n + 1}" class="${x.good ? 'good' : 'poor'}">${x.at ? `<b>${t(x.at)}</b>` : ''}${r.newLinks.includes(x.key) ? `<i>${t('chainFound')}</i>` : ''}<span>${x.key === 'moment' ? `<em>${t('ch_moment', { event: t('ph_' + x.id.split('_')[0]) })}</em> ${t(`ph_${x.id}_l`)}` : x.key === 'later' ? `<em>${t('ch_later', { event: t('ev_' + x.id.split('_')[0]) })}</em> ${t(`w_${x.id}_l`)}` : x.key.startsWith('offer_') ? `<em>${t('ch_later', { event: t('o_' + x.id) })}</em> ${t(`o_${x.id}_${x.key === 'offer_lost' ? 'lost' : x.how === 'talk' && TEXT[`o_${x.id}_kl`] ? 'kl' : 'l'}`)}` : x.key.startsWith('pair_') ? `${pairName(x.key.slice(5))}: ${t(x.key)}` : t('ch_' + x.key + (r.turn % 2 && TEXT[`ch_${x.key}_b`] ? '_b' : ''), { name: x.id ? t(x.key.startsWith('pact_') ? 'o_' + x.id : x.key === 'squeezed' ? 'who_' + x.id : x.id) : '' })}</span></li>`).join('');
+    const tale = r.tale.filter((_, i) => best.includes(i)).map((x, n) => `<li style="--n:${n + 1}" class="${x.good ? 'good' : 'poor'}">${x.at && world ? `<button data-act="look" data-k="${x.at}" aria-pressed="false">${PIN}` : ''}${x.at ? `<b>${t(x.at)}</b>` : ''}${r.newLinks.includes(x.key) ? `<i>${t('chainFound')}</i>` : ''}<span>${x.key === 'moment' ? `<em>${t('ch_moment', { event: t('ph_' + x.id.split('_')[0]) })}</em> ${t(`ph_${x.id}_l`)}` : x.key === 'later' ? `<em>${t('ch_later', { event: t('ev_' + x.id.split('_')[0]) })}</em> ${t(`w_${x.id}_l`)}` : x.key.startsWith('offer_') ? `<em>${t('ch_later', { event: t('o_' + x.id) })}</em> ${t(`o_${x.id}_${x.key === 'offer_lost' ? 'lost' : x.how === 'talk' && TEXT[`o_${x.id}_kl`] ? 'kl' : 'l'}`)}` : x.key.startsWith('pair_') ? `${pairName(x.key.slice(5))}: ${t(x.key)}` : t('ch_' + x.key + (r.turn % 2 && TEXT[`ch_${x.key}_b`] ? '_b' : ''), { name: x.id ? t(x.key.startsWith('pact_') ? 'o_' + x.id : x.key === 'squeezed' ? 'who_' + x.id : x.id) : '' })}</span>${x.at && world ? '</button>' : ''}</li>`).join('');
     return say(t('happened', y), '', verdict) + dock(`<div class="stack"><h3>${t('ev_' + r.event)}</h3><p class="lead"><b class="${done === 3 ? 'yes' : done ? '' : 'no'}">${done === 3 ? t(E.good ? 'allTaken' : 'allStopped') : t((E.good ? ['noneTaken', 'someTaken'] : ['noneStopped', 'someStopped'])[+!!done], { n: done })}</b></p>
       ${r.promise === null ? '' : `<p class="verdict ${r.promise ? '' : 'no'}">${t(r.promise ? 'promiseKept' : 'promiseBroken')}</p>`}${r.vote ? `<p class="verdict ${r.vote.won ? '' : 'no'}">${t(r.vote.won ? 'voteWon' : r.vote.law ? 'voteLostLaw' : 'voteLost', { n: r.vote.mood, need: engine.level.vote, law: r.vote.law ? t('law_' + r.vote.law) : '' })}</p>` : ''}${r.forced ? `<p><b>${t('forced', { n: r.forced })}</b></p>` : ''}${app.line ? nomin(app.line, y.age) : jokeClip()}${clue(r.turn + 1)}</div>
-      <div class="stack">${app.mode === 'vision' ? progress() : ''}<ol class="tale">${tale}</ol><p class="small">${t('chainsCount', { n: g.links.length, all: chainKeys().length })}</p>${app.line ? jokeClip() : ''}</div>`, 'two',
+      <div class="stack">${app.ribbons.length ? `<p class="ribbons">${SCISSORS}${t('ribbonHint')}</p>` : ''}${app.mode === 'vision' ? progress() : ''}<ol class="tale">${tale}</ol><p class="small">${world && r.tale.some((x, i) => x.at && best.includes(i)) ? `${t('taleHint')} ` : ''}${t('chainsCount', { n: g.links.length, all: chainKeys().length })}</p>${app.line ? jokeClip() : ''}</div>`, 'two',
       `${btn('rows', t('numbersFor'), 'pill')}${g.turn < engine.LAST ? btn('next', t('nextTurn', { year: year(g.turn).from })) : btn('end', t('toEnd'))}`);
   },
 
@@ -9931,8 +10305,9 @@ function regionScreen(at, sum, purse) {
 // waiting project fits. One region: every building, empty place and missing line.
 function tags() {
   const box = $('tags');
-  box.hidden = app.step !== 'plan';
-  if (box.hidden) return;
+  box.hidden = app.step !== 'plan' && !(app.step === 'results' && app.ribbons.length && !document.body.classList.contains('racing'));
+  if (box.hidden) { box.innerHTML = ''; return; }
+  if (app.step === 'results') { box.innerHTML = ribbonTags(); return; }
   const g = planned(), away = engine.leaving(g), sum = sums();
   if (app.at) {
     const at = app.at, here = g.built.filter((b) => b.at === at && !engine.free(b.id)), run = engine.running(g, g.built, true);
@@ -9961,17 +10336,21 @@ function paintCountry(view) {
   if (app.step === 'plan') app.mapState = { ...planned(), event: engine.eventOf(g), answer: null };
   const s = app.step === 'plan' || app.step === 'think' ? app.mapState : g, ev = !live ? null : app.step === 'think' ? s.event : engine.eventOf(g);
   if (!world) return updateMap(s, engine);
+  world.wrap(wrappedNow()); if (app.step !== 'plan' || !app.arm) world.float(null);
   const look = app.step === 'moment' ? app.mo.kind === 'phone' && MOMENTS.calls[app.mo.id].look : ev && engine.EVENTS[ev].look, stands = app.step === 'end' && app.fin ? app.fin.statue : null;
   if (stands !== stood) world.monument(stood = stands);
   world.animals(app.step === 'start' ? Object.keys(MOMENTS.animals) : animalsNow(g));
   world.update(s, engine, look || null, s.turn, app.step === 'plan' ? app.at : null, app.step === 'plan' && app.arm && !app.at ? engine.PLACES.filter((at) => fit(app.arm, at).is !== 'no') : null);
   if (view) world.focus(view);
 }
+// Where the camera belongs on this screen.
+const viewNow = () => { const g = app.game; return { news: () => viewOf(g), outcome: () => viewOf(g), offer: () => OFFER_VIEW[(g.offer || engine.offerOf(g)).id] || 'border', plan: () => app.at || 'plan', moment: () => (momentView() || (() => 'all'))(), end: () => 'end', start: () => 'start' }[app.step]?.() || 'all'; };
 function measure(quick) {
   if (!world) return;
   const d = $('panel').querySelector('.dock'), s = $('panel').querySelector('.say'), wide = innerWidth >= 900;
+  document.documentElement.style.setProperty('--dock', `${d ? d.offsetHeight : 0}px`);
   document.documentElement.style.setProperty('--haze', `${s ? Math.min(s.getBoundingClientRect().bottom + 40, innerHeight * 0.62) : 120}px`);
-  world.inset(wide || !s ? $('top').offsetHeight * 0.6 : Math.min(s.getBoundingClientRect().bottom - 6, innerHeight * 0.5) * (app.step === 'plan' ? 0.85 : 1), d ? d.offsetHeight : 0, wide && app.step !== 'plan' ? innerWidth * (app.step === 'start' || app.step === 'end' ? 0.34 : 0.22) : 0, quick);
+  world.inset(wide || !s ? $('top').offsetHeight * 0.6 : Math.min(s.getBoundingClientRect().bottom - 6, innerHeight * 0.5) * (app.step === 'plan' ? 0.85 : 1), d ? d.offsetHeight : 0, wide ? innerWidth * (app.step === 'start' || app.step === 'end' ? 0.34 : app.step !== 'plan' ? 0.22 : app.at || app.arm ? 0.06 : 0.14) : 0, quick);
 }
 // The years race by over the country, then the results come up. Tap to skip.
 let race = 0;
@@ -10040,6 +10419,7 @@ function pointTour() {
 
 function render(focus) {
   const g = app.game, turn = Math.min(g.turn, engine.LAST - 1);
+  lookNow(true); if (focus) { hush(); document.body.classList.remove('looked'); }
   document.documentElement.lang = prefs.lang;
   document.documentElement.classList.toggle('still', prefs.still);
   document.body.dataset.step = app.step; document.body.dataset.mode = app.mode; document.body.classList.toggle('arming', !!app.arm && app.step === 'plan' && !app.at);
@@ -10052,9 +10432,9 @@ function render(focus) {
   $('when').title = t('turnOf', { n: at + 1, all: engine.LAST });
   ($('land') || $('map')).setAttribute('aria-label', t('mapLabel'));
   $('panel').innerHTML = `<div class="rowtop">${turnSteps()}${climb()}</div>${screens[app.step]()}`;
-  meters();
+  meters(); showPushes(app.step === 'plan' ? app.arm : null); lookButtons();
   tags();
-  paintCountry(focus ? (['news', 'outcome'].includes(app.step) ? viewOf(g) : app.step === 'offer' ? OFFER_VIEW[(g.offer || engine.offerOf(g)).id] || 'border' : app.step === 'plan' ? app.at || 'plan' : app.step === 'moment' ? (momentView() || (() => 'all'))() : app.step === 'end' ? 'end' : app.step === 'start' ? 'start' : 'all') : null);
+  paintCountry(focus ? viewNow() : null);
   measure();
   if (focus) {
     $('panel').classList.remove('enter'); void $('panel').offsetWidth; $('panel').classList.add('enter');
@@ -10081,6 +10461,7 @@ function redraw(selector) {
 function moment() {
   const total = $('panel').querySelector('.total');
   if (world) { if (app.step === 'start') world.arrow(1, 2.2, 0); else if (app.step === 'end') { world.arrow(Math.max(0.12, Math.min(1, engine.score(app.game).total / (app.mode === 'vision' ? 47 : 800))), 2.4, 0); world.cheer(); } else world.arrow(0, 0.7); }
+  if (app.step === 'start') invite();
   if (app.step === 'start' && !prefs.still) assembleLogo($('panel').querySelector('.hero'));
   if (app.step === 'results' && app.answer && app.answer.ok) fx.burst($('panel').querySelector('.verdict'), 40);
   if (total && !prefs.still) { const to = +total.textContent, begin = performance.now(), step = (now) => { const k = Math.min(1, (now - begin) / 1500); total.textContent = Math.round(to * (1 - (1 - k) ** 3)); if (k < 1 && total.isConnected) requestAnimationFrame(step); else fx.burst(total, 60, 1.6); }; total.textContent = 0; requestAnimationFrame(step); }
@@ -10111,6 +10492,7 @@ const act = {
   help() {
     const step = { outcome: 'news', think: 'results' }[app.step] || app.step, words = [['coins', 'money'], ['crews', 'work'], ['power', 'power'], ['say', 'world'], ['trust', 'trust'], ['debt', 'laws'], ['calendar', 'any']];
     sheet(`<h2>${t('helpTitle')}</h2><ol class="how">${['a', 'b', 'c'].filter((k) => TEXT[`how_${step}_${k}`]).map((k) => `<li>${t(`how_${step}_${k}`)}</li>`).join('')}</ol>
+      ${world ? `<h3>${t('mapHelp')}</h3><ul class="dots-list">${['a', 'b', 'c'].map((k) => `<li>${t('mapHelp_' + k)}</li>`).join('')}</ul>${matchMedia('(hover:hover)').matches ? `<p class="small"><b>${t('keysTitle')}.</b> ${t('keysText')}</p>` : ''}` : ''}
       <h3>${t('numbersTop')}</h3><ul class="gloss">${engine.METRICS.map((k) => `<li>${sign(METER_SIGN[k])}<div><b>${t(k)}</b><p>${t('gloss_' + k)}</p></div></li>`).join('')}</ul>
       <h3>${t('otherWords')}</h3><ul class="gloss">${words.map(([k, icon]) => `<li>${sign(icon)}<div><b>${t('word_' + k)}</b><p>${t('gloss_' + k)}</p></div></li>`).join('')}</ul>`);
   },
@@ -10148,8 +10530,7 @@ const act = {
   way(d) { app.draft = app.draft.includes(d.k) ? app.draft.filter((k) => k !== d.k) : [...app.draft, d.k].slice(0, engine.help.picks); play(!app.draft.includes(d.k) ? 'drop' : app.draft.length > 1 ? 'pick2' : 'pick'); redraw(`[data-act=way][data-k="${d.k}"]`); },
   solve() {
     app.game = engine.chooseEvent(app.game, { ways: app.draft }); app.draft = [];
-    const n = app.game.answer.stopped.filter(Boolean).length; go('outcome', n === 3 ? 'all' : n ? 'some' : 'none');
-    if (n === 3) fx.burst($('panel').querySelector('h2'), 60, 1.4);
+    const n = app.game.answer.stopped.filter(Boolean).length; go('outcome', 'open'); showdown(app.game.answer.stopped, n === 3 ? 'all' : n ? 'some' : 'none');
   },
   // Somebody may be waiting at the table before the planning starts.
   table() { const g = app.game; if (g.offer || !knows('offers') || !engine.offerOf(g)) return act.plan(); app.pick = null; go('offer'); },
@@ -10274,6 +10655,7 @@ const act = {
     const at = d.at || app.at; if (cannot(d.k, at)) return;
     if (engine.rows(d.k).length && !d.who) { app.deal = { id: d.k, at, who: {} }; return act.deal(); }
     app.plan.builds.push({ id: d.k, at, ...(d.who && { who: d.who }) }); app.arm = app.deal = null;
+    const from = $('panel').querySelector('.purse .left .coin'); if (from) fx.fly(from, b || $('tags').querySelector('.spot:not(.full)') || $('tags').firstChild, 6);
     if (b) fx.burst(b, 34);
     if ($('sheet').open) $('sheet').close();
     play(d.who ? 'sign' : BUILD_SOUND[d.k] ? 'build_' + BUILD_SOUND[d.k] : 'build'); if (d.who) setTimeout(play, 450, BUILD_SOUND[d.k] ? 'build_' + BUILD_SOUND[d.k] : 'build'); redraw(`[data-k=${d.k}]`); if (world && !app.at) world.focus('plan');
@@ -10323,6 +10705,7 @@ const act = {
     app.kase = !app.ask && report.turn >= 4 && !state.detectiveDone ? engine.detective(state, report) : null;
     if (app.kase) { state.detectiveDone = true; app.kase.list = app.kase.suspects.slice().sort(); }
     else if (!app.ask && report.turn === engine.LAST - 1 && !state.detectiveDone) app.ask = 'air';
+    findRibbons(report);
     const n = nominNext(state, report); app.line = n.line; state.abroad = n.abroad; app.idea = 0; pickJoke(report); note('chains', state.links);
     if (app.ask || app.kase) return go('think');
     showYears();
@@ -10333,7 +10716,7 @@ const act = {
   next() { fx.wipe(() => (app.game.promise ? enter() : go('promise'))); },
   end() { finish(); fx.wipe(() => go('end', engine.score(app.game).total >= (app.mode === 'vision' ? 24 : 300) ? 'end_high' : 'end_low')); },
 };
-Object.assign(act, extraActs);
+Object.assign(act, extraActs, handActs);
 // A first game shouldn't start with the hardest news.
 function newSeed(mode) {
   const any = () => 1 + Math.floor(Math.random() * 9999), easy = ['flood', 'thaw', 'fuel', 'youth', 'dust', 'strike', 'fmd'];
@@ -10378,7 +10761,7 @@ function lookBack() {
 }
 
 document.addEventListener('click', (e) => {
-  if (dragged) { dragged = false; return; }
+  if (dragged || slid) { dragged = slid = false; return; }
   const b = e.target.closest('[data-act]');
   const heard = speaker.count(), had = $('sheet').open;
   if (b && !b.disabled) act[b.dataset.act](b.dataset, b);
@@ -10413,19 +10796,27 @@ const canvas = $('land'), world = makeWorld(canvas, Math.max(0, (prefs.look || 0
 if (world) { world.still(prefs.still); $('mapbox').remove(); } else { canvas.remove(); $('mapbox').innerHTML = mapSvg(); moveTrains(); }
 render(true);
 measure(true);
+if (world) for (const n of ['pointerup', 'wheel']) canvas.addEventListener(n, () => setTimeout(lookChanged, 30));
 addEventListener('resize', () => { measure(); if (app.tour !== null) pointTour(); });
 if (document.fonts) document.fonts.ready.then(() => measure());
 // Tap a region on the map. The labels follow the map as it moves.
-const openRegion = (at) => { if (app.step !== 'plan' || $('sheet').open) return; if (app.arm && !at) return; if (at && at !== app.at) act.region({ k: at }); else if (app.at) act.back(); };
+// On the planning screen a tap opens a region. Everywhere else, what you touch answers.
+const openRegion = (at, e) => {
+  if ($('sheet').open || document.body.classList.contains('racing')) return;
+  if (app.step !== 'plan' || peek !== null || (app.at && at === app.at)) return touch(at, e);
+  if (app.arm && !at) return; if (at) act.region({ k: at }); else if (app.at) act.back();
+};
 let sizes = { at: 0 };
+const tidyBox = (a, el) => { const b = el && el.getBoundingClientRect(); return b ? { right: Math.max(a.right, b.right), bottom: Math.max(a.bottom, b.bottom) } : a; };
 if (world) world.listen(openRegion, (places) => {
+  holdVoice(places);
   if ($('tags').hidden) return;
   // Keep every label on the screen, and push apart the ones that touch.
   const now = performance.now();
   // Measuring the page is slow, so do it a few times a second, not for every picture.
   if (sizes.of !== $('tags').firstChild || now - sizes.at > 250) {
     const title = document.querySelector('main h2'), dock = document.querySelector('.dock'), head = title && document.createRange(); if (head) head.selectNodeContents(title);
-    sizes = { of: $('tags').firstChild, at: now, list: [...$('tags').children].map((el) => ({ el, half: el.offsetWidth / 2 + 4, high: el.offsetHeight / 2 + 3 })), spots: !!$('tags').querySelector('.spot'), words: head ? head.getBoundingClientRect() : { right: 0, bottom: 0 }, bar: $('top').getBoundingClientRect().bottom + 4, edge: dock ? dock.getBoundingClientRect().top - 4 : innerHeight };
+    sizes = { of: $('tags').firstChild, at: now, list: [...$('tags').children].map((el) => ({ el, half: el.offsetWidth / 2 + 4, high: el.offsetHeight / 2 + 3 })), spots: !!$('tags').querySelector('.spot'), words: head ? tidyBox(head.getBoundingClientRect(), document.querySelector('.say .verdict')) : { right: 0, bottom: 0 }, bar: $('top').getBoundingClientRect().bottom + 4, edge: dock ? dock.getBoundingClientRect().top - 4 : innerHeight };
   }
   const { spots, words, bar } = sizes, high = spots ? innerHeight : sizes.edge;
   const all = sizes.list.map(({ el, half, high }) => { const [x, y] = places[el.dataset.pin]; return { el, half, high, x: Math.max(half, Math.min(innerWidth - half, x)), y }; });
@@ -10455,11 +10846,12 @@ document.addEventListener('pointermove', (e) => {
     if ($('sheet').open) $('sheet').close();
     if (!app.at) { app.arm = drag.id; tags(); paintCountry(); }
   }
+  if (world) { const el = document.elementFromPoint(e.clientX, e.clientY), tag = el && el.closest('.tag'), at = !el || el.closest('.dock') ? null : app.at || (tag ? tag.dataset.k : world.pick(e.clientX, e.clientY)), ok = at && fit(drag.id, at).is !== 'no'; world.float(ok ? drag.id : null, at); drag.ghost.classList.toggle('over', !!ok); }
   drag.ghost.style.transform = `translate(${e.clientX}px,${e.clientY}px) translate(-50%,-70%)`;
 });
 function letGo(e) {
   const was = drag; drag = null; if (!was || !was.on) return;
-  was.ghost.remove(); document.body.classList.remove('dragging');
+  was.ghost.remove(); document.body.classList.remove('dragging'); if (world) world.float(null);
   const el = e.type === 'pointerup' ? document.elementFromPoint(e.clientX, e.clientY) : null, tag = el && el.closest('.tag'), onMap = el && !el.closest('.dock');
   const at = !onMap ? null : app.at || (tag && engine.PLACES.includes(tag.dataset.k) ? tag.dataset.k : world ? world.pick(e.clientX, e.clientY) : null);
   if (!at) { app.arm = null; return redraw(); }

@@ -1,4 +1,4 @@
-# The game: version 9
+# The game: version 10
 
 Open `index.html` in a browser to play. It is one file and works offline. It is built from the files in `src/`, so change those, never `index.html` itself.
 
@@ -18,9 +18,20 @@ Open `index.html` in a browser to play. It is one file and works offline. It is 
 | Regions and starting conditions | `src/country/mongolia-regions.js` | Both |
 | Sound effects, and which problem or project gets which sound | `src/sound.js` | Both |
 | Start screen, end screens, collection, moments, picture card, result code | `src/extras.js` | Both |
+| What the map says when it is tapped, looking back in time, ribbons, map buttons, keyboard | `src/hands.js` | Both |
 | 3D map, pictures, the other screens, colors | `src/scene.js`, `src/art.js`, `src/ui.js`, `src/style.css` | Both |
 
 After a change, Claude runs `node game/build.mjs` to rebuild the page and `node game/tools/balance.mjs` to check the balance.
+
+## Things to touch
+
+Nothing here changes the rules or the score.
+
+- Tap people, animals, trains, buildings and mountains. Each answers with one line that depends on how the country is really doing (`v_...` in `src/text.js`).
+- Tap or slide along the past years on the timeline to see the country as it was.
+- In the results, tap a line with a pin to fly there. New buildings wait for the player to cut the ribbon.
+- Before a project is placed, it floats over the map, and arrows on the top numbers show which ones it pushes up or down, never by how much.
+- Keys: 1 to 9 choose, Enter goes on, Esc goes back, arrows turn the map, + and - zoom, 0 whole view, H help, M sound.
 
 ## Sound
 

@@ -299,7 +299,7 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
     const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, emissive: '#1c3cff', emissiveIntensity: 0.22 })); m.castShadow = true; return m;
   }
   const tall = put(sail(), CITY[0] + 6, CITY[1] + 2); tall.scale.setScalar(1.15);
-  put(build([['tube', 'white', [1, 1.25, 1.1, 4], [0, 0.55, 0], [0, Math.PI / 4, 0]], ['box', 'brick', [0.5, 0.65, 0.1], [0, 0.32, 0.85]], ['tube', 'yellow', [0.75, 1.5, 0.3, 4], [0, 1.2, 0], [0, Math.PI / 4, 0]], ['box', 'brick', [1.15, 0.6, 1.15], [0, 1.6, 0]], ['tube', 'green', [0.6, 1.35, 0.4, 4], [0, 2.05, 0], [0, Math.PI / 4, 0]], ['box', 'brick', [0.8, 0.45, 0.8], [0, 2.4, 0]], ['tube', 'green', [0.05, 1.15, 0.75, 4], [0, 2.95, 0], [0, Math.PI / 4, 0]], ['tube', 'yellow', [0.01, 0.09, 0.5, 5], [0, 3.5, 0]]]), CITY[0] - 16, CITY[1] + 14);
+  const temple = put(build([['tube', 'white', [1, 1.25, 1.1, 4], [0, 0.55, 0], [0, Math.PI / 4, 0]], ['box', 'brick', [0.5, 0.65, 0.1], [0, 0.32, 0.85]], ['tube', 'yellow', [0.75, 1.5, 0.3, 4], [0, 1.2, 0], [0, Math.PI / 4, 0]], ['box', 'brick', [1.15, 0.6, 1.15], [0, 1.6, 0]], ['tube', 'green', [0.6, 1.35, 0.4, 4], [0, 2.05, 0], [0, Math.PI / 4, 0]], ['box', 'brick', [0.8, 0.45, 0.8], [0, 2.4, 0]], ['tube', 'green', [0.05, 1.15, 0.75, 4], [0, 2.95, 0], [0, Math.PI / 4, 0]], ['tube', 'yellow', [0.01, 0.09, 0.5, 5], [0, 3.5, 0]]]), CITY[0] - 16, CITY[1] + 14);
   const gers = []; { const list = []; for (let i = 0; i < 15; i++) { const a = 2.2 + i * 0.29 + (i % 2) * 0.1, r = 34 + (i % 3) * 7, x = CITY[0] + Math.cos(a) * r, y = CITY[1] + 6 + Math.sin(-a) * r * 0.7; list.push(...gerParts(wx(x), wz(y), 1.05)); gers.push([wx(x), wz(y)]); } const m = build(list); m.position.y = 0.18; scene.add(m); }
   const pitTruck = build([['box', 'yellow', [1.5, 0.6, 1], [-0.2, 0.75, 0]], ['box', 'yellow', [0.5, 0.75, 0.9], [0.8, 0.75, 0]], ['box', 'glass', [0.08, 0.32, 0.7], [1.06, 0.9, 0]], ['box', 'copper', [1.2, 0.35, 0.8], [-0.25, 1.15, 0]], ...[[-0.6, 0.45], [-0.6, -0.45], [0.7, 0.45], [0.7, -0.45]].map(([x, z]) => ['tube', 'dark', [0.34, 0.34, 0.26, 10], [x, 0.34, z], [Math.PI / 2, 0, 0]])]); scene.add(pitTruck);
   put(build([['box', 'yellow', [0.24, 3.4, 0.24], [0, 1.7, 0]], ['box', 'yellow', [3.4, 0.22, 0.22], [1, 3.3, 0], [0, 0, 0.35]], ['box', 'dark', [1, 0.7, 0.9], [-0.2, 0.5, 0]], ['box', 'copper', [0.6, 0.5, 0.5], [2.5, 2.7, 0]], ['box', 'dark', [0.05, 1.1, 0.05], [2.5, 3.4, 0]]]), 512, 318).scale.setScalar(0.85);
@@ -399,7 +399,13 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
   }
 
   // ---------- Changing with the game ----------
-  let picked = null, hop = null, wave = null, dirty = 0.5, dirtyTo = 0.5, snowTo = 0, night = 0, nightTo = 0, grey = 0, greyTo = 0, event = null, last = '', shadowFor = 2;
+  let wrapped = [], ghost = null, picked = null, hop = null, wave = null, dirty = 0.5, dirtyTo = 0.5, snowTo = 0, night = 0, nightTo = 0, grey = 0, greyTo = 0, event = null, last = '', shadowFor = 2;
+  // The blocks around a point go up and down like water. Only the ones in this region, if it is named.
+  function ripple(x, y, far = 46, at = null) {
+    if (hop) for (const [i] of hop.list) place(tiles[i], i, tiles[i].y1);
+    const list = []; tiles.forEach((t, i) => { const d = Math.hypot(t.x - x, t.y - y); if (d < far && (!at || t.at === at)) list.push([i, d]); });
+    hop = { list, t: 0, high: far < 100 ? 0.8 : 1 }; wake();
+  }
   const reach = (v, to, dt, s = 2.5) => (still ? to : v + (to - v) * Math.min(1, dt * s));
   // glow: when a project waits to be placed, the regions where it could go stay bright.
   function update(s, engine, ev, turn, chosen = null, glow = null) {
@@ -408,11 +414,11 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
     dirtyTo = clamp((78 - s.m.air) / 62);
     (SKIES[ev] || SKIES.clean).forEach((c, i) => { skyTo[i].set(c); if (!SKIES[ev]) skyTo[i].lerp(tmp.set(SKIES.dirty[i]), dirtyTo); });
     if (still) [skyU.uTop, skyU.uMid, skyU.uLow].forEach((u, i) => u.value.copy(skyTo[i]));
-    if (chosen !== picked) { picked = chosen; if (chosen) hop = { at: chosen, t: 0 }; }
+    if (chosen !== picked) { picked = chosen; if (chosen) ripple(...REGION_AT[chosen], 400, chosen); }
     const seam = clamp(s.ore / engine.eco.ore), key = [...Object.values(grass).map((g) => Math.round(g * 40)), snowTo, Math.round(seam * 20), chosen, glow && glow.join('+')].join();
     let origin = null;
     for (const slot of sites) {
-      const b = s.built.filter((x) => x.at === slot.at && !engine.free(x.id))[slot.i], id = b ? b.id : null, st = !b ? 'off' : b.from < s.turn || (b.from <= s.turn && !b.isNew) ? 'on' : 'site';
+      const b = s.built.filter((x) => x.at === slot.at && !engine.free(x.id))[slot.i], id = b ? b.id : null, st = !b ? 'off' : (b.from < s.turn || (b.from <= s.turn && !b.isNew)) && !wrapped.includes(id + '@' + slot.at) ? 'on' : 'site';
       if (id !== slot.id) { if (slot.done) scene.remove(slot.done); slot.done = null; slot.id = id; if (id) { slot.done = put(MODELS[id](), slot.x, slot.y); slot.done.traverse((o) => { if (o.userData.speed) spinners.push(o); }); } slot.state = 'off'; }
       if (st !== slot.state) { slot.state = st; slot.at0 = 0; slot.wait = st === 'off' || still ? 0 : 0.35 * Math.random(); if (st !== 'off') { origin = [slot.x, slot.y]; if (last) { const q = [wx(slot.x), heightAt(slot.x, slot.y), wz(slot.y)]; burst(...q, st === 'on' ? 34 : 20, DAWN, st === 'on' ? 1 : 0.7, slot.wait); beam(...q, slot.wait); } } shadowFor = 1.6; }
       slot.site.visible = st === 'site'; if (slot.done) slot.done.visible = st === 'on';
@@ -434,8 +440,42 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
     shadowFor = Math.max(shadowFor, 1.6); wake();
   }
 
+  // ---------- Things to touch ----------
+  // Everything on the map that answers a tap: what it is, where it stands, and how big it is for a finger.
+  const jumps = [], LAKE = [322, 78], PEAK = [96, 178];
+  function things() {
+    const list = [], add = (kind, o, high, r, x = {}) => list.push({ kind, o, p: V(o.position.x, o.position.y + high, o.position.z), r, ...x }), spotOf = (kind, [x, y], h, r, z = {}) => list.push({ kind, p: V(wx(x), h, wz(y)), r, ...z });
+    goats.forEach((o) => { if (o.visible) add('goat', o, 0.7, 1.2, { at: o.userData.at, lives: true }); });
+    for (const id in wild) if (wild[id].visible) add('wild', wild[id], 1.4, 2.4, { id, lives: true });
+    for (const s of sites) if (s.state !== 'off') add('site', s.state === 'on' ? s.done : s.site, 1.4, 2.6, { id: s.id, at: s.at, slot: s.i, done: s.state === 'on' });
+    rails.forEach((r, i) => { if (r.on && r.cars[0].visible) add('train', r.cars[1], 0.6, 2.4, { id: i, lives: true }); });
+    add('truck', pitTruck, 0.5, 1.4, { lives: true }); spotOf('mine', MINE, -0.6, 3.6); add('sail', tall, 3, 1.8); add('temple', temple, 1.5, 1.6);
+    spotOf('tower', [CITY[0] - 2, CITY[1] - 4], 2, 2.4); gers.forEach(([x, z], i) => { if (i % 2) list.push({ kind: 'ger', p: V(x, 0.7, z), r: 1.3 }); });
+    spotOf('lake', LAKE, 0.2, 2.6); spotOf('peak', PEAK, 4, 3.4); if (monument) add('statue', monument, 4, 2.4); if (star.visible) add('camel', star, 2, 3);
+    return list;
+  }
+  // The thing nearest to a point of the screen, or null.
+  function thingAt(px, py) {
+    cam.updateMatrixWorld(); const box = canvas.getBoundingClientRect(), side = V(1, 0, 0).applyQuaternion(cam.quaternion); let best = null, far = 1;
+    for (const x of things()) { const a = x.p.clone().project(cam), b = x.p.clone().addScaledVector(side, x.r).project(cam), size = Math.max(15, (b.x - a.x) / 2 * W), d = Math.hypot((a.x + 1) / 2 * W + box.left - px, (1 - a.y) / 2 * H + box.top - py) / size; if (d < far) { far = d; best = x; } }
+    return best;
+  }
+  // It jumps, and the ground around it moves. Goats do it together.
+  function poke(x) {
+    const all = x.kind === 'goat' ? goats.filter((o) => o.visible && o.userData.at === x.at) : x.o ? [x.o] : [];
+    if (!still) for (const o of all) if (!jumps.some((j) => j.o === o)) jumps.push({ o, t: o === x.o ? 0 : -Math.random() * 0.35, y: o.position.y, high: x.kind === 'site' || x.kind === 'sail' || x.kind === 'temple' ? 0.7 : 1.5, lives: !!x.lives });
+    ripple(x.p.x * SCALE + 400, x.p.z * SCALE + 205); burst(x.p.x, x.p.y, x.p.z, 9, ['#ffc93d', '#ffe98a', '#4bf2b8'], 0.5);
+  }
+  // Before it is built: the project floats over the place where it would stand.
+  const glass = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.78, emissive: '#5a3a10' });
+  function float(id, at) {
+    if (ghost && ghost.id === id && ghost.at === at) return; if (ghost) { scene.remove(ghost.model); ghost = null; }
+    const slot = id && MODELS[id] && sites.find((s) => s.at === at && s.state === 'off'); wake(); if (!slot) return;
+    const model = MODELS[id](); model.traverse((o) => { if (o.isMesh) { o.material = glass; o.castShadow = false; } }); put(model, slot.x, slot.y); model.scale.setScalar(1.25); ghost = { id, at, model, y: model.position.y }; ripple(slot.x, slot.y, 34);
+  }
+
   // ---------- The camera ----------
-  const eye = { x: 0, z: 0, r: 40, el: 0.62, az: 0 }, goal = { ...eye }, pan = { x: 0, z: 0, zoom: 1 };
+  const eye = { x: 0, z: 0, r: 40, el: 0.62, az: 0 }, goal = { ...eye }, pan = { x: 0, z: 0, zoom: 1, turn: 0 }, soft = { zoom: 1, turn: 0, x: 0, y: 0 }, leanTo = { x: 0, y: 0 };
   let inset = { top: 0, bottom: 0, left: 0 }, W = 1, H = 1, trip = null, viewName = 'all';
   const shown = { top: 0, bottom: 0, left: 0 };
   function focus(name, quick) {
@@ -443,26 +483,30 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
     const tall = W < H * 0.9; let v = VIEWS[name];
     if (!v) v = VIEWS.all;
     Object.assign(goal, { x: wx(v[0]) - (tall && v[2] > 55 ? -2 : 0), z: wz(v[1]), r: tall ? v[3] : v[2], el: name === 'mine' ? 0.72 : v[2] > 40 ? (tall ? (v[3] > 45 ? 0.98 : 0.74) : 0.62) : 0.56, az: v[2] > 40 ? 0 : (v[0] - 400) / 1400 });
-    pan.x = pan.z = 0; pan.zoom = 1;
+    pan.x = pan.z = 0; pan.zoom = 1; pan.turn = 0;
     trip = still || quick ? null : { t: 0, from: { ...eye }, len: Math.abs(eye.r - goal.r) + Math.hypot(eye.x - goal.x, eye.z - goal.z) > 14 ? 1.5 : 0.95 };
-    if (!trip) Object.assign(eye, goal); wake();
+    if (!trip) Object.assign(eye, goal); if (still || quick) { soft.zoom = 1; soft.turn = 0; } wake();
   }
+  const moved = () => Math.abs(pan.x) + Math.abs(pan.z) > 0.5 || Math.abs(pan.zoom - 1) > 0.02 || Math.abs(pan.turn) > 0.02;
   function aim(time) {
-    const sway = still ? 0 : Math.sin(time * 0.17) * 0.05, r = eye.r * pan.zoom, az = eye.az + sway, tan = Math.tan(cam.fov * Math.PI / 360);
+    const sway = still ? 0 : Math.sin(time * 0.17) * 0.05, r = eye.r * soft.zoom, az = eye.az + sway + soft.turn + soft.x * 0.07, el = eye.el - soft.y * 0.035, tan = Math.tan(cam.fov * Math.PI / 360);
     const freeH = Math.max(120, H - shown.top - shown.bottom), px = Math.min((W - shown.left) * 0.98, freeH * 2.15);
     const d = 2 * r * H / (2 * tan * px), tx = eye.x + pan.x, tz = eye.z + pan.z;
-    cam.position.set(tx + Math.sin(az) * Math.cos(eye.el) * d, Math.sin(eye.el) * d, tz + Math.cos(az) * Math.cos(eye.el) * d); cam.lookAt(tx, 0.4, tz);
+    cam.position.set(tx + Math.sin(az) * Math.cos(el) * d, Math.sin(el) * d, tz + Math.cos(az) * Math.cos(el) * d); cam.lookAt(tx, 0.4, tz);
     cam.setViewOffset(W, H, -shown.left / 2, H / 2 - (shown.top + freeH * 0.52), W, H); cam.far = d + 120; cam.near = Math.max(1, d - 90); cam.updateProjectionMatrix();
   }
   // Drag to look around, pinch or scroll to zoom.
-  const fingers = new Map(); let gap = 0, tap = null, onTap = null, onMove = null;
-  canvas.addEventListener('pointerdown', (e) => { fingers.set(e.pointerId, [e.clientX, e.clientY]); canvas.setPointerCapture(e.pointerId); gap = 0; tap = fingers.size === 1 ? [e.clientX, e.clientY] : null; });
+  // Two fingers, the right mouse button or the Shift key turn it.
+  const fingers = new Map(); let gap = 0, slant = null, tap = null, onTap = null, onMove = null;
+  canvas.addEventListener('pointerdown', (e) => { fingers.set(e.pointerId, [e.clientX, e.clientY]); canvas.setPointerCapture(e.pointerId); gap = 0; slant = null; tap = fingers.size === 1 ? [e.clientX, e.clientY] : null; });
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   canvas.addEventListener('pointermove', (e) => {
     const f = fingers.get(e.pointerId); if (!f) return;
     const k = 2 * eye.r * pan.zoom / Math.min(W, 1400);
-    if (fingers.size === 1) { pan.x = clamp(pan.x - (e.clientX - f[0]) * k, -52 - eye.x, 52 - eye.x); pan.z = clamp(pan.z - (e.clientY - f[1]) * k * 1.4, -24 - eye.z, 24 - eye.z); }
+    if (fingers.size === 1 && (e.shiftKey || e.buttons === 2)) turn((e.clientX - f[0]) * -0.006);
+    else if (fingers.size === 1) { const a = eye.az + soft.turn, dx = (e.clientX - f[0]) * k, dz = (e.clientY - f[1]) * k * 1.4; pan.x = clamp(pan.x - dx * Math.cos(a) - dz * Math.sin(a), -52 - eye.x, 52 - eye.x); pan.z = clamp(pan.z + dx * Math.sin(a) - dz * Math.cos(a), -24 - eye.z, 24 - eye.z); }
     fingers.set(e.pointerId, [e.clientX, e.clientY]);
-    if (fingers.size === 2) { const [a, b] = [...fingers.values()], g = Math.hypot(a[0] - b[0], a[1] - b[1]); if (gap) zoom(gap / g); gap = g; } wake();
+    if (fingers.size === 2) { const [a, b] = [...fingers.values()], g = Math.hypot(a[0] - b[0], a[1] - b[1]); if (gap) zoom(gap / g); gap = g; const w = Math.atan2(a[1] - b[1], a[0] - b[0]); if (slant !== null) { const d = Math.atan2(Math.sin(w - slant), Math.cos(w - slant)); turn(d); } slant = w; } wake();
   });
   // Which region is under this point of the screen.
   function pick(px, py) {
@@ -474,12 +518,14 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
   // A tap on the land picks that region.
   canvas.addEventListener('pointerup', (e) => {
     if (!tap || !onTap || Math.hypot(e.clientX - tap[0], e.clientY - tap[1]) > 9) return;
-    onTap(pick(e.clientX, e.clientY));
+    if (e.button === 0) onTap(pick(e.clientX, e.clientY), e);
   });
-  for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, (e) => { fingers.delete(e.pointerId); gap = 0; });
+  for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, (e) => { fingers.delete(e.pointerId); gap = 0; slant = null; });
+  const turn = (d) => { pan.turn = clamp(pan.turn + d, -Math.PI * 0.75, Math.PI * 0.75); wake(); };
   const zoom = (f) => { pan.zoom = clamp(pan.zoom * f, 6 / eye.r, 62 / eye.r); wake(); };
   canvas.addEventListener('wheel', (e) => { e.preventDefault(); zoom(Math.exp(e.deltaY * 0.0012)); }, { passive: false });
 
+  let voiceAt = null; // the thing that is talking
   // Points on the land that labels hold on to.
   const PINS = [...Object.entries(REGION_AT).map(([k, [x, y]]) => [k, x, y, k === 'center' ? 7 : 3.4]), ['mine', ...MINE, 1.2],
     ...Object.entries(SITES).flatMap(([at, list]) => list.map(([x, y], i) => [`${at}-${i}`, x, y, 0.6])), ...Object.entries(LINE_AT).map(([k, [x, y]]) => [k, x, y, 0.8]), ...Object.entries(MOMENTS.animals).map(([k, { at }]) => ['wild-' + k, ...at, 4.4])];
@@ -487,14 +533,15 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
   // ---------- Every frame ----------
   function frame(time, dt) {
     if (trip) { trip.t += dt / trip.len; const k = trip.t >= 1 ? 1 : trip.t < 0.5 ? 8 * trip.t ** 4 : 1 - (-2 * trip.t + 2) ** 4 / 2; for (const n in eye) eye[n] = lerp(trip.from[n], goal[n], k); if (trip.t >= 1) trip = null; }
+    for (const n of ['zoom', 'turn']) soft[n] = reach(soft[n], pan[n], dt, 12); for (const n of ['x', 'y']) soft[n] = reach(soft[n], leanTo[n], dt, 3);
     shown.top = reach(shown.top, inset.top, dt, 6); shown.bottom = reach(shown.bottom, inset.bottom, dt, 6); shown.left = reach(shown.left, inset.left, dt, 6);
     if (wave) {
       wave.t += dt; let busy = false;
       tiles.forEach((t, i) => { const k = clamp((wave.t - t.d * 1.3) / 0.55), e = k * k * (3 - 2 * k); if (k < 1) busy = true; t.c.copy(t.a).lerp(t.b, e); land.setColorAt(i, t.c); place(t, i, lerp(t.y0, t.y1, e) + (!wave.calm && k > 0 && k < 1 ? Math.sin(k * Math.PI) * 0.42 : 0)); });
       uSeam.value = lerp(wave.seam0, wave.seam, clamp(wave.t / 1.4)); land.instanceMatrix.needsUpdate = true; land.instanceColor.needsUpdate = true; shadowFor = Math.max(shadowFor, 0.1); if (!busy) wave = null;
     }
-    // The region you pick answers with a ripple.
-    if (hop && !wave) { hop.t += dt; const [cx, cy] = REGION_AT[hop.at], busy = hop.t < 1.1 && !still; tiles.forEach((t, i) => { if (t.at !== hop.at) return; const k = clamp((hop.t - Math.hypot(t.x - cx, t.y - cy) / 240) / 0.4); place(t, i, t.y1 + (busy ? Math.sin(k * Math.PI) * 0.55 : 0)); }); land.instanceMatrix.needsUpdate = true; if (!busy) hop = null; }
+    // The place you touch answers with a ripple.
+    if (hop && !wave) { hop.t += dt; const busy = hop.t < 1.1 && !still; for (const [i, d] of hop.list) { const t = tiles[i], k = clamp((hop.t - d / 240) / 0.4); place(t, i, t.y1 + (busy ? Math.sin(k * Math.PI) * 0.55 * hop.high : 0)); } land.instanceMatrix.needsUpdate = true; if (!busy) hop = null; }
     [skyU.uTop, skyU.uMid, skyU.uLow].forEach((u, i) => u.value.lerp(skyTo[i], still ? 1 : Math.min(1, dt * 2.2)));
     skyU.uTime.value = time; skyU.uEdge.value = Math.max(-0.9, (shown.bottom / H) * 2 - 1 + 0.12);
     skyU.uFlash.value = still || event !== 'blackout' ? 0 : Math.max(0, skyU.uFlash.value - dt * 3); if (!still && event === 'blackout' && Math.random() < dt * 0.35) skyU.uFlash.value = 0.7;
@@ -510,6 +557,12 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
     { const a = still ? 0.6 : time * 0.35 * slow, rr = 2.7; pitTruck.position.set(wx(MINE[0]) + Math.cos(a) * rr, 0.05, wz(MINE[1]) + Math.sin(a) * rr * 0.8); pitTruck.rotation.y = -a - Math.PI / 2; pitTruck.scale.setScalar(0.75); }
     if (!still) goats.forEach((g) => { g.rotation.x = Math.max(0, Math.sin(time * 0.8 + g.userData.p)) * 0.16; g.position.y = 0.2 + Math.max(0, Math.sin(time * 6 + g.userData.p) - 0.94) * 2; });
     if (!still) for (const k in wild) { const m = wild[k], u = m.userData; if (m.visible) { m.position.y = u.y + Math.max(0, Math.sin(time * 3 + u.p) - 0.8) * 1.6; m.rotation.y = u.turn + Math.sin(time * 0.4 + u.p) * 0.5; } }
+    for (let i = jumps.length - 1; i >= 0; i--) {
+      const j = jumps[i]; j.t += dt; const k = clamp(j.t / 0.62), o = j.o, up = Math.abs(Math.sin(k * Math.PI * 2)) * (1 - k) * j.high;
+      if (!j.lives) o.position.y = j.y + (k < 1 ? up : 0); else o.position.y += k > 0 && k < 1 ? up : 0;
+      if (k >= 1 || still) { if (!j.lives) o.position.y = j.y; jumps.splice(i, 1); }
+    }
+    if (ghost) ghost.model.position.y = ghost.y + 0.7 + (still ? 0 : Math.sin(time * 4) * 0.22);
     if (star.visible && !still) { star.position.y = 0.2 + Math.abs(Math.sin(time * 2.2)) * 0.35; star.rotation.z = Math.sin(time * 2.2) * 0.05; }
 
     smokers.length = 0; const heat = clamp(dirty * 1.3);
@@ -525,7 +578,8 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
       if (!still) { for (let i = 0; i < n; i++) { let y = a.getY(i) + dt * (rain ? -(22 + (i % 7)) : snow ? -(5 + (i % 5)) : dust ? Math.sin(time + i) * 0.8 : fire ? 2 + (i % 5) : 0.5 + (i % 4) * 0.25); if (y < 0) y += 26; if (y > 26) y -= 26; a.setY(i, y); let x = a.getX(i) + dt * (snow ? 7 : storm ? 26 : dust ? 11 : rain ? 3 : fire ? 5 : Math.sin(time * 0.5 + i) * 0.6); if (x > 60) x -= 120; a.setX(i, x); } a.needsUpdate = true; } }
     if (nuggets.visible) { const e = new THREE.Euler(), q = new THREE.Quaternion(), p = V(0, 0, 0), u = V(1, 1, 1); for (let i = 0; i < 60; i++) { const k = ((still ? 0 : time * 0.42) + i / 60) % 1, a = i * 2.4, w = 1 + hash(i, 7) * 4.6; p.set(wx(MINE[0]) + Math.cos(a) * w * k, -1 + 34 * k * (1 - k) * (0.6 + hash(i, 8) * 0.5), wz(MINE[1]) + Math.sin(a) * w * k); q.setFromEuler(e.set(k * 9 + i, i, k * 5)); M.compose(p, q, u); nuggets.setMatrixAt(i, M); } nuggets.instanceMatrix.needsUpdate = true; }
     aim(time);
-    if (onMove) { cam.updateMatrixWorld(); const out = {}; for (const [k, x, y, h] of PINS) { const p = V(wx(x), h, wz(y)).project(cam); out[k] = [(p.x + 1) / 2 * W, (1 - p.y) / 2 * H]; } onMove(out); }
+    if (onMove) { cam.updateMatrixWorld(); const out = {}; for (const [k, x, y, h] of PINS) { const p = V(wx(x), h, wz(y)).project(cam); out[k] = [(p.x + 1) / 2 * W, (1 - p.y) / 2 * H]; }
+      if (voiceAt) { const p = (voiceAt.o ? voiceAt.o.position.clone().setY(voiceAt.o.position.y + (voiceAt.high || 1.6)) : voiceAt.p.clone()).project(cam); out.voice = [(p.x + 1) / 2 * W, (1 - p.y) / 2 * H]; } onMove(out); }
     if (shadowFor > 0) { const n = shadowFor; shadowFor -= dt; if (LOOKS[level].shade && (++shadeTurn % 3 === 0 || (n > 0 && shadowFor <= 0))) gl.shadowMap.needsUpdate = true; }
     gl.clear(); gl.render(back, flatCam); gl.clearDepth(); gl.render(scene, cam);
   }
@@ -568,7 +622,15 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
   }
   const pictures = photos(); gl.autoClear = false;
   addEventListener('resize', resize); resize();
-  return { update, focus, pictures, pick, look: () => level, listen(tapped, moved) { onTap = tapped; onMove = moved; wake(); }, inset(top, bottom, left = 0, quick = false) { inset = { top, bottom, left }; if (quick) Object.assign(shown, inset); wake(); }, still(v) { still = v; wake(); },
+  return { update, focus, pictures, pick, thingAt, poke, float, turn, zoom, moved,
+    home() { focus(viewName); }, ripple: (at) => ripple(...(REGION_AT[at] || MINE), 60),
+    // The mouse makes the country lean a little. It never asks for more pictures by itself.
+    lean(x, y) { leanTo.x = still ? 0 : x; leanTo.y = still ? 0 : y; },
+    talker(x) { voiceAt = x; wake(); }, spotAt: (at) => ({ p: V(wx((REGION_AT[at] || MINE)[0]), at === 'center' ? 5 : 2, wz((REGION_AT[at] || MINE)[1])) }),
+    siteAt(at, i) { const s = sites.find((x) => x.at === at && x.i === i); return s && s.done ? { kind: 'site', o: s.done, high: 3, p: s.done.position } : null; },
+    // New buildings that wait for their ribbon to be cut: ['schools@north'].
+    wrap(ids) { wrapped = ids; },
+    party(at, i) { const [x, y] = i === undefined ? REGION_AT[at] : SITES[at][i]; ripple(x, y, 60); for (let k = 0; k < 3; k++) burst(wx(x), heightAt(x, y) + 1, wz(y), 30, DAWN, 1.1, k * 0.16); }, look: () => level, listen(tapped, moved) { onTap = tapped; onMove = moved; wake(); }, inset(top, bottom, left = 0, quick = false) { inset = { top, bottom, left }; if (quick) Object.assign(shown, inset); wake(); }, still(v) { still = v; wake(); },
     // Send the arrow to a height from 0 to 1, in some seconds.
     arrow(to, len = 1.6, from) { Object.assign(arrow, { from: from ?? arrow.now, to, t: 0, len }); if (from !== undefined) arrow.now = from; wake(); },
     // Which wild animals stand on the map.
@@ -579,7 +641,7 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
     photo(w, h, view = 'end') {
       const was = { ...eye }, old = { ...shown }, zoomed = pan.zoom, name = viewName, watcher = onMove, c = document.createElement('canvas'), size0 = [W, H]; c.width = w; c.height = h;
       onMove = null; const keep = { ...inset }; inset = { top: 0, bottom: 0, left: 0 }; Object.assign(shown, inset); W = w; H = h; focus(view, true); gl.setPixelRatio(1); gl.setSize(w, h, false); if (wave) wave.t = 99; frame(still ? 0 : clock, 0.0001);
-      c.getContext('2d').drawImage(canvas, 0, 0, w, h); [W, H] = size0; inset = keep; Object.assign(shown, old); Object.assign(eye, was); pan.zoom = zoomed; viewName = name; onMove = watcher; sharpness(); wake(); return c;
+      c.getContext('2d').drawImage(canvas, 0, 0, w, h); [W, H] = size0; inset = keep; Object.assign(shown, old); Object.assign(eye, was); soft.zoom = pan.zoom = zoomed; viewName = name; onMove = watcher; sharpness(); wake(); return c;
     },
     cheer() { for (let i = 0; i < 6; i++) burst(-24 + i * 10, 2, -4 + (i % 3) * 5, 34, DAWN, 1.5, i * 0.22); }, sky: () => ({ dirty: dirtyTo, event }) };
 }
