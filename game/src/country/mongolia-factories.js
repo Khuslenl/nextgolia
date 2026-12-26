@@ -20,8 +20,8 @@ const FACTORIES = {
   sparePower: 2,         // rule: power units free at the start
   shortPowerSpeed: 0.5,  // rule: speed without enough power
   noWorkersSpeed: 0.5,   // rule: speed without enough people
-  noRailSpeed: 0.5,      // rule: speed of heavy goods without a railway
-  noWaterSpeed: 0.5,     // rule: speed of the copper plant without water
+  noRailSpeed: 0.7,      // rule: speed of heavy goods without a railway
+  noWaterSpeed: 0.25,    // rule: speed of the copper plant without water
   noOreSpeed: 0.25,      // rule: speed of the copper plant when the mine is empty and it only melts scrap metal
   uglySpeed: 0.35,       // rule: speed of tourist camps on bare land or next to the copper plant
 
@@ -31,9 +31,9 @@ const FACTORIES = {
     // the grass there. covers: groups of homes that stop burning coal. All rule.
     grid:     { line: 'grid', cost: 2, delay: 0, fx: { growth: 0.8, jobs: 0.4 } },
     water:    { line: 'water', cost: 2, delay: 0, graze: 1.5, fx: { jobs: 0.5 } },
-    cashmere: { deal: ['pay', 'buy', 'work'], where: ['west', 'north', 'south'], cost: 4, delay: 0, crew: 2, coins: 1.6, power: -2, factory: true, sells: true, herd: 0.7,
+    cashmere: { deal: ['pay', 'buy', 'work'], where: ['west', 'north', 'south'], cost: 4, delay: 0, crew: 2, coins: 2, power: -2, factory: true, sells: true, herd: 0.4,
       fx: { growth: 6, jobs: 2.5, variety: 3.5, skills: 0.4 } },
-    copper:   { deal: ['pay', 'buy', 'work'], where: ['south'], cost: 4, delay: 0, crew: 2, coins: 6, orePrice: 1.5, power: -2, factory: true, sells: true, heavy: true, thirsty: true, graze: -2,
+    copper:   { deal: ['pay', 'buy', 'work'], where: ['south', 'north'], cost: 4, delay: 0, crew: 2, coins: 6, orePrice: 1.5, power: -2, factory: true, sells: true, heavy: true, thirsty: true, graze: -2,
       fx: { growth: 16, jobs: 3, skills: 0.8 } },
     meat:     { deal: ['pay', 'buy', 'work'], where: ['west', 'north', 'east'], cost: 3, delay: 0, crew: 1, coins: 1.5, power: -1, factory: true, sells: true, heavy: true, herd: -0.6,
       fx: { growth: 3, jobs: 1.8, variety: 2.3 } },
@@ -44,7 +44,8 @@ const FACTORIES = {
     insulation: { where: ['center'], cost: 3, delay: 0, power: 1, covers: 3, once: { jobs: 2 }, fx: {} },
     pasture:  { where: ['west', 'north', 'east', 'south'], cost: 3, delay: 0, herd: -0.8, graze: 1.8, fx: { growth: -1 } },
     rescue:   { where: ['west', 'north', 'east', 'south'], cost: 2, delay: 0, fx: { jobs: 0.6 } },
-    refinery: { deal: ['pay', 'work'], where: ['south', 'east'], cost: 5, delay: 0, crew: 1, coins: 2.4, power: -1, factory: true, heavy: true,
+    // opens: the first year it can work. The real refinery is planned for 2028, after several delays (see refinery in the texts).
+    refinery: { opens: 2029, deal: ['pay', 'work'], where: ['south', 'east'], cost: 5, delay: 0, crew: 1, coins: 2.4, power: -1, factory: true, heavy: true,
       fx: { growth: 5, jobs: 1.5, skills: 0.5, variety: 1.5 } },
     // Big projects. They need others running first, and can be built once.
     battery:  { big: true, deal: ['pay', 'buy', 'work'], where: ['south', 'center'], cost: 5, delay: 0, crew: 2, coins: 5, power: -1, factory: true, sells: true, heavy: true, needs: ['copper', ['wind', 'solar']],

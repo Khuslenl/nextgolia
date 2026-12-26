@@ -11,17 +11,18 @@ const MOMENTS = {
   },
   seconds: 15,
 
+  // words: another line for the same scene, when something about the country makes the usual one untrue.
   // The red phone. a and b both cost something. c is only there if the country is ready for it: that is
   // the reward for building ahead. later: [turns, what changes].
   calls: {
     storm:  { look: 'dzud', view: 'west', c: ['has', 'rescue'],
       ways: { a: { mood: { families: 6, herders: -6 } }, b: { mood: { herders: 6, families: -6 } }, c: { mood: { families: 6, herders: 6 } } } },
     boiler: { look: 'blackout', view: 'city', c: ['power', 3],
-      ways: { a: { coins: -2, mood: { families: 5, business: -8 } }, b: { mood: { business: 4, families: -12 } }, c: { mood: { families: 5, business: 4 } } } },
+      ways: { a: { coins: -2, mood: { families: 5, business: -8 } }, b: { mood: { business: 4, families: -12 } }, c: { mood: { families: 5, business: 4 } } }, words: { b: [[['has', 'heating'], 'heat']] } },
     leak:   { look: 'flood', view: 'north', c: ['m', 'delivery', 55],
       ways: { a: { coins: -1, mood: { families: -3 } }, b: { later: [1, { delivery: -5, jobs: -1 }] }, c: { mood: { families: 6 }, m: { delivery: 1 } } } },
     hack:   { look: 'gray', view: 'city', c: ['has', 'schools', 'cyber'],
-      ways: { a: { coins: -2, later: [1, { coins: -3 }] }, b: { mood: { families: -9 }, later: [1, { delivery: 3 }] }, c: { mood: { young: 7, families: 3 } } } },
+      ways: { a: { coins: -2, later: [1, { coins: -3 }] }, b: { mood: { families: -9 }, later: [1, { delivery: 3 }] }, c: { mood: { young: 7, families: 3 } } }, words: { c: [[['nohas', 'schools'], 'team']] } },
     studio: { look: 'boom', view: 'city', c: ['has', 'techpark', 'startup', 'office'],
       ways: { a: { coins: 5, mood: { young: -9 } }, b: { coins: -1, mood: { young: 5 }, later: [2, { variety: 3, growth: 2 }] }, c: { coins: 2, mood: { young: 5 }, later: [2, { variety: 3 }] } } },
     tomb:   { look: 'dust', view: 'south', c: ['has', 'culture'],
@@ -54,20 +55,22 @@ const MOMENTS = {
   // A day as somebody else. Three scenes that show what the player's own choices did, then one wish.
   // ok: when the scene is a good one. The best wish answers a scene that went badly.
   seats: {
-    herder: { who: 'herders', view: 'worst', scenes: { grass: [['green']], winter: [['has', 'rescue', 'pasture', 'restore']], child: [['has', 'schools']] } },
-    worker: { who: 'families', view: 'city', scenes: { smoke: [['m', 'air', 50]], pay: [['m', 'jobs', 60]], home: [['has', 'heating', 'insulation', 'housing', 'greencity']] } },
+    herder: { who: 'herders', view: 'worst', scenes: { grass: [['green']], winter: [['has', 'rescue', 'pasture', 'restore']], child: [['has', 'schools']] },
+      words: { winter: [[['nohas', 'rescue'], 'grass'], [['nohas', 'pasture'], 'team']] } },
+    worker: { who: 'families', view: 'city', scenes: { smoke: [['m', 'air', 50]], pay: [['m', 'jobs', 60]], home: [['has', 'heating', 'insulation', 'housing', 'greencity']] },
+      words: { home: [[['nohas', 'heating', 'housing', 'greencity'], 'walls']] } },
   },
   wish: { needed: 9, nice: 3, think: 5 },
 
-  // Animals come back where the land is healthy. at: the spot on the map. if: when it shows up.
+  // Animals show up where the grass is better than at the start (every number is above the start). at: the spot on the map. if: when it shows up.
   animals: {
-    leopard: { at: [112, 214], if: [['grassIn', 'west', 50]] },
-    saiga:   { at: [206, 176], if: [['grassIn', 'west', 62]] },
-    taimen:  { at: [330, 100], if: [['grassIn', 'north', 58]] },
-    takhi:   { at: [436, 178], if: [['m', 'grass', 56]] },
-    gazelle: { at: [706, 206], if: [['grassIn', 'east', 58]] },
-    camel:   { at: [380, 312], if: [['grassIn', 'south', 44]] },
-    bear:    { at: [330, 306], if: [['grassIn', 'south', 58]] },
+    leopard: { at: [112, 214], if: [['grassIn', 'west', 60]] },
+    saiga:   { at: [206, 176], if: [['grassIn', 'west', 64]] },
+    taimen:  { at: [330, 100], if: [['grassIn', 'north', 68]] },
+    takhi:   { at: [436, 178], if: [['m', 'grass', 62]] },
+    gazelle: { at: [706, 206], if: [['grassIn', 'east', 66]] },
+    camel:   { at: [298, 346], if: [['grassIn', 'south', 54]] },
+    bear:    { at: [252, 326], if: [['grassIn', 'south', 60]] },
   },
 
   // The endings. The first one that fits is the player's. x: part (0 to 1, how much of the goals), low, m,

@@ -11,7 +11,7 @@ const WORLD = {
   companies: [['china', 'china'], ['china', 'china'], ['russia', 'russia'], ['third', 'japan'], ['third', 'korea'], ['third', 'germany'], ['third', 'france'], ['third', 'canada'], ['third', 'india']],
   heavy: 43,          // from this share of the influence, a partner starts making demands
   // What moves the influence. For each running project unless it says otherwise.
-  pull: { buyer: 2.5, investor: 3, debt: 0.3, home: 1.5, russiaFuel: { refinery: -2 }, ownPower: -0.4, mineLeft: 2, abroad: { missions: 2 } },
+  pull: { buyer: 2.5, investor: 3, debt: 0.3, home: 1.5, russiaFuel: { refinery: -1 }, ownPower: -0.4, mineLeft: 2, abroad: { missions: 2 } },
   mineBuyer: 'china',  // real: China buys almost all of Mongolia's exports (source: say)
 
   // Setting up a factory or a big project: who pays, who buys, who works there.

@@ -13,7 +13,7 @@ const FACES = {
   child: { coat: '#ff8a3c', trim: '#fff', hair: 'tails', small: true }, student: { coat: '#e0366f', trim: '#4bf2b8', hair: 'side', hood: true },
   soldier: { coat: '#4f6b3a', trim: '#ffc93d', hair: 'short', hat: 'beret' }, artist: { coat: '#8f2f7f', trim: '#51c8ff', hair: 'long', hat: 'round' },
   scientist: { coat: '#eef2ff', trim: '#8a4bff', hair: 'bun', glasses: true }, shop: { coat: '#d8573f', trim: '#fff3d0', hair: 'bun', apron: true },
-  worker: { coat: '#2f7bff', trim: '#ffc93d', hair: 'short', hat: 'helmet' }, couple: { two: true }, nomin: { coat: '#8a4bff', trim: '#ffc93d', hair: 'long' },
+  worker: { coat: '#2f7bff', trim: '#ffc93d', hair: 'short', hat: 'helmet' }, couple: { two: true }, champion: { coat: '#b3242f', trim: '#ffc93d', hair: 'short', hat: 'pointed' }, inventor: { coat: '#1f8f8a', trim: '#ffc93d', hair: 'tails', glasses: true }, ranger: { coat: '#3f6b2f', trim: '#ffe98a', hair: 'bob', hat: 'felt' }, minechief: { coat: '#5a4632', trim: '#ff8a3c', hair: 'short', hat: 'helmet', tie: true }, nomin: { coat: '#8a4bff', trim: '#ffc93d', hair: 'long' },
 };
 const HAIR = {
   long: '<path d="M22 40q-3-26 18-26t18 26l3 24H19z"/>', bob: '<path d="M22 46q-4-32 18-32t18 32q-4 5-7 2V34H29v14q-4 3-7-2z"/>', gray: '<path d="M24 42q-3-26 16-26t16 26z"/>',
@@ -81,7 +81,7 @@ function answerCard(id, way) {
 // ---------- Screens ----------
 const mustSee = (g) => { const o = !g.offer && knows('offers') && engine.offerOf(g); return !!(o && o.demand && engine.hoursLeft(g)); };
 const envoyWaits = (g) => !g.offer && knows('offers') && !!engine.offerOf(g);
-const SHOWN = () => (app.mode === 'learn' ? 3 : engine.choices.shown);
+const SHOWN = () => (app.mode === 'learn' ? 3 : engine.choices.shown - 1);
 const doorScreens = {
   door() {
     const g = app.game, left = engine.hoursLeft(g), line = engine.waiting(g), shown = app.crowd ? line : line.slice(0, SHOWN()), last = mustSee(g) && left <= 1, o = envoyWaits(g) && engine.offerOf(g);
@@ -89,9 +89,10 @@ const doorScreens = {
     const row = (id) => { const own = !!engine.ASKS[id].when; return `<li><button class="visitor ${own ? 'own' : ''}" data-act="guest" data-k="${id}" ${left && !last ? '' : 'disabled'}>${lookOf(id)}<span><small>${t(`q_${id}_who`)}${own ? ` <em>${t('becauseOfYou')}</em>` : ''}</small><b>${t('q_' + id)}</b></span>${helps(id) ? `<i class="flag" title="${t('canFinish')}">${sign('goals')}</i>` : ''}</button></li>`; };
     const envoy = o ? `<li><button class="visitor envoy ${o.demand ? 'must' : ''}" data-act="envoy" ${left ? '' : 'disabled'}>${ENVOY}<span><small>${cap(t(TEXT[`o_${o.id}_from`] ? `o_${o.id}_from` : 'who_' + o.who))} <em>${t(o.demand ? 'wontLeave' : 'envoyHas')}</em></small><b>${t('o_' + o.id)}</b></span></button></li>` : '';
     const n = engine.hours(g), dots = `<span class="hours" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i class="${i < left ? 'on' : ''}"></i>`).join('')}</span>`;
-    return say(t(g.visits.length ? (left ? 'doorMore' : 'doorDone') : 'doorTitle'), `${year(g.turn).from}${past() ? ` · ${t('likeYears', past())}` : ''}`, '', 'loud') + dock(`${coach()}<div class="doorhead"><p>${dots}<b>${t(left === 1 ? 'timeFor1' : 'timeFor', { n: left })}</b></p>${last ? `<p class="stop">${t('mustSee')}</p>` : ''}</div>
-      <ul class="line">${o && o.demand ? envoy : ''}${shown.map(row).join('')}${o && !o.demand ? envoy : ''}</ul>${line.length > shown.length ? btn('crowd', t('wholeLine', { n: line.length - shown.length }), 'pill others') : ''}${shown.length || o ? '' : `<p>${t('nobodyWaits')}</p>`}`, 'door-dock',
-      btn('mine47', `${t('myDecisions')} ${Object.keys(g.facts).length}`, 'pill') + (mustSee(g) ? '' : btn('onward', t(left ? 'enough' : 'toProblem'), left ? 'big alt' : 'big')));
+    const top = deskItems(g, left && !last), many = g.desk && (g.desk.length || engine.gov), full = top.length > 0;
+    return say(t(g.visits.length ? (left ? (many ? 'deskMore' : 'doorMore') : 'deskDone') : many ? 'deskTitle' : 'doorTitle'), `${year(g.turn).from}${past() ? ` · ${t('likeYears', past())}` : ''}`, '', 'loud') + dock(`${coach()}<div class="doorhead"><p>${dots}<b>${t(left === 1 ? 'hoursLeft1' : 'hoursLeft', { n: left })}${g.desk && g.desk.length && !g.visits.some((v) => v.tale) ? ` <i>${t('storyFree')}</i>` : ''}</b></p>${last ? `<p class="stop">${t('mustSee')}</p>` : ''}</div>
+      ${full ? `<ul class="line first">${top.join('')}</ul><h3 class="between">${t('peopleWait')}</h3>` : ''}<ul class="line">${o && o.demand ? envoy : ''}${shown.map(row).join('')}${o && !o.demand ? envoy : ''}</ul>${line.length > shown.length ? btn('crowd', t('wholeLine', { n: line.length - shown.length }), 'pill others') : ''}${shown.length || o ? '' : `<p>${t('nobodyWaits')}</p>`}`, 'door-dock',
+      (knows('gov') ? btn('gov', t('govButton'), 'pill') : '') + btn('mine47', `${t('myDecisions')} ${Object.keys(g.facts).length}`, 'pill') + (mustSee(g) ? '' : btn('onward', t(left ? 'dayDone' : 'toProblem'), left ? 'big alt' : 'big')));
   },
   ask() {
     const id = app.guest, a = engine.ASKS[id], over = `${t(`q_${id}_who`)}, ${year(app.game.turn).from}`;
@@ -147,8 +148,8 @@ const doorActs = {
     app.game = engine.decide(old, id, way); const after = engine.gains(app.game).roads, step = Object.keys(after).filter((k) => engine.choices.steps.some((n) => before[k] < n && after[k] >= n));
     app.pick = null; app.told = { way, had, step }; go('ask', step.length ? 'goal' : 'sign'); if (step.length) { fx.burst($('panel').querySelector('.became'), 70, 1.6); if (world) world.arrow(1, 1.6, 0); }
   },
-  next2see() { app.guest = app.told = null; const g = app.game; if (engine.hoursLeft(g) && (engine.waiting(g).length || envoyWaits(g))) go('door', 'open'); else act.onward(); },
-  onward() { if (mustSee(app.game)) return act.envoy(); app.crowd = false; app.guest = app.told = app.pick = null; go('news'); },
+  next2see() { app.guest = app.told = null; const g = app.game; if (anyoneLeft(g)) go('door', 'open'); else act.onward(); },
+  onward() { if (mustSee(app.game)) return act.envoy(); app.crowd = false; app.guest = app.told = app.pick = null; if (engine.gov) app.game = engine.leaveDesk(app.game); go('news'); },
   mine47: () => decisionsSheet(),
   grow(d) { const p = app.plan; if (p.grow.includes(d.k)) p.grow = p.grow.filter((x) => x !== d.k); else if (sums().left >= engine.growCost(app.game, p.grow.length)) p.grow.push(d.k); play('better'); const y = $('sheet').scrollTop; redraw(); decisionsSheet(); $('sheet').scrollTop = y; },
 };

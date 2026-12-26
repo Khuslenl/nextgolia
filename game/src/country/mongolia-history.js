@@ -16,14 +16,13 @@ const HISTORY = {
 // tested: how our simulated careful player does, in points of 900 and objectives of 47 (game/README.md).
 // damage: how hard a problem hits. rise: how much more a plan asks for by 2050, in points. hope: how fast people expect more. coins, taxes: times the usual.
 // drift: how fast things get worse by themselves. heavy: from which share a partner starts making demands.
-// hints: the screens show which plans would work. past: follow the real years. vote: people vote every
-// four years, and this is the average mood you need. bigWait, bigCost: for projects that need a deal.
+// hints: the screens show which plans would work. past: follow the real years. bigWait, bigCost: for projects that need a deal.
 const LEVELS = {
-  easy: { tested: [608, 43], hints: true, damage: 0.6, hope: 0.6, coins: 1.7, taxes: 1.6, drift: 0.8 },
-  normal: { tested: [516, 42], rise: 14 },
-  hard: { tested: [418, 39], damage: 1.4, rise: 14, hope: 1.3, coins: 0.75, taxes: 0.75, drift: 1.2, heavy: -5 },
-  real: { tested: [470, 41], coins: 0.8, taxes: 0.75, damage: 1.5, rise: 10, past: true, vote: 44, bigWait: 1, bigCost: 1 },
-  impossible: { tested: [374, 37], damage: 1.7, rise: 18, hope: 1.5, coins: 0.7, taxes: 0.65, drift: 1.35, heavy: -8, bigCost: 1 },
+  easy: { tested: [660, 43], hints: true, damage: 0.6, hope: 0.6, coins: 1.7, taxes: 1.6, drift: 0.8 },
+  normal: { tested: [562, 42], rise: 14 },
+  hard: { tested: [472, 40], damage: 1.4, rise: 14, hope: 1.3, coins: 0.75, taxes: 0.75, drift: 1.2, heavy: -5 },
+  real: { tested: [478, 40], coins: 0.8, taxes: 0.75, damage: 1.5, rise: 10, past: true, bigWait: 1, bigCost: 1 },
+  impossible: { tested: [411, 38], damage: 1.7, rise: 18, hope: 1.5, coins: 0.7, taxes: 0.65, drift: 1.35, heavy: -8, bigCost: 1 },
 };
 
 // The rules of one level: [economics, world], changed as above.

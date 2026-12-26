@@ -7,8 +7,8 @@ import os from 'node:os';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 const read = (f) => fs.readFileSync(new URL('../src/' + f, import.meta.url), 'utf8');
 const load = new Function(read('country/mongolia-economics.js') + read('country/mongolia-factories.js') +
-  read('country/mongolia-vision.js') + read('country/mongolia-regions.js') + read('country/mongolia-problems.js') + read('country/mongolia-world.js') + read('country/mongolia-history.js') + read('country/mongolia-choices.js') + read('engine.js') +
-  'return (vision, level) => { const [base, places] = vision ? visionRules(ECONOMICS, REGIONS) : [ECONOMICS, REGIONS], [eco, ties] = levelRules(base, WORLD, level); return makeEngine(eco, FACTORIES, places, WORLDS, HELP, ties, CHOICES); };')();
+  read('country/mongolia-vision.js') + read('country/mongolia-regions.js') + read('country/mongolia-problems.js') + read('country/mongolia-world.js') + read('country/mongolia-history.js') + read('country/mongolia-choices.js') + read('country/mongolia-government.js') + read('country/mongolia-stories.js') + read('engine.js') +
+  'return (vision, level) => { const [base, places] = vision ? visionRules(ECONOMICS, REGIONS) : [ECONOMICS, REGIONS], [eco, ties] = levelRules(base, WORLD, level); return makeEngine(eco, FACTORIES, places, WORLDS, HELP, ties, CHOICES, GOVERNMENT, STORIES); };')();
 const LEVEL = workerData?.level || ['easy', 'hard', 'real', 'impossible'].find((x) => process.argv.includes(x)) || 'normal';
 const G = load(false, LEVEL);
 const GAMES = 300, THINKING = 40; // the thinking players are slow, so they play fewer

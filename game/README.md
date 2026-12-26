@@ -1,4 +1,4 @@
-# The game: version 11
+# The game: version 12
 
 Open `index.html` in a browser to play. It is one file and works offline. It is built from the files in `src/`, so change those, never `index.html` itself.
 
@@ -11,6 +11,9 @@ Open `index.html` in a browser to play. It is one file and works offline. It is 
 | Vision 2050 mode: extra projects, laws and the 47 objectives | `src/country/mongolia-vision.js` | Both |
 | The people at the door: their questions, what each answer does, the six kinds of country | `src/country/mongolia-choices.js` | Both |
 | The words of those questions and answers | `src/text-choices.js` | Both |
+| Ministers, budgets, parliament, elections | `src/country/mongolia-government.js` | Both |
+| The 13 long stories: what starts them, every scene and what each choice leads to | `src/country/mongolia-stories.js` | Both |
+| The words of the government and the stories | `src/text-state.js` | Both |
 | Difficulty levels, and the real years that Real life replays | `src/country/mongolia-history.js` | Both |
 | The moments between turns: red phone, envelope, a day as somebody else, questions from the room. Also the animals, the 15 endings and the jokes | `src/country/mongolia-moments.js` | Both |
 | Sources for real numbers | `src/country/mongolia-sources.js` | Both |
@@ -22,6 +25,7 @@ Open `index.html` in a browser to play. It is one file and works offline. It is 
 | Start screen, end screens, collection, moments, picture card, result code | `src/extras.js` | Both |
 | Tapping things on the map, the full-screen map, looking back in time, map buttons, keyboard | `src/hands.js` | Both |
 | The door screens, the faces, the list of decisions, every way to finish an objective | `src/door.js` | Both |
+| The desk, story scenes, ministers, votes in parliament, elections, "How it all happened" | `src/state.js` | Both |
 | 3D map, pictures, the other screens, colors | `src/scene.js`, `src/art.js`, `src/ui.js`, `src/style.css` | Both |
 
 After a change, Claude runs `node game/build.mjs` to rebuild the page and `node game/tools/balance.mjs` to check the balance.
@@ -49,11 +53,23 @@ The page makes every sound itself, so there are no recordings and nothing to lic
 - Names of the goals and objectives are copied from the official Vision 2050 site. Don't reword them.
 - After a number in braces, write any ending, such as `{n}-аас`. The game picks the right one (3-аас, 4-өөс).
 
-## The people at the door (version 11)
+## Running the country (version 12)
+
+Each turn now starts at a desk. What can't wait is on top, and the people at the door come below it. There isn't time for everything, and what the player skips goes on without them. All people are made up, and every effect is a game rule.
+
+- **Ministers.** Four ministries: money, people, works, land. Each has three candidates who are good at something, like some things and hate others. A minister who stops trusting the player leaves. Every game starts with a different government, except Learn as you play.
+- **Budgets.** Each ministry can get less, the same or more (for money: low or high taxes). Less saves coins now and causes trouble later.
+- **13 long stories.** Something the player did or left undone sets a story off: no open contracts law, no spare power, a budget cut for two turns, a crowded capital. Each scene shows how it came to this, and the choice decides the next scene, sometimes years later. The first story of a turn takes no time. If the player skips one, the minister decides. Ten of the 13 can happen in one game. Eleven are close to something real and show the fact with its source.
+- **Parliament.** 126 seats, and a law needs 64. Four groups vote by what the law means for them and by how their people feel. A "no" can be turned with coins or with a promise. A promise that isn't kept by its year costs a lot.
+- **Elections every four years:** 2028, 2032 and so on. Mood and the campaign decide the seats. With fewer than 45 seats, the biggest group asks for a ministry.
+- **How it all happened:** a list of everything the player decided, what others decided without them, and what came of it.
+- Learn as you play has fewer of these: stories from the third turn, budgets and laws from the fourth, no elections.
+
+## The people at the door
 
 Building is now only one part of the game. Each turn starts with a line of people who bring an ordinary question: a mother whose school is a day away, a taxi driver in traffic, a 22-year-old with a suitcase. All of them are made up, and what an answer does is a game rule.
 
-- **54 questions with two or three answers each.** There is time for two people a turn (one in Learn as you play). The envoy of another country, who used to come later in the turn, is now one of the visitors. A demand can't be skipped.
+- **54 questions with two or three answers each.** There is time for two things a turn, and an election campaign or a new minister also takes one (one in Learn as you play). The envoy of another country, who used to come later in the turn, is now one of the visitors. A demand can't be skipped.
 - **An answer holds until 2050.** It can bring coins or cost some every turn, make groups of people happy or angry, stop a danger in a later problem, come back years later as good or bad news, and open or close other questions.
 - **Six kinds of country:** nomads, makers, care, fair state, open country, green country. Every answer belongs to one or two of them. The third and the sixth answer of a kind change the rules.
 - **More ways to finish an objective.** Each of the 47 can still be finished by building, but also by an answer. The answer counts only when the country has gone that way (three answers of its color), so answers that fit together are worth more than single ones.
@@ -79,13 +95,13 @@ The levels change numbers only. All of them are game rules, except the real year
 
 | Level | What is different | A careful simulated player: points of 900 | Same player: objectives of 47 |
 |---|---|---|---|
-| Easy | Marks what the country has, gives tips, more money, problems hurt 40% less | 608 | 43 |
-| Normal | The player checks for themselves | 516 | 42 |
-| Hard | Less money, problems hurt 40% more, people expect more, partners make demands sooner | 418 | 39 |
-| Real life | Replays 2001 to 2024, see below | 470 | 41 |
-| Impossible | Much less money, problems hurt 70% more, big projects cost a coin more | 374 | 37 |
+| Easy | Marks what the country has, gives tips, more money, problems hurt 40% less | 660 | 43 |
+| Normal | The player checks for themselves | 562 | 42 |
+| Hard | Less money, problems hurt 40% more, people expect more, partners make demands sooner | 472 | 40 |
+| Real life | Replays 2001 to 2024, see below | 478 | 40 |
+| Impossible | Much less money, problems hurt 70% more, big projects cost a coin more | 411 | 38 |
 
-The two right columns were measured again for version 11, with the visitors (24 games each). A player who picks answers and projects blindly finishes about 32 on Easy, 30 on Normal, 28 on Hard and Real life, and 25 on Impossible, but only by building almost everything.
+The two right columns were measured again for version 12, with the visitors, stories and elections (24 games each). A player who picks answers and projects blindly finishes about 33 on Easy, 32 on Normal, 28 on Hard, 29 on Real life and 25 on Impossible, but only by building almost everything.
 
 From Normal up, plans for problems ask for more as the years pass: by 2050 up to 14 more points of Government or Skills, and less for the others. The Vision 2050 mode asks for more still, and from 2039 plans that cost coins cost one more.
 
@@ -94,7 +110,7 @@ From Normal up, plans for problems ask for more as the years pass: by 2050 up to
 Each turn from 2027 to 2050 copies the same number of real years from 2001 to 2024.
 
 - **Real data:** the copper price each year (IMF, through FRED), the growth of the economy each year (World Bank, through StatisticsTimes), and which big events happened: the killing winters of 1999 to 2002 and 2009 to 2010, the 2008 crash, measles in 2016, the 2020 border closure, the 2021 dust storm, the 2022 prices and the 2023 flood. Each has a source on screen.
-- **Game rules:** how strongly those numbers move the game, 20% fewer coins at the start, 25% less tax, problems that hurt 50% more, and a vote every four years. If people feel below 44, the player loses 7 points of Government and the newest law.
+- **Game rules:** how strongly those numbers move the game, 20% fewer coins at the start, 25% less tax, and problems that hurt 50% more.
 - **Big projects take a turn longer and cost a coin more.** The amounts are game rules. The idea is real: nine out of ten very big projects cost more than planned (Flyvbjerg, 2014).
 - The player can't see what is coming. The results screen shows a headline from the next real years as a clue. The headlines are made up, and the game says so.
 - It is not a forecast. Nobody knows what 2027 to 2050 will bring.
@@ -119,7 +135,7 @@ At most one moment comes between two turns, and always at the same place in the 
 ## Things that show how the country is doing
 
 - **Fixes:** the plan screen sorts projects by the problem they fix, worst problem first.
-- **Animals:** seven animals come back to the map when their region is healthy enough. Tap one to read a real fact with its source. When they come back is a game rule.
+- **Animals:** seven animals show up on the map when the grass gets better than it was at the start. Tap one to read a real fact with its source. When they come back is a game rule.
 - **15 endings** and a statue in the city, picked from how the player played. The first one in the list that fits is used, so the order in the file matters.
 - **After the end:** a picture to save, a replay of all the years, and "go back to one turn and choose differently".
 - **Collection:** endings, animals and records are kept on the player's own device. If the device doesn't allow saving, the game still works.
@@ -137,6 +153,13 @@ These are test choices, not final decisions. All of them are game rules unless t
 - **Other actions:** five laws (two at a time), mine speed, borrowing and paying back.
 - **Big projects** need two smaller ones first.
 - **Results are told as chains** ("no good grass, so families moved, so more coal stoves"). The numbers are one tap away.
+
+### Factories (changed in version 12, agreed with the factories owner)
+
+- The oil refinery can't open before 2029, and lowers Russia's say by 1 point instead of 2.
+- The copper plant can also stand in the North.
+- Without enough water the copper plant runs at a quarter speed (it was half). Without a railway, heavy goods run at 0.7 speed (it was half). Without power, half speed as before.
+- Cashmere factories add fewer goats (0.4 a turn, it was 0.7) and earn 2 coins (it was 1.6).
 
 ### Problems
 
@@ -181,32 +204,34 @@ Every open building costs a little each turn. Coins can go to projects, upgrades
 
 ## Balance test
 
-These players don't talk to the visitors, so the table shows what building alone does. On Normal. Add a level's name (`easy`, `hard`, `real`, `impossible`) to test another one. Scored out of 900, thinking points left out. 300 games for each strategy, 40 for the two that think.
+These players don't talk to visitors and leave the stories to their ministers, so the table shows what building alone does. On Normal. Add a level's name (`easy`, `hard`, `real`, `impossible`) to test another one. Scored out of 900, thinking points left out. 300 games for each strategy, 40 for the two that think.
 
 | Strategy | Average | Income in 2050 |
 |---|---|---|
-| Plans ahead | 459 | $18,800 |
-| City first | 305 | $15,900 |
-| Balanced | 256 | $18,000 |
-| Balanced, signs every offer | 249 | $18,000 |
-| Only education | 241 | $14,900 |
-| Countryside first | 224 | $11,800 |
-| Balanced, ignores problems | 218 | $15,300 |
-| Balanced, guesses at problems | 207 | $15,800 |
-| Only factories | 147 | $18,400 |
-| Random clicking | 116 | $11,300 |
-| Copper giant | 93 | $12,500 |
-| Borrow and build | 41 | $18,400 |
-| Turn by turn | 29 | $8,100 |
-| Only mining | 21 | $11,100 |
-| Do nothing | 19 | $6,800 |
+| Plans ahead | 520 | $20,500 |
+| City first | 316 | $15,800 |
+| Countryside first | 234 | $12,100 |
+| Balanced | 231 | $17,600 |
+| Balanced, signs every offer | 225 | $17,700 |
+| Only education | 213 | $14,500 |
+| Only factories | 203 | $23,000 |
+| Balanced, ignores problems | 195 | $15,400 |
+| Balanced, guesses at problems | 188 | $15,700 |
+| Copper giant | 143 | $17,300 |
+| Random clicking | 134 | $12,700 |
+| Turn by turn | 74 | $11,200 |
+| Do nothing | 33 | $7,100 |
+| Only mining | 30 | $14,700 |
+| Borrow and build | 23 | $18,700 |
 
-- **Planning wins:** the planner beat every other strategy in 39 of 40 games.
+- **Planning wins:** the planner beat every other strategy in all 40 games.
 - **Guessing doesn't pay:** a player who guesses at problems does a little worse than one who leaves them alone.
 - **Are the choices worth it? (10.2)** A search looked for the best plan in 20 countries, then again with one project forced in or left out. Forcing in a weak project now costs 11 to 39 points of about 600: copper plant 11, fashion house 15, tech park 22, battery factory 32, cold trains 39. Before 10.2 it cost 25 to 82. The measurement can be off by about 20 points.
 - **Which plans for problems do strong players pick?** Before 10.2 some plans were picked almost every time, for example lending rates and warmer gers. Now no plan is picked more than about 8 times out of 10. About ten plans are still almost never the best.
 
 ## Vision 2050 mode test
+
+**Version 12.** On every level, a simulated player with a fixed building order finished all 47 at least once. It builds about 52 projects. With fewer buildings it is harder: in searches of about a minute, the best was 47 on Normal with 28 buildings, 44 to 47 on Hard and 46 on Real life with 30, and 44 on Easy with 26.
 
 **Version 11, with the visitors.** A search for good answers and a short building list finished all 47 on every level:
 

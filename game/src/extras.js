@@ -65,7 +65,7 @@ function momentOf(g) {
   if (!kind || g.met === g.turn || (kind === 'open' && !g.bet)) return null;
   if (kind === 'phone') return { kind, id: callsOf(g)[g.calls || 0], phase: 'story' };
   if (kind === 'seat') {
-    const id = Object.keys(MOMENTS.seats)[(g.seats || 0) + (g.seed % 2) & 1], worst = engine.PLACES.filter((p) => p !== engine.CITY).sort((a, b) => g.land[a].grass - g.land[b].grass)[0];
+    const id = Object.keys(MOMENTS.seats)[(g.sat || 0) + (g.seed % 2) & 1], worst = engine.PLACES.filter((p) => p !== engine.CITY).sort((a, b) => g.land[a].grass - g.land[b].grass)[0];
     return { kind, id, at: id === 'herder' ? worst : engine.CITY, phase: 'day' };
   }
   return { kind, id: g.bet, phase: 'ask' };
@@ -77,17 +77,19 @@ function enter() {
   if (app.mo) go('moment', { phone: 'phone', seat: 'crew', seal: 'offer', open: 'offer' }[app.mo.kind]); else begin2();
 }
 // After the moment: the people at the door, then the problem.
-function begin2() { app.guest = app.told = app.pick = null; app.crowd = false; if (knows('asks') && engine.hoursLeft(app.game) && (engine.waiting(app.game).length || envoyWaits(app.game))) go('door'); else go('news'); }
+function begin2() { app.guest = app.told = app.pick = null; app.crowd = false; if (knows('asks') && anyoneLeft(app.game)) go('door'); else go('news'); }
 const give = (x) => { app.game = engine.gift(app.game, x); };
 // Who liked it and who didn't, without numbers.
 const felt = ({ mood = {}, coins = 0 }) => { const list = [...Object.entries(mood).map(([k, n]) => `<li class="${n > 0 ? 'yes' : 'no'}">${face(n > 0 ? 90 : 10)}${t('p_' + k)}</li>`), ...(coins ? [`<li class="${coins > 0 ? 'yes' : 'no'}">${signed(coins)}${coin}</li>`] : [])]; return list.length ? `<ul class="facts felt">${list.join('')}</ul>` : ''; };
 const PHONE = '<svg class="phone" viewBox="0 0 120 90" aria-hidden="true"><path d="M22 44h76l12 40H10z" fill="#c02a55"/><path d="M22 44h76l-38 40z" fill="#ff5a4d"/><path d="M8 20Q60-12 112 20v14H86V24Q60 14 34 24v10H8z" fill="#ff7a5c"/><path d="M8 20Q60-12 112 20L60 12z" fill="#ffb38a"/><circle cx="60" cy="60" r="15" fill="#0b1030"/><circle cx="60" cy="60" r="6" fill="#ffc93d"/></svg>';
 const ENVELOPE = '<svg class="phone" viewBox="0 0 120 90" aria-hidden="true"><path d="M8 14h104v66H8z" fill="#ffe3b0"/><path d="M8 80l40-36h24l40 36z" fill="#ffc93d"/><path d="M8 14h104L60 54z" fill="#ff8a3c"/><path d="M60 40l11 9-4 14H53l-4-14z" fill="#c02a55"/></svg>';
 
+// The ending of a text's name when another line fits the country better.
+const another = (x, k, g, at) => { const hit = ((x.words || {})[k] || []).find(([c]) => engine.holds(g, c, at || engine.CITY)); return hit ? '_' + hit[1] : ''; };
 const momentScreens = {
   phone() {
     const m = app.mo, g = app.game, c = MOMENTS.calls[m.id], over = `${t('phoneRings')} · ${year(g.turn).from}`, title = t('ph_' + m.id);
-    if (m.phase === 'done') return say(title, over) + dock(`<div class="result ${m.how === 'c' ? 'good' : 'plain'}"><h3>${t(`ph_${m.id}_${m.how}`)}</h3><p>${m.slow ? `<b>${t('phoneSlow')}</b> ` : ''}${t(`ph_${m.id}_${m.how}_r`)}</p>${felt(c.ways[m.how])}${c.ways[m.how].later ? `<p class="small">${t('phoneLater')}</p>` : ''}</div>`, '', btn('leave', t('goOnGame')));
+    if (m.phase === 'done') return say(title, over) + dock(`<div class="result ${m.how === 'c' ? 'good' : 'plain'}"><h3>${t(`ph_${m.id}_${m.how}`)}</h3><p>${m.slow ? `<b>${t('phoneSlow')}</b> ` : ''}${t(`ph_${m.id}_${m.how}_r${another(c, m.how, g)}`)}</p>${felt(c.ways[m.how])}${c.ways[m.how].later ? `<p class="small">${t('phoneLater')}</p>` : ''}</div>`, '', btn('leave', t('goOnGame')));
     if (m.phase === 'story') return say(title, over, '', 'loud') + dock(`<div class="ring">${PHONE}<div class="stack"><p class="lead">${t(`ph_${m.id}_t`)}</p><p class="small">${t(clockRuns() ? 'phoneText' : 'phoneTextNo', { n: MOMENTS.seconds })}</p></div></div>`, '', btn('clock', t(clockRuns() ? 'clockOn' : 'clockOff'), 'pill') + btn('phoneAsk', t('phoneReady')));
     const card = (k) => { const w = c.ways[k], ok = k !== 'c' || engine.holds(g, c.c, engine.CITY), poor = g.coins + (w.coins || 0) < 0; return `<li><button class="way ${k === 'c' && ok ? 'gift' : ''}" data-act="phoneSay" data-k="${k}" ${ok && !poor ? '' : 'disabled'}><b>${t(`ph_${m.id}_${k}`)}</b>${k === 'c' ? `<span class="only"><em>${t(ok ? 'phoneBoth' : 'phoneOnly')}</em> ${ok ? '' : need(c.c, engine.CITY)}</span>` : ''}${w.coins ? `<span class="meta"><span class="tagc">${signed(w.coins)}${coin}</span></span>` : ''}</button></li>`; };
     return say(title, over) + dock(`${clockRuns() ? '<div class="clock" id="clock"><u></u></div>' : ''}<p>${t(`ph_${m.id}_t`)}</p><ul class="ways three">${['a', 'b', 'c'].map(card).join('')}</ul>`, 'tall');
@@ -103,7 +105,7 @@ const momentScreens = {
   seat() {
     const m = app.mo, g = app.game, S = MOMENTS.seats[m.id], over = t('seatOver', { place: t(m.at), year: year(g.turn).from }), good = (k) => S.scenes[k].every((c) => engine.holds(g, c, m.at));
     if (m.phase === 'done') return say(t('wish_' + m.how), over) + dock(`<div class="result ${m.hit ? 'good' : 'plain'}"><p>${t(m.hit ? 'seatRight' : m.calm ? 'seatFine' : 'seatWrong')}</p>${felt({ mood: { [S.who]: 1 } })}</div>`, '', btn('leave', t('goOnGame')));
-    return say(t('seatTitle_' + m.id), over) + dock(`<div class="stack"><p class="small">${t('seatText')}</p><ol class="day">${Object.keys(S.scenes).map((k, i) => `<li style="--n:${i * 4}"><b>${t('sc_' + k)}</b><p>${t(`sc_${k}_${good(k) ? 'ok' : 'no'}`)}</p></li>`).join('')}</ol></div><div class="stack"><h3>${t('seatWish')}</h3><div class="stack wishes">${Object.keys(S.scenes).map((k) => `<button class="pickone" data-act="wishFor" data-k="${k}"><b>${t('wish_' + k)}</b></button>`).join('')}</div>${btn('leave', t('seatSkip'), 'pill')}</div>`, 'two tall');
+    return say(t('seatTitle_' + m.id), over) + dock(`<div class="stack"><p class="small">${t('seatText')}</p><ol class="day">${Object.keys(S.scenes).map((k, i) => `<li style="--n:${i * 4}"><b>${t('sc_' + k)}</b><p>${t(`sc_${k}_${good(k) ? 'ok' + another(S, k, g, m.at) : 'no'}`)}</p></li>`).join('')}</ol></div><div class="stack"><h3>${t('seatWish')}</h3><div class="stack wishes">${Object.keys(S.scenes).map((k) => `<button class="pickone" data-act="wishFor" data-k="${k}"><b>${t('wish_' + k)}</b></button>`).join('')}</div>${btn('leave', t('seatSkip'), 'pill')}</div>`, 'two tall');
   },
   room() {
     const m = app.mo, name = t(m.b.id), n = m.marks.filter((x) => ['right', 'honest'].includes(x)).length, last = m.marks.at(-1);
@@ -174,11 +176,12 @@ function finish() {
   if (!app.rewound) { next.best = { ...c.best, [slot]: Math.max(b.best[slot] || 0, n) }; if (app.daily) next.daily = { [app.daily]: Math.max(b.daily[app.daily] || 0, n) }; }
   book.set(next); app.page = app.battle ? 'score' : 'paper';
 }
-const PAGES = ['paper', 'score', 'what'];
+const PAGES = ['paper', 'story', 'score', 'what'];
 const statuePic = (k) => (world && world.pictures['statue_' + k] ? `<img src="${world.pictures['statue_' + k]}" alt="">` : '');
 let snap = { of: null, url: '' }; // the photo of the finished country
 const photo = () => { if (!world) return ''; if (snap.of !== app.game) { try { paintCountry(); snap = { of: app.game, url: world.photo(1000, 560).toDataURL('image/jpeg', 0.86) }; } catch { snap = { of: app.game, url: '' }; } } return snap.url; };
 const endPages = {
+  story: () => `<p class="small">${t('storyText')}</p>${storyList(app.game)}`,
   paper() {
     const g = app.game, f = app.fin, s = engine.score(g), order = Object.entries(s.goals).sort((a, b) => b[1] - a[1]), url = photo();
     return `<article class="news50"><header><b>${t('paperName')}</b><span>2050.12.31</span></header><h3>${t('end_' + f.id)}</h3><p class="stand">${t(`end_${f.id}_t`)}</p>${url ? `<img class="shot" src="${url}" alt="">` : ''}
@@ -310,7 +313,7 @@ const extraActs = {
     give({ mood: { [S.who]: hit ? MOMENTS.wish.needed : MOMENTS.wish.nice }, think: hit ? MOMENTS.wish.think : 0 });
     app.game.met = app.game.turn; app.mo = { ...m, phase: 'done', how: d.k, hit, calm: !bad.length }; go('moment', hit ? 'right' : 'some');
   },
-  leave() { const g = app.game, m = app.mo; if (!m || m.left) return; m.left = true; if (m.kind === 'seat') g.seats = (g.seats || 0) + 1; g.met = g.turn; fx.wipe(() => { app.mo = null; begin2(); }); },
+  leave() { const g = app.game, m = app.mo; if (!m || m.left) return; m.left = true; if (m.kind === 'seat') g.sat = (g.sat || 0) + 1; g.met = g.turn; fx.wipe(() => { app.mo = null; begin2(); }); },
   roomSay(d) {
     const m = app.mo, truth = m.truth[m.marks.length], yes = d.k === 'yes', mark = yes ? (truth ? 'right' : 'lie') : truth ? 'shy' : 'honest';
     m.marks.push(mark); play({ right: 'right', honest: 'some', lie: 'no', shy: 'drop' }[mark]); render(true);
@@ -364,7 +367,7 @@ const extraActs = {
   hint() { play('no'); },
   animal(d) {
     const first = note('animals', [d.k]); if (first && !$('sheet').open) redraw(); play(first ? 'found' : 'open');
-    sheet(`<div class="head">${animalPic(d.k)}<div>${first ? `<p class="over">${t('animalFound')} ${foundCount()}/${findable()}</p>` : ''}<h2>${t('an_' + d.k)}</h2></div></div><p class="lead">${t(`an_${d.k}_t`)}</p>${sourceLine(d.k)}<p>${t('animalWhy')}</p>`);
+    sheet(`<div class="head">${animalPic(d.k)}<div>${first ? `<p class="over">${t('animalFound')} ${foundCount()}/${findable()}</p>` : ''}<h2>${t('an_' + d.k)}</h2></div></div><p class="lead">${t(`an_${d.k}_t`)}</p>${sourceLine(d.k)}${SOURCES[d.k + '2'] ? ` ${sourceLine(d.k + '2')}` : ''}<p>${t('animalWhy')}</p>`);
     if (first) fx.burst($('sheet').querySelector('.pic'), 40, 1.2);
   },
 };
