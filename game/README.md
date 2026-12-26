@@ -1,4 +1,4 @@
-# The game: version 12
+# The game: version 13
 
 Open `index.html` in a browser to play. It is one file and works offline. It is built from the files in `src/`, so change those, never `index.html` itself.
 
@@ -11,7 +11,9 @@ Open `index.html` in a browser to play. It is one file and works offline. It is 
 | Vision 2050 mode: extra projects, laws and the 47 objectives | `src/country/mongolia-vision.js` | Both |
 | The people at the door: their questions, what each answer does, the six kinds of country | `src/country/mongolia-choices.js` | Both |
 | The words of those questions and answers | `src/text-choices.js` | Both |
-| Ministers, budgets, parliament, elections | `src/country/mongolia-government.js` | Both |
+| Ministers, budget, parliament, elections, report cards, suggestions | `src/country/mongolia-government.js` | Both |
+| Today's real ministers and members of parliament, and the made-up names | `src/country/mongolia-people.js` | Both |
+| The words of the budget, parliament and charts | `src/text-budget.js` | Both |
 | The 13 long stories: what starts them, every scene and what each choice leads to | `src/country/mongolia-stories.js` | Both |
 | The words of the government and the stories | `src/text-state.js` | Both |
 | Difficulty levels, and the real years that Real life replays | `src/country/mongolia-history.js` | Both |
@@ -26,6 +28,7 @@ Open `index.html` in a browser to play. It is one file and works offline. It is 
 | Tapping things on the map, the full-screen map, looking back in time, map buttons, keyboard | `src/hands.js` | Both |
 | The door screens, the faces, the list of decisions, every way to finish an objective | `src/door.js` | Both |
 | The desk, story scenes, ministers, votes in parliament, elections, "How it all happened" | `src/state.js` | Both |
+| The government page: budget, ministers, members, charts | `src/budget.js` | Both |
 | 3D map, pictures, the other screens, colors | `src/scene.js`, `src/art.js`, `src/ui.js`, `src/style.css` | Both |
 
 After a change, Claude runs `node game/build.mjs` to rebuild the page and `node game/tools/balance.mjs` to check the balance.
@@ -55,15 +58,34 @@ The page makes every sound itself, so there are no recordings and nothing to lic
 
 ## Running the country (version 12)
 
-Each turn now starts at a desk. What can't wait is on top, and the people at the door come below it. There isn't time for everything, and what the player skips goes on without them. All people are made up, and every effect is a game rule.
+Each turn now starts at a desk. What can't wait is on top, and the people at the door come below it. There isn't time for everything, and what the player skips goes on without them. Every effect is a game rule. All people are made up, except today's ministers and members of parliament (see below).
 
-- **Ministers.** Four ministries: money, people, works, land. Each has three candidates who are good at something, like some things and hate others. A minister who stops trusting the player leaves. Every game starts with a different government, except Learn as you play.
-- **Budgets.** Each ministry can get less, the same or more (for money: low or high taxes). Less saves coins now and causes trouble later.
+- **Ministers.** Four ministries: money, people, works, land. Each has three candidates who are good at something, like some things and hate others. A minister who stops trusting the player leaves. Every game starts with today's real ministers, and the player can pick their own at no cost. Learn as you play starts with made-up ones.
+- **Budgets.** See the next part.
 - **13 long stories.** Something the player did or left undone sets a story off: no open contracts law, no spare power, a budget cut for two turns, a crowded capital. Each scene shows how it came to this, and the choice decides the next scene, sometimes years later. The first story of a turn takes no time. If the player skips one, the minister decides. Ten of the 13 can happen in one game. Eleven are close to something real and show the fact with its source.
 - **Parliament.** 126 seats, and a law needs 64. Four groups vote by what the law means for them and by how their people feel. A "no" can be turned with coins or with a promise. A promise that isn't kept by its year costs a lot.
 - **Elections every four years:** 2028, 2032 and so on. Mood and the campaign decide the seats. With fewer than 45 seats, the biggest group asks for a ministry.
 - **How it all happened:** a list of everything the player decided, what others decided without them, and what came of it.
 - Learn as you play has fewer of these: stories from the third turn, budgets and laws from the fourth, no elections.
+
+## Budget, report cards and members (new in version 13)
+
+- **The state budget has 11 lines:** four taxes (income tax with social insurance, VAT, company tax, and the tax on vodka, tobacco and fuel) and seven kinds of spending. Each can go down, stay or go up. Where a real size is known, it is shown as a share of the economy, with its source: IMF for 2025, World Bank for schools (2025) and hospitals (2023). What a change does is a game rule.
+- **A changed budget needs 64 of 126 votes**, like a law. Each group looks at what the changes do to its people, and a "no" can be turned with coins or a promise.
+- **A government that works badly collects less** of a higher tax, and more than two higher taxes at once hurt business.
+- **Report cards:** every turn the player's own ministers get 0 to 100 points from the numbers of their ministry. Good years make a minister experienced. Two weak reports in a row annoy people.
+- **Suggestions:** ministers suggest up to two things while planning. Some help the country, some help the minister's friends. If the player follows one, the results compare the same turn with and without it and say if the minister was right.
+- **Numbers:** a page with charts and a table of every turn.
+
+### Real people
+
+The owner of the economics side decided on 2026-12-26 to show today's real ministers and the 126 members of parliament in the first years. This is an exception to the rule in `CLAUDE.md`.
+
+- Only public facts: name, post, party in the 2024 election, constituency. Each list has its source and the date it was checked (`asOf` in `mongolia-people.js`).
+- Real people never get grades, opinions, quotes, votes, groups, suggestions or stories, and nothing in the game depends on who they are.
+- Their term ends with the 2028 election. The player decides how many go on until 2032. Only the number matters. If the player skips this, new people take all seats. Real ministers leave by 2032.
+- Everybody after that is made up, marked as made up, and doesn't share a given name with a member of today.
+- **Check the list again before every public event:** ministers change. The next election is in 2028.
 
 ## The people at the door
 
@@ -95,13 +117,13 @@ The levels change numbers only. All of them are game rules, except the real year
 
 | Level | What is different | A careful simulated player: points of 900 | Same player: objectives of 47 |
 |---|---|---|---|
-| Easy | Marks what the country has, gives tips, more money, problems hurt 40% less | 660 | 43 |
-| Normal | The player checks for themselves | 562 | 42 |
+| Easy | Marks what the country has, gives tips, more money, problems hurt 40% less | 655 | 44 |
+| Normal | The player checks for themselves | 521 | 42 |
 | Hard | Less money, problems hurt 40% more, people expect more, partners make demands sooner | 472 | 40 |
-| Real life | Replays 2001 to 2024, see below | 478 | 40 |
-| Impossible | Much less money, problems hurt 70% more, big projects cost a coin more | 411 | 38 |
+| Real life | Replays 2001 to 2024, see below | 477 | 41 |
+| Impossible | Much less money, problems hurt 70% more, big projects cost a coin more | 426 | 37 |
 
-The two right columns were measured again for version 12, with the visitors, stories and elections (24 games each). A player who picks answers and projects blindly finishes about 33 on Easy, 32 on Normal, 28 on Hard, 29 on Real life and 25 on Impossible, but only by building almost everything.
+The two right columns were measured again for version 13 (24 games each). This player often forgets to pick ministers, so a real one can do better. A player who picks answers and projects blindly finishes about 32 on Easy, 30 on Normal, 27 on Hard, 27 on Real life and 25 on Impossible, but only by building almost everything.
 
 From Normal up, plans for problems ask for more as the years pass: by 2050 up to 14 more points of Government or Skills, and less for the others. The Vision 2050 mode asks for more still, and from 2039 plans that cost coins cost one more.
 
@@ -204,6 +226,8 @@ Every open building costs a little each turn. Coins can go to projects, upgrades
 
 ## Balance test
 
+Measured for version 12. In version 13 the order is about the same and most scores are up to a third lower (Plans ahead 440, City first 257, Random clicking 108), because these players never pick ministers and the game now starts without any effect from them.
+
 These players don't talk to visitors and leave the stories to their ministers, so the table shows what building alone does. On Normal. Add a level's name (`easy`, `hard`, `real`, `impossible`) to test another one. Scored out of 900, thinking points left out. 300 games for each strategy, 40 for the two that think.
 
 | Strategy | Average | Income in 2050 |
@@ -230,6 +254,8 @@ These players don't talk to visitors and leave the stories to their ministers, s
 - **Which plans for problems do strong players pick?** Before 10.2 some plans were picked almost every time, for example lending rates and warmer gers. Now no plan is picked more than about 8 times out of 10. About ten plans are still almost never the best.
 
 ## Vision 2050 mode test
+
+**Version 13.** Searches of about 100 seconds finished all 47 on every level, with up to 60 buildings. With 30 buildings the best was 47 on Hard and Real life, with 28 it was 46 on Easy and Normal.
 
 **Version 12.** On every level, a simulated player with a fixed building order finished all 47 at least once. It builds about 52 projects. With fewer buildings it is harder: in searches of about a minute, the best was 47 on Normal with 28 buildings, 44 to 47 on Hard and 46 on Real life with 30, and 44 on Easy with 26.
 

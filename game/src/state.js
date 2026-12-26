@@ -1,4 +1,4 @@
-// THE GOVERNMENT: the desk, the stories, ministers, budgets, parliament and elections.
+// THE GOVERNMENT AT WORK: the desk, the stories, picking ministers, votes and elections. The government page is in budget.js.
 // The rules are in country/mongolia-government.js and country/mongolia-stories.js, the words in text-state.js.
 // ui.js puts these screens and buttons together with the others.
 
@@ -22,16 +22,17 @@ const legend = (s) => `<ul class="blocs">${['own', ...engine.BLOCS].map((g) => `
 // ---------- The desk: what can't wait stands above the people at the door ----------
 const chairEmpty = (g) => engine.gov && knows('gov') && !g.short && engine.POSTS.find((p) => !g.rule.team[p] && !g.visits.some((v) => v.post === p));
 const electionNow = (g) => (engine.gov && !g.short ? engine.electionIn(g.turn) : null);
-const deskWaits = (g) => !!engine.gov && ((g.desk.length > 0 && engine.canSettle(g)) || (engine.hoursLeft(g) > 0 && (!!chairEmpty(g) || (!!electionNow(g) && !g.run))));
+const deskWaits = (g) => !!engine.gov && ((g.desk.length > 0 && engine.canSettle(g)) || (engine.hoursLeft(g) > 0 && (!!chairEmpty(g) || (!!electionNow(g) && !g.run))) || (!g.short && (g.sworn === false || engine.POSTS.some((p) => engine.isFree(g, p) && !g.rule.team[p]))));
 const anyoneLeft = (g) => (engine.hoursLeft(g) && (engine.waiting(g).length || envoyWaits(g))) || deskWaits(g);
 function deskItems(g, free) {
   if (!engine.gov) return [];
-  const card = (act, k, pic, over, title, note, cls = '') => `<li><button class="visitor urgent ${cls}" data-act="${act}" data-k="${k}" ${free || act === 'gov' || (act === 'scene' && engine.canSettle(g) && !g.visits.some((v) => v.tale)) ? '' : 'disabled'}>${pic}<span><small>${over}</small><b>${title}</b>${note ? `<i>${note}</i>` : ''}</span></button></li>`;
-  const year2 = electionNow(g), empty = chairEmpty(g);
+  const card = (act, k, pic, over, title, note, cls = '') => `<li><button class="visitor urgent ${cls}" data-act="${act}" data-k="${k}" ${free || act === 'gov' || (act === 'pickFor' && engine.isFree(g, k)) || (act === 'scene' && engine.canSettle(g) && !g.visits.some((v) => v.tale)) ? '' : 'disabled'}>${pic}<span><small>${over}</small><b>${title}</b>${note ? `<i>${note}</i>` : ''}</span></button></li>`;
+  const year2 = electionNow(g), empty = chairEmpty(g), now = g.short ? [] : engine.POSTS.filter((p) => (g.rule.team[p] || {}).id === 'now');
   return [
     ...g.desk.map((id) => { const x = engine.sceneOf(g, id), key = `s_${id}_${g.tales[id].at}`, who = engine.ministerOf(g, id); return card('scene', id, portrait(x.who, seedOf(key) % 15), `${t(key + '_who')} <em>${t(g.tales[id].path.length ? 'goesOn' : 'urgent')}</em>`, t(key), who ? t('ifSkipped', { who: lower(minister(who)) }) : t('ifSkippedNobody')); }),
     ...(year2 && !g.run ? [card('camp', '', `<span class="portrait ballot">${sign('laws')}</span>`, `<em>${t('campaignCall', { year: year2 })}</em>`, t('campaignCall_t'), '', 'vote-card')] : []),
-    ...(!g.turn && !g.short ? [card('gov', '', ministerFace(g.rule.team.money && g.rule.team.money.id), `<em>${t('meetGov')}</em>`, engine.POSTS.filter((p) => g.rule.team[p]).map((p, i) => (i ? lower : cap)(minister(g.rule.team[p].id))).join(', '), t('meetGov_t'))] : []),
+    ...(g.sworn === false ? [card('gov', 'parl', `<span class="portrait ballot">${sign('people')}</span>`, `<em>${t('todayDesk')}</em>`, t('whoGoesOn'), t('whoGoesOn_t'), 'vote-card')] : []),
+    ...(now.length ? [card('gov', 'team', letters(realOf(now[0])), `<em>${t('todayDesk')}</em>`, t('stillNow'), t(g.turn ? 'stillNow_t' : 'todayDesk_t', { n: now.length }))] : []),
     ...(empty ? [card('pickFor', empty, ministerFace(null), `<em>${t('emptyChair')}</em>`, t('emptyChair_t', { post: t('post_' + empty) }), '')] : []),
   ];
 }
@@ -83,44 +84,35 @@ const missedNote = (g) => (g.missed && g.missed.length ? `<div class="missed"><h
 // The government in the results of a turn: the election, promises, and ministers who left or think about it.
 function stateNews(r, g) {
   const x = r.state; if (!x) return ''; const v = x.vote, out = [], need1 = engine.gov.seats.need;
-  if (v) { const d = v.now.own - v.was.own; out.push(`<div class="elected"><h3>${t('elecTitle', { year: v.year })}</h3>${hemicycle(seatParts(v.now), need1)}${legend(v.now)}<p><b>${t(d > 0 ? 'elecMore' : d < 0 ? 'elecLess' : 'elecSame', { n: v.now.own, d: Math.abs(d) })}</b> ${t(v.now.own >= need1 ? 'elecMajor' : 'elecMinor')}${v.ask ? ` ${t('elecAsk', { bloc: t('bloc_' + v.ask.bloc), who: lower(minister(v.ask.who)), post: t('post_' + v.ask.post) })}` : ''}</p></div>`); }
+  if (v) { const d = v.now.own - v.was.own; out.push(`<div class="elected"><h3>${t('elecTitle', { year: v.year })}</h3>${hemicycle(seatParts(v.now), need1)}${legend(v.now)}<p><b>${t(d > 0 ? 'elecMore' : d < 0 ? 'elecLess' : 'elecSame', { n: v.now.own, d: Math.abs(d) })}</b> ${t(v.now.own >= need1 ? 'elecMajor' : 'elecMinor')}${v.first ? ` ${t('elecFirst')}` : ''}${v.ask ? ` ${t('elecAsk', { bloc: t('bloc_' + v.ask.bloc), who: lower(minister(v.ask.who)), post: t('post_' + v.ask.post) })}` : ''}</p></div>`); }
+  if (knows('gov')) out.push(reportNews(x));
   for (const q of x.quit) out.push(`<div class="oneface bad">${ministerFace(q.who)}<p>${t('newsQuit', { who: minister(q.who) })}</p></div>`);
   for (const d of x.deals) out.push(`<p class="verdict ${d.ok ? '' : 'no'}">${t(d.ok ? 'newsKept' : 'newsBroken', { who: t('p_' + d.bloc) })}</p>`);
-  if (knows('gov') && !g.short) for (const p of engine.POSTS) if (g.rule.team[p] && g.faith[p] < engine.gov.faith.worry) out.push(`<div class="oneface">${ministerFace(g.rule.team[p].id)}<p>${t('newsWorry', { who: minister(g.rule.team[p].id) })}</p></div>`);
-  return out.length ? `<div class="statenews">${out.join('')}</div>` : '';
+  if (knows('gov') && !g.short) for (const p of engine.POSTS) if (engine.minded(g, p) && g.faith[p] < engine.gov.faith.worry) out.push(`<div class="oneface">${ministerFace(g.rule.team[p].id)}<p>${t('newsWorry', { who: minister(g.rule.team[p].id) })}</p></div>`);
+  return out.join('') ? `<div class="statenews">${out.join('')}</div>` : '';
 }
 
-// ---------- The government page ----------
-const dialOf = (g, post) => (app.step === 'plan' && app.plan.dial && post in app.plan.dial ? app.plan.dial[post] : g.rule.dial[post] || 0);
 const faithWord = (n) => (n >= 55 ? 'loyal' : n >= engine.gov.faith.worry ? 'wavers' : 'leaving');
-function govSheet() {
-  const g = app.game, plan = app.step === 'plan', desk = app.step === 'door' && !g.short;
-  const row = (p) => {
-    const y = g.rule.team[p], n = Math.round(g.faith[p]), w = faithWord(n), v = dialOf(g, p), key = (k) => (k < 0 ? 'm' : k), name = (k) => t(TEXT[`dial_${p}_${key(k)}`] ? `dial_${p}_${key(k)}` : 'dial_' + key(k));
-    return `<li><div class="chair">${ministerFace(y && y.id)}<div><small>${t('post_' + p)}: ${t(`post_${p}_t`)}</small><h3>${y ? minister(y.id) : t('noMinister')}</h3><p class="small">${y ? t(`min_${y.id}_t`) : t('noMinister_t')}</p>${y ? `<div class="faith f-${w}"><u style="--w:${n}%"></u><span>${t(w)}</span></div>` : ''}</div>${desk && !g.visits.some((q) => q.post === p) && engine.hoursLeft(g) ? btn('pickFor', t(y ? 'changeIt' : 'pickIt'), 'pill', `data-k="${p}"`) : ''}</div>
-      <div class="switch dial" role="group" aria-label="${t('dialsTitle')}: ${t('post_' + p)}">${[-1, 0, 1].map((k) => `<button data-act="dial" data-p="${p}" data-k="${k}" aria-pressed="${k === v}" ${plan ? '' : 'disabled'}>${name(k)}</button>`).join('')}</div><p class="small">${v ? t(`dial_${p}_${key(v)}_t`) : t('dialSame_t')}${g.thin[p] > 1 ? ` <b class="no">${t('thinWarn', { n: g.thin[p] })}</b>` : ''}</p></li>`;
-  };
-  return sheet(`<h2>${t('govTitle')}</h2><p>${t('govText')}</p><ul class="cabinet">${engine.POSTS.map(row).join('')}</ul><p class="small">${t('dialsText')}${desk ? '' : ` ${t('pickLater')}`}</p>
-    ${g.deals.length ? `<h3>${t('owedTitle')}</h3><ul class="facts">${g.deals.map((d) => `<li class="${engine.holds(g, d.ask, engine.CITY) ? 'yes' : 'no'}">${t('owed', { who: t('p_' + d.bloc), need: need(d.ask), year: year(Math.min(d.by, engine.LAST - 1)).to })}</li>`).join('')}</ul>` : ''}
-    ${g.short ? '' : `<h3>${t('parlTitle')}</h3><p class="small">${t('parlText')} ${sourceLine('seats')}</p><div class="pairs">${hemicycle(seatParts(g.seats), engine.gov.seats.need)}${legend(g.seats)}</div>`}${btn('story', t('storyButton'), 'pill')}`, true);
-}
 // Everything that happened, year by year: what you did, what others did without you, and what came of it.
 function storyList(g) {
   const line = (c) => {
     if (c.kind === 'story') { const k = `s_${c.id}_${c.scene}`; return `<li class="${c.by ? 'without' : 'mine'}">${c.by ? ministerFace(c.by === 'nobody' ? null : c.by) : portrait(engine.stories[c.id].scenes[c.scene].who, seedOf(k) % 15)}<div><small>${year(c.turn).from} · ${t('s_' + c.id)}</small><b>${t(k)}</b><p>${t(c.by ? 'they_did' : 'you_did', { who: minister(c.by === 'nobody' ? null : c.by), what: t('quote', { x: t(`${k}_${c.way}`) }) })}. ${t(`${k}_${c.way}_r`)}</p></div></li>`; }
-    const say2 = { hire: () => t('chron_hire', { who: minister(c.who), post: t('post_' + c.post) }), quit: () => t('newsQuit', { who: minister(c.who) }), vote: () => t('chron_vote', { n: c.own }), kept: () => t('newsKept', { who: t('p_' + c.bloc) }), broken: () => t('newsBroken', { who: t('p_' + c.bloc) }) }[c.kind]();
+    const say2 = { hire: () => t('chron_hire', { who: roleAndName(c.who), post: t('post_' + c.post) }), quit: () => t('newsQuit', { who: minister(c.who) }), vote: () => t('chron_vote', { n: c.own }), sworn: () => t('chron_sworn', { n: c.n }), kept: () => t('newsKept', { who: t('p_' + c.bloc) }), broken: () => t('newsBroken', { who: t('p_' + c.bloc) }) }[c.kind]();
     return `<li class="short k-${c.kind}"><div><small>${c.year || year(c.turn).from}</small><b>${say2}</b></div></li>`;
   };
   return g.chron && g.chron.length ? `<ol class="chron">${g.chron.map(line).join('')}</ol>` : `<p>${t('storyNone')}</p>`;
 }
 
 // ---------- A law and its votes ----------
-const dealsFor = (law) => (app.plan.deals || []).filter((d) => d.law === law);
+// Deals for a budget that is still a draft wait in app.asks, so a budget that already passed keeps its own.
+const dealsFor = (law) => (law === 'budget' && app.budget ? app.asks || [] : (app.plan.deals || []).filter((d) => d.law === law));
+const setDeals = (law, list) => { if (law === 'budget' && app.budget) app.asks = list; else app.plan.deals = [...(app.plan.deals || []).filter((d) => d.law !== law), ...list]; };
 function billSheet(law) {
-  const g = app.game, deals = dealsFor(law), v = engine.votesOn(g, law, deals), left = sums().left, own = { color: BLOC_COLOR.own, n: g.seats.own }, yes = v.parts.filter((x) => x.yes), no = v.parts.filter((x) => !x.yes), ok = v.yes >= v.need;
+  const g = app.game, deals = dealsFor(law), money = law === 'budget', dial = money ? app.budget : null, v = engine.votesOn(g, law, deals, undefined, dial), left = sums().left - (app.plan.laws.includes(law) ? 0 : engine.dealsCost(g, deals)) + (money && passedBudget() ? engine.dealsCost(g, (app.plan.deals || []).filter((d) => d.law === 'budget')) : 0), own = { color: BLOC_COLOR.own, n: g.seats.own }, yes = v.parts.filter((x) => x.yes), no = v.parts.filter((x) => !x.yes), ok = v.yes >= v.need, words = (k) => t(money && TEXT['vwb_' + k] ? 'vwb_' + k : 'vw_' + k);
   const pic = hemicycle([own, ...yes.map((x) => ({ color: BLOC_COLOR[x.bloc], n: x.seats })), ...no.map((x) => ({ color: BLOC_COLOR[x.bloc], n: x.seats, off: true }))], v.need);
-  const row = (x) => { const cost = engine.dealCost(g, x.bloc), ask = engine.askOf(g, x.bloc), by = year(Math.min(engine.LAST - 1, g.turn + engine.gov.deal.years)).to; return `<li class="${x.yes ? 'aye' : 'nay'}" style="--r:${BLOC_COLOR[x.bloc]}"><div class="who"><b>${t('bloc_' + x.bloc)}</b><span>${t('seatsN', { n: x.seats })}</span></div><p class="small">${x.yes ? '✓' : '✗'} ${t('vw_' + x.why)}</p>${x.deal ? btn('undeal', t('dealOff'), 'pill', `data-k="${law}" data-b="${x.bloc}"`) : x.yes || ok ? '' : `<div class="offers">${btn('dealWith', t('dealCoins', { n: cost }) + coin, 'pill', `data-k="${law}" data-b="${x.bloc}" data-how="coins" ${left >= cost ? '' : 'disabled'}`)}${ask && !(app.plan.deals || []).some((d) => d.bloc === x.bloc && d.how === 'promise') ? btn('dealWith', `${t('dealPromise', { need: need(ask) })} <small>${t('dealPromise_t', { year: by })}</small>`, 'pill', `data-k="${law}" data-b="${x.bloc}" data-how="promise"`) : ''}</div>`}</li>`; };
-  return sheet(`<h2>${t('billTitle', { law: t('law_' + law) })}</h2><p>${t(`law_${law}_text`)}</p><div class="pairs">${pic}<p class="count ${ok ? 'yes' : 'no'}"><b>${v.yes}</b> / 126<span>${ok ? t('votesPass') : t('votesShort', { n: v.need - v.yes })}</span></p></div><ul class="votes">${v.parts.map(row).join('')}</ul><div class="pair">${btn('laws', t('cancel'), 'pill')}${btn('pass', t('passIt'), 'big', `data-k="${law}" ${ok ? '' : 'disabled'}`)}</div>`, true);
+  const row = (x) => { const cost = engine.dealCost(g, x.bloc), ask = engine.askOf(g, x.bloc), by = year(Math.min(engine.LAST - 1, g.turn + engine.gov.deal.years)).to; return `<li class="${x.yes ? 'aye' : 'nay'}" style="--r:${BLOC_COLOR[x.bloc]}"><div class="who"><b>${t('bloc_' + x.bloc)}</b><span>${t('seatsN', { n: x.seats })}</span></div><p class="small">${x.yes ? '✓' : '✗'} ${words(x.why)}</p>${x.deal ? btn('undeal', t('dealOff'), 'pill', `data-k="${law}" data-b="${x.bloc}"`) : x.yes || ok ? '' : `<div class="offers">${btn('dealWith', t('dealCoins', { n: cost }) + coin, 'pill', `data-k="${law}" data-b="${x.bloc}" data-how="coins" ${left >= cost ? '' : 'disabled'}`)}${ask && !(app.plan.deals || []).some((d) => d.bloc === x.bloc && d.how === 'promise') ? btn('dealWith', `${t('dealPromise', { need: need(ask) })} <small>${t('dealPromise_t', { year: by })}</small>`, 'pill', `data-k="${law}" data-b="${x.bloc}" data-how="promise"`) : ''}</div>`}</li>`; };
+  const key = (n) => (n < 0 ? 'm' : n), what = money ? `<p>${t('budgetBill_t')}</p><h3>${t('billFor')}</h3><ul class="facts">${engine.changedLines(g, dial).map((l) => `<li><b>${t('line_' + l)}: ${t('dial_' + key(dial[l]))}.</b> ${dial[l] ? t(`line_${l}_${key(dial[l])}`) : ''}</li>`).join('')}</ul>` : `<p>${t(`law_${law}_text`)}</p>`;
+  return sheet(`<h2>${money ? t('budgetBill') : t('billTitle', { law: t('law_' + law) })}</h2>${what}<div class="pairs">${pic}<p class="count ${ok ? 'yes' : 'no'}"><b>${v.yes}</b> / 126<span>${ok ? t('votesPass') : t('votesShort', { n: v.need - v.yes })}</span></p></div><ul class="votes">${v.parts.map(row).join('')}</ul><p class="small">${t('blocsNote')}</p><div class="pair">${btn(money ? 'gov' : 'laws', t('cancel'), 'pill', money ? 'data-k="budget"' : '')}${btn('pass', t('passIt'), 'big', `data-k="${law}" ${ok && left >= 0 ? '' : 'disabled'}`)}</div>`, true);
 }
 
 const stateActs = {
@@ -131,16 +123,18 @@ const stateActs = {
   },
   camp() { if (!engine.hoursLeft(app.game)) return; app.pick = app.told = null; go('camp', 'open'); },
   run() { if (!app.pick) return; app.game = engine.campaign(app.game, app.pick); app.told = app.pick; app.pick = null; go('camp', 'promise'); },
-  gov: () => govSheet(),
   story() { sheet(`<h2>${t('storyTitle')}</h2><p class="small">${t('storyText')}</p>${storyList(app.game)}`); },
   pickFor(d) {
     const g = app.game, p = d.k, now = (g.rule.team[p] || {}).id;
-    sheet(`<h2>${t('pickTitle', { post: t('post_' + p) })}</h2><p>${t('pickText')}</p><ul class="cabinet pickers">${Object.keys(engine.gov.posts[p]).map((id) => { const x = engine.gov.posts[p][id]; return `<li><button class="chair way" data-act="name" data-p="${p}" data-k="${id}" ${id === now || !engine.mayPick(g, p, id) ? 'disabled' : ''}>${ministerFace(id)}<span><b>${minister(id)}</b><span class="what">${t(`min_${id}_t`)}</span><span class="meta">${roadTag(x.road)}${x.risky ? `<span class="lasts bad">${t('risk')}</span>` : ''}${id === now ? `<span class="lasts">${t('inOffice')}</span>` : ''}</span></span></button></li>`; }).join('')}</ul>`);
+    sheet(`<h2>${t('pickTitle', { post: t('post_' + p) })}</h2><p>${t(engine.isFree(g, p) ? 'pickFree' : 'pickText')}</p><p class="small">${t('madeUpRule')}</p><ul class="cabinet pickers">${Object.keys(engine.gov.posts[p]).map((id) => { const x = engine.gov.posts[p][id]; return `<li><button class="chair way" data-act="name" data-p="${p}" data-k="${id}" ${id === now || !engine.mayPick(g, p, id) ? 'disabled' : ''}>${ministerFace(id)}<span><b>${fullName(id)}</b><small>${minister(id)}</small><span class="what">${t(`min_${id}_t`)}</span><span class="meta">${roadTag(x.road)}${x.risky ? `<span class="lasts bad">${t('risk')}</span>` : ''}${id === now ? `<span class="lasts">${t('inOffice')}</span>` : ''}</span></span></button></li>`; }).join('')}</ul>`);
   },
-  name(d) { if (!engine.mayPick(app.game, d.p, d.k)) return; app.game = engine.hire(app.game, d.p, d.k); play('sign'); $('sheet').close(); if (anyoneLeft(app.game)) redraw(); else act.next2see(); },
-  dial(d) { if (app.step !== 'plan') return; app.plan.dial = { ...app.plan.dial, [d.p]: +d.k }; play(+d.k > 0 ? 'better' : 'pick'); redraw(); govSheet(); const b = $('sheet').querySelector(`[data-act=dial][data-p=${d.p}][data-k="${d.k}"]`); if (b) b.focus({ preventScroll: true }); },
+  name(d) { if (!engine.mayPick(app.game, d.p, d.k)) return; const free = engine.isFree(app.game, d.p); app.game = engine.hire(app.game, d.p, d.k); play('sign'); if (free) { redraw(); return govSheet('team'); } $('sheet').close(); if (anyoneLeft(app.game)) redraw(); else act.next2see(); },
   bill: (d) => billSheet(d.k),
-  dealWith(d) { app.plan.deals = [...(app.plan.deals || []), { law: d.k, bloc: d.b, how: d.how }]; play('sign'); billSheet(d.k); },
-  undeal(d) { app.plan.deals = app.plan.deals.filter((x) => x.law !== d.k || x.bloc !== d.b); play('drop'); billSheet(d.k); },
-  pass(d) { const p = app.plan; if (engine.votesOn(app.game, d.k, dealsFor(d.k)).yes < engine.gov.seats.need) return; if (!p.laws.includes(d.k)) p.laws.push(d.k); play('law'); redraw(); act.laws(); },
+  dealWith(d) { setDeals(d.k, [...dealsFor(d.k), { law: d.k, bloc: d.b, how: d.how }]); play('sign'); billSheet(d.k); },
+  undeal(d) { setDeals(d.k, dealsFor(d.k).filter((x) => x.bloc !== d.b)); play('drop'); billSheet(d.k); },
+  pass(d) {
+    const p = app.plan;
+    if (d.k === 'budget') { if (engine.votesOn(app.game, 'budget', dealsFor('budget'), undefined, app.budget).yes < engine.gov.seats.need) return; const deals = dealsFor('budget'); p.dial = { ...app.budget }; app.budget = null; setDeals('budget', deals); app.asks = null; play('law'); redraw(); return govSheet('budget'); }
+    if (engine.votesOn(app.game, d.k, dealsFor(d.k)).yes < engine.gov.seats.need) return; if (!p.laws.includes(d.k)) p.laws.push(d.k); play('law'); redraw(); act.laws();
+  },
 };

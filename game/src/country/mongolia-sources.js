@@ -52,6 +52,17 @@ const SOURCES = {
   border2020: { kind: 'real', year: '2020', who: 'East Asia Forum', url: 'https://eastasiaforum.org/2021/01/14/mongolia-weathers-the-storms-of-2020/' },
   votes: { kind: 'real', year: '2000–2024', who: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Politics_of_Mongolia' },
   late: { kind: 'real', year: '2014', who: 'Bent Flyvbjerg, University of Oxford', url: 'https://arxiv.org/pdf/1409.0003' },
+  // The state budget, parliament and the cabinet. Read on 2026-12-26. The people change: check them again when TODAY in mongolia-people.js is updated.
+  budget: { kind: 'real', year: '2025', who: 'IMF', url: 'https://www.imf.org/-/media/files/publications/cr/2026/english/1mngea2026001.pdf' },
+  education: { kind: 'real', year: '2025', who: 'World Bank', url: 'https://api.worldbank.org/v2/country/MNG/indicator/SE.XPD.TOTL.GD.ZS?format=json&per_page=12' },
+  healthspend: { kind: 'real', year: '2023', who: 'World Bank', url: 'https://api.worldbank.org/v2/country/MNG/indicator/SH.XPD.GHED.GD.ZS?format=json&per_page=12' },
+  taxrates: { kind: 'real', year: '2026', who: 'PwC', url: 'https://taxsummaries.pwc.com/mongolia/individual/taxes-on-personal-income' },
+  tax2027: { kind: 'real', year: '2027', who: 'Regfollower', url: 'https://regfollower.com/mongolia-approves-sweeping-tax-reforms-covering-corporate-income-tax-vat-from-2027/' },
+  ceiling: { kind: 'real', year: '2026', who: 'Ministry of Finance', url: 'https://mof.gov.mn/en/files/uploads/article/MTDS_2026-2028_English.pdf' },
+  members: { kind: 'real', year: '2026', who: 'Parliament of Mongolia', url: 'https://parliament.mn/api/parliament/members/' },
+  constituencies: { kind: 'real', year: '2026', who: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/List_of_members_of_the_State_Great_Khural,_2024–2028' },
+  cabinet: { kind: 'real', year: '2026', who: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Cabinet_of_Nyam-Osoryn_Uchral' },
+  cabinetnew: { kind: 'real', year: '2026', who: 'iKon.mn', url: 'https://ikon.mn/n/3sl4' },
   // The long stories and the government. Read on 2026-12-26.
   coaltheft: { kind: 'real', year: '2022', who: 'NBC News', url: 'https://www.nbcnews.com/news/world/mongolia-protests-coal-theft-china-rcna60898' },
   seats: { kind: 'real', year: '2024', who: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/2024_Mongolian_parliamentary_election' },

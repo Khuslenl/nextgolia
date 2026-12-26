@@ -1,7 +1,7 @@
 // MONGOLIA: your government. Ministers, budgets, parliament and elections. Looked after by both owners.
 // Real: parliament has 126 seats, 64 are a majority, and people vote every four years (sources: seats, votes).
 // Everything else is a game rule and made up. The four groups in parliament are the game's own, not real parties,
-// and the ministers have no names, only the work they did before.
+// and the ministers with a personality are made up too. Today's real parliament and ministers are in mongolia-people.js.
 const GOVERNMENT = {
   // Ministers. brings: what they add every turn while in office (the same words as an answer in mongolia-choices.js).
   // road: the kind of country they believe in. glad and mad: what makes them more or less loyal every turn.
@@ -36,13 +36,52 @@ const GOVERNMENT = {
   clash: { nomad: 'maker', maker: 'nomad', care: 'open', open: 'care', fair: 'maker', green: 'maker' },
   empty: { fx: { delivery: -0.5 } }, // every turn a ministry has no minister
 
-  // Budgets: what less (-1) and more (1) do every turn. For money, it is the taxes.
-  dials: {
-    money: { '-1': { coins: -1.4, fx: { growth: 0.7 }, like: { business: 7, families: 2 } }, 1: { coins: 1.6, fx: { growth: -0.8 }, like: { business: -8, families: -4 } } },
-    people: { '-1': { coins: 1, fx: { skills: -0.6, jobs: -0.3 }, like: { families: -7 } }, 1: { coins: -1.5, fx: { skills: 0.6, jobs: 0.5 }, like: { families: 6 } } },
-    works: { '-1': { coins: 1, fx: { delivery: -0.7, growth: -0.3 } }, 1: { coins: -1.5, fx: { delivery: 0.7, growth: 0.6 }, like: { business: 3 } } },
-    land: { '-1': { coins: 0.8, graze: -0.9, like: { herders: -6 } }, 1: { coins: -1.3, graze: 1, fx: { air: 0.4 }, like: { herders: 6 } } },
+  // The state budget, line by line. Each line can be less (-1), as now, or more (1), and what it does then happens every turn.
+  // post: the ministry it belongs to. tax: money that comes in. real: its size in the real budget, in percent of the whole
+  // economy (sources: budget, education, healthspend). One coin stands for about one percent of the economy. (rule)
+  lines: {
+    pay: { post: 'money', tax: true, real: 9.5, '-1': { coins: -1, fx: { jobs: 0.4 }, like: { families: 4, young: 4 } }, 1: { coins: 1, fx: { jobs: -0.4 }, like: { families: -5, young: -5 } } },
+    vat: { post: 'money', tax: true, real: 6.9, '-1': { coins: -1, like: { families: 3, herders: 4 } }, 1: { coins: 1, like: { families: -4, herders: -4, young: -2 } } },
+    firm: { post: 'money', tax: true, real: 6.4, '-1': { coins: -1, fx: { growth: 0.6 }, like: { business: 7 } }, 1: { coins: 1.2, fx: { growth: -0.7 }, like: { business: -8 } } },
+    excise: { post: 'money', tax: true, real: 1.1, '-1': { coins: -0.4, fx: { air: -0.2 }, like: { herders: 3, young: 1 } }, 1: { coins: 0.4, fx: { air: 0.3 }, like: { herders: -3 } } },
+    schools: { post: 'people', real: 5, '-1': { coins: 0.7, fx: { skills: -0.6 }, like: { young: -5, families: -3 } }, 1: { coins: -1, fx: { skills: 0.7 }, like: { young: 4, families: 3 } } },
+    health: { post: 'people', real: 2.7, '-1': { coins: 0.6, fx: { jobs: -0.4 }, like: { families: -5, herders: -3 } }, 1: { coins: -0.9, fx: { jobs: 0.6 }, like: { families: 4, herders: 3 } } },
+    family: { post: 'people', real: 7.2, '-1': { coins: 0.8, like: { families: -8, herders: -5 } }, 1: { coins: -1, like: { families: 7, herders: 4 } } },
+    repair: { post: 'works', real: 7.9, '-1': { coins: 0.8, fx: { delivery: -0.6, growth: -0.3 }, like: { business: -3 } }, 1: { coins: -1, fx: { delivery: 0.6, growth: 0.5 }, like: { business: 3 } } },
+    power: { post: 'works', '-1': { coins: 0.5, power: -1, like: { families: -2 } }, 1: { coins: -0.8, power: 1, like: { families: 2 } } },
+    pasture: { post: 'land', '-1': { coins: 0.5, graze: -0.8, like: { herders: -6 } }, 1: { coins: -0.8, graze: 0.8, like: { herders: 5 } } },
+    clean: { post: 'land', '-1': { coins: 0.4, fx: { air: -0.6 }, like: { families: -3 } }, 1: { coins: -0.8, fx: { air: 0.6 }, like: { families: 3 } } },
   },
+  collect: { from: 0.55, per: 0.006 },                                  // rule: how much of a higher tax really comes in: a government that works well collects more
+  taxed: { most: 2, x: { fx: { growth: -0.8 }, like: { business: -4 } } }, // rule: with more higher taxes than this, everybody buys and hires less
+  // How groups vote on a new budget: by what the changed lines mean for their people, or else by how they feel.
+  budgetVote: { sure: 3, content: 48 },
+
+  // Report cards, 0 to 100, for made-up ministers only: how things stand in their ministry, and whether they got better.
+  grade: { level: 0.6, base: 22, change: 3, good: 64, turns: 3, strength: 1.25, weak: 42, weakTurns: 2, weakMood: { families: -3, business: -3 } },
+
+  // What ministers suggest. do: a line of the budget, a project, a law, the mine's speed, or paying debt back.
+  // claim: what they say will get better. The game checks it later. Some of these are good for the minister's friends, not for the country.
+  ideasMost: 2, ideasRest: 4, ideaTaken: 6, ideaIgnored: -2, // rule: how many a turn, how long until the same one comes again, and what it does to trust
+  ideas: {
+    accountant: { repay: { do: ['repay'], claim: 'debt', if: [['owes', 3]] }, vodka: { do: ['line', 'excise', 1], claim: 'coins' }, openbooks: { do: ['law', 'open'], claim: 'delivery' } },
+    banker: { lowfirm: { do: ['line', 'firm', -1], claim: 'coins' }, buyers: { do: ['build', 'missions'], claim: 'variety' }, borrow: { do: ['borrow'], claim: 'coins' } },
+    trader: { lowvat: { do: ['line', 'vat', -1], claim: 'variety' }, wool: { do: ['build', 'cashmere'], claim: 'jobs' }, small: { do: ['build', 'loans'], claim: 'variety' } },
+    teacher: { morebooks: { do: ['line', 'schools', 1], claim: 'skills' }, newschool: { do: ['build', 'schools'], claim: 'skills' }, tots: { do: ['build', 'kinder'], claim: 'jobs' } },
+    doctor: { clinics: { do: ['line', 'health', 1], claim: 'jobs' }, warm: { do: ['build', 'insulation'], claim: 'air' }, nocoal: { do: ['law', 'coal'], claim: 'air' } },
+    champion: { stadium: { do: ['build', 'sports'], claim: 'jobs' }, gifts: { do: ['line', 'family', 1], claim: 'jobs' }, songs: { do: ['build', 'culture'], claim: 'jobs' } },
+    engineer: { pipes: { do: ['line', 'repair', 1], claim: 'delivery' }, wires: { do: ['line', 'power', 1], claim: 'power', if: [['dark', 1]] }, oneoffice: { do: ['build', 'office'], claim: 'delivery' } },
+    boss: { digfast: { do: ['speed', 'fast'], claim: 'coins', if: [['mining']] }, smelter: { do: ['build', 'copper'], claim: 'coins' }, lessair: { do: ['line', 'clean', -1], claim: 'coins' } },
+    inventor: { sunny: { do: ['build', 'solar'], claim: 'power' }, windy: { do: ['build', 'wind'], claim: 'power' }, lab: { do: ['build', 'techpark'], claim: 'variety' } },
+    elder: { wellcare: { do: ['line', 'pasture', 1], claim: 'grass' }, rest: { do: ['build', 'pasture'], claim: 'grass' }, winterhay: { do: ['build', 'rescue'], claim: 'jobs' } },
+    scientist: { fewer: { do: ['law', 'herds'], claim: 'grass' }, filters: { do: ['line', 'clean', 1], claim: 'air' }, stoves: { do: ['build', 'heating'], claim: 'air' } },
+    ranger: { slowmine: { do: ['speed', 'slow'], claim: 'grass', if: [['mining']] }, bigpark: { do: ['build', 'park'], claim: 'grass' }, guards: { do: ['line', 'pasture', 1], claim: 'grass' } },
+  },
+
+  // The first years. The game opens with today's parliament and today's ministers, who only show public facts: they bring nothing
+  // extra, cost nothing extra, and get no trust, grades, ideas or stories. After the 2028 election the player decides who goes on.
+  // Later parliaments are made up. back: what it does when at least this share of the members goes on, fresh: when fewer do.
+  today: { share: 0.5, back: { m: { delivery: 2 } }, fresh: { mood: { young: 6 } } },
 
   // Parliament. Your own people always vote yes. A group votes yes or no by what the law means for it (views: 1 or -1),
   // and otherwise by how its people feel. deal: a no can be turned with coins or with a promise.
@@ -63,7 +102,7 @@ const GOVERNMENT = {
 
   // Elections. Your seats: base plus what people feel, plus the campaign. The other seats go to the groups that feel worst.
   election: {
-    base: 54, feel: 1.1, least: 18, most: 84, quiet: -7, // quiet: no time for a campaign
+    base: 54, feel: 1.1, least: 18, most: 84, quiet: -7, first: -4, // quiet: no time for a campaign. first: the 2028 election, before anybody knows you
     campaign: {
       travel: { now: -1, seats: 5 },               // a visit to all 21 provinces
       record: { by: 'delivery', from: 48, per: 0.5, most: 10 }, // show what works: only good when things work

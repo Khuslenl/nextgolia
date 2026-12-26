@@ -1049,7 +1049,7 @@ const TEXT = {
   computer: ['A computer tried {tries} plans for this same Mongolia. Its best got {n} of 900 for the nine goals. You got {you}.', 'Компьютер яг энэ Монголд {tries} төлөвлөгөө туршлаа. Хамгийн сайн нь 900 онооноос {n} авсан. Та {you} оноо авлаа.'],
   computerWait: ['A computer is trying thousands of plans for this same Mongolia…', 'Компьютер яг энэ Монголд олон мянган төлөвлөгөө туршиж байна…'],
   sameAgain: ['Same Mongolia, better plan', 'Энэ Монголыг дахин тоглох'],
-  version: ['Test version 12', 'Туршилтын хувилбар 12'],
+  version: ['Test version 13', 'Туршилтын хувилбар 13'],
   points: ['out of 1000', '1000 онооноос'],
   score3: ['Good thinking added {think} of 100 points.', 'Зөв бодож олсны нэмэлт: 100 онооноос {think}.'],
   score3debt: ['Good thinking added {think} of 100 points. Debt took away {debt}.', 'Зөв бодож олсны нэмэлт: 100 онооноос {think}. Өрөөс болж {debt} оноо хасагдлаа.'],
@@ -1278,7 +1278,7 @@ const TEXT = {
 
   // ---------- About the numbers ----------
   officialSite: ['Vision 2050, official site', '«Алсын хараа-2050», албан ёсны сайт'],
-  aboutText: ['This is a simplified model. It can’t predict Mongolia’s future, and it isn’t policy advice. We are students, not the government. People, headlines and events in the game are made up.', 'Энэ бол хялбаршуулсан загвар. Монголын ирээдүйг таамаглахгүй, бодлогын зөвлөмж ч биш. Бид оюутан сурагчид, засгийн газар биш. Тоглоомын хүмүүс, мэдээ, үйл явдал зохиомол.'],
+  aboutText: ['This is a simplified model. It can’t predict Mongolia’s future, and it isn’t policy advice. We are students, not the government. Events and headlines in the game are made up, and so are its people. The only real people are today’s ministers and members of parliament, marked as real, with public facts only.', 'Энэ бол хялбаршуулсан загвар. Монголын ирээдүйг таамаглахгүй, бодлогын зөвлөмж ч биш. Бид оюутан сурагчид, засгийн газар биш. Тоглоомын үйл явдал, мэдээ, хүмүүс зохиомол. Зөвхөн өнөөгийн сайд нар, Их хурлын гишүүд бодит хүмүүс. Тэднийг тусгайлан тэмдэглэж, нийтэд ил мэдээллийг нь л харуулсан.'],
   aboutRules: ['Coins, costs, delays, growth and every effect of a project are game rules. We made them up so that the game plays well, and set the top speed close to what fast-growing countries have reached. An economics teacher has not checked them yet.', 'Зоос, үнэ, хугацаа, өсөлт, төслийн нөлөө бүгд тоглоомын дүрэм. Сонирхолтой тоглогдох үүднээс бид өөрсдөө тогтоосон. Дээд өсөлтийг хурдан хөгжсөн орнуудынхтай ойролцоо авсан. Эдийн засгийн багш одоохондоо шалгаагүй.'],
   aboutMining: ['In our score, earning money in more ways is better. That is our choice. Vision 2050 doesn’t aim to end mining: its goal for mining is 25.3% of the economy in 2050.', 'Олон салбараас орлого олох тусам оноо нэмэгдэнэ. Энэ бол бидний сонголт. «Алсын хараа-2050» уурхайг зогсооё гээгүй: 2050 онд уурхай эдийн засгийн 25.3%-ийг бүрдүүлэх зорилттой.'],
   realNumbers: ['Real numbers we used', 'Бидний ашигласан бодит тоо'],
