@@ -7,12 +7,12 @@ const font = (family, weight, file, range) => `@font-face{font-family:${family};
 const RANGES = { 'cyrillic-ext': 'U+0460-052F,U+20B4', cyrillic: 'U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1', latin: 'U+0000-00FF,U+2013-2014,U+2018-201A,U+201C-201E,U+2026,U+2212' };
 const DISPLAY = { 'cyrillic-ext': 'montserrat-cyrillic-ext', cyrillic: 'montserrat-cyrillic', latin: 'syne-latin' }; // headlines: the logo's letters, and a close match for Mongolian
 const style = Object.entries(RANGES).map(([k, r]) => font('Dawn', 800, DISPLAY[k], r) + font('Onest', '100 900', 'onest-' + k, r)).join('') + read('style.css');
-const script = ['country/mongolia-economics.js', 'country/mongolia-factories.js', 'country/mongolia-regions.js', 'country/mongolia-vision.js', 'country/mongolia-problems.js', 'country/mongolia-world.js', 'country/mongolia-history.js', 'country/mongolia-sources.js', 'country/mongolia-moments.js', 'text.js', 'engine.js', 'story.js', 'art.js', 'sound.js', 'fx.js', 'map.js', 'scene.js', 'extras.js', 'hands.js', 'ui.js'].map(read).join('\n').replace('/*LOGO*/', () => read('logo.svg').trim());
+const script = ['country/mongolia-economics.js', 'country/mongolia-factories.js', 'country/mongolia-regions.js', 'country/mongolia-vision.js', 'country/mongolia-problems.js', 'country/mongolia-world.js', 'country/mongolia-history.js', 'country/mongolia-sources.js', 'country/mongolia-moments.js', 'country/mongolia-choices.js', 'text.js', 'text-choices.js', 'engine.js', 'story.js', 'art.js', 'sound.js', 'fx.js', 'map.js', 'scene.js', 'extras.js', 'door.js', 'hands.js', 'ui.js'].map(read).join('\n').replace('/*LOGO*/', () => read('logo.svg').trim());
 const page = read('page.html').replace('/*STYLE*/', () => style).replace('/*THREE*/', () => read('vendor/three.min.js')).replace('/*SCRIPT*/', () => script);
 fs.writeFileSync(at('index.html'), page);
 
 // A list of the Mongolian lines that still need a native speaker.
-const text = new Function(read('text.js') + 'return TEXT;')();
+const text = new Function(read('text.js') + read('text-choices.js') + 'return TEXT;')();
 const bad = Object.entries(text).filter(([, v]) => v.length !== 2 || !v[0] || !v[1]).map(([k]) => k);
 if (bad.length) throw new Error('Text missing a language: ' + bad.join(', '));
 const keys = [...read('text.js').matchAll(/^  '?(\w+)'?: \[/gm)].map((m) => m[1]), twice = keys.filter((k, i) => keys.indexOf(k) !== i);

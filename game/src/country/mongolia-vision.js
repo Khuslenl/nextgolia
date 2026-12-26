@@ -14,6 +14,7 @@ const VISION = {
   drift: { growth: 3, jobs: -2.4, skills: -0.9, variety: 0.3, delivery: -2 },
   crews: [[0, 4], [50, 5], [70, 6], [85, 7]],
   maxLaws: 5,
+  asks: { hours: 2, coins: 1, grow: { cost: 4, more: 1, strength: 1.6 } }, // rule: time for two people at the door each turn
   promiseTurn: 6,        // rule: judged at the end of 2040
   slots: { west: 6, north: 7, center: 9, east: 6, south: 6 }, // rule: more room than in the short game
 

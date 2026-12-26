@@ -1,4 +1,4 @@
-# The game: version 10.2
+# The game: version 11
 
 Open `index.html` in a browser to play. It is one file and works offline. It is built from the files in `src/`, so change those, never `index.html` itself.
 
@@ -9,16 +9,19 @@ Open `index.html` in a browser to play. It is one file and works offline. It is 
 | The 24 problems, five ways to answer each, neighbors that help each other | `src/country/mongolia-problems.js` | Both |
 | The world: offers, factory deals, influence, demand, the four groups of people | `src/country/mongolia-world.js` | Both |
 | Vision 2050 mode: extra projects, laws and the 47 objectives | `src/country/mongolia-vision.js` | Both |
+| The people at the door: their questions, what each answer does, the six kinds of country | `src/country/mongolia-choices.js` | Both |
+| The words of those questions and answers | `src/text-choices.js` | Both |
 | Difficulty levels, and the real years that Real life replays | `src/country/mongolia-history.js` | Both |
 | The moments between turns: red phone, envelope, a day as somebody else, questions from the room. Also the animals, the 15 endings and the jokes | `src/country/mongolia-moments.js` | Both |
 | Sources for real numbers | `src/country/mongolia-sources.js` | Both |
-| Any words, English or Mongolian | `src/text.js` | Both |
+| Any other words, English or Mongolian | `src/text.js` | Both |
 | Nomin's story | `src/story.js` | Both |
 | How a turn is worked out | `src/engine.js` | Both |
 | Regions and starting conditions | `src/country/mongolia-regions.js` | Both |
 | Sound effects, and which problem or project gets which sound | `src/sound.js` | Both |
 | Start screen, end screens, collection, moments, picture card, result code | `src/extras.js` | Both |
 | Tapping things on the map, the full-screen map, looking back in time, map buttons, keyboard | `src/hands.js` | Both |
+| The door screens, the faces, the list of decisions, every way to finish an objective | `src/door.js` | Both |
 | 3D map, pictures, the other screens, colors | `src/scene.js`, `src/art.js`, `src/ui.js`, `src/style.css` | Both |
 
 After a change, Claude runs `node game/build.mjs` to rebuild the page and `node game/tools/balance.mjs` to check the balance.
@@ -46,6 +49,17 @@ The page makes every sound itself, so there are no recordings and nothing to lic
 - Names of the goals and objectives are copied from the official Vision 2050 site. Don't reword them.
 - After a number in braces, write any ending, such as `{n}-аас`. The game picks the right one (3-аас, 4-өөс).
 
+## The people at the door (version 11)
+
+Building is now only one part of the game. Each turn starts with a line of people who bring an ordinary question: a mother whose school is a day away, a taxi driver in traffic, a 22-year-old with a suitcase. All of them are made up, and what an answer does is a game rule.
+
+- **54 questions with two or three answers each.** There is time for two people a turn (one in Learn as you play). The envoy of another country, who used to come later in the turn, is now one of the visitors. A demand can't be skipped.
+- **An answer holds until 2050.** It can bring coins or cost some every turn, make groups of people happy or angry, stop a danger in a later problem, come back years later as good or bad news, and open or close other questions.
+- **Six kinds of country:** nomads, makers, care, fair state, open country, green country. Every answer belongs to one or two of them. The third and the sixth answer of a kind change the rules.
+- **More ways to finish an objective.** Each of the 47 can still be finished by building, but also by an answer. The answer counts only when the country has gone that way (three answers of its color), so answers that fit together are worth more than single ones.
+- **Doing more:** while planning, coins can make a decision stronger, once each.
+- Tap an objective to see every way to finish it, and the last year to start building. The end screen lists what every unfinished objective was missing.
+
 ## Three ways to play
 
 - **Learn as you play:** the normal game on Easy, with a guided first turn. Only a few things are open at first and each turn adds one more. Everything is open from turn 6. The start never has debt, and the hardest problems come later.
@@ -65,13 +79,13 @@ The levels change numbers only. All of them are game rules, except the real year
 
 | Level | What is different | A careful simulated player: points of 900 | Same player: objectives of 47 |
 |---|---|---|---|
-| Easy | Marks what the country has, gives tips, more money, problems hurt 40% less | 428 | 41 |
-| Normal | The player checks for themselves | 323 | 32 |
-| Hard | Less money, problems hurt 40% more, people expect more, partners make demands sooner | 247 | 26 |
-| Real life | Replays 2001 to 2024, see below | 285 | 26 |
-| Impossible | Much less money, problems hurt 70% more, big projects cost a coin more | 210 | 22 |
+| Easy | Marks what the country has, gives tips, more money, problems hurt 40% less | 608 | 43 |
+| Normal | The player checks for themselves | 516 | 42 |
+| Hard | Less money, problems hurt 40% more, people expect more, partners make demands sooner | 418 | 39 |
+| Real life | Replays 2001 to 2024, see below | 470 | 41 |
+| Impossible | Much less money, problems hurt 70% more, big projects cost a coin more | 374 | 37 |
 
-A computer search finished all 47 objectives on every level, after 2,500 tries on Easy and 14,800 on Impossible. On Impossible it did so in 2 of the 3 countries it tried.
+The two right columns were measured again for version 11, with the visitors (24 games each). A player who picks answers and projects blindly finishes about 32 on Easy, 30 on Normal, 28 on Hard and Real life, and 25 on Impossible, but only by building almost everything.
 
 From Normal up, plans for problems ask for more as the years pass: by 2050 up to 14 more points of Government or Skills, and less for the others. The Vision 2050 mode asks for more still, and from 2039 plans that cost coins cost one more.
 
@@ -89,7 +103,7 @@ Each turn from 2027 to 2050 copies the same number of real years from 2001 to 20
 
 - The first turn of Learn as you play is guided in ten short steps (`TOUR` in `src/ui.js`). It can be skipped.
 - The Help button explains the screen the player is on, and every word the game uses.
-- A strip at the top shows where the player is in the turn: problem, offer, plan, results.
+- A strip at the top shows where the player is in the turn: visitors, problem, plan, results.
 - Tapping a number on top shows how good it is and what raises it.
 - "Delivery" is now called **Government** and "Variety" is called **Industries**. In the code they are still `delivery` and `variety`.
 
@@ -167,7 +181,7 @@ Every open building costs a little each turn. Coins can go to projects, upgrades
 
 ## Balance test
 
-On Normal. Add a level's name (`easy`, `hard`, `real`, `impossible`) to test another one. Scored out of 900, thinking points left out. 300 games for each strategy, 40 for the two that think.
+These players don't talk to the visitors, so the table shows what building alone does. On Normal. Add a level's name (`easy`, `hard`, `real`, `impossible`) to test another one. Scored out of 900, thinking points left out. 300 games for each strategy, 40 for the two that think.
 
 | Strategy | Average | Income in 2050 |
 |---|---|---|
@@ -193,6 +207,20 @@ On Normal. Add a level's name (`easy`, `hard`, `real`, `impossible`) to test ano
 - **Which plans for problems do strong players pick?** Before 10.2 some plans were picked almost every time, for example lending rates and warmer gers. Now no plan is picked more than about 8 times out of 10. About ten plans are still almost never the best.
 
 ## Vision 2050 mode test
+
+**Version 11, with the visitors.** A search for good answers and a short building list finished all 47 on every level:
+
+| Level | Most buildings allowed | Best of the 3 countries it practiced on | Average in countries it had not seen |
+|---|---|---|---|
+| Easy | 26 | 47 | 46.9 |
+| Normal | 26 | 47 | 46.0 |
+| Hard | 26 | 47 | 46.4 |
+| Real life | 30 | 47 | 45.5 |
+| Impossible | 60 | 47 | 46.6 |
+
+The same plan without any visitors needs about 52 buildings. With only 18 buildings the search reached 46 on Normal, and with 30 it reached 46 on Impossible. Changing one single answer moves the result by about one objective either way, and no answer was clearly the best in every country (measured before the rule that an answer needs three of its color).
+
+**Older test, version 10.2, without visitors:**
 
 `node game/tools/balance.mjs vision`
 

@@ -74,8 +74,10 @@ function momentOf(g) {
 function enter() {
   if (!app.game.promise && app.mode !== 'learn') return go('promise');
   saveTurn(); app.mo = momentOf(app.game);
-  if (app.mo) go('moment', { phone: 'phone', seat: 'crew', seal: 'offer', open: 'offer' }[app.mo.kind]); else go('news');
+  if (app.mo) go('moment', { phone: 'phone', seat: 'crew', seal: 'offer', open: 'offer' }[app.mo.kind]); else begin2();
 }
+// After the moment: the people at the door, then the problem.
+function begin2() { app.guest = app.told = app.pick = null; app.crowd = false; if (knows('asks') && engine.hoursLeft(app.game) && (engine.waiting(app.game).length || envoyWaits(app.game))) go('door'); else go('news'); }
 const give = (x) => { app.game = engine.gift(app.game, x); };
 // Who liked it and who didn't, without numbers.
 const felt = ({ mood = {}, coins = 0 }) => { const list = [...Object.entries(mood).map(([k, n]) => `<li class="${n > 0 ? 'yes' : 'no'}">${face(n > 0 ? 90 : 10)}${t('p_' + k)}</li>`), ...(coins ? [`<li class="${coins > 0 ? 'yes' : 'no'}">${signed(coins)}${coin}</li>`] : [])]; return list.length ? `<ul class="facts felt">${list.join('')}</ul>` : ''; };
@@ -180,8 +182,8 @@ const endPages = {
   paper() {
     const g = app.game, f = app.fin, s = engine.score(g), order = Object.entries(s.goals).sort((a, b) => b[1] - a[1]), url = photo();
     return `<article class="news50"><header><b>${t('paperName')}</b><span>2050.12.31</span></header><h3>${t('end_' + f.id)}</h3><p class="stand">${t(`end_${f.id}_t`)}</p>${url ? `<img class="shot" src="${url}" alt="">` : ''}
-        <div class="cols"><div class="statue">${statuePic(f.statue)}<p>${t('statue_' + f.statue)}</p></div><div><p><b>${t('np_best')}</b> ${t('g_' + order[0][0])}</p><p><b>${t('np_todo')}</b> ${t('g_' + order.at(-1)[0])}</p>${app.jokes.length ? `<p class="aside">${t('jk_' + app.jokes[0])}</p>` : ''}</div></div></article>
-      <div class="stack">${f.fresh ? `<p class="verdict">${t('endNew')}</p>` : ''}${nomin(app.line, 33)}<div class="pair">${btn('picture', t('savePicture'), 'pill')}${savedTurns() ? btn('replay', t('replayButton'), 'pill') : ''}</div>${btn('book', `${sign('any')} ${t('bookButton')} · ${foundCount()}/${findable()}`, 'pill')}</div>`;
+        <div class="cols"><div class="statue">${statuePic(f.statue)}<p>${t('statue_' + f.statue)}</p></div><div><p><b>${t('np_best')}</b> ${t('g_' + order[0][0])}</p><p><b>${t('np_todo')}</b> ${t('g_' + order.at(-1)[0])}</p>${becoming(g).length ? `<p><b>${t('np_became')}</b> ${list(becoming(g).map((k) => t('road_' + k)))}</p>` : ''}${app.jokes.length ? `<p class="aside">${t('jk_' + app.jokes[0])}</p>` : ''}</div></div></article>
+      <div class="stack">${f.fresh ? `<p class="verdict">${t('endNew')}</p>` : ''}${nomin(app.line, 33)}<div class="pair">${btn('picture', t('savePicture'), 'pill')}${savedTurns() ? btn('replay', t('replayButton'), 'pill') : ''}</div>${btn('book', `${sign('any')} ${t('bookButton')} · ${foundCount()}/${findable()}`, 'pill')}${Object.keys(g.facts).length ? btn('mine47', `${sign('people')} ${t('myDecisions')} ${Object.keys(g.facts).length}`, 'pill') : ''}</div>`;
   },
   score() {
     const vision = app.mode === 'vision', g = app.game, s = engine.score(g), first = { ...engine.eco.start, ...engine.fac.start }, goal = engine.eco.incomeGoal, part = s.total / (vision ? s.of * 1.25 : 1000), band = vision && s.total === s.of ? 'band_all' : part >= 0.6 ? 'band_high' : part >= 0.33 ? 'band_mid' : 'band_low';
@@ -308,7 +310,7 @@ const extraActs = {
     give({ mood: { [S.who]: hit ? MOMENTS.wish.needed : MOMENTS.wish.nice }, think: hit ? MOMENTS.wish.think : 0 });
     app.game.met = app.game.turn; app.mo = { ...m, phase: 'done', how: d.k, hit, calm: !bad.length }; go('moment', hit ? 'right' : 'some');
   },
-  leave() { const g = app.game, m = app.mo; if (!m || m.left) return; m.left = true; if (m.kind === 'seat') g.seats = (g.seats || 0) + 1; g.met = g.turn; fx.wipe(() => { app.mo = null; go('news'); }); },
+  leave() { const g = app.game, m = app.mo; if (!m || m.left) return; m.left = true; if (m.kind === 'seat') g.seats = (g.seats || 0) + 1; g.met = g.turn; fx.wipe(() => { app.mo = null; begin2(); }); },
   roomSay(d) {
     const m = app.mo, truth = m.truth[m.marks.length], yes = d.k === 'yes', mark = yes ? (truth ? 'right' : 'lie') : truth ? 'shy' : 'honest';
     m.marks.push(mark); play({ right: 'right', honest: 'some', lie: 'no', shy: 'drop' }[mark]); render(true);

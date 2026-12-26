@@ -53,6 +53,8 @@ These are the government's **targets**, copied from the official site's indicato
 
 ## All 47 objectives in the Vision 2050 mode
 
+This table shows the way to finish each objective by building or with a law. Since version 11, most of them can also be finished by the player's answers to visitors. Which answers do it is in `game/src/country/mongolia-choices.js`. All of it is a game rule.
+
 The game's Vision 2050 mode uses every goal and every objective, with none merged or left out. The names come from the official site, in both languages. **What you need is a game rule**, except the income number, which is the policy's own 2050 target. The rules are in `game/src/country/mongolia-vision.js`.
 
 | Goal | Objective | What you need in the game |

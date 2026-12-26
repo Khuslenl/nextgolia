@@ -38,6 +38,9 @@ const ECONOMICS = {
   // Coins every turn: taxes that grow when income doubles, and upkeep for each open building. (rule)
   taxes: { base: 2, double: 1.5 },
   upkeep: 0.34,
+  // The people at the door: how many you have time for each turn, how big their coins are (the short game is smaller),
+  // and what it costs to put more money into a decision. (rule)
+  asks: { hours: 2, coins: 0.6, grow: { cost: 3, more: 1, strength: 1.6 } },
   hire: { cost: 3, more: 2, most: 2 },   // rule: an extra crew for one turn, and how much more the next one costs
   upgrade: { cost: -1, strength: 1.5, power: 1.5 }, // rule: added to the project's price; how much stronger it gets
   borrowLimit: 6,        // rule: most you can borrow in one turn
