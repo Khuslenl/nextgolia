@@ -708,7 +708,7 @@ dialog.wide{width:min(760px,calc(100vw - 20px))}
 .flat[data-step=start] #mapbox{top:26%}
 @media(max-width:899px) and (min-height:481px){.flat:not([data-step=start],[data-step=end])[data-step=plan] #mapbox{max-width:min(900px,max(110px,(100dvh - var(--bar,64px) - var(--low,0px) - 106px)*1.85))}}
 /* Small phones */
-.bill b{flex:none}
+.bill b{min-width:min-content;text-align:right}
 @media(max-width:339px){:lang(mn) .meter:first-child i{font-size:8.5px;letter-spacing:-.05em;padding-inline:2px}}
 @media(max-width:379px){
   :root{--pad:12px}#top{gap:0 8px}.mini{min-width:37px}.meter b{font-size:14px}.meter span{font-size:9.5px;letter-spacing:-.04em}#meters{gap:3px}.climb span{display:none}
