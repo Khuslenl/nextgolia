@@ -15,9 +15,14 @@ Open `index.html` in a browser to play. It is one file and works offline. It is 
 | Nomin's story | `src/story.js` | Both |
 | How a turn is worked out | `src/engine.js` | Both |
 | Regions and starting conditions | `src/country/mongolia-regions.js` | Both |
+| Sound effects, and which problem or project gets which sound | `src/sound.js` | Both |
 | 3D map, pictures, screens, colors | `src/scene.js`, `src/art.js`, `src/ui.js`, `src/style.css` | Both |
 
 After a change, Claude runs `node game/build.mjs` to rebuild the page and `node game/tools/balance.mjs` to check the balance.
+
+## Sound
+
+The page makes every sound itself, so there are no recordings and nothing to license. Sounds are on until the player taps the speaker button. Each sound is one line in `SOUNDS`, and `play('name')` in `ui.js` decides where it plays. The tune at the end is made up for the game.
 
 ## Writing the Mongolian text
 

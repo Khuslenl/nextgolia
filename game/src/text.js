@@ -1036,7 +1036,7 @@ const TEXT = {
   computer: ['A computer tried {tries} plans for this same Mongolia. Its best got {n} of 900 for the nine goals. You got {you}.', 'Компьютер яг энэ Монголд {tries} төлөвлөгөө туршлаа. Хамгийн сайн нь 900 онооноос {n} авсан. Та {you} оноо авлаа.'],
   computerWait: ['A computer is trying thousands of plans for this same Mongolia…', 'Компьютер яг энэ Монголд олон мянган төлөвлөгөө туршиж байна…'],
   sameAgain: ['Same Mongolia, better plan', 'Энэ Монголыг дахин тоглох'],
-  version: ['Test version 7', 'Туршилтын хувилбар 7'],
+  version: ['Test version 8', 'Туршилтын хувилбар 8'],
   points: ['out of 1000', '1000 онооноос'],
   score3: ['Good thinking added {think} of 100 points.', 'Зөв бодож олсны нэмэлт: 100 онооноос {think}.'],
   score3debt: ['Good thinking added {think} of 100 points. Debt took away {debt}.', 'Зөв бодож олсны нэмэлт: 100 онооноос {think}. Өрөөс болж {debt} оноо хасагдлаа.'],

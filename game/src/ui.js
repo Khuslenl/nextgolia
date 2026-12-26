@@ -25,7 +25,7 @@ const saved = store.get();
 let app = fresh();
 if (saved && saved.app && saved.app.game && saved.app.game.m) app = { ...app, ...saved.app };
 useMode(app.mode, app.level);
-const prefs = { lang: (navigator.language || '').startsWith('mn') ? 'mn' : 'en', sound: false, still: wantsStill(), ...(saved && saved.prefs) };
+const prefs = { lang: (navigator.language || '').startsWith('mn') ? 'mn' : 'en', mute: false, still: wantsStill(), ...(saved && saved.prefs) };
 
 function t(key, vars = {}) {
   const row = TEXT[key];
@@ -59,20 +59,8 @@ const signed = (n, digits = 0) => (n < 0 ? '−' : '+') + Math.abs(n).toFixed(di
 // How fast income grew, in percent a year.
 const speedOf = (from, to, years) => ((to / from) ** (1 / years) - 1) * 100;
 
-// Little sounds, off unless the player turns them on.
-let audio;
-function beep(notes) {
-  if (!prefs.sound) return;
-  try {
-    audio = audio || new AudioContext();
-    notes.forEach((f, i) => {
-      const o = audio.createOscillator(), g = audio.createGain(), at = audio.currentTime + i * 0.09;
-      o.type = 'triangle'; o.frequency.value = f;
-      g.gain.setValueAtTime(0.12, at); g.gain.exponentialRampToValueAtTime(0.001, at + 0.22);
-      o.connect(g).connect(audio.destination); o.start(at); o.stop(at + 0.24);
-    });
-  } catch { /* no sound */ }
-}
+// Sound is on until the player turns it off. The sounds themselves are in sound.js.
+const speaker = makeSpeaker(() => !!prefs.mute), play = speaker.play;
 
 // ---------- Learning one step at a time ----------
 // In the learning game, each turn opens a few more things. Everything is open from turn 6.
@@ -467,12 +455,12 @@ let race = 0;
 function playYears(done) {
   const r = app.report, y = year(r.turn), el = $('years'), n = y.to - y.from + 1, len = 2600;
   if (prefs.still) return done();
-  document.body.classList.add('racing'); el.hidden = false; if (world) { world.inset($('top').offsetHeight, 0); world.arrow(1, len / 1000, 0); }
+  document.body.classList.add('racing'); el.hidden = false; play('ride'); if (world) { world.inset($('top').offsetHeight, 0); world.arrow(1, len / 1000, 0); }
   const begin = performance.now(); let shown = 0;
   const finish = () => { cancelAnimationFrame(race); el.onclick = null; el.hidden = true; document.body.classList.remove('racing'); done(); };
   const step = (now) => {
     const k = Math.min(1, (now - begin) / len), i = Math.min(n - 1, Math.floor(k * n)), e = 1 - (1 - k) ** 3, m = {};
-    if (y.from + i !== shown) { shown = y.from + i; el.innerHTML = `<b>${shown}</b><span>${t('skip')}</span>`; beep([330 + i * 40]); }
+    if (y.from + i !== shown) { shown = y.from + i; el.innerHTML = `<b>${shown}</b><span>${t('skip')}</span>`; }
     for (const key of engine.METRICS) m[key] = r.before[key] + (r.after[key] - r.before[key]) * e;
     meters(m);
     if (k < 1) race = requestAnimationFrame(step); else finish();
@@ -533,7 +521,7 @@ function render(focus) {
   document.body.dataset.step = app.step; document.body.dataset.mode = app.mode; document.body.classList.toggle('arming', !!app.arm && app.step === 'plan' && !app.at);
   $('lang').textContent = prefs.lang === 'en' ? 'Монгол' : 'English';
   $('lang').lang = prefs.lang === 'en' ? 'mn' : 'en';
-  $('menu').textContent = t('menu'); $('help').textContent = t('helpButton');
+  muteButton(); $('menu').textContent = t('menu'); $('help').textContent = t('helpButton');
   document.body.dataset.level = app.level;
   const at = app.step === 'think' || app.step === 'results' ? app.report.turn : turn;
   $('when').textContent = `${year(0).from}–${year(engine.eco.turns.length - 1).to}`; // always the whole game, 2027–2050
@@ -572,8 +560,14 @@ function moment() {
   if (app.step === 'results' && app.answer && app.answer.ok) fx.burst($('panel').querySelector('.verdict'), 40);
   if (total && !prefs.still) { const to = +total.textContent, begin = performance.now(), step = (now) => { const k = Math.min(1, (now - begin) / 1500); total.textContent = Math.round(to * (1 - (1 - k) ** 3)); if (k < 1 && total.isConnected) requestAnimationFrame(step); else fx.burst(total, 60, 1.6); }; total.textContent = 0; requestAnimationFrame(step); }
 }
-function go(step, notes = [440, 587]) { app.step = step; beep(notes); render(true); }
+// The sound that belongs to each screen. The plan is quiet: there the player makes the sounds.
+const newsSound = () => { const e = engine.eventOf(app.game); return engine.EVENTS[e].good ? 'news_good' : NEWS_SOUND[e] ? 'news_' + NEWS_SOUND[e] : 'news'; };
+function go(step, sound) {
+  app.step = step; if (step === 'plan') speaker.quiet(0.5);
+  play(sound || (step === 'news' ? newsSound() : { offer: 'offer', think: 'pick2' }[step] || 'open')); render(true);
+}
 
+function muteButton() { $('mute').innerHTML = sign(prefs.mute ? 'mute' : 'sound'); $('mute').title = `${t('sound')}: ${t(prefs.mute ? 'off' : 'on')}`; $('mute').setAttribute('aria-label', $('mute').title); }
 function sheet(html, stay) {
   $('sheet').innerHTML = `<div class="stack">${html}${btn('close', t('close'), 'big alt')}</div>`;
   if (!$('sheet').open) $('sheet').showModal();
@@ -581,13 +575,13 @@ function sheet(html, stay) {
   const head = $('sheet').querySelector('h2'); head.tabIndex = -1; head.focus({ preventScroll: true });
   $('sheet').scrollTop = 0;
 }
-const menuSheet = () => sheet(`<h2>${t('menu')}</h2>${btn('sound', `${t('sound')}: ${t(prefs.sound ? 'on' : 'off')}`, 'pill')}${btn('still', `${t('motion')}: ${t(prefs.still ? 'on' : 'off')}`, 'pill')}${btn('about', t('numbers'), 'pill')}${app.step === 'start' ? '' : btn('again', t('restart'), 'pill')}`);
+const menuSheet = () => sheet(`<h2>${t('menu')}</h2>${btn('sound', `${t('sound')}: ${t(prefs.mute ? 'off' : 'on')}`, 'pill')}${btn('still', `${t('motion')}: ${t(prefs.still ? 'on' : 'off')}`, 'pill')}${btn('about', t('numbers'), 'pill')}${app.step === 'start' ? '' : btn('again', t('restart'), 'pill')}`);
 
 // ---------- What the buttons do ----------
 const act = {
-  tourNext() { app.tour += 1; beep([523]); store.set({ app, prefs }); showTour(); },
+  tourNext() { app.tour += 1; play('pick'); store.set({ app, prefs }); showTour(); },
   tourSkip() { app.tour = null; redraw(); },
-  level(d) { app.level = d.k; beep([523]); redraw(`[data-act=level][data-k=${d.k}]`); },
+  level(d) { app.level = d.k; play('pick'); redraw(`[data-act=level][data-k=${d.k}]`); },
   // What to do on this screen, and what the words mean. Always one tap away.
   help() {
     const step = { outcome: 'news', think: 'results' }[app.step] || app.step, words = [['coins', 'money'], ['crews', 'work'], ['power', 'power'], ['say', 'world'], ['trust', 'trust'], ['debt', 'laws'], ['calendar', 'any']];
@@ -598,7 +592,8 @@ const act = {
   lang() { prefs.lang = prefs.lang === 'en' ? 'mn' : 'en'; redraw(); },
   menu: menuSheet,
   close() { $('sheet').close(); },
-  sound() { prefs.sound = !prefs.sound; beep([523, 659, 784]); store.set({ app, prefs }); menuSheet(); },
+  sound() { act.mute(); menuSheet(); },
+  mute() { prefs.mute = !prefs.mute; if (prefs.mute) speaker.quiet(); else play('better'); store.set({ app, prefs }); muteButton(); },
   still() { prefs.still = !prefs.still; redraw(); menuSheet(); if (world) world.still(prefs.still); else moveTrains(); },
   metric(d) {
     const g = app.game, r = app.report, left = 2050 - (g.turn < engine.LAST ? year(g.turn).from - 1 : 2050);
@@ -610,6 +605,7 @@ const act = {
       <ul class="sources">${Object.keys(SOURCES).filter((id) => TEXT['src_' + id]).map((id) => `<li>${t('src_' + id)}<br>${sourceLine(id)}</li>`).join('')}</ul>`);
   },
   begin(d, b) {
+    play('start');
     if (b) fx.burst(b, 40, 1.2);
     const typed = parseInt(($('codebox') || {}).value, 10);
     const level = d.k === 'learn' ? 'easy' : app.level; useMode(d.k, level);
@@ -618,18 +614,18 @@ const act = {
   again() { $('sheet').close(); fx.wipe(() => { app = fresh(); useMode(app.mode, app.level); go('start'); }); },
   same() { startGame(app.game.seed, app.mode, app.level); },
   size(d) { app.bold = d.k === 'bold'; redraw(`[data-act=size][data-k=${d.k}]`); },
-  promise(d) { app.game.promise = { metric: d.k, size: app.bold ? 'bold' : 'safe' }; fx.wipe(() => go('news')); },
+  promise(d) { play('promise'); app.game.promise = { metric: d.k, size: app.bold ? 'bold' : 'safe' }; fx.wipe(() => go('news')); },
   // Answering the problem of this turn. Once it is done, it is done.
-  way(d) { app.draft = app.draft.includes(d.k) ? app.draft.filter((k) => k !== d.k) : [...app.draft, d.k].slice(0, engine.help.picks); beep([app.draft.includes(d.k) ? 523 : 392]); redraw(`[data-act=way][data-k="${d.k}"]`); },
+  way(d) { app.draft = app.draft.includes(d.k) ? app.draft.filter((k) => k !== d.k) : [...app.draft, d.k].slice(0, engine.help.picks); play(!app.draft.includes(d.k) ? 'drop' : app.draft.length > 1 ? 'pick2' : 'pick'); redraw(`[data-act=way][data-k="${d.k}"]`); },
   solve() {
     app.game = engine.chooseEvent(app.game, { ways: app.draft }); app.draft = [];
-    const n = app.game.answer.stopped.filter(Boolean).length; go('outcome', n === 3 ? [523, 659, 784, 1047] : n ? [523, 587] : [330, 294]);
+    const n = app.game.answer.stopped.filter(Boolean).length; go('outcome', n === 3 ? 'all' : n ? 'some' : 'none');
     if (n === 3) fx.burst($('panel').querySelector('h2'), 60, 1.4);
   },
   // Somebody may be waiting at the table before the planning starts.
-  table() { const g = app.game; if (g.offer || !knows('offers') || !engine.offerOf(g)) return act.plan(); app.pick = null; go('offer', [440, 523, 659]); },
-  lean(d) { app.pick = app.pick === d.k ? null : d.k; beep([app.pick ? 523 : 392]); redraw(`[data-act=lean][data-k="${d.k}"]`); },
-  answer() { if (!app.pick) return; app.game = engine.answerOffer(app.game, app.pick); const x = app.game.offer; app.pick = null; go('offer', !x.ok ? [330, 294] : x.how === 'no' ? [440, 392] : [523, 659, 784]); if (x.ok && x.how === 'talk') fx.burst($('panel').querySelector('h2'), 40, 1.2); },
+  table() { const g = app.game; if (g.offer || !knows('offers') || !engine.offerOf(g)) return act.plan(); app.pick = null; go('offer'); },
+  lean(d) { app.pick = app.pick === d.k ? null : d.k; play(app.pick ? 'pick' : 'drop'); redraw(`[data-act=lean][data-k="${d.k}"]`); },
+  answer() { if (!app.pick) return; app.game = engine.answerOffer(app.game, app.pick); const x = app.game.offer; app.pick = null; go('offer', !x.ok ? 'none' : x.how === 'no' ? 'close' : 'sign'); if (x.ok && x.how === 'talk') fx.burst($('panel').querySelector('h2'), 40, 1.2); },
   // The world outside: who has a say, what you signed, and what people want to buy.
   world() {
     const g = planned(), turn = app.game.turn, wave = engine.ties.markets.list, word = (n) => t(n > 0 ? 'want_1' : n < 0 ? 'want_m' : 'want_0');
@@ -654,30 +650,30 @@ const act = {
   },
   // Tapping a region opens it, or puts the waiting project there.
   region(d) {
-    if (!app.arm) { app.at = d.k; return go('plan', [523]); }
+    if (!app.arm) { app.at = d.k; return go('plan', 'open'); }
     const f = fit(app.arm, d.k);
     if (f.is === 'ok') return act.add({ k: app.arm, at: d.k }, document.querySelector(`#tags [data-k="${d.k}"]`));
-    if (engine.fits(app.arm, d.k)) act.info({ k: app.arm, at: d.k }); else beep([220]);
+    if (engine.fits(app.arm, d.k)) act.info({ k: app.arm, at: d.k }); else play('no');
   },
-  back() { app.at = null; go('plan', [392]); },
+  back() { app.at = null; go('plan', 'close'); },
   arm(d) {
     if ($('sheet').open) $('sheet').close();
     const places = placesFor(d.k), sum = sums();
     if (engine.PROJECTS[d.k].program || places.every((at) => cannot(d.k, at, sum))) return act.info({ k: d.k, at: places[0] });
-    app.arm = d.k; app.at = null; go('plan', [523]);
+    app.arm = d.k; app.at = null; go('plan', 'pick');
   },
-  disarm() { app.arm = null; go('plan', [392]); },
-  spot() { const row = $('panel').querySelector('.cards'); if (!row) return; row.scrollTo({ left: 0 }); row.classList.remove('nudge'); void row.offsetWidth; row.classList.add('nudge'); beep([523]); },
+  disarm() { app.arm = null; go('plan', 'drop'); },
+  spot() { const row = $('panel').querySelector('.cards'); if (!row) return; row.scrollTo({ left: 0 }); row.classList.remove('nudge'); void row.offsetWidth; row.classList.add('nudge'); play('pick'); },
   learned() { app.hush = ['news', 'offer'].includes(app.step) ? app.step : app.game.turn; redraw(); },
   hire() {
     const p = app.plan, next = p.extra < engine.eco.hire.most ? engine.hireCost(p.extra + 1) - engine.hireCost(p.extra) : 0;
     sheet(`<h2>${t('hireCrew')}</h2><p>${t('hireText')}</p>${next ? btn('hireOne', `${t('hireCrew')} ${next}${coin}`, 'big', sums().left >= next ? '' : 'disabled') : ''}${p.extra ? btn('fire', t('letGo'), 'pill', sums().crews ? '' : 'disabled') : ''}`);
   },
-  hireOne() { app.plan.extra += 1; beep([523, 659]); $('sheet').close(); redraw(); },
-  fire() { app.plan.extra -= 1; beep([392]); $('sheet').close(); redraw(); },
+  hireOne() { app.plan.extra += 1; play('crew'); $('sheet').close(); redraw(); },
+  fire() { app.plan.extra -= 1; play('drop'); $('sheet').close(); redraw(); },
   tab(d) { app.tab = d.k; redraw(`[data-act=tab][data-k=${d.k}]`); const row = $('panel').querySelector('.shelf'); if (row) row.scrollLeft = 0; },
   speed(d) {
-    const old = app.plan.speed; app.plan.speed = d.k;
+    const old = app.plan.speed; app.plan.speed = d.k; play('coins');
     if (sums().left < 0) app.plan.speed = old;
     redraw(); act.mineHelp();
   },
@@ -722,7 +718,7 @@ const act = {
     sheet(`<h2>${t('lawsButton')}</h2><p>${t('lawsText', { n: engine.eco.maxLaws })}</p>${sum.crews ? '' : `<p class="stop">${t('no_crews')}</p>`}${Object.keys(engine.eco.laws).map((l) => { const on = p.laws.includes(l), undo = on !== app.game.laws.includes(l), ok = undo || (sum.crews > 0 && (on || p.laws.length < engine.eco.maxLaws));
       return `<button class="law" data-act="law" data-k="${l}" aria-pressed="${on}" ${ok ? '' : 'disabled'}><b>${t('law_' + l)}${on ? ` · ${t('lawOn')}` : ''}</b><span>${t(`law_${l}_text`)}</span></button>`; }).join('')}`);
   },
-  law(d) { const p = app.plan, i = p.laws.indexOf(d.k); if (i < 0) p.laws.push(d.k); else p.laws.splice(i, 1); beep([i < 0 ? 523 : 392]); redraw(); act.laws(); },
+  law(d) { const p = app.plan, i = p.laws.indexOf(d.k); if (i < 0) p.laws.push(d.k); else p.laws.splice(i, 1); play(i < 0 ? 'law' : 'drop'); redraw(); act.laws(); },
   // A project's page: what it does, what it leads to, and what would happen in this very place.
   info(d) {
     const id = d.k, at = d.at || app.at, p = engine.PROJECTS[id], g = app.game, on = app.plan.builds.some((b) => b.id === id && b.at === at && !b.up && !b.swap && !b.buyout), better = app.plan.builds.some((b) => b.id === id && b.at === at && b.up), old = g.built.find((b) => b.id === id && b.at === at), no = on || old ? '' : cannot(id, at), here = `data-k="${id}" data-at="${at}"`;
@@ -756,7 +752,7 @@ const act = {
     app.plan.builds.push({ id: d.k, at, ...(d.who && { who: d.who }) }); app.arm = app.deal = null;
     if (b) fx.burst(b, 34);
     if ($('sheet').open) $('sheet').close();
-    beep([523, 659]); redraw(`[data-k=${d.k}]`); if (world && !app.at) world.focus('plan');
+    play(d.who ? 'sign' : BUILD_SOUND[d.k] ? 'build_' + BUILD_SOUND[d.k] : 'build'); if (d.who) setTimeout(play, 450, BUILD_SOUND[d.k] ? 'build_' + BUILD_SOUND[d.k] : 'build'); redraw(`[data-k=${d.k}]`); if (world && !app.at) world.focus('plan');
   },
   // Setting up a big project: one answer in every row, then sign. Nothing is chosen in advance.
   deal() {
@@ -773,19 +769,19 @@ const act = {
     sheet(`<div class="head">${pic(id)}<div><h2>${t('dealTitle')}</h2><p>${t(id)}, ${t(at)}. ${t('dealText')}</p></div></div>${rows.map((r) => `<div class="deal"><h3>${t('row_' + r)}</h3>${Object.keys(engine.ties.deals[r]).map((k) => option(r, k)).join('')}</div>`).join('')}${total}
       <div class="stick">${all ? btn('sign', `${t('signBuild')} ${cost}${coin}`, 'big', cost <= sum.left && !late ? '' : 'disabled') : `<p class="stop">${t('chooseAll')}</p>`}</div>`, true);
   },
-  choose(d) { app.deal.who = { ...app.deal.who, [d.row]: d.k }; beep([523]); const y = $('sheet').scrollTop; act.deal(); $('sheet').scrollTop = y; const el = $('sheet').querySelector(`[data-row="${d.row}"][data-k="${d.k}"]`); if (el) el.focus({ preventScroll: true }); },
+  choose(d) { app.deal.who = { ...app.deal.who, [d.row]: d.k }; play('pick'); const y = $('sheet').scrollTop; act.deal(); $('sheet').scrollTop = y; const el = $('sheet').querySelector(`[data-row="${d.row}"][data-k="${d.k}"]`); if (el) el.focus({ preventScroll: true }); },
   sign() { if (!app.deal) return; const { id, at, who } = app.deal; if (sums().left < engine.priceOf(sums().trial, { id, at, who })) return; act.add({ k: id, at, who }); },
   // Changing a deal that already runs.
   swap(d) {
     const g = app.game, b = g.built.find((x) => x.id === d.k && x.at === d.at), sum = sums();
     sheet(`<h2>${t('newBuyer')}</h2><p>${t('swapText')}</p>${Object.keys(engine.ties.deals.buy).filter((k) => k !== b.who.buy).map((k) => { const no = engine.dealStop(g, d.k, d.at, 'buy', k); return `<button class="pickone" data-act="change" data-k="${d.k}" data-at="${d.at}" data-to="${k}" ${no || !sum.crews || sum.left < 1 ? 'disabled' : ''}><b>${t('buy_' + k)}</b><span>${t(`buy_${k}_t`)}</span>${no ? `<em>${t('needsIt')} ${need(no, d.at)}</em>` : ''}</button>`; }).join('')}`);
   },
-  change(d) { app.plan.builds.push({ id: d.k, at: d.at, ...(d.to ? { swap: d.to } : { buyout: true }) }); $('sheet').close(); beep([523, 659]); redraw(); },
-  better(d) { const sum = sums(); if (sum.crews < 1 || sum.left < engine.upCost(app.game, d.k)) return; app.plan.builds.push({ id: d.k, at: d.at, up: true }); $('sheet').close(); beep([523, 659, 784]); redraw(); },
-  undo(d) { const at = d.at || app.at; app.plan.builds = app.plan.builds.filter((b) => b.id !== d.k || b.at !== at); $('sheet').close(); beep([392]); redraw(`[data-k=${d.k}]`); },
-  drop(d) { app.plan.builds.splice(+d.i, 1); beep([392]); redraw(); },
-  borrow() { app.plan.borrow += 2; redraw(); act.money(); },
-  repay() { app.plan.borrow -= Math.min(2, app.game.debt + app.game.soft + app.plan.borrow); if (sums().left < 0) app.plan.borrow += 2; redraw(); act.money(); },
+  change(d) { app.plan.builds.push({ id: d.k, at: d.at, ...(d.to ? { swap: d.to } : { buyout: true }) }); $('sheet').close(); play('sign'); redraw(); },
+  better(d) { const sum = sums(); if (sum.crews < 1 || sum.left < engine.upCost(app.game, d.k)) return; app.plan.builds.push({ id: d.k, at: d.at, up: true }); $('sheet').close(); play('better'); redraw(); },
+  undo(d) { const at = d.at || app.at; app.plan.builds = app.plan.builds.filter((b) => b.id !== d.k || b.at !== at); $('sheet').close(); play('drop'); redraw(`[data-k=${d.k}]`); },
+  drop(d) { app.plan.builds.splice(+d.i, 1); play('drop'); redraw(); },
+  borrow() { app.plan.borrow += 2; play('coins'); redraw(); act.money(); },
+  repay() { play('coins'); app.plan.borrow -= Math.min(2, app.game.debt + app.game.soft + app.plan.borrow); if (sums().left < 0) app.plan.borrow += 2; redraw(); act.money(); },
   rows() {
     const r = app.report;
     sheet(`<h2>${t('results', year(r.turn))}</h2><ul class="changes">${engine.METRICS.map((k) => { const d = r.after[k] - r.before[k], moved = Math.round(r.after[k]) !== Math.round(r.before[k]), why = moved && mainCause(r, k);
@@ -803,13 +799,13 @@ const act = {
     else if (!app.ask && report.turn === engine.LAST - 1 && !state.detectiveDone) app.ask = 'air';
     const n = nominNext(state, report); app.line = n.line; state.abroad = n.abroad;
     if (app.ask || app.kase) return go('think');
-    showYears([440, 587]);
+    showYears();
   },
   predict(d) { answer(d.k === engine.direction(app.report, app.ask)); },
   accuse(d) { answer(d.k === app.kase.cause); },
   // In the learning game, the promise waits until the first turn is over.
   next() { fx.wipe(() => go(app.game.promise ? 'news' : 'promise')); },
-  end() { fx.wipe(() => go('end', [523, 659, 784, 1047])); },
+  end() { fx.wipe(() => go('end', engine.score(app.game).total >= (app.mode === 'vision' ? 24 : 300) ? 'end_high' : 'end_low')); },
 };
 // A first game shouldn't start with the hardest news.
 function newSeed(mode) {
@@ -820,9 +816,15 @@ function newSeed(mode) {
   if (mode === 'learn') for (let i = 0; i < 400 && hardStart(engine.newGame(seed)); i++) seed = any();
   return seed;
 }
-function startGame(seed, mode, level) { app = fresh(); app.mode = mode || 'full'; app.level = level || 'normal'; app.tour = app.mode === 'learn' ? 0 : null; useMode(app.mode, app.level); app.game = engine.newGame(seed); fx.wipe(() => go(app.mode === 'learn' ? 'news' : 'promise')); }
-function answer(ok) { app.answer = { ok }; if (ok) app.game.think = Math.min(100, app.game.think + 20); showYears(ok ? [523, 659, 784] : [330, 294]); }
-function showYears(notes) { app.step = 'results'; store.set({ app, prefs }); $('panel').innerHTML = ''; tags(); paintCountry('all'); beep(notes); playYears(() => render(true)); }
+function startGame(seed, mode, level) { app = fresh(); app.mode = mode || 'full'; app.level = level || 'normal'; app.tour = app.mode === 'learn' ? 0 : null; useMode(app.mode, app.level); app.game = engine.newGame(seed); fx.wipe(() => go(app.mode === 'learn' ? 'news' : 'promise', 'open')); }
+function answer(ok) { app.answer = { ok }; if (ok) app.game.think = Math.min(100, app.game.think + 20); play(ok ? 'right' : 'no'); showYears(); }
+function showYears() { app.step = 'results'; store.set({ app, prefs }); $('panel').innerHTML = ''; tags(); paintCountry('all'); playYears(() => { play(howItWent()); render(true); }); }
+// The sound of the results: did the country do better or worse in these years?
+function howItWent() {
+  const r = app.report, sum = engine.METRICS.filter((k) => k !== 'income').reduce((n, k) => n + r.after[k] - r.before[k], 0);
+  if (app.had && Object.values(engine.objectives(app.game)).filter((o) => o.done && !app.had.includes(o.id)).length) return 'goal';
+  return sum > 3 ? 'up' : sum < -3 ? 'down' : 'same';
+}
 
 // After the last turn: what helped, what would have helped more, and what a computer managed.
 // It works in small pieces, so the page never freezes.
@@ -850,8 +852,11 @@ function lookBack() {
 document.addEventListener('click', (e) => {
   if (dragged) { dragged = false; return; }
   const b = e.target.closest('[data-act]');
+  const heard = speaker.count(), had = $('sheet').open;
   if (b && !b.disabled) act[b.dataset.act](b.dataset, b);
-  else if (e.target === $('sheet')) $('sheet').close();
+  else if (e.target === $('sheet')) $('sheet').close(); else return;
+  // Anything without a sound of its own gets a small one.
+  if (speaker.count() === heard) play($('sheet').open && !had ? 'open' : had && !$('sheet').open ? 'close' : 'tap');
 });
 
 // ---------- Trains on the flat map (only for phones without 3D) ----------

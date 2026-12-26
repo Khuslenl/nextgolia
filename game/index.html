@@ -57,7 +57,7 @@ s{text-decoration:none}
 [data-step=start] #brand .logo{display:none}
 #when{font-variant-numeric:tabular-nums}
 #tools{display:flex;gap:16px;grid-column:-2/-1}
-.mini{min-height:44px;font-weight:650;font-size:14px}
+.mini{min-height:44px;font-weight:650;font-size:14px}#mute{width:26px;display:grid;place-items:center}#mute .sign{width:20px;height:20px}
 #meters{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:1.42fr repeat(var(--n,6),1fr);gap:4px}
 .meter{display:grid;align-content:start;min-height:48px;justify-items:start}
 .meter b{font:800 17px/1.1 var(--num);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
@@ -431,7 +431,7 @@ button.way:active{transform:scale(.98)}.way.on{background:#ffc93d;color:var(--in
 
 /* Small laptops: seven numbers need the room */
 @media(min-width:900px) and (max-height:760px){.news.dock{max-height:76dvh}.parts li{padding-block:5px}.news .solve{gap:7px}[data-step=news] .say.loud h2{font-size:clamp(26px,3.6vw,46px)}}
-@media(min-width:900px) and (max-width:1199px){#top{grid-template-columns:auto minmax(0,1fr) auto;gap:18px}#meters{gap:9px}#brand .logo{height:36px}#when{display:none}.meter b{font-size:19px}.meter span{font-size:11px;letter-spacing:-.03em}#tools{gap:12px}[data-mode=vision] .seam em{display:none}[data-mode=vision] .seam{font-size:13px}[data-mode=vision] .seam span{padding:2px 8px 2px 9px}[data-mode=vision] .seam .art{width:22px;height:22px}[data-mode=vision] .seam i{right:7px}}
+@media(min-width:900px) and (max-width:1199px){:lang(mn) .row .pill{font-size:11.5px;gap:4px}#top{grid-template-columns:auto minmax(0,1fr) auto;gap:18px}#meters{gap:9px}#brand .logo{height:36px}#when{display:none}.meter b{font-size:19px}.meter span{font-size:11px;letter-spacing:-.03em}#tools{gap:12px}[data-mode=vision] .seam em{display:none}[data-mode=vision] .seam{font-size:13px}[data-mode=vision] .seam span{padding:2px 8px 2px 9px}[data-mode=vision] .seam .art{width:22px;height:22px}[data-mode=vision] .seam i{right:7px}}
 
 /* Vision mode has more labels, so "people leaving" becomes a red dot. */
 [data-mode=vision] .tag:not([class*=fit-]) small{display:none}
@@ -491,7 +491,7 @@ button.way:active{transform:scale(.98)}.way.on{background:#ffc93d;color:var(--in
 <header id="top">
   <p id="brand"><span id="mark"></span><span id="when"></span></p>
   <div id="meters"></div>
-  <div id="tools"><button id="help" class="mini" data-act="help"></button><button id="lang" class="mini" data-act="lang"></button><button id="menu" class="mini" data-act="menu"></button></div>
+  <div id="tools"><button id="mute" class="mini" data-act="mute"></button><button id="help" class="mini" data-act="help"></button><button id="lang" class="mini" data-act="lang"></button><button id="menu" class="mini" data-act="menu"></button></div>
 </header>
 <div id="tags" hidden></div>
 <main id="panel" tabindex="-1"></main>
@@ -6119,7 +6119,7 @@ const TEXT = {
   computer: ['A computer tried {tries} plans for this same Mongolia. Its best got {n} of 900 for the nine goals. You got {you}.', 'Компьютер яг энэ Монголд {tries} төлөвлөгөө туршлаа. Хамгийн сайн нь 900 онооноос {n} авсан. Та {you} оноо авлаа.'],
   computerWait: ['A computer is trying thousands of plans for this same Mongolia…', 'Компьютер яг энэ Монголд олон мянган төлөвлөгөө туршиж байна…'],
   sameAgain: ['Same Mongolia, better plan', 'Энэ Монголыг дахин тоглох'],
-  version: ['Test version 7', 'Туршилтын хувилбар 7'],
+  version: ['Test version 8', 'Туршилтын хувилбар 8'],
   points: ['out of 1000', '1000 онооноос'],
   score3: ['Good thinking added {think} of 100 points.', 'Зөв бодож олсны нэмэлт: 100 онооноос {think}.'],
   score3debt: ['Good thinking added {think} of 100 points. Debt took away {debt}.', 'Зөв бодож олсны нэмэлт: 100 онооноос {think}. Өрөөс болж {debt} оноо хасагдлаа.'],
@@ -7685,6 +7685,7 @@ const art = (id, size = 60) => `<svg class="art" viewBox="0 0 60 60" width="${si
 
 // Small signs for what a helper can do and what a problem needs.
 const SIGNS = {
+  sound: '<path d="M4 9h4l5-5v16l-5-5H4z"/><path d="M16.5 9q2 3 0 6M19.500 6.500q4 5.500 0 11"/>', mute: '<path d="M4 9h4l5-5v16l-5-5H4z"/><path d="M17 9.500l5 5M22 9.500l-5 5"/>',
   food: '<path d="M3 11h18q0 8-6 9H9q-6-1-6-9z"/><path d="M8 8q-2-2 0-4M12 8q-2-2 0-4M16 8q-2-2 0-4"/>',
   shelter: '<path d="M4 20v-8l8-6 8 6v8z"/><path d="M10 20v-5h4v5"/>',
   transport: '<path d="M2 6h12v10H2zM14 10h4l4 3v3h-8z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
@@ -7712,6 +7713,198 @@ function nominArt(age) {
       : '<path d="M20 28q-2 12 2 17h28q4-5 2-17z" fill="#1c1512"/><circle cx="36" cy="11" r="6" fill="#1c1512"/>';
   const glasses = age > 20 && age < 31 ? '<g fill="none" stroke="#1a2160" stroke-width="1.400"><circle cx="30" cy="30" r="4.500"/><circle cx="42" cy="30" r="4.500"/><path d="M34.500 30h3"/></g>' : '';
   return `<svg class="nomin" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="36" fill="#3f55e8"/><clipPath id="nc"><circle cx="36" cy="36" r="36"/></clipPath><g clip-path="url(#nc)"><path d="M0 58l18-14 14 9 16-12 24 16v20H0z" fill="#fff"/>${hair}<path d="M10 76q0-21 26-21t26 21z" fill="${coat}"/><path d="M36 55q-9 3-10 17M36 55l12 5" stroke="#ffc93d" stroke-width="2" fill="none"/><path d="M31 44h10v10q-5 5-10 0z" fill="#d99b74"/><ellipse cx="36" cy="${cy}" rx="${face}" ry="${face + 1}" fill="#efb68d"/><path d="M${36 - face - 1} ${cy + 1}q-1-19 ${face + 1}-19t${face + 1} 19q-3-9-9-11-8 5-${face + 8} 5-5 2-6 6z" fill="#1c1512"/><g fill="#1c1512"><circle cx="30" cy="${cy + 1}" r="1.700"/><circle cx="42" cy="${cy + 1}" r="1.700"/></g>${glasses}<g fill="#e5896b" opacity=".7"><circle cx="26.500" cy="${cy + 6}" r="2.600"/><circle cx="45.500" cy="${cy + 6}" r="2.600"/></g><path d="M32 ${cy + 8}q4 3.500 8 0" stroke="#8a3f28" stroke-width="1.600" fill="none" stroke-linecap="round"/></g></svg>`;
+}
+
+// SOUND EFFECTS. Every sound is made here by the page itself, so there are no recordings to load or license.
+// The instruments copy how Mongolian ones work: a plucked yatga, a bowed morin khuur, throat singing, a big drum, and hooves.
+// To change a sound, change its line in SOUNDS. To change where it plays, look for play('name') in ui.js.
+// All of this sits in one function, because a helper thread runs a copy of it (see makeSpeaker).
+function soundWorkshop() {
+  const SOUND_RATE = 32000;
+  const NOTE = [146.83, 164.81, 185, 220, 246.94, 293.66, 329.63, 369.99, 440, 493.88, 587.33, 659.26, 739.99, 880, 987.77, 1174.66]; // five notes to an octave, as in Mongolian songs
+
+  // ---------- The instruments. Each one adds itself to o, a row of numbers, starting at a time in seconds ----------
+  const synth = (() => {
+    const R = SOUND_RATE, TAU = Math.PI * 2;
+    let seed = 7;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 1073741823.5 - 1; // the same "random" every time
+    // A string that is pulled and let go: a short noise runs round and round and loses its edge.
+    function pluck(o, at, f, gain = 1, { soft = 0.5, ring = 1.2, slide = 0 } = {}) {
+      const size = R / f - 0.38, n = Math.ceil(size), line = new Float32Array(n + 2), start = Math.floor(at * R), len = Math.min(o.length - start, Math.floor(ring * 2.2 * R));
+      let low = 0; for (let i = 0; i < n; i++) { low += (rnd() - low) * (1 - soft * 0.85); line[i] = low; }
+      const comb = Math.floor(n * 0.18), raw = line.slice(); for (let i = 0; i < n; i++) line[i] = raw[i] - 0.8 * raw[(i + n - comb) % n]; // pulled near the bridge
+      const keep = Math.pow(0.001, 1 / (f * ring)), part = n - size;
+      let k = 0, last = 0, body = 0, body2 = 0;
+      for (let i = 0; i < len; i++) {
+        const bend = slide ? slide * Math.exp(-i / (R * 0.05)) : 0, a = line[k], b = line[(k + 1) % n], v = a + (b - a) * Math.min(1, part + bend);
+        const next = (v * 0.62 + last * 0.38) * keep; last = v; line[k] = next; k = (k + 1) % n;
+        body += (v - body) * 0.16; body2 += (body - body2) * 0.04; // the wooden box under the strings
+        o[start + i] += (v * 0.7 + (body - body2) * 0.9) * gain * Math.min(1, i / 24);
+      }
+    }
+    // The morin khuur: a bowed string with a warm, slightly nasal voice.
+    function bow(o, at, f, secs, gain = 1, { to = f, attack = 0.09, shake = 0.006 } = {}) {
+      const T = 1024, wave = new Float32Array(T), top = Math.min(28, Math.floor(R * 0.42 / Math.max(f, to)));
+      for (let h = 1; h <= top; h++) { const hz = h * f, amp = (1 / h) * (0.35 + 1.3 * Math.exp(-(((hz - 480) / 260) ** 2)) + 1.1 * Math.exp(-(((hz - 1350) / 420) ** 2)) + 0.35 * Math.exp(-(((hz - 2600) / 700) ** 2))); for (let i = 0; i < T; i++) wave[i] += Math.sin(TAU * h * i / T + h * h * 0.7) * amp; }
+      const start = Math.floor(at * R), len = Math.min(o.length - start, Math.floor(secs * R)); let ph = 0, n1 = 0, n2 = 0;
+      for (let i = 0; i < len; i++) {
+        const s = i / R, glide = f + (to - f) * Math.min(1, Math.max(0, (s - secs * 0.35) / (secs * 0.3))), hz = glide * (1 + shake * Math.min(1, s / 0.35) * Math.sin(TAU * 5.4 * s));
+        ph += hz * T / R; const p = ph % T, q = Math.floor(p), v = wave[q] + (wave[(q + 1) % T] - wave[q]) * (p - q);
+        n1 += (rnd() - n1) * 0.35; n2 += (n1 - n2) * 0.12;
+        const env = Math.min(1, s / attack) * Math.min(1, (secs - s) / Math.min(0.22, secs * 0.4)) * (0.88 + 0.12 * Math.sin(TAU * 0.9 * s + 1));
+        o[start + i] += (v * 0.5 + (n1 - n2) * 0.09) * env * gain;
+      }
+    }
+    // Throat singing: one low note, and above it a whistle that walks on that note's own harmonics.
+    function throat(o, at, f, secs, gain, walk) {
+      const start = Math.floor(at * R), len = Math.min(o.length - start, Math.floor(secs * R)), T = 1024, wave = new Float32Array(T);
+      for (let h = 1; h <= 18; h++) { const hz = h * f, amp = 0.5 / h + 0.5 * Math.exp(-(((hz - 420) / 170) ** 2)) / Math.sqrt(h); for (let i = 0; i < T; i++) wave[i] += Math.sin(TAU * h * i / T + h * 1.9) * amp; }
+      let ph = 0, wh = 0, harmonic = walk[0][1], step = 0;
+      for (let i = 0; i < len; i++) {
+        const s = i / R; while (step + 1 < walk.length && s >= walk[step + 1][0]) step++;
+        harmonic += (walk[step][1] - harmonic) * 0.0012;
+        const hz = f * (1 + 0.004 * Math.sin(TAU * 4.6 * s)); ph += hz / R; wh += hz * harmonic / R;
+        const env = Math.min(1, s / 0.35) * Math.min(1, (secs - s) / 0.5), v = wave[Math.floor((ph % 1) * T)];
+        o[start + i] += (v * 0.42 + Math.sin(TAU * wh) * 0.34 * Math.min(1, s / 0.7) * (0.85 + 0.15 * Math.sin(TAU * 5.1 * s))) * env * gain;
+      }
+    }
+    // Something hit: a few tones that die away. Used for the drum, wood, metal, glass and hooves.
+    function hit(o, at, gain, tones, noise = 0, dark = 0.3, noiseTime = 0.012) {
+      const start = Math.floor(at * R), long = Math.max(noise ? noiseTime : 0, ...tones.map((x) => x[2])), len = Math.min(o.length - start, Math.floor(long * 7 * R)); let low = 0;
+      const ph = tones.map(() => 0);
+      for (let i = 0; i < len; i++) {
+        const s = i / R; let v = 0;
+        tones.forEach(([f, a, time, drop = 0], k) => { ph[k] += f * (1 + drop * Math.exp(-s / 0.028)) / R; v += Math.sin(TAU * ph[k]) * a * Math.exp(-s / time); });
+        if (noise) { low += (rnd() - low) * dark; v += low * noise * Math.exp(-s / noiseTime); }
+        o[start + i] += v * gain * Math.min(1, i / 16);
+      }
+    }
+    const drum = (o, at, gain = 1, f = 62) => hit(o, at, gain, [[f, 1, 0.24, 1.1], [f * 1.59, 0.35, 0.12, 0.6], [f * 2.14, 0.2, 0.07], [f * 3.6, 0.34, 0.045], [f * 5.8, 0.16, 0.022]], 1, 0.22, 0.02);
+    const wood = (o, at, gain = 1, f = 420) => hit(o, at, gain, [[f, 0.9, 0.028], [f * 2.57, 0.4, 0.014], [f * 0.5, 0.4, 0.03]], 0.7, 0.5, 0.006);
+    const metal = (o, at, gain = 1, f = 640, ring = 0.3) => hit(o, at, gain, [[f, 0.5, ring], [f * 1.51, 0.38, ring * 0.8], [f * 2.32, 0.34, ring * 0.55], [f * 3.87, 0.22, ring * 0.3], [f * 5.4, 0.14, ring * 0.16]], 0.4, 0.7, 0.004);
+    const bell = (o, at, gain = 1, f = 880, ring = 0.5) => hit(o, at, gain, [[f, 0.6, ring], [f * 2.003, 0.26, ring * 0.6], [f * 2.98, 0.18, ring * 0.35], [f * 4.21, 0.08, ring * 0.16]], 0.1, 0.6, 0.003);
+    const hoof = (o, at, gain = 1, f = 1) => hit(o, at, gain, [[610 * f, 0.7, 0.017], [1130 * f, 0.42, 0.009], [105, 0.9, 0.032, 0.6]], 0.6, 0.25, 0.014);
+    // Air: noise with a moving pitch. path and loud are lists of [time, value].
+    const along = (list, s) => { let i = 1; while (i < list.length - 1 && s > list[i][0]) i++; const [a, x] = list[i - 1], [b, y] = list[i]; return x + (y - x) * Math.max(0, Math.min(1, (s - a) / (b - a))); };
+    function air(o, at, path, loud, narrow = 0.6) {
+      const start = Math.floor(at * R), len = Math.min(o.length - start, Math.floor(loud[loud.length - 1][0] * R)); let low = 0, band = 0, f = 0, g = 0;
+      for (let i = 0; i < len; i++) {
+        if (i % 32 === 0) { const s = i / R; f = 2 * Math.sin(Math.PI * Math.min(along(path, s), R / 7) / R); g = along(loud, s); }
+        low += f * band; const high = rnd() - low - narrow * band; band += f * high; o[start + i] += band * g * Math.sqrt(narrow);
+      }
+    }
+    // An echo from the valley.
+    function valley(o, amount = 0.25, size = 1) {
+      const wet = new Float32Array(o.length);
+      for (const [d, k] of [[1557, 0.8], [1777, 0.78], [2039, 0.76], [2311, 0.74]]) { const n = Math.floor(d * size), line = new Float32Array(n); let i = 0, low = 0; for (let j = 0; j < o.length; j++) { const v = line[i]; low += (v - low) * 0.45; line[i] = o[j] + low * k; wet[j] += v * 0.25; i = (i + 1) % n; } }
+      for (const n of [241, 83]) { const line = new Float32Array(n); let i = 0; for (let j = 0; j < o.length; j++) { const v = line[i], x = wet[j]; line[i] = x + v * 0.6; wet[j] = v - x * 0.6; i = (i + 1) % n; } }
+      for (let j = 0; j < o.length; j++) o[j] += wet[j] * amount;
+    }
+    return { pluck, bow, throat, hit, drum, wood, metal, bell, hoof, air, valley, begin: (name) => { seed = 7; for (const c of name) seed = (seed * 31 + c.charCodeAt(0)) % 2147483646 + 1; } };
+  })();
+
+  // ---------- The sounds: [seconds, how loud from 0 to 1, how to make it] ----------
+  const strum = (o, at, notes, gap, gain = 1, more) => notes.forEach((n, i) => synth.pluck(o, at + i * gap, NOTE[n], gain, { ring: 1.1, soft: 0.45, ...more }));
+  const gallop = (o, from, to, gain) => { for (let t = from, n = 0; t < to; t += 0.36, n++) [0, 0.1, 0.2].forEach((d, i) => synth.hoof(o, t + d + (i ? 0.004 * ((n * 7 + i) % 5) : 0), gain * [0.7, 0.85, 1][i] * Math.min(1, 0.45 + n * 0.16), [1.08, 0.94, 1][i])); };
+  const SOUNDS = {
+    // Small ones, for the hand
+    tap: [0.22, 0.2, (o) => synth.wood(o, 0, 0.8, 520)],
+    open: [0.5, 0.2, (o) => { synth.air(o, 0, [[0, 500], [0.16, 1700]], [[0, 0], [0.06, 0.5], [0.2, 0]], 0.9); synth.pluck(o, 0.05, NOTE[5], 0.5, { ring: 0.4, soft: 0.8 }); }],
+    close: [0.4, 0.17, (o) => { synth.air(o, 0, [[0, 1500], [0.15, 450]], [[0, 0], [0.03, 0.5], [0.17, 0]], 0.9); synth.wood(o, 0.07, 0.4, 330); }],
+    pick: [0.9, 0.34, (o) => { synth.pluck(o, 0, NOTE[8], 1, { ring: 0.8, slide: 0.35 }); }],
+    pick2: [0.9, 0.34, (o) => { synth.pluck(o, 0, NOTE[10], 1, { ring: 0.8, slide: 0.35 }); }],
+    drop: [0.6, 0.27, (o) => { synth.pluck(o, 0, NOTE[5], 1, { ring: 0.28, soft: 0.85 }); synth.wood(o, 0, 0.25, 300); }],
+    no: [0.45, 0.34, (o) => { synth.drum(o, 0, 0.8, 88); synth.wood(o, 0, 0.5, 210); synth.wood(o, 0.1, 0.4, 180); }],
+    coins: [0.7, 0.27, (o) => { [0, 0.055, 0.125].forEach((t, i) => synth.metal(o, t, [0.7, 0.9, 0.6][i], [2090, 2480, 2790][i], 0.075)); }],
+    crew: [0.9, 0.34, (o) => { [0, 0.13].forEach((t, i) => synth.wood(o, t, 1 - i * 0.2, 360)); synth.pluck(o, 0.24, NOTE[8], 0.6, { ring: 0.6 }); }],
+    law: [0.8, 0.4, (o) => { synth.wood(o, 0, 1, 240); synth.drum(o, 0, 0.6, 105); synth.wood(o, 0.19, 0.8, 250); synth.drum(o, 0.19, 0.45, 110); }],
+    sign: [1, 0.42, (o) => { [0, 0.1, 0.17].forEach((t, i) => synth.air(o, t, [[0, 3200], [0.05, 4300 - i * 500], [0.09, 2800]], [[0, 0], [0.02, 0.35], [0.09, 0]], 0.5)); synth.drum(o, 0.36, 0.9, 92); synth.wood(o, 0.36, 0.7, 260); synth.pluck(o, 0.44, NOTE[8], 0.35, { ring: 0.5 }); }],
+    better: [1.4, 0.42, (o) => { [0, 0.12].forEach((t) => synth.wood(o, t, 0.6, 380)); strum(o, 0.22, [5, 8, 10, 12], 0.06, 0.8); }],
+    // Building. The sound tells what is being built
+    build: [1.1, 0.42, (o) => { [0, 0.15, 0.3].forEach((t, i) => synth.wood(o, t, [0.8, 0.9, 1][i], [390, 410, 340][i])); synth.pluck(o, 0.4, NOTE[8], 0.55, { ring: 0.6 }); }],
+    build_factory: [1.5, 0.42, (o) => { synth.metal(o, 0, 0.7, 520, 0.22); synth.metal(o, 0.17, 0.9, 480, 0.26); synth.drum(o, 0.17, 0.5, 80); synth.air(o, 0.34, [[0, 4200], [0.6, 2600]], [[0, 0], [0.05, 0.42], [0.7, 0]], 0.9); }],
+    build_rail: [1.7, 0.42, (o) => { [0, 0.1, 0.36, 0.46].forEach((t, i) => { synth.metal(o, t, 0.45, 300 + (i % 2) * 40, 0.05); synth.drum(o, t, 0.4, 95); }); [[311, 0.6], [370, 0.5], [466, 0.42]].forEach(([f, g]) => synth.bow(o, 0.62, f, 0.8, g, { shake: 0.002, attack: 0.05 })); synth.valley(o, 0.4); }],
+    build_wind: [1.7, 0.38, (o) => { [0, 0.45, 0.9].forEach((t) => synth.air(o, t, [[0, 320], [0.2, 900], [0.5, 300]], [[0, 0], [0.2, 0.9], [0.55, 0]], 0.5)); synth.pluck(o, 0.1, NOTE[8], 0.4); synth.pluck(o, 0.55, NOTE[11], 0.4); }],
+    build_power: [1.2, 0.36, (o) => { synth.bow(o, 0, 110, 0.9, 0.55, { to: 220, shake: 0, attack: 0.2 }); synth.air(o, 0.05, [[0, 5200], [0.2, 6500]], [[0, 0.3], [0.03, 0], [0.07, 0.25], [0.1, 0]], 0.7); synth.bell(o, 0.5, 0.5, NOTE[13], 0.25); }],
+    build_land: [1.7, 0.36, (o) => { synth.air(o, 0, [[0, 900], [0.6, 2100], [1.2, 1000]], [[0, 0], [0.4, 0.3], [1.3, 0]], 1); [[0.05, 610], [0.32, 700], [0.7, 640]].forEach(([t, f]) => synth.metal(o, t, 0.45, f, 0.13)); synth.valley(o, 0.3); }],
+    build_water: [1.3, 0.36, (o) => { [[0, 520], [0.13, 760], [0.24, 610], [0.42, 940]].forEach(([t, f]) => synth.hit(o, t, 0.7, [[f, 1, 0.05, -0.45]], 0)); synth.air(o, 0.1, [[0, 1100], [0.9, 700]], [[0, 0], [0.2, 0.25], [0.95, 0]], 1); synth.valley(o, 0.3); }],
+    build_people: [1.4, 0.4, (o) => { strum(o, 0, [5, 7, 8, 10], 0.085, 0.75); synth.bell(o, 0.34, 0.25, NOTE[13], 0.35); }],
+    // The road through the years: a gallop that gets nearer
+    ride: [2.9, 0.44, (o) => { gallop(o, 0, 2.45, 0.85); synth.air(o, 0, [[0, 350], [1.4, 900], [2.8, 400]], [[0, 0], [1.2, 0.28], [2.8, 0]], 0.7); strum(o, 0.36, [3, 5, 6, 8, 10], 0.42, 0.38, { ring: 0.7 }); }],
+    start: [3.4, 0.5, (o) => { synth.drum(o, 0, 1, 58); synth.throat(o, 0.05, 110, 2.9, 0.8, [[0, 8], [0.75, 9], [1.1, 10], [1.5, 12]]); strum(o, 0.2, [3, 5, 8], 0.12, 0.5); synth.drum(o, 1.5, 0.7, 58); synth.valley(o, 0.45, 1.3); }],
+    promise: [1.5, 0.46, (o) => { synth.drum(o, 0, 1); synth.drum(o, 0.2, 0.7); strum(o, 0.2, [3, 5, 8, 10], 0.05, 0.8); synth.valley(o, 0.35); }],
+    // The news of this turn
+    news: [2.2, 0.46, (o) => { synth.drum(o, 0, 1); synth.drum(o, 0.26, 0.7); synth.bow(o, 0.3, NOTE[2], 1.4, 0.75, { to: NOTE[1] }); synth.valley(o, 0.4); }],
+    news_wind: [3, 0.46, (o) => { synth.air(o, 0, [[0, 300], [0.7, 950], [1.2, 560], [1.9, 1150], [3, 300]], [[0, 0], [0.7, 0.9], [1.2, 0.5], [1.8, 0.9], [2.9, 0]], 0.16); synth.air(o, 0, [[0, 2200], [3, 1800]], [[0, 0], [0.8, 0.12], [2.9, 0]], 1); synth.drum(o, 0.1, 0.7); synth.bow(o, 0.5, NOTE[1], 1.6, 0.3, { to: NOTE[0] }); }],
+    news_water: [2.6, 0.44, (o) => { synth.air(o, 0, [[0, 260], [0.9, 620], [2.5, 300]], [[0, 0], [0.6, 1], [1.4, 0.7], [2.5, 0]], 1); for (let i = 0; i < 9; i++) synth.hit(o, 0.3 + i * 0.19 + (i % 3) * 0.04, 0.22, [[420 + (i * 173) % 460, 1, 0.045, -0.4]], 0); synth.drum(o, 0, 0.9, 54); synth.valley(o, 0.25); }],
+    news_fire: [2.6, 0.44, (o) => { synth.air(o, 0, [[0, 240], [2.6, 420]], [[0, 0], [0.5, 0.8], [2.5, 0]], 1); for (let i = 0; i < 26; i++) synth.hit(o, 0.1 + ((i * 0.6180339) % 1) * 2.2, 0.2 + ((i * 7) % 5) * 0.09, [[1500 + (i * 397) % 1900, 0.5, 0.004]], 1, 0.6, 0.005); synth.bow(o, 0.4, NOTE[2], 1.4, 0.35, { to: NOTE[1] }); synth.drum(o, 0, 0.8); }],
+    news_dark: [2.2, 0.44, (o) => { synth.bow(o, 0, 220, 1.5, 0.75, { to: 58, shake: 0, attack: 0.03 }); [0, 0.09, 0.15].forEach((t) => synth.air(o, t, [[0, 5200], [0.05, 3800]], [[0, 0.5], [0.04, 0]], 0.7)); synth.drum(o, 1.1, 0.9, 50); synth.valley(o, 0.3); }],
+    news_fall: [2.2, 0.44, (o) => { [8, 6, 5, 3, 1].forEach((n, i) => synth.pluck(o, i * 0.17, NOTE[n], 0.8, { ring: 0.7, soft: 0.6 })); synth.drum(o, 0.86, 1, 54); synth.bow(o, 0.86, NOTE[0], 1.1, 0.5); synth.valley(o, 0.35); }],
+    news_road: [2.3, 0.44, (o) => { synth.bow(o, 0, 185, 0.4, 0.55, { shake: 0, attack: 0.02 }); synth.bow(o, 0, 233, 0.4, 0.5, { shake: 0, attack: 0.02 }); synth.bow(o, 0.52, 185, 0.7, 0.55, { shake: 0, attack: 0.02 }); synth.bow(o, 0.52, 233, 0.7, 0.5, { shake: 0, attack: 0.02 }); synth.metal(o, 1.25, 0.8, 190, 0.3); synth.drum(o, 1.25, 0.9, 60); synth.valley(o, 0.35); }],
+    news_care: [2.4, 0.42, (o) => { [0, 0.75].forEach((t) => synth.bell(o, t, 0.7, NOTE[7], 0.6)); synth.bow(o, 0.3, NOTE[3], 1.7, 0.5, { to: NOTE[2] }); synth.valley(o, 0.4); }],
+    news_crowd: [2.3, 0.46, (o) => { [0, 0.36, 0.72, 0.9, 1.08].forEach((t, i) => { synth.drum(o, t, i === 4 ? 1 : 0.75, 74); synth.wood(o, t + 0.18, 0.35, 300); }); [150, 178, 202].forEach((f, i) => synth.bow(o, 0.05 + i * 0.05, f, 1.8, 0.28, { shake: 0.02, attack: 0.5 })); synth.valley(o, 0.35); }],
+    news_good: [2.2, 0.44, (o) => { strum(o, 0, [5, 6, 8, 10, 11, 13], 0.075, 0.75); synth.bow(o, 0.3, NOTE[8], 1.3, 0.35, { to: NOTE[10] }); synth.bell(o, 0.5, 0.25, NOTE[13], 0.5); synth.valley(o, 0.35); }],
+    offer: [2, 0.42, (o) => { [0, 0.16].forEach((t) => synth.wood(o, t, 0.9, 260)); synth.bell(o, 0.42, 0.35, 1320, 0.3); synth.bow(o, 0.5, NOTE[5], 0.5, 0.5); synth.bow(o, 0.95, NOTE[6], 0.85, 0.5); synth.valley(o, 0.3); }],
+    // How it went
+    all: [2.6, 0.5, (o) => { synth.drum(o, 0, 0.9); synth.bow(o, 0, NOTE[5], 0.32, 0.7); synth.bow(o, 0.28, NOTE[8], 0.32, 0.7); synth.bow(o, 0.56, NOTE[10], 1.4, 0.8); strum(o, 0.56, [5, 8, 10, 12, 13], 0.05, 0.55); synth.drum(o, 0.56, 1); synth.valley(o, 0.4); }],
+    some: [1.8, 0.42, (o) => { synth.bow(o, 0, NOTE[5], 0.35, 0.6); synth.bow(o, 0.32, NOTE[6], 1, 0.6); synth.pluck(o, 0.32, NOTE[8], 0.5); synth.valley(o, 0.3); }],
+    none: [2.2, 0.44, (o) => { synth.bow(o, 0, NOTE[4], 0.5, 0.7); synth.bow(o, 0.46, NOTE[2], 1.4, 0.75, { to: NOTE[0] }); synth.drum(o, 0.46, 0.9, 52); synth.valley(o, 0.4); }],
+    up: [1.8, 0.42, (o) => { strum(o, 0, [5, 6, 8, 10], 0.1, 0.8); synth.bow(o, 0.3, NOTE[10], 0.95, 0.35); synth.valley(o, 0.3); }],
+    same: [1.4, 0.36, (o) => { strum(o, 0, [5, 8, 5], 0.13, 0.75); synth.valley(o, 0.25); }],
+    down: [1.8, 0.4, (o) => { strum(o, 0, [8, 6, 5, 3], 0.13, 0.75, { soft: 0.65 }); synth.bow(o, 0.4, NOTE[0], 1, 0.4); synth.valley(o, 0.3); }],
+    right: [1.3, 0.42, (o) => { strum(o, 0, [8, 10, 13], 0.07, 0.8); synth.bell(o, 0.2, 0.45, NOTE[13], 0.35); }],
+    goal: [2, 0.46, (o) => { strum(o, 0, [8, 10, 11, 13, 15], 0.07, 0.7); synth.bell(o, 0.36, 0.45, NOTE[15], 0.6); synth.drum(o, 0, 0.6); synth.valley(o, 0.35); }],
+    // The last screen: hooves, a tune on the khuur, and throat singing under it
+    end_high: [6.4, 0.55, (o) => { gallop(o, 0, 0.9, 0.55); synth.throat(o, 0.7, 73.42, 5.4, 0.55, [[0, 8], [1.2, 9], [1.8, 10], [2.6, 12], [3.6, 10], [4.1, 12]]); [[0.9, 5, 0.4], [1.28, 6, 0.4], [1.66, 8, 0.75], [2.4, 10, 0.4], [2.78, 9, 0.4], [3.16, 8, 0.7], [3.84, 10, 2.1]].forEach(([t, n, d]) => synth.bow(o, t, NOTE[n], d, 0.62)); [0.9, 1.66, 2.4, 3.16, 3.84].forEach((t) => synth.drum(o, t, 0.75)); strum(o, 3.84, [5, 8, 10, 12, 13, 15], 0.07, 0.5); synth.valley(o, 0.45, 1.3); }],
+    end_low: [5, 0.5, (o) => { synth.throat(o, 0, 73.42, 4.6, 0.45, [[0, 10], [1.4, 9], [2.6, 8]]); [[0.3, 8, 0.7], [0.95, 6, 0.7], [1.6, 5, 0.9], [2.45, 3, 2]].forEach(([t, n, d]) => synth.bow(o, t, NOTE[n], d, 0.65)); synth.drum(o, 0.3, 0.7); synth.drum(o, 2.45, 0.8); synth.valley(o, 0.45, 1.3); }],
+  };
+  // Makes one sound as a row of numbers between -1 and 1. Loudness is set by the loudest stretch, without the deep bass that phones can't play, so that all of them match.
+  function makeSound(name) {
+    const [secs, loud, draw] = SOUNDS[name], o = new Float32Array(Math.ceil(secs * SOUND_RATE)); synth.begin(name); draw(o);
+    let mean = 0; for (const v of o) mean += v; mean /= o.length;
+    const win = Math.floor(SOUND_RATE * 0.05); let most = 0, sum = 0, peak = 0, deep = 0; const fade = Math.min(o.length, SOUND_RATE * 0.08);
+    for (let i = 0; i < o.length; i++) { o[i] = (o[i] - mean) * Math.min(1, (o.length - i) / fade); peak = Math.max(peak, Math.abs(o[i])); deep += (o[i] - deep) * 0.035; sum += (o[i] - deep) ** 2; if (i % win === win - 1) { most = Math.max(most, sum / win); sum = 0; } }
+    const k = Math.min(loud * 0.5 / Math.sqrt(most || 1), 0.92 / (peak || 1)); for (let i = 0; i < o.length; i++) o[i] *= k;
+    return o;
+  }
+  return { SOUNDS, makeSound, SOUND_RATE };
+}
+const { SOUNDS, makeSound, SOUND_RATE } = soundWorkshop();
+// Which sound goes with which problem, and with which project. Anything not named here gets the plain one.
+const NEWS_SOUND = { dzud: 'wind', dust: 'wind', drought: 'wind', flood: 'water', thaw: 'water', river: 'water', fire: 'fire', blackout: 'dark', cyber: 'dark', crash: 'fall', prices: 'fall', border: 'road', fuel: 'road', fmd: 'care', measles: 'care', strike: 'crowd', youth: 'crowd', scandal: 'crowd' };
+const BUILD_SOUND = Object.fromEntries(Object.entries({
+  factory: 'cashmere copper meat refinery battery brand techpark', rail: 'rail coldtrain port satellite', wind: 'wind', power: 'solar grid heating emongolia cyber', land: 'pasture park farm restore tourism', water: 'water reservoir',
+  people: 'schools culture hospital kinder sports script research diaspora missions startup loans exchange fund',
+}).flatMap(([k, ids]) => ids.split(' ').map((id) => [id, k])));
+
+// ---------- Playing them ----------
+function makeSpeaker(isOff) {
+  let ctx, out, big = null, count = 0; const ready = {};
+  const keep = (name, o) => { const b = ctx.createBuffer(1, o.length, SOUND_RATE); b.copyToChannel(o, 0); return ready[name] = b; };
+  const load = (name) => ready[name] || keep(name, makeSound(name));
+  // A helper thread makes the rest beforehand, so the game never waits for a sound. Without one, each sound is made when it is first needed.
+  function prepare() {
+    try {
+      const link = URL.createObjectURL(new Blob([`const { SOUNDS, makeSound } = (${soundWorkshop})(); for (const name in SOUNDS) { const o = makeSound(name); postMessage([name, o], [o.buffer]); } close();`], { type: 'text/javascript' }));
+      const helper = new Worker(link); helper.onmessage = (e) => { if (!ready[e.data[0]]) keep(...e.data); }; helper.onerror = (e) => { e.preventDefault(); helper.terminate(); };
+    } catch { /* not allowed here */ }
+  }
+  const quiet = (secs = 0.18) => { if (!big) return; const { gain, node } = big; big = null; gain.gain.setTargetAtTime(0, ctx.currentTime, secs / 3); node.stop(ctx.currentTime + secs * 2); };
+  // Long sounds take turns: a new one fades the old one out. Small ones play on top.
+  function play(name) {
+    count += 1;
+    if (isOff() || !SOUNDS[name]) return;
+    try {
+      if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); out = ctx.createDynamicsCompressor(); out.threshold.value = -14; out.ratio.value = 5; const master = ctx.createGain(); master.gain.value = 0.8; out.connect(master).connect(ctx.destination); setTimeout(prepare, 300); }
+      if (ctx.state !== 'running') ctx.resume();
+      const node = ctx.createBufferSource(), gain = ctx.createGain(), long = SOUNDS[name][0] > 1.75;
+      node.buffer = load(name); if (!long) node.playbackRate.value = 0.985 + Math.random() * 0.03; // never exactly the same twice
+      node.connect(gain).connect(out); if (long) { quiet(); big = { node, gain }; node.onended = () => { if (big && big.node === node) big = null; }; }
+      node.start();
+    } catch { /* no sound on this device */ }
+  }
+  document.addEventListener('visibilitychange', () => { if (ctx) document.hidden ? ctx.suspend() : ctx.resume(); });
+  return { play, quiet, count: () => count };
 }
 
 // EFFECTS drawn over the screens: the logo putting itself together, a wipe of triangles between
@@ -8425,7 +8618,7 @@ const saved = store.get();
 let app = fresh();
 if (saved && saved.app && saved.app.game && saved.app.game.m) app = { ...app, ...saved.app };
 useMode(app.mode, app.level);
-const prefs = { lang: (navigator.language || '').startsWith('mn') ? 'mn' : 'en', sound: false, still: wantsStill(), ...(saved && saved.prefs) };
+const prefs = { lang: (navigator.language || '').startsWith('mn') ? 'mn' : 'en', mute: false, still: wantsStill(), ...(saved && saved.prefs) };
 
 function t(key, vars = {}) {
   const row = TEXT[key];
@@ -8459,20 +8652,8 @@ const signed = (n, digits = 0) => (n < 0 ? '−' : '+') + Math.abs(n).toFixed(di
 // How fast income grew, in percent a year.
 const speedOf = (from, to, years) => ((to / from) ** (1 / years) - 1) * 100;
 
-// Little sounds, off unless the player turns them on.
-let audio;
-function beep(notes) {
-  if (!prefs.sound) return;
-  try {
-    audio = audio || new AudioContext();
-    notes.forEach((f, i) => {
-      const o = audio.createOscillator(), g = audio.createGain(), at = audio.currentTime + i * 0.09;
-      o.type = 'triangle'; o.frequency.value = f;
-      g.gain.setValueAtTime(0.12, at); g.gain.exponentialRampToValueAtTime(0.001, at + 0.22);
-      o.connect(g).connect(audio.destination); o.start(at); o.stop(at + 0.24);
-    });
-  } catch { /* no sound */ }
-}
+// Sound is on until the player turns it off. The sounds themselves are in sound.js.
+const speaker = makeSpeaker(() => !!prefs.mute), play = speaker.play;
 
 // ---------- Learning one step at a time ----------
 // In the learning game, each turn opens a few more things. Everything is open from turn 6.
@@ -8867,12 +9048,12 @@ let race = 0;
 function playYears(done) {
   const r = app.report, y = year(r.turn), el = $('years'), n = y.to - y.from + 1, len = 2600;
   if (prefs.still) return done();
-  document.body.classList.add('racing'); el.hidden = false; if (world) { world.inset($('top').offsetHeight, 0); world.arrow(1, len / 1000, 0); }
+  document.body.classList.add('racing'); el.hidden = false; play('ride'); if (world) { world.inset($('top').offsetHeight, 0); world.arrow(1, len / 1000, 0); }
   const begin = performance.now(); let shown = 0;
   const finish = () => { cancelAnimationFrame(race); el.onclick = null; el.hidden = true; document.body.classList.remove('racing'); done(); };
   const step = (now) => {
     const k = Math.min(1, (now - begin) / len), i = Math.min(n - 1, Math.floor(k * n)), e = 1 - (1 - k) ** 3, m = {};
-    if (y.from + i !== shown) { shown = y.from + i; el.innerHTML = `<b>${shown}</b><span>${t('skip')}</span>`; beep([330 + i * 40]); }
+    if (y.from + i !== shown) { shown = y.from + i; el.innerHTML = `<b>${shown}</b><span>${t('skip')}</span>`; }
     for (const key of engine.METRICS) m[key] = r.before[key] + (r.after[key] - r.before[key]) * e;
     meters(m);
     if (k < 1) race = requestAnimationFrame(step); else finish();
@@ -8933,7 +9114,7 @@ function render(focus) {
   document.body.dataset.step = app.step; document.body.dataset.mode = app.mode; document.body.classList.toggle('arming', !!app.arm && app.step === 'plan' && !app.at);
   $('lang').textContent = prefs.lang === 'en' ? 'Монгол' : 'English';
   $('lang').lang = prefs.lang === 'en' ? 'mn' : 'en';
-  $('menu').textContent = t('menu'); $('help').textContent = t('helpButton');
+  muteButton(); $('menu').textContent = t('menu'); $('help').textContent = t('helpButton');
   document.body.dataset.level = app.level;
   const at = app.step === 'think' || app.step === 'results' ? app.report.turn : turn;
   $('when').textContent = `${year(0).from}–${year(engine.eco.turns.length - 1).to}`; // always the whole game, 2027–2050
@@ -8972,8 +9153,14 @@ function moment() {
   if (app.step === 'results' && app.answer && app.answer.ok) fx.burst($('panel').querySelector('.verdict'), 40);
   if (total && !prefs.still) { const to = +total.textContent, begin = performance.now(), step = (now) => { const k = Math.min(1, (now - begin) / 1500); total.textContent = Math.round(to * (1 - (1 - k) ** 3)); if (k < 1 && total.isConnected) requestAnimationFrame(step); else fx.burst(total, 60, 1.6); }; total.textContent = 0; requestAnimationFrame(step); }
 }
-function go(step, notes = [440, 587]) { app.step = step; beep(notes); render(true); }
+// The sound that belongs to each screen. The plan is quiet: there the player makes the sounds.
+const newsSound = () => { const e = engine.eventOf(app.game); return engine.EVENTS[e].good ? 'news_good' : NEWS_SOUND[e] ? 'news_' + NEWS_SOUND[e] : 'news'; };
+function go(step, sound) {
+  app.step = step; if (step === 'plan') speaker.quiet(0.5);
+  play(sound || (step === 'news' ? newsSound() : { offer: 'offer', think: 'pick2' }[step] || 'open')); render(true);
+}
 
+function muteButton() { $('mute').innerHTML = sign(prefs.mute ? 'mute' : 'sound'); $('mute').title = `${t('sound')}: ${t(prefs.mute ? 'off' : 'on')}`; $('mute').setAttribute('aria-label', $('mute').title); }
 function sheet(html, stay) {
   $('sheet').innerHTML = `<div class="stack">${html}${btn('close', t('close'), 'big alt')}</div>`;
   if (!$('sheet').open) $('sheet').showModal();
@@ -8981,13 +9168,13 @@ function sheet(html, stay) {
   const head = $('sheet').querySelector('h2'); head.tabIndex = -1; head.focus({ preventScroll: true });
   $('sheet').scrollTop = 0;
 }
-const menuSheet = () => sheet(`<h2>${t('menu')}</h2>${btn('sound', `${t('sound')}: ${t(prefs.sound ? 'on' : 'off')}`, 'pill')}${btn('still', `${t('motion')}: ${t(prefs.still ? 'on' : 'off')}`, 'pill')}${btn('about', t('numbers'), 'pill')}${app.step === 'start' ? '' : btn('again', t('restart'), 'pill')}`);
+const menuSheet = () => sheet(`<h2>${t('menu')}</h2>${btn('sound', `${t('sound')}: ${t(prefs.mute ? 'off' : 'on')}`, 'pill')}${btn('still', `${t('motion')}: ${t(prefs.still ? 'on' : 'off')}`, 'pill')}${btn('about', t('numbers'), 'pill')}${app.step === 'start' ? '' : btn('again', t('restart'), 'pill')}`);
 
 // ---------- What the buttons do ----------
 const act = {
-  tourNext() { app.tour += 1; beep([523]); store.set({ app, prefs }); showTour(); },
+  tourNext() { app.tour += 1; play('pick'); store.set({ app, prefs }); showTour(); },
   tourSkip() { app.tour = null; redraw(); },
-  level(d) { app.level = d.k; beep([523]); redraw(`[data-act=level][data-k=${d.k}]`); },
+  level(d) { app.level = d.k; play('pick'); redraw(`[data-act=level][data-k=${d.k}]`); },
   // What to do on this screen, and what the words mean. Always one tap away.
   help() {
     const step = { outcome: 'news', think: 'results' }[app.step] || app.step, words = [['coins', 'money'], ['crews', 'work'], ['power', 'power'], ['say', 'world'], ['trust', 'trust'], ['debt', 'laws'], ['calendar', 'any']];
@@ -8998,7 +9185,8 @@ const act = {
   lang() { prefs.lang = prefs.lang === 'en' ? 'mn' : 'en'; redraw(); },
   menu: menuSheet,
   close() { $('sheet').close(); },
-  sound() { prefs.sound = !prefs.sound; beep([523, 659, 784]); store.set({ app, prefs }); menuSheet(); },
+  sound() { act.mute(); menuSheet(); },
+  mute() { prefs.mute = !prefs.mute; if (prefs.mute) speaker.quiet(); else play('better'); store.set({ app, prefs }); muteButton(); },
   still() { prefs.still = !prefs.still; redraw(); menuSheet(); if (world) world.still(prefs.still); else moveTrains(); },
   metric(d) {
     const g = app.game, r = app.report, left = 2050 - (g.turn < engine.LAST ? year(g.turn).from - 1 : 2050);
@@ -9010,6 +9198,7 @@ const act = {
       <ul class="sources">${Object.keys(SOURCES).filter((id) => TEXT['src_' + id]).map((id) => `<li>${t('src_' + id)}<br>${sourceLine(id)}</li>`).join('')}</ul>`);
   },
   begin(d, b) {
+    play('start');
     if (b) fx.burst(b, 40, 1.2);
     const typed = parseInt(($('codebox') || {}).value, 10);
     const level = d.k === 'learn' ? 'easy' : app.level; useMode(d.k, level);
@@ -9018,18 +9207,18 @@ const act = {
   again() { $('sheet').close(); fx.wipe(() => { app = fresh(); useMode(app.mode, app.level); go('start'); }); },
   same() { startGame(app.game.seed, app.mode, app.level); },
   size(d) { app.bold = d.k === 'bold'; redraw(`[data-act=size][data-k=${d.k}]`); },
-  promise(d) { app.game.promise = { metric: d.k, size: app.bold ? 'bold' : 'safe' }; fx.wipe(() => go('news')); },
+  promise(d) { play('promise'); app.game.promise = { metric: d.k, size: app.bold ? 'bold' : 'safe' }; fx.wipe(() => go('news')); },
   // Answering the problem of this turn. Once it is done, it is done.
-  way(d) { app.draft = app.draft.includes(d.k) ? app.draft.filter((k) => k !== d.k) : [...app.draft, d.k].slice(0, engine.help.picks); beep([app.draft.includes(d.k) ? 523 : 392]); redraw(`[data-act=way][data-k="${d.k}"]`); },
+  way(d) { app.draft = app.draft.includes(d.k) ? app.draft.filter((k) => k !== d.k) : [...app.draft, d.k].slice(0, engine.help.picks); play(!app.draft.includes(d.k) ? 'drop' : app.draft.length > 1 ? 'pick2' : 'pick'); redraw(`[data-act=way][data-k="${d.k}"]`); },
   solve() {
     app.game = engine.chooseEvent(app.game, { ways: app.draft }); app.draft = [];
-    const n = app.game.answer.stopped.filter(Boolean).length; go('outcome', n === 3 ? [523, 659, 784, 1047] : n ? [523, 587] : [330, 294]);
+    const n = app.game.answer.stopped.filter(Boolean).length; go('outcome', n === 3 ? 'all' : n ? 'some' : 'none');
     if (n === 3) fx.burst($('panel').querySelector('h2'), 60, 1.4);
   },
   // Somebody may be waiting at the table before the planning starts.
-  table() { const g = app.game; if (g.offer || !knows('offers') || !engine.offerOf(g)) return act.plan(); app.pick = null; go('offer', [440, 523, 659]); },
-  lean(d) { app.pick = app.pick === d.k ? null : d.k; beep([app.pick ? 523 : 392]); redraw(`[data-act=lean][data-k="${d.k}"]`); },
-  answer() { if (!app.pick) return; app.game = engine.answerOffer(app.game, app.pick); const x = app.game.offer; app.pick = null; go('offer', !x.ok ? [330, 294] : x.how === 'no' ? [440, 392] : [523, 659, 784]); if (x.ok && x.how === 'talk') fx.burst($('panel').querySelector('h2'), 40, 1.2); },
+  table() { const g = app.game; if (g.offer || !knows('offers') || !engine.offerOf(g)) return act.plan(); app.pick = null; go('offer'); },
+  lean(d) { app.pick = app.pick === d.k ? null : d.k; play(app.pick ? 'pick' : 'drop'); redraw(`[data-act=lean][data-k="${d.k}"]`); },
+  answer() { if (!app.pick) return; app.game = engine.answerOffer(app.game, app.pick); const x = app.game.offer; app.pick = null; go('offer', !x.ok ? 'none' : x.how === 'no' ? 'close' : 'sign'); if (x.ok && x.how === 'talk') fx.burst($('panel').querySelector('h2'), 40, 1.2); },
   // The world outside: who has a say, what you signed, and what people want to buy.
   world() {
     const g = planned(), turn = app.game.turn, wave = engine.ties.markets.list, word = (n) => t(n > 0 ? 'want_1' : n < 0 ? 'want_m' : 'want_0');
@@ -9054,30 +9243,30 @@ const act = {
   },
   // Tapping a region opens it, or puts the waiting project there.
   region(d) {
-    if (!app.arm) { app.at = d.k; return go('plan', [523]); }
+    if (!app.arm) { app.at = d.k; return go('plan', 'open'); }
     const f = fit(app.arm, d.k);
     if (f.is === 'ok') return act.add({ k: app.arm, at: d.k }, document.querySelector(`#tags [data-k="${d.k}"]`));
-    if (engine.fits(app.arm, d.k)) act.info({ k: app.arm, at: d.k }); else beep([220]);
+    if (engine.fits(app.arm, d.k)) act.info({ k: app.arm, at: d.k }); else play('no');
   },
-  back() { app.at = null; go('plan', [392]); },
+  back() { app.at = null; go('plan', 'close'); },
   arm(d) {
     if ($('sheet').open) $('sheet').close();
     const places = placesFor(d.k), sum = sums();
     if (engine.PROJECTS[d.k].program || places.every((at) => cannot(d.k, at, sum))) return act.info({ k: d.k, at: places[0] });
-    app.arm = d.k; app.at = null; go('plan', [523]);
+    app.arm = d.k; app.at = null; go('plan', 'pick');
   },
-  disarm() { app.arm = null; go('plan', [392]); },
-  spot() { const row = $('panel').querySelector('.cards'); if (!row) return; row.scrollTo({ left: 0 }); row.classList.remove('nudge'); void row.offsetWidth; row.classList.add('nudge'); beep([523]); },
+  disarm() { app.arm = null; go('plan', 'drop'); },
+  spot() { const row = $('panel').querySelector('.cards'); if (!row) return; row.scrollTo({ left: 0 }); row.classList.remove('nudge'); void row.offsetWidth; row.classList.add('nudge'); play('pick'); },
   learned() { app.hush = ['news', 'offer'].includes(app.step) ? app.step : app.game.turn; redraw(); },
   hire() {
     const p = app.plan, next = p.extra < engine.eco.hire.most ? engine.hireCost(p.extra + 1) - engine.hireCost(p.extra) : 0;
     sheet(`<h2>${t('hireCrew')}</h2><p>${t('hireText')}</p>${next ? btn('hireOne', `${t('hireCrew')} ${next}${coin}`, 'big', sums().left >= next ? '' : 'disabled') : ''}${p.extra ? btn('fire', t('letGo'), 'pill', sums().crews ? '' : 'disabled') : ''}`);
   },
-  hireOne() { app.plan.extra += 1; beep([523, 659]); $('sheet').close(); redraw(); },
-  fire() { app.plan.extra -= 1; beep([392]); $('sheet').close(); redraw(); },
+  hireOne() { app.plan.extra += 1; play('crew'); $('sheet').close(); redraw(); },
+  fire() { app.plan.extra -= 1; play('drop'); $('sheet').close(); redraw(); },
   tab(d) { app.tab = d.k; redraw(`[data-act=tab][data-k=${d.k}]`); const row = $('panel').querySelector('.shelf'); if (row) row.scrollLeft = 0; },
   speed(d) {
-    const old = app.plan.speed; app.plan.speed = d.k;
+    const old = app.plan.speed; app.plan.speed = d.k; play('coins');
     if (sums().left < 0) app.plan.speed = old;
     redraw(); act.mineHelp();
   },
@@ -9122,7 +9311,7 @@ const act = {
     sheet(`<h2>${t('lawsButton')}</h2><p>${t('lawsText', { n: engine.eco.maxLaws })}</p>${sum.crews ? '' : `<p class="stop">${t('no_crews')}</p>`}${Object.keys(engine.eco.laws).map((l) => { const on = p.laws.includes(l), undo = on !== app.game.laws.includes(l), ok = undo || (sum.crews > 0 && (on || p.laws.length < engine.eco.maxLaws));
       return `<button class="law" data-act="law" data-k="${l}" aria-pressed="${on}" ${ok ? '' : 'disabled'}><b>${t('law_' + l)}${on ? ` · ${t('lawOn')}` : ''}</b><span>${t(`law_${l}_text`)}</span></button>`; }).join('')}`);
   },
-  law(d) { const p = app.plan, i = p.laws.indexOf(d.k); if (i < 0) p.laws.push(d.k); else p.laws.splice(i, 1); beep([i < 0 ? 523 : 392]); redraw(); act.laws(); },
+  law(d) { const p = app.plan, i = p.laws.indexOf(d.k); if (i < 0) p.laws.push(d.k); else p.laws.splice(i, 1); play(i < 0 ? 'law' : 'drop'); redraw(); act.laws(); },
   // A project's page: what it does, what it leads to, and what would happen in this very place.
   info(d) {
     const id = d.k, at = d.at || app.at, p = engine.PROJECTS[id], g = app.game, on = app.plan.builds.some((b) => b.id === id && b.at === at && !b.up && !b.swap && !b.buyout), better = app.plan.builds.some((b) => b.id === id && b.at === at && b.up), old = g.built.find((b) => b.id === id && b.at === at), no = on || old ? '' : cannot(id, at), here = `data-k="${id}" data-at="${at}"`;
@@ -9156,7 +9345,7 @@ const act = {
     app.plan.builds.push({ id: d.k, at, ...(d.who && { who: d.who }) }); app.arm = app.deal = null;
     if (b) fx.burst(b, 34);
     if ($('sheet').open) $('sheet').close();
-    beep([523, 659]); redraw(`[data-k=${d.k}]`); if (world && !app.at) world.focus('plan');
+    play(d.who ? 'sign' : BUILD_SOUND[d.k] ? 'build_' + BUILD_SOUND[d.k] : 'build'); if (d.who) setTimeout(play, 450, BUILD_SOUND[d.k] ? 'build_' + BUILD_SOUND[d.k] : 'build'); redraw(`[data-k=${d.k}]`); if (world && !app.at) world.focus('plan');
   },
   // Setting up a big project: one answer in every row, then sign. Nothing is chosen in advance.
   deal() {
@@ -9173,19 +9362,19 @@ const act = {
     sheet(`<div class="head">${pic(id)}<div><h2>${t('dealTitle')}</h2><p>${t(id)}, ${t(at)}. ${t('dealText')}</p></div></div>${rows.map((r) => `<div class="deal"><h3>${t('row_' + r)}</h3>${Object.keys(engine.ties.deals[r]).map((k) => option(r, k)).join('')}</div>`).join('')}${total}
       <div class="stick">${all ? btn('sign', `${t('signBuild')} ${cost}${coin}`, 'big', cost <= sum.left && !late ? '' : 'disabled') : `<p class="stop">${t('chooseAll')}</p>`}</div>`, true);
   },
-  choose(d) { app.deal.who = { ...app.deal.who, [d.row]: d.k }; beep([523]); const y = $('sheet').scrollTop; act.deal(); $('sheet').scrollTop = y; const el = $('sheet').querySelector(`[data-row="${d.row}"][data-k="${d.k}"]`); if (el) el.focus({ preventScroll: true }); },
+  choose(d) { app.deal.who = { ...app.deal.who, [d.row]: d.k }; play('pick'); const y = $('sheet').scrollTop; act.deal(); $('sheet').scrollTop = y; const el = $('sheet').querySelector(`[data-row="${d.row}"][data-k="${d.k}"]`); if (el) el.focus({ preventScroll: true }); },
   sign() { if (!app.deal) return; const { id, at, who } = app.deal; if (sums().left < engine.priceOf(sums().trial, { id, at, who })) return; act.add({ k: id, at, who }); },
   // Changing a deal that already runs.
   swap(d) {
     const g = app.game, b = g.built.find((x) => x.id === d.k && x.at === d.at), sum = sums();
     sheet(`<h2>${t('newBuyer')}</h2><p>${t('swapText')}</p>${Object.keys(engine.ties.deals.buy).filter((k) => k !== b.who.buy).map((k) => { const no = engine.dealStop(g, d.k, d.at, 'buy', k); return `<button class="pickone" data-act="change" data-k="${d.k}" data-at="${d.at}" data-to="${k}" ${no || !sum.crews || sum.left < 1 ? 'disabled' : ''}><b>${t('buy_' + k)}</b><span>${t(`buy_${k}_t`)}</span>${no ? `<em>${t('needsIt')} ${need(no, d.at)}</em>` : ''}</button>`; }).join('')}`);
   },
-  change(d) { app.plan.builds.push({ id: d.k, at: d.at, ...(d.to ? { swap: d.to } : { buyout: true }) }); $('sheet').close(); beep([523, 659]); redraw(); },
-  better(d) { const sum = sums(); if (sum.crews < 1 || sum.left < engine.upCost(app.game, d.k)) return; app.plan.builds.push({ id: d.k, at: d.at, up: true }); $('sheet').close(); beep([523, 659, 784]); redraw(); },
-  undo(d) { const at = d.at || app.at; app.plan.builds = app.plan.builds.filter((b) => b.id !== d.k || b.at !== at); $('sheet').close(); beep([392]); redraw(`[data-k=${d.k}]`); },
-  drop(d) { app.plan.builds.splice(+d.i, 1); beep([392]); redraw(); },
-  borrow() { app.plan.borrow += 2; redraw(); act.money(); },
-  repay() { app.plan.borrow -= Math.min(2, app.game.debt + app.game.soft + app.plan.borrow); if (sums().left < 0) app.plan.borrow += 2; redraw(); act.money(); },
+  change(d) { app.plan.builds.push({ id: d.k, at: d.at, ...(d.to ? { swap: d.to } : { buyout: true }) }); $('sheet').close(); play('sign'); redraw(); },
+  better(d) { const sum = sums(); if (sum.crews < 1 || sum.left < engine.upCost(app.game, d.k)) return; app.plan.builds.push({ id: d.k, at: d.at, up: true }); $('sheet').close(); play('better'); redraw(); },
+  undo(d) { const at = d.at || app.at; app.plan.builds = app.plan.builds.filter((b) => b.id !== d.k || b.at !== at); $('sheet').close(); play('drop'); redraw(`[data-k=${d.k}]`); },
+  drop(d) { app.plan.builds.splice(+d.i, 1); play('drop'); redraw(); },
+  borrow() { app.plan.borrow += 2; play('coins'); redraw(); act.money(); },
+  repay() { play('coins'); app.plan.borrow -= Math.min(2, app.game.debt + app.game.soft + app.plan.borrow); if (sums().left < 0) app.plan.borrow += 2; redraw(); act.money(); },
   rows() {
     const r = app.report;
     sheet(`<h2>${t('results', year(r.turn))}</h2><ul class="changes">${engine.METRICS.map((k) => { const d = r.after[k] - r.before[k], moved = Math.round(r.after[k]) !== Math.round(r.before[k]), why = moved && mainCause(r, k);
@@ -9203,13 +9392,13 @@ const act = {
     else if (!app.ask && report.turn === engine.LAST - 1 && !state.detectiveDone) app.ask = 'air';
     const n = nominNext(state, report); app.line = n.line; state.abroad = n.abroad;
     if (app.ask || app.kase) return go('think');
-    showYears([440, 587]);
+    showYears();
   },
   predict(d) { answer(d.k === engine.direction(app.report, app.ask)); },
   accuse(d) { answer(d.k === app.kase.cause); },
   // In the learning game, the promise waits until the first turn is over.
   next() { fx.wipe(() => go(app.game.promise ? 'news' : 'promise')); },
-  end() { fx.wipe(() => go('end', [523, 659, 784, 1047])); },
+  end() { fx.wipe(() => go('end', engine.score(app.game).total >= (app.mode === 'vision' ? 24 : 300) ? 'end_high' : 'end_low')); },
 };
 // A first game shouldn't start with the hardest news.
 function newSeed(mode) {
@@ -9220,9 +9409,15 @@ function newSeed(mode) {
   if (mode === 'learn') for (let i = 0; i < 400 && hardStart(engine.newGame(seed)); i++) seed = any();
   return seed;
 }
-function startGame(seed, mode, level) { app = fresh(); app.mode = mode || 'full'; app.level = level || 'normal'; app.tour = app.mode === 'learn' ? 0 : null; useMode(app.mode, app.level); app.game = engine.newGame(seed); fx.wipe(() => go(app.mode === 'learn' ? 'news' : 'promise')); }
-function answer(ok) { app.answer = { ok }; if (ok) app.game.think = Math.min(100, app.game.think + 20); showYears(ok ? [523, 659, 784] : [330, 294]); }
-function showYears(notes) { app.step = 'results'; store.set({ app, prefs }); $('panel').innerHTML = ''; tags(); paintCountry('all'); beep(notes); playYears(() => render(true)); }
+function startGame(seed, mode, level) { app = fresh(); app.mode = mode || 'full'; app.level = level || 'normal'; app.tour = app.mode === 'learn' ? 0 : null; useMode(app.mode, app.level); app.game = engine.newGame(seed); fx.wipe(() => go(app.mode === 'learn' ? 'news' : 'promise', 'open')); }
+function answer(ok) { app.answer = { ok }; if (ok) app.game.think = Math.min(100, app.game.think + 20); play(ok ? 'right' : 'no'); showYears(); }
+function showYears() { app.step = 'results'; store.set({ app, prefs }); $('panel').innerHTML = ''; tags(); paintCountry('all'); playYears(() => { play(howItWent()); render(true); }); }
+// The sound of the results: did the country do better or worse in these years?
+function howItWent() {
+  const r = app.report, sum = engine.METRICS.filter((k) => k !== 'income').reduce((n, k) => n + r.after[k] - r.before[k], 0);
+  if (app.had && Object.values(engine.objectives(app.game)).filter((o) => o.done && !app.had.includes(o.id)).length) return 'goal';
+  return sum > 3 ? 'up' : sum < -3 ? 'down' : 'same';
+}
 
 // After the last turn: what helped, what would have helped more, and what a computer managed.
 // It works in small pieces, so the page never freezes.
@@ -9250,8 +9445,11 @@ function lookBack() {
 document.addEventListener('click', (e) => {
   if (dragged) { dragged = false; return; }
   const b = e.target.closest('[data-act]');
+  const heard = speaker.count(), had = $('sheet').open;
   if (b && !b.disabled) act[b.dataset.act](b.dataset, b);
-  else if (e.target === $('sheet')) $('sheet').close();
+  else if (e.target === $('sheet')) $('sheet').close(); else return;
+  // Anything without a sound of its own gets a small one.
+  if (speaker.count() === heard) play($('sheet').open && !had ? 'open' : had && !$('sheet').open ? 'close' : 'tap');
 });
 
 // ---------- Trains on the flat map (only for phones without 3D) ----------
