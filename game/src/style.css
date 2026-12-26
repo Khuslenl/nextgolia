@@ -7,6 +7,7 @@
   --good:#5ff0b8;--poor:#ff9d92;
   --dawn:linear-gradient(100deg,#ff5a4d,#ff8a3c 48%,#ffc93d);
   --big:Dawn,Onest,"Arial Black",sans-serif;--num:Onest,system-ui,sans-serif;
+  --h1:clamp(26px,7.2vw,40px);--h2:clamp(24px,7vw,40px);--h3:clamp(18px,5.1vw,26px);
   --pad:clamp(14px,2.4vw,36px);--out:cubic-bezier(.16,1,.3,1);--pop:cubic-bezier(.34,1.5,.5,1);
 }
 *{box-sizing:border-box;min-width:0}
@@ -51,20 +52,18 @@ s{text-decoration:none}
 .meter i.good{background:var(--mint);color:var(--ink)}.meter i.poor{background:var(--red);color:var(--ink)}
 .meter u{grid-row:2;display:block;width:100%;height:5px;margin:4px 0;position:relative;text-decoration:none;background:#ffffff2e;border-radius:1px}
 .meter u::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--dawn);border-radius:1px}
-.meter u s{position:absolute;top:-5px;width:3px;height:15px;background:#fff;z-index:1}
+.meter u s{position:absolute;top:-6px;width:3px;height:12px;border-radius:1px;background:#fff;z-index:1}
 .meter span{font-size:10px;letter-spacing:-.03em;line-height:1.1;font-weight:600;white-space:nowrap;color:var(--soft)}
 [data-step=start] #meters{display:none}
 
 /* Headlines stand in the sky. Choices are made on the panel below. */
 #panel{position:relative;z-index:2;flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
 .say{padding:10px var(--pad) 0;text-shadow:0 2px 14px #0b1030aa}
-.say h1,.say h2{line-height:1.02;letter-spacing:-.025em;text-wrap:balance;font-size:clamp(25px,7.4vw,50px)}
-.say h1{font-size:clamp(24px,6.9vw,52px);padding-top:12px}
-.say.loud h2{font-size:clamp(33px,10vw,88px)}
-.say.quiet h2{font-size:clamp(21px,5.6vw,34px)}
-[data-step=results] .say h2{font-size:clamp(20px,5.4vw,46px)}
+/* Three sizes: the start, a moment that matters, and a working screen. */
+.say h1,.say h2{line-height:1.04;letter-spacing:-.025em;text-wrap:balance;font-size:calc(var(--h2)*var(--k,1))}
+.say h1{font-size:calc(var(--h1)*var(--k,1));padding-top:12px}
+.say.quiet h2,[data-step=results] .say h2{font-size:calc(var(--h3)*var(--k,1))}
 :lang(mn) .say h1,:lang(mn) .say h2{line-height:1.08}
-:lang(mn) .say.loud h2{font-size:clamp(29px,8.6vw,74px)}
 .hero{width:min(100%,430px)}.hero .logo{width:100%;height:auto;display:block;overflow:visible}
 .over{font-weight:700;font-size:14px;margin-bottom:5px;color:var(--gold)}
 .under{font-weight:550;margin-top:4px;font-size:14.5px}
@@ -111,7 +110,7 @@ s{text-decoration:none}
 .purse span{font-size:11.5px;line-height:1.15;color:var(--soft);display:block;margin-top:3px}.purse p:not(.left) span{max-width:74px}
 .purse .left b{font-size:34px;color:var(--gold)}
 .purse .warn b{color:var(--poor)}
-.bump b{animation:bump .45s var(--pop)}
+.bump b{animation:bump .45s var(--pop);transform-origin:left}
 .coin{width:17px;height:17px;fill:#ff9a3c;flex:none}
 .coin path{fill:#ffe98a}.coin path+path{fill:#ff5a4d}
 .crew{width:20px;height:20px;fill:var(--gold);margin-right:2px}.crew.used{fill:none;stroke:var(--line);stroke-width:1.500}
@@ -131,7 +130,7 @@ s{text-decoration:none}
 /* Projects */
 .cards{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;margin:0 calc(var(--pad)*-1);padding:4px var(--pad) 6px;scroll-padding:var(--pad);scrollbar-width:none}
 .card{flex:0 0 168px;scroll-snap-align:start;background:var(--panel2);border-radius:9px;display:flex;flex-direction:column;padding-bottom:10px;transition:transform .3s var(--out)}
-.pick{position:relative;display:block;width:100%;height:100%;border-radius:9px}
+.pick{position:relative;display:flex;flex-direction:column;justify-content:flex-start;width:100%;height:100%;border-radius:9px}
 .pic{display:block;flex:none;height:84px;background:var(--dusk) center/cover;border-radius:9px 9px 0 0;overflow:hidden}
 .pic img,.pic svg{width:100%;height:100%;object-fit:contain;display:block;transition:transform .4s var(--out)}
 .pick h3{padding:10px 11px 0;font-size:15.5px;line-height:1.12;text-wrap:balance}
@@ -179,7 +178,7 @@ b.yes{color:var(--good)}b.no{color:var(--poor)}
 .thumb .pic{height:62px}.thumb b{padding:7px 8px 0;font:700 13px/1.15 var(--num);letter-spacing:-.01em;overflow-wrap:break-word}.thumb small{padding:3px 8px 0;font-size:11.5px;line-height:1.2;color:var(--poor)}
 .thumb .price{top:5px;right:5px;height:23px;min-width:28px;font-size:14px;padding:0 6px;gap:3px}.thumb .coin{width:13px;height:13px}
 .thumb.off{background:#171d4a}.thumb.off b{color:#b6bce6}.thumb.off .pic{filter:saturate(.45) brightness(.62)}
-.thumb.picked{box-shadow:inset 0 0 0 2px var(--gold)}.thumb:active{transform:scale(.95)}
+.thumb.picked{box-shadow:0 0 0 2px var(--gold)}.thumb:active{transform:scale(.95)}
 .fresh{position:absolute;left:5px;top:5px;font:750 11px/1 var(--num);padding:5px 7px;border-radius:5px;background:var(--mint);color:var(--ink)}
 .pick .pic{touch-action:pan-x}.pic img{pointer-events:none}
 .ghost{position:fixed;left:0;top:0;z-index:12;width:104px;height:78px;border-radius:10px;pointer-events:none;box-shadow:0 0 0 2px var(--gold),0 12px 30px #060920aa}
@@ -304,7 +303,6 @@ button.way:active{transform:scale(.98)}.way.on{background:#ffc93d;color:var(--in
 .enter .result{animation:rise .6s var(--out) both;animation-delay:calc(var(--n)*130ms + .25s)}
 .tale em{font-style:normal;color:var(--soft)}
 /* Offers, the world and the people */
-[data-step=offer] .say.loud h2{font-size:clamp(25px,7.4vw,64px)!important}
 .terms{margin:0;display:grid;grid-template-columns:minmax(0,1fr);gap:2px 10px;line-height:1.35}.terms dt{font:750 14px/1.3 var(--num);margin-top:5px}.terms dt.yes{color:var(--mint)}.terms dt.no{color:#ffb9ae}.terms dd{margin:0}
 .saybar{display:grid;gap:7px}.saybar .bar{display:flex;height:16px;gap:2px;transform:skewX(-14deg);margin-inline:3px}.saybar .bar i{width:var(--w);background:var(--c);transition:width .7s var(--out)}
 .saybar ul{display:flex;flex-wrap:wrap;gap:3px 13px;font-size:13.5px}.saybar li{display:flex;align-items:center;gap:5px}.saybar li i{width:9px;height:9px;background:var(--c);transform:rotate(45deg) scale(.85)}.saybar li b{font:800 14px/1 var(--num)}.saybar li em{font-style:normal;font-weight:750;color:var(--gold)}.saybar .heavy{color:#ffb9ae;font-weight:700}
@@ -361,18 +359,17 @@ button.way:active{transform:scale(.98)}.way.on{background:#ffc93d;color:var(--in
   .row{gap:5px}.row .pill{flex-direction:column;gap:4px;min-height:50px;padding:5px 1px;font-size:11.5px;letter-spacing:-.02em}.row .sign{width:19px;height:19px}:lang(mn) .row .pill{font-size:10.5px;letter-spacing:-.045em}
   .build .in{gap:9px;padding-bottom:8px}.build .foot,[data-step=results] .foot{padding-top:8px;padding-bottom:calc(11px + env(safe-area-inset-bottom,0px))}[data-step=results] .dock{max-height:57dvh}
   [data-step=promise] .doors,:lang(mn) .doors:not(.guess){grid-auto-flow:row;grid-auto-columns:auto}[data-step=promise] .door,:lang(mn) .doors:not(.guess) .door{min-height:64px}
-  .dock.build{max-height:64dvh}.news.dock{max-height:76dvh}.news .in{gap:10px}[data-step=news] .say.loud h2{font-size:clamp(23px,7vw,44px)}.parts li{padding:6px 10px 7px 7px;gap:8px}.parts b{font-size:14.5px}.parts small{font-size:12.5px}.news .lead{font-size:15.5px;line-height:1.32}.news .foot .pill{max-width:120px}.meter i{font-size:11px;padding:2px 3px;letter-spacing:-.03em}.queue{flex-wrap:nowrap;overflow-x:auto;margin:0 calc(var(--pad)*-1);padding:0 var(--pad);scrollbar-width:none}.chip{flex:none}
+  .dock.build{max-height:64dvh}.news.dock{max-height:76dvh}.news .in{gap:10px}.parts li{padding:6px 10px 7px 7px;gap:8px}.parts b{font-size:14.5px}.parts small{font-size:12.5px}.news .lead{font-size:15.5px;line-height:1.32}.news .foot .pill{max-width:120px}.meter i{font-size:11px;padding:2px 3px;letter-spacing:-.03em}.queue{flex-wrap:nowrap;overflow-x:auto;margin:0 calc(var(--pad)*-1);padding:0 var(--pad);scrollbar-width:none}.chip{flex:none}
   [data-mode=vision] .tag{padding:6px 8px;align-content:center;gap:4px}[data-mode=vision] .tag b{font-size:12.5px}
   [data-mode=vision] .seam em{display:none}[data-mode=vision] .seam{gap:1px}[data-mode=vision] .seam .art{width:19px;height:19px}[data-mode=vision] .seam i{right:5px;width:7px;height:7px}
   .modes{grid-auto-flow:row!important}.modes .door{min-height:64px!important;padding:11px 14px 12px;gap:3px}
   .guess .door{padding-inline:6px}.guess .door b{font-size:14px}[data-step=think] .door:not(.guess .door){padding-inline:7px}[data-step=think] .door:not(.guess .door) b{font-size:13px;letter-spacing:-.02em}
-  :lang(mn) .meter span{font-size:7.8px;letter-spacing:-.075em}
   .final~.dock .foot{flex-wrap:wrap}.final~.dock .foot .big{flex:1 0 100%;order:-1}.final~.dock .foot .pill{flex:1;max-width:none;min-height:44px}
   .head{grid-template-columns:92px minmax(0,1fr)}.head .pic{height:78px}.head h2{font-size:19px}
 }
-@media(max-width:899px) and (max-height:700px){.say.loud h2{font-size:8.6vw}.dock{max-height:66dvh}.hero{width:76%}[data-step=plan] .say h2+.under{display:none}.news.dock{max-height:71dvh}[data-step=news] .say.loud h2{font-size:clamp(20px,6vw,30px)}}
-@media(max-width:379px){.meter span{letter-spacing:-.06em}.bill li{gap:8px;font-size:15px}
-  #tools{gap:12px}#brand .logo{height:27px}#meters{grid-template-columns:1.6fr repeat(var(--n,6),1fr);gap:3px}.meter b{font-size:14.5px}.meter span{font-size:9px}.head h2{font-size:17px}
+@media(max-width:899px) and (max-height:700px){.dock{max-height:66dvh}.hero{width:76%}[data-step=plan] .say h2+.under{display:none}.news.dock{max-height:71dvh}}
+@media(max-width:379px){.bill li{gap:8px;font-size:15px}
+  #tools{gap:12px}#brand .logo{height:27px}#meters{grid-template-columns:1.6fr repeat(var(--n,6),1fr);gap:3px}.meter b{font-size:14.5px}.head h2{font-size:17px}
   .switch button{font-size:13px;padding:3px}.switch button b{margin-left:3px}.purse{gap:6px}.purse span{font-size:10px;max-width:60px}.purse b{font-size:20px}
   .big{font-size:16.5px;padding-inline:10px}.seam{font-size:10.5px}
 }
@@ -385,16 +382,15 @@ button.way:active{transform:scale(.98)}.way.on{background:#ffc93d;color:var(--in
   .meter span{overflow:hidden;text-overflow:ellipsis;max-width:100%}
   #brand .logo{height:50px}#brand{font-size:16px;min-height:50px}#meters{grid-column:auto;grid-row:auto;gap:16px}.meter b{font-size:23px}.meter span{font-size:13px;letter-spacing:-.01em}.meter u{height:6px}
   .say{padding-top:16px;max-width:min(60vw,1000px)}
-  .say h1{font-size:clamp(34px,min(4vw,7.4vh),66px);max-width:15em}
+  :root{--h1:clamp(34px,min(3.7vw,6.6vh),62px);--h2:clamp(30px,min(3.1vw,5.6vh),54px);--h3:clamp(23px,min(2.1vw,4vh),36px)}
+  .say h1{max-width:36vw}:lang(mn) .say h1{max-width:42vw}
   .hero{width:min(46vw,68vh,700px)}
-  .say h2{font-size:clamp(32px,min(3.5vw,7vh),60px)}
-  .say.loud h2{font-size:clamp(46px,min(5.8vw,12vh),108px)}:lang(mn) .say.loud h2{font-size:clamp(40px,min(4.8vw,10vh),88px)}
   .total{font-size:min(17vw,27vh)}.final small{display:block;margin-top:4px}:lang(mn) .meter span{letter-spacing:-.05em}
   .dock{max-height:56dvh}
   .in{padding-top:18px;padding-bottom:22px;gap:18px clamp(24px,3.4vw,56px)}
   .begin .in{grid-template-columns:minmax(0,1fr) minmax(0,2.1fr)}
-  .shelf li{flex-basis:136px}.shelf li:has(.ob){flex-basis:180px}.thumb .pic{height:80px}.thumb b{font-size:14.5px}.ob .pic{height:70px}
-  .two .in{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}.news .in{grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);}.ways{grid-template-columns:repeat(2,minmax(0,1fr))}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.news.dock{max-height:70dvh}[data-step=news] .say.loud h2{font-size:clamp(34px,min(4.4vw,8.4vh),80px);max-width:12em}.three .in{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .dock .shelf,.dock .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(152px,1fr));overflow:visible;gap:10px}.dock .shelf:has(.ob),.dock .cards{grid-template-columns:repeat(auto-fill,minmax(186px,1fr))}.thumb .pic{height:88px}.thumb b{font-size:14.5px}.ob .pic{height:70px}
+  .two .in{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}.news .in{grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);}.ways{grid-template-columns:repeat(2,minmax(0,1fr))}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.news.dock{max-height:70dvh}.three .in{grid-template-columns:repeat(3,minmax(0,1fr))}
   .lead{font-size:19px;line-height:1.38}
   .door{min-height:120px;padding:17px 18px}.door b{font-size:21px}.door small{font-size:15.5px}
   .guess .door{flex-direction:row;justify-content:center}
@@ -403,7 +399,7 @@ button.way:active{transform:scale(.98)}.way.on{background:#ffc93d;color:var(--in
   .seam{font-size:15px}.seam button{flex-direction:row;justify-content:space-between;padding:2px 12px 2px 14px;min-height:36px}.seam i{right:12px;bottom:4px}
   .purse{gap:28px}.purse p:not(.left) span{max-width:none}.purse .left b{font-size:42px}.purse b{font-size:26px}.purse span{font-size:12.5px}.crew{width:25px;height:25px}
   .changes{grid-template-columns:repeat(3,1fr)}
-  .dock.build{max-height:64dvh}.build .in{gap:12px;padding:12px var(--pad) 10px}.build .foot{padding-top:8px}
+  .dock.build{max-height:59dvh}.build .in{gap:12px;padding:12px var(--pad) 10px}.build .foot{padding-top:8px}
   .desk{grid-template-columns:auto minmax(0,780px);justify-content:space-between;align-items:center;gap:28px}
   .build .in>.purse{justify-content:start}
   .card{flex:0 0 190px}.tag{padding:9px 13px 10px}.tag b{font-size:16px}.tale{font-size:16px}
@@ -416,7 +412,7 @@ button.way:active{transform:scale(.98)}.way.on{background:#ffc93d;color:var(--in
 }
 
 /* Small laptops: seven numbers need the room */
-@media(min-width:900px) and (max-height:760px){.news.dock{max-height:76dvh}.parts li{padding-block:5px}.news .solve{gap:7px}[data-step=news] .say.loud h2{font-size:clamp(26px,3.6vw,46px)}}
+@media(min-width:900px) and (max-height:760px){.news.dock{max-height:72dvh}.parts li{padding-block:5px}.news .solve{gap:7px}}
 @media(min-width:900px) and (max-width:1199px){:lang(mn) .row .pill{font-size:11.5px;gap:4px}#top{grid-template-columns:auto minmax(0,1fr) auto;gap:18px}#meters{gap:9px}#brand .logo{height:36px}#when{display:none}.meter b{font-size:19px}.meter span{font-size:11px;letter-spacing:-.03em}#tools{gap:12px}[data-mode=vision] .seam em{display:none}[data-mode=vision] .seam{font-size:13px}[data-mode=vision] .seam button{padding:2px 8px 2px 9px}[data-mode=vision] .seam .art{width:22px;height:22px}[data-mode=vision] .seam i{right:7px}}
 
 /* Vision mode has more labels, so "people leaving" becomes a red dot. */
@@ -468,8 +464,7 @@ button.way:active{transform:scale(.98)}.way.on{background:#ffc93d;color:var(--in
 @media(min-width:900px){.begin.dock{max-height:66dvh}}
 @media(min-width:1180px){.news.dock{max-height:75dvh}}
 @media(max-width:899px){.tag:not([class*=fit-]) small.gone{display:none}.tag:not([class*=fit-]):has(small.gone) b::after{content:'';display:inline-block;width:8px;height:8px;margin-left:5px;border-radius:50%;background:var(--red)}}
-@media(min-width:900px) and (max-height:900px){[data-step=news] .say.loud h2,[data-step=news] .say h2{font-size:clamp(28px,2.9vw,44px);max-width:none}}
-@media(max-width:899px){#meters[style*="--n:6"],#meters[style*="--n: 6"]{grid-template-columns:1.45fr repeat(5,1fr) 1.3fr}:lang(en) .meter span{font-size:9.4px;letter-spacing:-.045em}}
+@media(max-width:899px){#meters[style*="--n:6"],#meters[style*="--n: 6"]{grid-template-columns:1.45fr repeat(5,1fr) 1.3fr}}
 
 /* ---------- Version 9 ---------- */
 /* The main score, always in view */
@@ -548,13 +543,7 @@ h3 .count{margin-left:6px;color:var(--gold)}
 @media(max-width:899px){.final h2 small{white-space:normal;font-size:14px;line-height:1.1}}
 
 /* ---------- Version 10: things to touch ---------- */
-/* What the people, animals and machines on the map say. */
-#voice{position:fixed;left:0;top:0;z-index:4;max-width:min(270px,calc(100vw - 24px));padding:9px 14px 11px;border-radius:12px;background:#fff;color:var(--ink);pointer-events:none;box-shadow:0 8px 28px #060920a6}
-#voice small{display:block;color:#c02a55;font-weight:750;font-size:12.5px}#voice p{margin:1px 0 0;font-weight:600;font-size:15.5px;line-height:1.32;text-wrap:pretty}
-#voice::after{content:"";position:absolute;left:calc(50% + var(--tail,0px));bottom:-9px;margin-left:-9px;border:9px solid transparent;border-top-color:#fff;border-bottom:0}
-#voice.fresh small,#voice.fresh p{animation:up2 .35s var(--out) both}#voice.fresh p{animation-delay:.05s}
 @keyframes up2{from{transform:translateY(9px);opacity:0}}
-#voice.under::after{bottom:auto;top:-9px;border:9px solid transparent;border-bottom-color:#fff;border-top:0}
 /* Turn, zoom, whole view. */
 #look{position:fixed;right:var(--pad);bottom:calc(var(--dock,0px) + 26px);z-index:2;display:grid;grid-auto-flow:column;gap:6px;transition:opacity .3s}
 #look button{width:44px;height:44px;display:grid;place-items:center;border-radius:9px;background:#0b1030d9;box-shadow:inset 0 0 0 1.500px #7f8bff80;transition:transform .16s var(--out),background-color .16s}
@@ -570,13 +559,10 @@ h3 .count{margin-left:6px;color:var(--gold)}
 @media(hover:hover){.seam button.dug:not(:disabled):hover{background:#4552a8;color:#fff}.seam button.seen:hover{background:var(--mint)!important;color:var(--ink)!important}}
 #then{position:fixed;left:50%;bottom:calc(var(--dock,0px) + 24px);z-index:4;translate:-50% 0;display:grid;justify-items:center;gap:3px;padding:12px 26px 13px;border-radius:14px;background:#0b1030f2;box-shadow:0 0 0 2px var(--mint),0 10px 34px #060920a6;text-align:center}
 #then b{font:800 clamp(38px,7vw,60px)/.95 var(--big);letter-spacing:-.04em;color:var(--mint)}#then span{font-weight:650;font-size:14px}#then em{font-style:normal;font-weight:700;font-size:13.5px;color:var(--gold);text-decoration:underline;text-underline-offset:3px}
-.peeking #tags,.peeking .say,.peeking #voice{visibility:hidden}.peeking #meters{filter:hue-rotate(95deg)}
-/* Ribbons on new buildings */
-.tag.ribbon{grid-auto-flow:column;align-items:center;gap:7px;padding:9px 13px;background:var(--facets) 0 0/100% 100% no-repeat,linear-gradient(100deg,#ff5a4d,#ff8a3c);color:var(--ink);box-shadow:0 0 0 2px #fff,0 6px 18px #06092080;animation:wag 2.4s infinite}
-.ribbon svg{width:20px;height:20px}.tag.ribbon b{font-size:14px;max-width:130px;line-height:1.05}
-.ribbon::before,.ribbon::after{content:"";position:absolute;top:50%;width:26px;height:7px;margin-top:-3.500px;background:#e0366f;z-index:-1}.ribbon::before{right:100%}.ribbon::after{left:100%}
-@keyframes wag{0%,72%,100%{rotate:0deg}78%{rotate:-4deg}84%{rotate:4deg}90%{rotate:-2deg}}
-.ribbons{display:flex;align-items:center;gap:10px;padding:9px 13px;border-radius:9px;background:linear-gradient(100deg,#e0366f,#ff5a4d);font-weight:650;line-height:1.25}.ribbons svg{width:20px;height:20px;flex:none}
+.peeking #tags,.peeking .say{visibility:hidden}.peeking #meters{filter:hue-rotate(95deg)}
+/* The map on the whole screen */
+#look b{display:none}.wide #look [data-act=bigMap]{width:auto;display:flex;align-items:center;gap:9px;padding:0 16px 0 12px;background:var(--gold);color:var(--ink)}.wide #look [data-act=bigMap] svg{stroke:var(--ink)}.wide #look b{display:inline;font-weight:750;font-size:15.5px}
+.wide #panel{visibility:hidden}.wide #panel *{pointer-events:none!important}.wide #look{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
 /* A line of the story that flies to its place */
 .tale button{display:inline;text-align:left;border-radius:6px}.tale .pin{width:14px;height:14px;margin-right:4px;vertical-align:-1.500px;fill:var(--gold)}
 .tale button b{text-decoration:underline;text-decoration-color:#ffc93d80;text-underline-offset:3px}.tale button[aria-pressed=true]{background:#ffffff1f;box-shadow:0 0 0 6px #ffffff1f}
@@ -610,14 +596,73 @@ h3 .count{margin-left:6px;color:var(--gold)}
   .scale{gap:12px;margin-bottom:3px}.scale>div{padding:14px 17px 16px}.scale p{font-size:16.5px}
   .news .ways:not(.three){grid-template-columns:repeat(6,minmax(0,1fr))}.news .ways:not(.three)>li{grid-column:span 2}.news .ways:not(.three)>li:nth-child(n+4){grid-column:span 3}
   .final .total{font-size:min(12.500vw,20vh)}.final h2 small{display:inline;font-size:20px}
-  [data-step=results] .say h2,[data-step=plan] .say h2{font-size:clamp(24px,2.5vw,42px)}
-  #voice{max-width:320px}#voice p{font-size:17px}
 }
-@media(max-width:899px){#look{display:none;bottom:calc(var(--dock,0px) + 20px)}.looked:not(.racing):not(.flat):not([data-step=start]) #look{display:grid}#look button:not([data-act=lookHome]){display:none}
+@media(max-width:899px){#look{display:none;bottom:calc(var(--dock,0px) + 20px)}body:not(.racing):not(.flat):not([data-step=start]) #look{display:grid}#look button:not([data-act=lookHome]):not([data-act=bigMap]){display:none}
   .goes-up b::after,.goes-down b::after{margin-left:2px;border-width:4px}.goes-up b::after{border-bottom-width:7px}.goes-down b::after{border-top-width:7px}#then{padding:9px 20px 10px}}
 .still .enter .face3 li{opacity:1}
 /* The headline waits for the last of the three dangers. */
-[data-step=outcome] .enter .say h2{animation:stampin .5s var(--pop) 1.75s both}@keyframes stampin{from{transform:scale(1.35);opacity:0}}
+[data-step=outcome] .enter .say h2{transform-origin:left;animation:stampin .5s var(--pop) 1.75s both}@keyframes stampin{from{transform:scale(1.2);opacity:0}}
 @media(min-width:900px){.outcome .in{grid-template-columns:minmax(0,1fr)}.outcome .results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.outcome .stack{grid-column:1}}
 /* Small phones: smaller labels on the map, so none covers another. */
-@media(max-width:899px){.tag:not(.ribbon,.line,.beast){padding:6px 7px 7px;gap:4px}.tag:not(.ribbon,.line,.beast) b{font-size:12.5px}.minetag span{font-size:11.5px}}
+@media(max-width:899px){.tag:not(.line,.beast){padding:6px 7px 7px;gap:4px}.tag:not(.line,.beast) b{font-size:12.5px}.minetag span{font-size:11.5px}}
+
+/* ---------- Version 10.2: the finish ---------- */
+.meter em{font-style:normal}.short{display:none}
+/* More to read below: the end of the panel fades and an arrow points down. */
+.dock.more .in{-webkit-mask-image:linear-gradient(#000 calc(100% - 54px),#0003);mask-image:linear-gradient(#000 calc(100% - 54px),#0003)}
+.down{display:none}.dock.more .down{position:absolute;left:50%;bottom:calc(var(--foot,0px) - 7px);z-index:1;display:grid;place-items:center;width:46px;height:24px;margin-left:-23px;border-radius:12px;background:var(--panel2);box-shadow:0 0 0 1.500px var(--line),0 6px 16px #060920b0}
+.down svg{width:18px;height:18px;fill:none;stroke:var(--gold);stroke-width:2.600;stroke-linecap:round;stroke-linejoin:round;animation:nudgeup .9s infinite alternate}
+/* Rows that go on at the side fade out there. */
+.cut-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),#0000);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),#0000)}
+.cut-l{-webkit-mask-image:linear-gradient(270deg,#000 calc(100% - 44px),#0000);mask-image:linear-gradient(270deg,#000 calc(100% - 44px),#0000)}
+.cut-l.cut-r{-webkit-mask-image:linear-gradient(90deg,#0000,#000 44px calc(100% - 44px),#0000);mask-image:linear-gradient(90deg,#0000,#000 44px calc(100% - 44px),#0000)}
+.tabs button:focus-visible,.shelf button:focus-visible,.cards button:focus-visible,.switch button:focus-visible{outline-offset:-3px}
+/* A long reason never makes one card taller than the rest. */
+.thumb small{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.foot .queue{flex:1;align-items:center}
+/* A change under a number takes the room of its bar, so all names stay on one line. */
+#meters:has(i) .meter u{margin:6px 0 6.500px}
+.outcome .results:has(>:only-child){grid-template-columns:minmax(0,1fr)!important}
+@media(max-width:899px){
+  .long{display:none}.short{display:inline}.meter span,:lang(mn) .meter span{font-size:10px;letter-spacing:-.02em}
+  .say{padding-bottom:12px}.climb{min-height:34px;padding:5px 10px 10px}
+  .news.dock{max-height:70dvh}.dock.last{max-height:64dvh}
+  .build .foot{flex-wrap:wrap;gap:8px}.build .foot .queue{flex:1 0 100%}.build .foot .queue+.big{flex:1 0 100%}.build .foot .chip{min-height:36px;font-size:13.5px}
+  /* Results: what happened first, then Nomin and the newspaper. */
+  [data-step=results] .in>.stack{display:contents}[data-step=results] .in .story,[data-step=results] .in .paper{order:3}
+}
+@media(min-width:900px){
+  .seam button{flex-direction:row;justify-content:space-between;padding:3px 26px 3px 15px;min-height:38px}.seam button.dug{justify-content:center;padding-inline:8px}.seam button:first-child:not(.dug){padding-left:12px}.seam i{right:12px;bottom:15px}.seam .q{right:13px;bottom:11px}
+  .final .total{font-size:min(10.500vw,18vh)}
+}
+/* Short phones: one row less, so the map and the cards both fit. */
+@media(max-width:899px) and (max-height:700px){
+  .build .foot .queue{flex:1 1 45%;margin-left:0;padding-left:0}.build .foot .queue+.big{flex:1 1 45%;font-size:16px;padding-inline:8px}.build .foot .big{min-height:48px}
+  .build .row .pill{min-height:36px;flex-direction:row;gap:4px}.build .row .sign{width:14px;height:14px}.build .tabs button{min-height:40px}.build .in{gap:7px;padding-top:8px}.thumb .pic{height:50px}
+}
+@media(max-width:899px){dialog h2{font-size:24px}}
+/* Twelve turns need smaller parts in the timeline. */
+@media(min-width:900px){[data-mode=vision] .seam button{padding:3px 21px 3px 11px}[data-mode=vision] .seam button.dug{padding-inline:5px}[data-mode=vision] .seam .art{width:22px;height:22px}[data-mode=vision] .seam i{right:9px}}
+@media(min-width:900px) and (max-width:1399px){[data-mode=vision] .seam{font-size:13.5px}[data-mode=vision] .seam button{padding-left:9px}}
+dialog:focus-visible{outline:0}
+@media(max-width:899px){.row[style*="--n:1"] .pill,.row[style*="--n:2"] .pill{flex-direction:row;gap:8px;min-height:44px;font-size:13.5px}}
+
+/* ---------- Version 10.2: the map gets more of the screen ---------- */
+@media(min-width:900px){
+  .dock.build{max-height:52dvh}
+  .dock.build .shelf,.dock.build .cards{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--pad)*-1);padding:3px var(--pad) 5px}
+  .dock.build .shelf li{flex:0 0 164px}.dock.build .shelf:has(.ob) li{flex-basis:190px}.dock.build .cards>*{flex:0 0 196px}
+}
+@media(min-width:900px) and (max-height:820px){.dock.build{max-height:62dvh}.dock.build .thumb .pic,.dock.build .pick .pic{height:58px}.build .in{gap:9px}}
+
+/* On a laptop the big button sits beside the coins, and the planned projects beside the tabs, so the map gets the freed row. */
+@media(min-width:1180px){
+  .dock.build .foot{padding:0}.dock.build .in{padding-bottom:16px}
+  .dock.build .foot .big{position:absolute;right:var(--pad);top:var(--first,14px);width:250px;min-height:48px}
+  .dock.build .desk,.dock.build .in>.purse,.dock.build .arm{padding-right:270px}
+  .dock.build .foot .queue{position:absolute;right:var(--pad);top:var(--tabs,70px);width:40%;height:44px;margin:0;padding:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.dock.build .queue .chip{flex:none}.dock.build .queue .chip:first-child{margin-left:auto}
+  .dock.build:has(.queue) .tabs{margin-right:41%}
+  .dock.build:not(:has(.tabs)) .queue{right:calc(var(--pad) + 262px);top:calc(var(--first,14px) + 2px);width:36%}.dock.build:has(.queue):not(:has(.tabs)) .desk{padding-right:calc(36% + 290px)}
+  .dock.build.more .down{bottom:5px}
+}
+@media(min-width:900px) and (max-height:760px){[data-step=start] .say h1,[data-step=start] .say h2{font-size:34px}}

@@ -19,11 +19,11 @@ const HISTORY = {
 // hints: the screens show which plans would work. past: follow the real years. vote: people vote every
 // four years, and this is the average mood you need. bigWait, bigCost: for projects that need a deal.
 const LEVELS = {
-  easy: { tested: [475, 41], hints: true, damage: 0.6, hope: 0.6, coins: 1.7, taxes: 1.6, drift: 0.8 },
-  normal: { tested: [338, 31], rise: 14 },
-  hard: { tested: [275, 25], damage: 1.4, rise: 14, hope: 1.3, coins: 0.75, taxes: 0.75, drift: 1.2, heavy: -5 },
-  real: { tested: [299, 26], coins: 0.8, taxes: 0.75, damage: 1.5, rise: 10, past: true, vote: 44, bigWait: 1, bigCost: 1 },
-  impossible: { tested: [236, 21], damage: 1.7, rise: 18, hope: 1.5, coins: 0.7, taxes: 0.65, drift: 1.35, heavy: -8, bigCost: 1 },
+  easy: { tested: [428, 41], hints: true, damage: 0.6, hope: 0.6, coins: 1.7, taxes: 1.6, drift: 0.8 },
+  normal: { tested: [323, 32], rise: 14 },
+  hard: { tested: [247, 26], damage: 1.4, rise: 14, hope: 1.3, coins: 0.75, taxes: 0.75, drift: 1.2, heavy: -5 },
+  real: { tested: [285, 26], coins: 0.8, taxes: 0.75, damage: 1.5, rise: 10, past: true, vote: 44, bigWait: 1, bigCost: 1 },
+  impossible: { tested: [210, 22], damage: 1.7, rise: 18, hope: 1.5, coins: 0.7, taxes: 0.65, drift: 1.35, heavy: -8, bigCost: 1 },
 };
 
 // The rules of one level: [economics, world], changed as above.

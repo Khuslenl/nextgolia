@@ -39,7 +39,7 @@ const ECONOMICS = {
   taxes: { base: 2, double: 1.5 },
   upkeep: 0.34,
   hire: { cost: 3, more: 2, most: 2 },   // rule: an extra crew for one turn, and how much more the next one costs
-  upgrade: { cost: 1, strength: 1.5, power: 1.5 }, // rule: added to the project's price; how much stronger it gets
+  upgrade: { cost: -1, strength: 1.5, power: 1.5 }, // rule: added to the project's price; how much stronger it gets
   borrowLimit: 6,        // rule: most you can borrow in one turn
   interest: 0.15,        // rule: paid each turn
   tooMuchDebt: 8,        // rule: above this, the budget and growth suffer
@@ -67,13 +67,13 @@ const ECONOMICS = {
   // The nine goals of Vision 2050, 100 points each. The goals are real. Only the income target
   // is an official number: the other finish lines are game rules.
   goals: {
-    values:  { safe: 40, bold: 60, culture: 20 },          // a kept promise, and each culture center (up to 2)
+    values:  { safe: 45, bold: 70, culture: 15 },          // a kept promise, and each culture center (up to 2)
     people:  { skills: [61, 88] },
     life:    { jobs: [57, 70] },
     economy: { income: 60, variety: [28, 75], varietyPoints: 40 },
     governance: { delivery: [42, 90] },
     green:   { grass: [45, 78] },
-    safety:  { ready: 10, rescue: 10, balance: 25, share: [40, 30] }, // each problem solved completely, each rescue center (up to 2), and no partner with too much of a say
+    safety:  { ready: 10, rescue: 8, balance: 25, share: [40, 30] }, // each problem solved completely, each rescue center (up to 2), and no partner with too much of a say
     regions: { busy: 10, home: 10 },                       // each region with 2 projects, each that kept its people
     city:    { air: [42, 82] },
   },
@@ -81,32 +81,32 @@ const ECONOMICS = {
   // where: regions where it can be built. cost in coins, delay in turns, coins and fx for each
   // turn it runs. crew: groups of workers it needs. heavy: needs a railway to sell. All rule.
   projects: {
-    rail:    { line: 'rail', cost: 5, delay: 1, fx: { growth: 1.5, jobs: 0.8, variety: 0.6 } },
-    schools: { where: ['west', 'north', 'center', 'east', 'south'], cost: 4, delay: 1, crew: 1, stay: true, fx: { growth: 1.5, skills: 5, variety: 0.5 } },
+    rail:    { line: 'rail', cost: 4, delay: 1, fx: { growth: 1.5, jobs: 0.8, variety: 0.6 } },
+    schools: { where: ['west', 'north', 'center', 'east', 'south'], cost: 4, delay: 1, crew: 1, stay: true, fx: { growth: 1.5, skills: 4.8, variety: 0.5 } },
     tourism: { where: ['west', 'north', 'south'], cost: 3, delay: 0, crew: 1, coins: 1, sells: true, pretty: true, graze: -0.5,
-      fx: { growth: 2.5, jobs: 1.5, variety: 2.5, skills: 0.4 } },
-    office:  { where: ['center'], cost: 3, delay: 0, fx: { delivery: 7 } },
-    missions: { program: true, cost: 3, delay: 0, fx: { growth: 1.2, variety: 1.2 } }, // trade offices in other countries
-    culture: { where: ['west', 'north', 'center', 'east', 'south'], cost: 2, delay: 0, stay: true, fx: { jobs: 0.6, skills: 0.5, variety: 0.6 } },
+      fx: { growth: 2.2, jobs: 1.3, variety: 2, skills: 0.4 } },
+    office:  { where: ['center'], cost: 3, delay: 0, fx: { delivery: 6.5 } },
+    missions: { program: true, cost: 2, delay: 0, fx: { growth: 1.2, variety: 1.2 } }, // trade offices in other countries
+    culture: { where: ['west', 'north', 'center', 'east', 'south'], cost: 3, delay: 0, stay: true, fx: { jobs: 0.6, skills: 0.5, variety: 0.6 } },
     // Big projects. They need others running first, and can be built once.
     // deal: before it is built, the player decides who pays, who buys and who works there.
     // A list inside needs means either one will do.
-    techpark:  { big: true, deal: ['pay', 'work'], where: ['center', 'north'], cost: 6, delay: 0, crew: 2, coins: 1, power: -2, needs: ['schools', ['wind', 'solar']],
+    techpark:  { big: true, deal: ['pay', 'work'], where: ['center', 'north'], cost: 5, delay: 0, crew: 2, coins: 2, power: -2, needs: ['schools', ['wind', 'solar']],
       fx: { growth: 8, jobs: 2.5, skills: 2.5, variety: 4.5, delivery: 2 } },
-    brand:     { big: true, deal: ['pay', 'buy', 'work'], where: ['west', 'center'], cost: 5, delay: 0, crew: 1, coins: 2, sells: true, needs: ['cashmere', 'tourism'],
+    brand:     { big: true, deal: ['pay', 'buy', 'work'], where: ['west', 'center'], cost: 5, delay: 0, crew: 1, coins: 3, sells: true, needs: ['cashmere', 'tourism'],
       fx: { growth: 7, jobs: 2, variety: 5 } },
-    coldtrain: { big: true, deal: ['pay', 'buy', 'work'], where: ['east'], cost: 4, delay: 0, crew: 1, coins: 3, power: -1, sells: true, heavy: true, needs: ['meat', 'rail'],
-      fx: { growth: 6, jobs: 3, variety: 5 } },
+    coldtrain: { big: true, deal: ['pay', 'buy', 'work'], where: ['east'], cost: 4, delay: 0, crew: 1, coins: 4, power: -1, sells: true, heavy: true, needs: ['meat', 'rail'],
+      fx: { growth: 7, jobs: 3, variety: 5 } },
   },
 
   // Laws. Each takes one crew to pass or cancel. Two can be active at once. All rule.
   maxLaws: 2,
   laws: {
-    herds: { stopHerds: true, fx: { growth: -1.5 } },
+    herds: { stopHerds: true, fx: {} },
     coal:  { stoves: 0.55, coldSkills: -1.5 },              // without clean heating, homes get cold
-    open:  { coins: -1, fx: { delivery: 5 } },
+    open:  { coins: -1, fx: { delivery: 4.5 } },
     local: { fx: { jobs: 1.8, growth: -2 } },
-    tax:   { mineCoins: 2, fx: { growth: -3 } },
+    tax:   { mineCoins: 3, fx: { growth: -3 } },
   },
 
 };

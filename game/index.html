@@ -21,6 +21,7 @@
   --good:#5ff0b8;--poor:#ff9d92;
   --dawn:linear-gradient(100deg,#ff5a4d,#ff8a3c 48%,#ffc93d);
   --big:Dawn,Onest,"Arial Black",sans-serif;--num:Onest,system-ui,sans-serif;
+  --h1:clamp(26px,7.2vw,40px);--h2:clamp(24px,7vw,40px);--h3:clamp(18px,5.1vw,26px);
   --pad:clamp(14px,2.4vw,36px);--out:cubic-bezier(.16,1,.3,1);--pop:cubic-bezier(.34,1.5,.5,1);
 }
 *{box-sizing:border-box;min-width:0}
@@ -65,20 +66,18 @@ s{text-decoration:none}
 .meter i.good{background:var(--mint);color:var(--ink)}.meter i.poor{background:var(--red);color:var(--ink)}
 .meter u{grid-row:2;display:block;width:100%;height:5px;margin:4px 0;position:relative;text-decoration:none;background:#ffffff2e;border-radius:1px}
 .meter u::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--dawn);border-radius:1px}
-.meter u s{position:absolute;top:-5px;width:3px;height:15px;background:#fff;z-index:1}
+.meter u s{position:absolute;top:-6px;width:3px;height:12px;border-radius:1px;background:#fff;z-index:1}
 .meter span{font-size:10px;letter-spacing:-.03em;line-height:1.1;font-weight:600;white-space:nowrap;color:var(--soft)}
 [data-step=start] #meters{display:none}
 
 /* Headlines stand in the sky. Choices are made on the panel below. */
 #panel{position:relative;z-index:2;flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
 .say{padding:10px var(--pad) 0;text-shadow:0 2px 14px #0b1030aa}
-.say h1,.say h2{line-height:1.02;letter-spacing:-.025em;text-wrap:balance;font-size:clamp(25px,7.4vw,50px)}
-.say h1{font-size:clamp(24px,6.9vw,52px);padding-top:12px}
-.say.loud h2{font-size:clamp(33px,10vw,88px)}
-.say.quiet h2{font-size:clamp(21px,5.6vw,34px)}
-[data-step=results] .say h2{font-size:clamp(20px,5.4vw,46px)}
+/* Three sizes: the start, a moment that matters, and a working screen. */
+.say h1,.say h2{line-height:1.04;letter-spacing:-.025em;text-wrap:balance;font-size:calc(var(--h2)*var(--k,1))}
+.say h1{font-size:calc(var(--h1)*var(--k,1));padding-top:12px}
+.say.quiet h2,[data-step=results] .say h2{font-size:calc(var(--h3)*var(--k,1))}
 :lang(mn) .say h1,:lang(mn) .say h2{line-height:1.08}
-:lang(mn) .say.loud h2{font-size:clamp(29px,8.6vw,74px)}
 .hero{width:min(100%,430px)}.hero .logo{width:100%;height:auto;display:block;overflow:visible}
 .over{font-weight:700;font-size:14px;margin-bottom:5px;color:var(--gold)}
 .under{font-weight:550;margin-top:4px;font-size:14.5px}
@@ -125,7 +124,7 @@ s{text-decoration:none}
 .purse span{font-size:11.5px;line-height:1.15;color:var(--soft);display:block;margin-top:3px}.purse p:not(.left) span{max-width:74px}
 .purse .left b{font-size:34px;color:var(--gold)}
 .purse .warn b{color:var(--poor)}
-.bump b{animation:bump .45s var(--pop)}
+.bump b{animation:bump .45s var(--pop);transform-origin:left}
 .coin{width:17px;height:17px;fill:#ff9a3c;flex:none}
 .coin path{fill:#ffe98a}.coin path+path{fill:#ff5a4d}
 .crew{width:20px;height:20px;fill:var(--gold);margin-right:2px}.crew.used{fill:none;stroke:var(--line);stroke-width:1.500}
@@ -145,7 +144,7 @@ s{text-decoration:none}
 /* Projects */
 .cards{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;margin:0 calc(var(--pad)*-1);padding:4px var(--pad) 6px;scroll-padding:var(--pad);scrollbar-width:none}
 .card{flex:0 0 168px;scroll-snap-align:start;background:var(--panel2);border-radius:9px;display:flex;flex-direction:column;padding-bottom:10px;transition:transform .3s var(--out)}
-.pick{position:relative;display:block;width:100%;height:100%;border-radius:9px}
+.pick{position:relative;display:flex;flex-direction:column;justify-content:flex-start;width:100%;height:100%;border-radius:9px}
 .pic{display:block;flex:none;height:84px;background:var(--dusk) center/cover;border-radius:9px 9px 0 0;overflow:hidden}
 .pic img,.pic svg{width:100%;height:100%;object-fit:contain;display:block;transition:transform .4s var(--out)}
 .pick h3{padding:10px 11px 0;font-size:15.5px;line-height:1.12;text-wrap:balance}
@@ -193,7 +192,7 @@ b.yes{color:var(--good)}b.no{color:var(--poor)}
 .thumb .pic{height:62px}.thumb b{padding:7px 8px 0;font:700 13px/1.15 var(--num);letter-spacing:-.01em;overflow-wrap:break-word}.thumb small{padding:3px 8px 0;font-size:11.5px;line-height:1.2;color:var(--poor)}
 .thumb .price{top:5px;right:5px;height:23px;min-width:28px;font-size:14px;padding:0 6px;gap:3px}.thumb .coin{width:13px;height:13px}
 .thumb.off{background:#171d4a}.thumb.off b{color:#b6bce6}.thumb.off .pic{filter:saturate(.45) brightness(.62)}
-.thumb.picked{box-shadow:inset 0 0 0 2px var(--gold)}.thumb:active{transform:scale(.95)}
+.thumb.picked{box-shadow:0 0 0 2px var(--gold)}.thumb:active{transform:scale(.95)}
 .fresh{position:absolute;left:5px;top:5px;font:750 11px/1 var(--num);padding:5px 7px;border-radius:5px;background:var(--mint);color:var(--ink)}
 .pick .pic{touch-action:pan-x}.pic img{pointer-events:none}
 .ghost{position:fixed;left:0;top:0;z-index:12;width:104px;height:78px;border-radius:10px;pointer-events:none;box-shadow:0 0 0 2px var(--gold),0 12px 30px #060920aa}
@@ -318,7 +317,6 @@ button.way:active{transform:scale(.98)}.way.on{background:#ffc93d;color:var(--in
 .enter .result{animation:rise .6s var(--out) both;animation-delay:calc(var(--n)*130ms + .25s)}
 .tale em{font-style:normal;color:var(--soft)}
 /* Offers, the world and the people */
-[data-step=offer] .say.loud h2{font-size:clamp(25px,7.4vw,64px)!important}
 .terms{margin:0;display:grid;grid-template-columns:minmax(0,1fr);gap:2px 10px;line-height:1.35}.terms dt{font:750 14px/1.3 var(--num);margin-top:5px}.terms dt.yes{color:var(--mint)}.terms dt.no{color:#ffb9ae}.terms dd{margin:0}
 .saybar{display:grid;gap:7px}.saybar .bar{display:flex;height:16px;gap:2px;transform:skewX(-14deg);margin-inline:3px}.saybar .bar i{width:var(--w);background:var(--c);transition:width .7s var(--out)}
 .saybar ul{display:flex;flex-wrap:wrap;gap:3px 13px;font-size:13.5px}.saybar li{display:flex;align-items:center;gap:5px}.saybar li i{width:9px;height:9px;background:var(--c);transform:rotate(45deg) scale(.85)}.saybar li b{font:800 14px/1 var(--num)}.saybar li em{font-style:normal;font-weight:750;color:var(--gold)}.saybar .heavy{color:#ffb9ae;font-weight:700}
@@ -375,18 +373,17 @@ button.way:active{transform:scale(.98)}.way.on{background:#ffc93d;color:var(--in
   .row{gap:5px}.row .pill{flex-direction:column;gap:4px;min-height:50px;padding:5px 1px;font-size:11.5px;letter-spacing:-.02em}.row .sign{width:19px;height:19px}:lang(mn) .row .pill{font-size:10.5px;letter-spacing:-.045em}
   .build .in{gap:9px;padding-bottom:8px}.build .foot,[data-step=results] .foot{padding-top:8px;padding-bottom:calc(11px + env(safe-area-inset-bottom,0px))}[data-step=results] .dock{max-height:57dvh}
   [data-step=promise] .doors,:lang(mn) .doors:not(.guess){grid-auto-flow:row;grid-auto-columns:auto}[data-step=promise] .door,:lang(mn) .doors:not(.guess) .door{min-height:64px}
-  .dock.build{max-height:64dvh}.news.dock{max-height:76dvh}.news .in{gap:10px}[data-step=news] .say.loud h2{font-size:clamp(23px,7vw,44px)}.parts li{padding:6px 10px 7px 7px;gap:8px}.parts b{font-size:14.5px}.parts small{font-size:12.5px}.news .lead{font-size:15.5px;line-height:1.32}.news .foot .pill{max-width:120px}.meter i{font-size:11px;padding:2px 3px;letter-spacing:-.03em}.queue{flex-wrap:nowrap;overflow-x:auto;margin:0 calc(var(--pad)*-1);padding:0 var(--pad);scrollbar-width:none}.chip{flex:none}
+  .dock.build{max-height:64dvh}.news.dock{max-height:76dvh}.news .in{gap:10px}.parts li{padding:6px 10px 7px 7px;gap:8px}.parts b{font-size:14.5px}.parts small{font-size:12.5px}.news .lead{font-size:15.5px;line-height:1.32}.news .foot .pill{max-width:120px}.meter i{font-size:11px;padding:2px 3px;letter-spacing:-.03em}.queue{flex-wrap:nowrap;overflow-x:auto;margin:0 calc(var(--pad)*-1);padding:0 var(--pad);scrollbar-width:none}.chip{flex:none}
   [data-mode=vision] .tag{padding:6px 8px;align-content:center;gap:4px}[data-mode=vision] .tag b{font-size:12.5px}
   [data-mode=vision] .seam em{display:none}[data-mode=vision] .seam{gap:1px}[data-mode=vision] .seam .art{width:19px;height:19px}[data-mode=vision] .seam i{right:5px;width:7px;height:7px}
   .modes{grid-auto-flow:row!important}.modes .door{min-height:64px!important;padding:11px 14px 12px;gap:3px}
   .guess .door{padding-inline:6px}.guess .door b{font-size:14px}[data-step=think] .door:not(.guess .door){padding-inline:7px}[data-step=think] .door:not(.guess .door) b{font-size:13px;letter-spacing:-.02em}
-  :lang(mn) .meter span{font-size:7.8px;letter-spacing:-.075em}
   .final~.dock .foot{flex-wrap:wrap}.final~.dock .foot .big{flex:1 0 100%;order:-1}.final~.dock .foot .pill{flex:1;max-width:none;min-height:44px}
   .head{grid-template-columns:92px minmax(0,1fr)}.head .pic{height:78px}.head h2{font-size:19px}
 }
-@media(max-width:899px) and (max-height:700px){.say.loud h2{font-size:8.6vw}.dock{max-height:66dvh}.hero{width:76%}[data-step=plan] .say h2+.under{display:none}.news.dock{max-height:71dvh}[data-step=news] .say.loud h2{font-size:clamp(20px,6vw,30px)}}
-@media(max-width:379px){.meter span{letter-spacing:-.06em}.bill li{gap:8px;font-size:15px}
-  #tools{gap:12px}#brand .logo{height:27px}#meters{grid-template-columns:1.6fr repeat(var(--n,6),1fr);gap:3px}.meter b{font-size:14.5px}.meter span{font-size:9px}.head h2{font-size:17px}
+@media(max-width:899px) and (max-height:700px){.dock{max-height:66dvh}.hero{width:76%}[data-step=plan] .say h2+.under{display:none}.news.dock{max-height:71dvh}}
+@media(max-width:379px){.bill li{gap:8px;font-size:15px}
+  #tools{gap:12px}#brand .logo{height:27px}#meters{grid-template-columns:1.6fr repeat(var(--n,6),1fr);gap:3px}.meter b{font-size:14.5px}.head h2{font-size:17px}
   .switch button{font-size:13px;padding:3px}.switch button b{margin-left:3px}.purse{gap:6px}.purse span{font-size:10px;max-width:60px}.purse b{font-size:20px}
   .big{font-size:16.5px;padding-inline:10px}.seam{font-size:10.5px}
 }
@@ -399,16 +396,15 @@ button.way:active{transform:scale(.98)}.way.on{background:#ffc93d;color:var(--in
   .meter span{overflow:hidden;text-overflow:ellipsis;max-width:100%}
   #brand .logo{height:50px}#brand{font-size:16px;min-height:50px}#meters{grid-column:auto;grid-row:auto;gap:16px}.meter b{font-size:23px}.meter span{font-size:13px;letter-spacing:-.01em}.meter u{height:6px}
   .say{padding-top:16px;max-width:min(60vw,1000px)}
-  .say h1{font-size:clamp(34px,min(4vw,7.4vh),66px);max-width:15em}
+  :root{--h1:clamp(34px,min(3.7vw,6.6vh),62px);--h2:clamp(30px,min(3.1vw,5.6vh),54px);--h3:clamp(23px,min(2.1vw,4vh),36px)}
+  .say h1{max-width:36vw}:lang(mn) .say h1{max-width:42vw}
   .hero{width:min(46vw,68vh,700px)}
-  .say h2{font-size:clamp(32px,min(3.5vw,7vh),60px)}
-  .say.loud h2{font-size:clamp(46px,min(5.8vw,12vh),108px)}:lang(mn) .say.loud h2{font-size:clamp(40px,min(4.8vw,10vh),88px)}
   .total{font-size:min(17vw,27vh)}.final small{display:block;margin-top:4px}:lang(mn) .meter span{letter-spacing:-.05em}
   .dock{max-height:56dvh}
   .in{padding-top:18px;padding-bottom:22px;gap:18px clamp(24px,3.4vw,56px)}
   .begin .in{grid-template-columns:minmax(0,1fr) minmax(0,2.1fr)}
-  .shelf li{flex-basis:136px}.shelf li:has(.ob){flex-basis:180px}.thumb .pic{height:80px}.thumb b{font-size:14.5px}.ob .pic{height:70px}
-  .two .in{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}.news .in{grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);}.ways{grid-template-columns:repeat(2,minmax(0,1fr))}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.news.dock{max-height:70dvh}[data-step=news] .say.loud h2{font-size:clamp(34px,min(4.4vw,8.4vh),80px);max-width:12em}.three .in{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .dock .shelf,.dock .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(152px,1fr));overflow:visible;gap:10px}.dock .shelf:has(.ob),.dock .cards{grid-template-columns:repeat(auto-fill,minmax(186px,1fr))}.thumb .pic{height:88px}.thumb b{font-size:14.5px}.ob .pic{height:70px}
+  .two .in{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}.news .in{grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);}.ways{grid-template-columns:repeat(2,minmax(0,1fr))}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.news.dock{max-height:70dvh}.three .in{grid-template-columns:repeat(3,minmax(0,1fr))}
   .lead{font-size:19px;line-height:1.38}
   .door{min-height:120px;padding:17px 18px}.door b{font-size:21px}.door small{font-size:15.5px}
   .guess .door{flex-direction:row;justify-content:center}
@@ -417,7 +413,7 @@ button.way:active{transform:scale(.98)}.way.on{background:#ffc93d;color:var(--in
   .seam{font-size:15px}.seam button{flex-direction:row;justify-content:space-between;padding:2px 12px 2px 14px;min-height:36px}.seam i{right:12px;bottom:4px}
   .purse{gap:28px}.purse p:not(.left) span{max-width:none}.purse .left b{font-size:42px}.purse b{font-size:26px}.purse span{font-size:12.5px}.crew{width:25px;height:25px}
   .changes{grid-template-columns:repeat(3,1fr)}
-  .dock.build{max-height:64dvh}.build .in{gap:12px;padding:12px var(--pad) 10px}.build .foot{padding-top:8px}
+  .dock.build{max-height:59dvh}.build .in{gap:12px;padding:12px var(--pad) 10px}.build .foot{padding-top:8px}
   .desk{grid-template-columns:auto minmax(0,780px);justify-content:space-between;align-items:center;gap:28px}
   .build .in>.purse{justify-content:start}
   .card{flex:0 0 190px}.tag{padding:9px 13px 10px}.tag b{font-size:16px}.tale{font-size:16px}
@@ -430,7 +426,7 @@ button.way:active{transform:scale(.98)}.way.on{background:#ffc93d;color:var(--in
 }
 
 /* Small laptops: seven numbers need the room */
-@media(min-width:900px) and (max-height:760px){.news.dock{max-height:76dvh}.parts li{padding-block:5px}.news .solve{gap:7px}[data-step=news] .say.loud h2{font-size:clamp(26px,3.6vw,46px)}}
+@media(min-width:900px) and (max-height:760px){.news.dock{max-height:72dvh}.parts li{padding-block:5px}.news .solve{gap:7px}}
 @media(min-width:900px) and (max-width:1199px){:lang(mn) .row .pill{font-size:11.5px;gap:4px}#top{grid-template-columns:auto minmax(0,1fr) auto;gap:18px}#meters{gap:9px}#brand .logo{height:36px}#when{display:none}.meter b{font-size:19px}.meter span{font-size:11px;letter-spacing:-.03em}#tools{gap:12px}[data-mode=vision] .seam em{display:none}[data-mode=vision] .seam{font-size:13px}[data-mode=vision] .seam button{padding:2px 8px 2px 9px}[data-mode=vision] .seam .art{width:22px;height:22px}[data-mode=vision] .seam i{right:7px}}
 
 /* Vision mode has more labels, so "people leaving" becomes a red dot. */
@@ -482,8 +478,7 @@ button.way:active{transform:scale(.98)}.way.on{background:#ffc93d;color:var(--in
 @media(min-width:900px){.begin.dock{max-height:66dvh}}
 @media(min-width:1180px){.news.dock{max-height:75dvh}}
 @media(max-width:899px){.tag:not([class*=fit-]) small.gone{display:none}.tag:not([class*=fit-]):has(small.gone) b::after{content:'';display:inline-block;width:8px;height:8px;margin-left:5px;border-radius:50%;background:var(--red)}}
-@media(min-width:900px) and (max-height:900px){[data-step=news] .say.loud h2,[data-step=news] .say h2{font-size:clamp(28px,2.9vw,44px);max-width:none}}
-@media(max-width:899px){#meters[style*="--n:6"],#meters[style*="--n: 6"]{grid-template-columns:1.45fr repeat(5,1fr) 1.3fr}:lang(en) .meter span{font-size:9.4px;letter-spacing:-.045em}}
+@media(max-width:899px){#meters[style*="--n:6"],#meters[style*="--n: 6"]{grid-template-columns:1.45fr repeat(5,1fr) 1.3fr}}
 
 /* ---------- Version 9 ---------- */
 /* The main score, always in view */
@@ -562,13 +557,7 @@ h3 .count{margin-left:6px;color:var(--gold)}
 @media(max-width:899px){.final h2 small{white-space:normal;font-size:14px;line-height:1.1}}
 
 /* ---------- Version 10: things to touch ---------- */
-/* What the people, animals and machines on the map say. */
-#voice{position:fixed;left:0;top:0;z-index:4;max-width:min(270px,calc(100vw - 24px));padding:9px 14px 11px;border-radius:12px;background:#fff;color:var(--ink);pointer-events:none;box-shadow:0 8px 28px #060920a6}
-#voice small{display:block;color:#c02a55;font-weight:750;font-size:12.5px}#voice p{margin:1px 0 0;font-weight:600;font-size:15.5px;line-height:1.32;text-wrap:pretty}
-#voice::after{content:"";position:absolute;left:calc(50% + var(--tail,0px));bottom:-9px;margin-left:-9px;border:9px solid transparent;border-top-color:#fff;border-bottom:0}
-#voice.fresh small,#voice.fresh p{animation:up2 .35s var(--out) both}#voice.fresh p{animation-delay:.05s}
 @keyframes up2{from{transform:translateY(9px);opacity:0}}
-#voice.under::after{bottom:auto;top:-9px;border:9px solid transparent;border-bottom-color:#fff;border-top:0}
 /* Turn, zoom, whole view. */
 #look{position:fixed;right:var(--pad);bottom:calc(var(--dock,0px) + 26px);z-index:2;display:grid;grid-auto-flow:column;gap:6px;transition:opacity .3s}
 #look button{width:44px;height:44px;display:grid;place-items:center;border-radius:9px;background:#0b1030d9;box-shadow:inset 0 0 0 1.500px #7f8bff80;transition:transform .16s var(--out),background-color .16s}
@@ -584,13 +573,10 @@ h3 .count{margin-left:6px;color:var(--gold)}
 @media(hover:hover){.seam button.dug:not(:disabled):hover{background:#4552a8;color:#fff}.seam button.seen:hover{background:var(--mint)!important;color:var(--ink)!important}}
 #then{position:fixed;left:50%;bottom:calc(var(--dock,0px) + 24px);z-index:4;translate:-50% 0;display:grid;justify-items:center;gap:3px;padding:12px 26px 13px;border-radius:14px;background:#0b1030f2;box-shadow:0 0 0 2px var(--mint),0 10px 34px #060920a6;text-align:center}
 #then b{font:800 clamp(38px,7vw,60px)/.95 var(--big);letter-spacing:-.04em;color:var(--mint)}#then span{font-weight:650;font-size:14px}#then em{font-style:normal;font-weight:700;font-size:13.5px;color:var(--gold);text-decoration:underline;text-underline-offset:3px}
-.peeking #tags,.peeking .say,.peeking #voice{visibility:hidden}.peeking #meters{filter:hue-rotate(95deg)}
-/* Ribbons on new buildings */
-.tag.ribbon{grid-auto-flow:column;align-items:center;gap:7px;padding:9px 13px;background:var(--facets) 0 0/100% 100% no-repeat,linear-gradient(100deg,#ff5a4d,#ff8a3c);color:var(--ink);box-shadow:0 0 0 2px #fff,0 6px 18px #06092080;animation:wag 2.4s infinite}
-.ribbon svg{width:20px;height:20px}.tag.ribbon b{font-size:14px;max-width:130px;line-height:1.05}
-.ribbon::before,.ribbon::after{content:"";position:absolute;top:50%;width:26px;height:7px;margin-top:-3.500px;background:#e0366f;z-index:-1}.ribbon::before{right:100%}.ribbon::after{left:100%}
-@keyframes wag{0%,72%,100%{rotate:0deg}78%{rotate:-4deg}84%{rotate:4deg}90%{rotate:-2deg}}
-.ribbons{display:flex;align-items:center;gap:10px;padding:9px 13px;border-radius:9px;background:linear-gradient(100deg,#e0366f,#ff5a4d);font-weight:650;line-height:1.25}.ribbons svg{width:20px;height:20px;flex:none}
+.peeking #tags,.peeking .say{visibility:hidden}.peeking #meters{filter:hue-rotate(95deg)}
+/* The map on the whole screen */
+#look b{display:none}.wide #look [data-act=bigMap]{width:auto;display:flex;align-items:center;gap:9px;padding:0 16px 0 12px;background:var(--gold);color:var(--ink)}.wide #look [data-act=bigMap] svg{stroke:var(--ink)}.wide #look b{display:inline;font-weight:750;font-size:15.5px}
+.wide #panel{visibility:hidden}.wide #panel *{pointer-events:none!important}.wide #look{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
 /* A line of the story that flies to its place */
 .tale button{display:inline;text-align:left;border-radius:6px}.tale .pin{width:14px;height:14px;margin-right:4px;vertical-align:-1.500px;fill:var(--gold)}
 .tale button b{text-decoration:underline;text-decoration-color:#ffc93d80;text-underline-offset:3px}.tale button[aria-pressed=true]{background:#ffffff1f;box-shadow:0 0 0 6px #ffffff1f}
@@ -624,17 +610,76 @@ h3 .count{margin-left:6px;color:var(--gold)}
   .scale{gap:12px;margin-bottom:3px}.scale>div{padding:14px 17px 16px}.scale p{font-size:16.5px}
   .news .ways:not(.three){grid-template-columns:repeat(6,minmax(0,1fr))}.news .ways:not(.three)>li{grid-column:span 2}.news .ways:not(.three)>li:nth-child(n+4){grid-column:span 3}
   .final .total{font-size:min(12.500vw,20vh)}.final h2 small{display:inline;font-size:20px}
-  [data-step=results] .say h2,[data-step=plan] .say h2{font-size:clamp(24px,2.5vw,42px)}
-  #voice{max-width:320px}#voice p{font-size:17px}
 }
-@media(max-width:899px){#look{display:none;bottom:calc(var(--dock,0px) + 20px)}.looked:not(.racing):not(.flat):not([data-step=start]) #look{display:grid}#look button:not([data-act=lookHome]){display:none}
+@media(max-width:899px){#look{display:none;bottom:calc(var(--dock,0px) + 20px)}body:not(.racing):not(.flat):not([data-step=start]) #look{display:grid}#look button:not([data-act=lookHome]):not([data-act=bigMap]){display:none}
   .goes-up b::after,.goes-down b::after{margin-left:2px;border-width:4px}.goes-up b::after{border-bottom-width:7px}.goes-down b::after{border-top-width:7px}#then{padding:9px 20px 10px}}
 .still .enter .face3 li{opacity:1}
 /* The headline waits for the last of the three dangers. */
-[data-step=outcome] .enter .say h2{animation:stampin .5s var(--pop) 1.75s both}@keyframes stampin{from{transform:scale(1.35);opacity:0}}
+[data-step=outcome] .enter .say h2{transform-origin:left;animation:stampin .5s var(--pop) 1.75s both}@keyframes stampin{from{transform:scale(1.2);opacity:0}}
 @media(min-width:900px){.outcome .in{grid-template-columns:minmax(0,1fr)}.outcome .results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.outcome .stack{grid-column:1}}
 /* Small phones: smaller labels on the map, so none covers another. */
-@media(max-width:899px){.tag:not(.ribbon,.line,.beast){padding:6px 7px 7px;gap:4px}.tag:not(.ribbon,.line,.beast) b{font-size:12.5px}.minetag span{font-size:11.5px}}
+@media(max-width:899px){.tag:not(.line,.beast){padding:6px 7px 7px;gap:4px}.tag:not(.line,.beast) b{font-size:12.5px}.minetag span{font-size:11.5px}}
+
+/* ---------- Version 10.2: the finish ---------- */
+.meter em{font-style:normal}.short{display:none}
+/* More to read below: the end of the panel fades and an arrow points down. */
+.dock.more .in{-webkit-mask-image:linear-gradient(#000 calc(100% - 54px),#0003);mask-image:linear-gradient(#000 calc(100% - 54px),#0003)}
+.down{display:none}.dock.more .down{position:absolute;left:50%;bottom:calc(var(--foot,0px) - 7px);z-index:1;display:grid;place-items:center;width:46px;height:24px;margin-left:-23px;border-radius:12px;background:var(--panel2);box-shadow:0 0 0 1.500px var(--line),0 6px 16px #060920b0}
+.down svg{width:18px;height:18px;fill:none;stroke:var(--gold);stroke-width:2.600;stroke-linecap:round;stroke-linejoin:round;animation:nudgeup .9s infinite alternate}
+/* Rows that go on at the side fade out there. */
+.cut-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),#0000);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),#0000)}
+.cut-l{-webkit-mask-image:linear-gradient(270deg,#000 calc(100% - 44px),#0000);mask-image:linear-gradient(270deg,#000 calc(100% - 44px),#0000)}
+.cut-l.cut-r{-webkit-mask-image:linear-gradient(90deg,#0000,#000 44px calc(100% - 44px),#0000);mask-image:linear-gradient(90deg,#0000,#000 44px calc(100% - 44px),#0000)}
+.tabs button:focus-visible,.shelf button:focus-visible,.cards button:focus-visible,.switch button:focus-visible{outline-offset:-3px}
+/* A long reason never makes one card taller than the rest. */
+.thumb small{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.foot .queue{flex:1;align-items:center}
+/* A change under a number takes the room of its bar, so all names stay on one line. */
+#meters:has(i) .meter u{margin:6px 0 6.500px}
+.outcome .results:has(>:only-child){grid-template-columns:minmax(0,1fr)!important}
+@media(max-width:899px){
+  .long{display:none}.short{display:inline}.meter span,:lang(mn) .meter span{font-size:10px;letter-spacing:-.02em}
+  .say{padding-bottom:12px}.climb{min-height:34px;padding:5px 10px 10px}
+  .news.dock{max-height:70dvh}.dock.last{max-height:64dvh}
+  .build .foot{flex-wrap:wrap;gap:8px}.build .foot .queue{flex:1 0 100%}.build .foot .queue+.big{flex:1 0 100%}.build .foot .chip{min-height:36px;font-size:13.5px}
+  /* Results: what happened first, then Nomin and the newspaper. */
+  [data-step=results] .in>.stack{display:contents}[data-step=results] .in .story,[data-step=results] .in .paper{order:3}
+}
+@media(min-width:900px){
+  .seam button{flex-direction:row;justify-content:space-between;padding:3px 26px 3px 15px;min-height:38px}.seam button.dug{justify-content:center;padding-inline:8px}.seam button:first-child:not(.dug){padding-left:12px}.seam i{right:12px;bottom:15px}.seam .q{right:13px;bottom:11px}
+  .final .total{font-size:min(10.500vw,18vh)}
+}
+/* Short phones: one row less, so the map and the cards both fit. */
+@media(max-width:899px) and (max-height:700px){
+  .build .foot .queue{flex:1 1 45%;margin-left:0;padding-left:0}.build .foot .queue+.big{flex:1 1 45%;font-size:16px;padding-inline:8px}.build .foot .big{min-height:48px}
+  .build .row .pill{min-height:36px;flex-direction:row;gap:4px}.build .row .sign{width:14px;height:14px}.build .tabs button{min-height:40px}.build .in{gap:7px;padding-top:8px}.thumb .pic{height:50px}
+}
+@media(max-width:899px){dialog h2{font-size:24px}}
+/* Twelve turns need smaller parts in the timeline. */
+@media(min-width:900px){[data-mode=vision] .seam button{padding:3px 21px 3px 11px}[data-mode=vision] .seam button.dug{padding-inline:5px}[data-mode=vision] .seam .art{width:22px;height:22px}[data-mode=vision] .seam i{right:9px}}
+@media(min-width:900px) and (max-width:1399px){[data-mode=vision] .seam{font-size:13.5px}[data-mode=vision] .seam button{padding-left:9px}}
+dialog:focus-visible{outline:0}
+@media(max-width:899px){.row[style*="--n:1"] .pill,.row[style*="--n:2"] .pill{flex-direction:row;gap:8px;min-height:44px;font-size:13.5px}}
+
+/* ---------- Version 10.2: the map gets more of the screen ---------- */
+@media(min-width:900px){
+  .dock.build{max-height:52dvh}
+  .dock.build .shelf,.dock.build .cards{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--pad)*-1);padding:3px var(--pad) 5px}
+  .dock.build .shelf li{flex:0 0 164px}.dock.build .shelf:has(.ob) li{flex-basis:190px}.dock.build .cards>*{flex:0 0 196px}
+}
+@media(min-width:900px) and (max-height:820px){.dock.build{max-height:62dvh}.dock.build .thumb .pic,.dock.build .pick .pic{height:58px}.build .in{gap:9px}}
+
+/* On a laptop the big button sits beside the coins, and the planned projects beside the tabs, so the map gets the freed row. */
+@media(min-width:1180px){
+  .dock.build .foot{padding:0}.dock.build .in{padding-bottom:16px}
+  .dock.build .foot .big{position:absolute;right:var(--pad);top:var(--first,14px);width:250px;min-height:48px}
+  .dock.build .desk,.dock.build .in>.purse,.dock.build .arm{padding-right:270px}
+  .dock.build .foot .queue{position:absolute;right:var(--pad);top:var(--tabs,70px);width:40%;height:44px;margin:0;padding:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.dock.build .queue .chip{flex:none}.dock.build .queue .chip:first-child{margin-left:auto}
+  .dock.build:has(.queue) .tabs{margin-right:41%}
+  .dock.build:not(:has(.tabs)) .queue{right:calc(var(--pad) + 262px);top:calc(var(--first,14px) + 2px);width:36%}.dock.build:has(.queue):not(:has(.tabs)) .desk{padding-right:calc(36% + 290px)}
+  .dock.build.more .down{bottom:5px}
+}
+@media(min-width:900px) and (max-height:760px){[data-step=start] .say h1,[data-step=start] .say h2{font-size:34px}}
 </style>
 </head>
 <body>
@@ -645,7 +690,6 @@ h3 .count{margin-left:6px;color:var(--gold)}
   <div id="tools"><button id="mute" class="mini" data-act="mute"></button><button id="help" class="mini" data-act="help"></button><button id="lang" class="mini" data-act="lang"></button><button id="menu" class="mini" data-act="menu"></button></div>
 </header>
 <div id="tags" hidden></div>
-<div id="voice" role="status" hidden></div>
 <div id="look"></div>
 <button id="then" data-act="now" hidden></button>
 <main id="panel" tabindex="-1"></main>
@@ -4529,7 +4573,7 @@ const ECONOMICS = {
   taxes: { base: 2, double: 1.5 },
   upkeep: 0.34,
   hire: { cost: 3, more: 2, most: 2 },   // rule: an extra crew for one turn, and how much more the next one costs
-  upgrade: { cost: 1, strength: 1.5, power: 1.5 }, // rule: added to the project's price; how much stronger it gets
+  upgrade: { cost: -1, strength: 1.5, power: 1.5 }, // rule: added to the project's price; how much stronger it gets
   borrowLimit: 6,        // rule: most you can borrow in one turn
   interest: 0.15,        // rule: paid each turn
   tooMuchDebt: 8,        // rule: above this, the budget and growth suffer
@@ -4557,13 +4601,13 @@ const ECONOMICS = {
   // The nine goals of Vision 2050, 100 points each. The goals are real. Only the income target
   // is an official number: the other finish lines are game rules.
   goals: {
-    values:  { safe: 40, bold: 60, culture: 20 },          // a kept promise, and each culture center (up to 2)
+    values:  { safe: 45, bold: 70, culture: 15 },          // a kept promise, and each culture center (up to 2)
     people:  { skills: [61, 88] },
     life:    { jobs: [57, 70] },
     economy: { income: 60, variety: [28, 75], varietyPoints: 40 },
     governance: { delivery: [42, 90] },
     green:   { grass: [45, 78] },
-    safety:  { ready: 10, rescue: 10, balance: 25, share: [40, 30] }, // each problem solved completely, each rescue center (up to 2), and no partner with too much of a say
+    safety:  { ready: 10, rescue: 8, balance: 25, share: [40, 30] }, // each problem solved completely, each rescue center (up to 2), and no partner with too much of a say
     regions: { busy: 10, home: 10 },                       // each region with 2 projects, each that kept its people
     city:    { air: [42, 82] },
   },
@@ -4571,32 +4615,32 @@ const ECONOMICS = {
   // where: regions where it can be built. cost in coins, delay in turns, coins and fx for each
   // turn it runs. crew: groups of workers it needs. heavy: needs a railway to sell. All rule.
   projects: {
-    rail:    { line: 'rail', cost: 5, delay: 1, fx: { growth: 1.5, jobs: 0.8, variety: 0.6 } },
-    schools: { where: ['west', 'north', 'center', 'east', 'south'], cost: 4, delay: 1, crew: 1, stay: true, fx: { growth: 1.5, skills: 5, variety: 0.5 } },
+    rail:    { line: 'rail', cost: 4, delay: 1, fx: { growth: 1.5, jobs: 0.8, variety: 0.6 } },
+    schools: { where: ['west', 'north', 'center', 'east', 'south'], cost: 4, delay: 1, crew: 1, stay: true, fx: { growth: 1.5, skills: 4.8, variety: 0.5 } },
     tourism: { where: ['west', 'north', 'south'], cost: 3, delay: 0, crew: 1, coins: 1, sells: true, pretty: true, graze: -0.5,
-      fx: { growth: 2.5, jobs: 1.5, variety: 2.5, skills: 0.4 } },
-    office:  { where: ['center'], cost: 3, delay: 0, fx: { delivery: 7 } },
-    missions: { program: true, cost: 3, delay: 0, fx: { growth: 1.2, variety: 1.2 } }, // trade offices in other countries
-    culture: { where: ['west', 'north', 'center', 'east', 'south'], cost: 2, delay: 0, stay: true, fx: { jobs: 0.6, skills: 0.5, variety: 0.6 } },
+      fx: { growth: 2.2, jobs: 1.3, variety: 2, skills: 0.4 } },
+    office:  { where: ['center'], cost: 3, delay: 0, fx: { delivery: 6.5 } },
+    missions: { program: true, cost: 2, delay: 0, fx: { growth: 1.2, variety: 1.2 } }, // trade offices in other countries
+    culture: { where: ['west', 'north', 'center', 'east', 'south'], cost: 3, delay: 0, stay: true, fx: { jobs: 0.6, skills: 0.5, variety: 0.6 } },
     // Big projects. They need others running first, and can be built once.
     // deal: before it is built, the player decides who pays, who buys and who works there.
     // A list inside needs means either one will do.
-    techpark:  { big: true, deal: ['pay', 'work'], where: ['center', 'north'], cost: 6, delay: 0, crew: 2, coins: 1, power: -2, needs: ['schools', ['wind', 'solar']],
+    techpark:  { big: true, deal: ['pay', 'work'], where: ['center', 'north'], cost: 5, delay: 0, crew: 2, coins: 2, power: -2, needs: ['schools', ['wind', 'solar']],
       fx: { growth: 8, jobs: 2.5, skills: 2.5, variety: 4.5, delivery: 2 } },
-    brand:     { big: true, deal: ['pay', 'buy', 'work'], where: ['west', 'center'], cost: 5, delay: 0, crew: 1, coins: 2, sells: true, needs: ['cashmere', 'tourism'],
+    brand:     { big: true, deal: ['pay', 'buy', 'work'], where: ['west', 'center'], cost: 5, delay: 0, crew: 1, coins: 3, sells: true, needs: ['cashmere', 'tourism'],
       fx: { growth: 7, jobs: 2, variety: 5 } },
-    coldtrain: { big: true, deal: ['pay', 'buy', 'work'], where: ['east'], cost: 4, delay: 0, crew: 1, coins: 3, power: -1, sells: true, heavy: true, needs: ['meat', 'rail'],
-      fx: { growth: 6, jobs: 3, variety: 5 } },
+    coldtrain: { big: true, deal: ['pay', 'buy', 'work'], where: ['east'], cost: 4, delay: 0, crew: 1, coins: 4, power: -1, sells: true, heavy: true, needs: ['meat', 'rail'],
+      fx: { growth: 7, jobs: 3, variety: 5 } },
   },
 
   // Laws. Each takes one crew to pass or cancel. Two can be active at once. All rule.
   maxLaws: 2,
   laws: {
-    herds: { stopHerds: true, fx: { growth: -1.5 } },
+    herds: { stopHerds: true, fx: {} },
     coal:  { stoves: 0.55, coldSkills: -1.5 },              // without clean heating, homes get cold
-    open:  { coins: -1, fx: { delivery: 5 } },
+    open:  { coins: -1, fx: { delivery: 4.5 } },
     local: { fx: { jobs: 1.8, growth: -2 } },
-    tax:   { mineCoins: 2, fx: { growth: -3 } },
+    tax:   { mineCoins: 3, fx: { growth: -3 } },
   },
 
 };
@@ -4632,25 +4676,25 @@ const FACTORIES = {
     // deal: before it is built, the player decides who pays, who buys and who works there.
     // power: minus = uses, plus = makes. herd: animals added each turn. graze: extra change to
     // the grass there. covers: groups of homes that stop burning coal. All rule.
-    grid:     { line: 'grid', cost: 3, delay: 0, fx: { growth: 0.8, jobs: 0.4 } },
-    water:    { line: 'water', cost: 3, delay: 0, graze: 1.5, fx: { jobs: 0.5 } },
-    cashmere: { deal: ['pay', 'buy', 'work'], where: ['west', 'north', 'south'], cost: 4, delay: 0, crew: 2, coins: 1, power: -2, factory: true, sells: true, herd: 0.7,
+    grid:     { line: 'grid', cost: 2, delay: 0, fx: { growth: 0.8, jobs: 0.4 } },
+    water:    { line: 'water', cost: 2, delay: 0, graze: 1.5, fx: { jobs: 0.5 } },
+    cashmere: { deal: ['pay', 'buy', 'work'], where: ['west', 'north', 'south'], cost: 4, delay: 0, crew: 2, coins: 1.6, power: -2, factory: true, sells: true, herd: 0.7,
       fx: { growth: 6, jobs: 2.5, variety: 3.5, skills: 0.4 } },
-    copper:   { deal: ['pay', 'buy', 'work'], where: ['south'], cost: 5, delay: 0, crew: 2, coins: 6, orePrice: 1.5, power: -3, factory: true, sells: true, heavy: true, thirsty: true, graze: -2,
-      fx: { growth: 18, jobs: 3, skills: 0.8 } },
-    meat:     { deal: ['pay', 'buy', 'work'], where: ['west', 'north', 'east'], cost: 3, delay: 0, crew: 1, coins: 1, power: -1, factory: true, sells: true, heavy: true, herd: -0.6,
+    copper:   { deal: ['pay', 'buy', 'work'], where: ['south'], cost: 4, delay: 0, crew: 2, coins: 6, orePrice: 1.5, power: -2, factory: true, sells: true, heavy: true, thirsty: true, graze: -2,
+      fx: { growth: 16, jobs: 3, skills: 0.8 } },
+    meat:     { deal: ['pay', 'buy', 'work'], where: ['west', 'north', 'east'], cost: 3, delay: 0, crew: 1, coins: 1.5, power: -1, factory: true, sells: true, heavy: true, herd: -0.6,
       fx: { growth: 3, jobs: 1.8, variety: 2.3 } },
-    wind:     { deal: ['pay', 'work'], where: ['south', 'east'], cost: 5, delay: 1, power: 4, fx: { jobs: 0.3, variety: 0.8, air: 0.8 } },
+    wind:     { deal: ['pay', 'work'], where: ['south', 'east'], cost: 4, delay: 1, power: 4, fx: { jobs: 0.3, variety: 0.8, air: 0.8 } },
     // Solar adds no power during a dzud or a power shortage: the days are short and dark.
-    solar:    { where: ['south', 'west', 'east'], cost: 4, delay: 0, power: 2, weakInWinter: true, fx: { variety: 0.5, air: 0.5 } },
+    solar:    { where: ['south', 'west', 'east'], cost: 3, delay: 0, power: 2, weakInWinter: true, fx: { variety: 0.5, air: 0.5 } },
     heating:  { where: ['center'], cost: 4, delay: 0, power: -2, covers: 5, fx: { growth: -0.5 } },
     insulation: { where: ['center'], cost: 3, delay: 0, power: 1, covers: 3, once: { jobs: 2 }, fx: {} },
-    pasture:  { where: ['west', 'north', 'east', 'south'], cost: 3, delay: 0, herd: -0.8, graze: 1.5, fx: { growth: -1 } },
+    pasture:  { where: ['west', 'north', 'east', 'south'], cost: 3, delay: 0, herd: -0.8, graze: 1.8, fx: { growth: -1 } },
     rescue:   { where: ['west', 'north', 'east', 'south'], cost: 2, delay: 0, fx: { jobs: 0.6 } },
-    refinery: { deal: ['pay', 'work'], where: ['south', 'east'], cost: 6, delay: 0, crew: 1, coins: 1.5, power: -1, factory: true, heavy: true,
-      fx: { growth: 4, jobs: 1.5, skills: 0.5, variety: 1.5 } },
+    refinery: { deal: ['pay', 'work'], where: ['south', 'east'], cost: 5, delay: 0, crew: 1, coins: 2.4, power: -1, factory: true, heavy: true,
+      fx: { growth: 5, jobs: 1.5, skills: 0.5, variety: 1.5 } },
     // Big projects. They need others running first, and can be built once.
-    battery:  { big: true, deal: ['pay', 'buy', 'work'], where: ['south', 'center'], cost: 6, delay: 0, crew: 2, coins: 4, power: -2, factory: true, sells: true, heavy: true, needs: ['copper', ['wind', 'solar']],
+    battery:  { big: true, deal: ['pay', 'buy', 'work'], where: ['south', 'center'], cost: 5, delay: 0, crew: 2, coins: 5, power: -1, factory: true, sells: true, heavy: true, needs: ['copper', ['wind', 'solar']],
       fx: { growth: 15, jobs: 2.5, skills: 1, variety: 7 } },
     greencity: { big: true, where: ['center'], cost: 4, delay: 0, crew: 1, covers: 5, needs: ['heating', 'insulation'], fx: { growth: 3, jobs: 2.5, skills: 1 } },
     park:     { big: true, where: ['north', 'west'], cost: 4, delay: 0, crew: 1, stay: true, herd: -0.4, graze: 3, needs: ['pasture', 'tourism'],
@@ -4813,24 +4857,24 @@ const HELP = {
         train: { cost: 3, stops: [0, 1], if: [['line', 'rail']] },
         buy: { cost: 2, stops: [0], if: [['has', 'meat', 'coldtrain']], side: { herd: -0.8 } },
         move: { cost: 0, stops: [0], if: [['grass']], side: { grazeAway: -5 } },
-        plows: { cost: 2, crew: 1, stops: [1, 2], if: [['m', 'delivery', 48]] },
-        sleds: { cost: 1, stops: [2], if: [['here', 'rescue', 'hospital', 'guard']] },
+        plows: { cost: 1, crew: 1, stops: [1, 2], if: [['m', 'delivery', 48]] },
+        sleds: { cost: 0, stops: [2], if: [['here', 'rescue', 'hospital', 'guard']] },
       } },
     blackout: { look: 'blackout', view: 'city', at: ['center'], winter: true, power: -2, soft: ['has', 'insulation', 'greencity'], late: 3, clash: [['turns', 'night']],
       parts: [{ icon: 'power', miss: { air: -5, growth: -1 } }, { icon: 'shelter', miss: { skills: -2.5, jobs: -0.5 } }, { icon: 'work', miss: { growth: -5, jobs: -1 } }],
       ways: {
-        import: { cost: 3, stops: [0, 1], power: true, lean: { russia: 1 }, later: [1, { coins: -2 }] },
-        turns: { cost: 0, stops: [0], if: [['m', 'delivery', 50]], side: { growth: -1 } },
+        import: { cost: 3, stops: [0, 1], power: true, lean: { russia: 1 }, later: [1, { coins: -3 }] },
+        turns: { cost: 0, stops: [0], if: [['m', 'delivery', 46]] },
         school: { cost: 1, stops: [1], side: { delivery: 1 } },
         spare: { cost: 1, stops: [0, 2], if: [['power', 1]] },
-        night: { cost: 0, stops: [2], side: { jobs: -0.8 } },
+        night: { cost: 0, stops: [2], side: { jobs: -1.2 } },
       } },
     drought: { look: 'drought', view: 'drought', soft: ['grass', 55], late: 1, clash: [['import', 'sell']],
       parts: [{ icon: 'water', miss: { graze: -8 } }, { icon: 'food', miss: { growth: -4, herd: -0.6 } }, { icon: 'trust', miss: { jobs: -2, delivery: -3 } }],
       ways: {
         wells: { cost: 3, stops: [0, 2], later: [2, { graze: -7 }] },
         store: { cost: 0, stops: [1], if: [['has', 'pasture', 'farm']] },
-        import: { cost: 3, stops: [1] },
+        import: { cost: 2, stops: [1] },
         rules: { cost: 0, stops: [2], if: [['m', 'delivery', 52]] },
         sell: { cost: 0, stops: [0, 1], if: [['has', 'meat', 'coldtrain']], side: { herd: -0.8, growth: -1 } },
       } },
@@ -4840,14 +4884,14 @@ const HELP = {
         north: { cost: 3, stops: [0, 1], if: [['line', 'rail']], lean: { russia: 1 } },
         talk: { cost: 1, stops: [0, 2], if: [['friend', 'china']] },
         camp: { cost: 2, stops: [2] },
-        fly: { cost: 1, stops: [1], if: [['has', 'cashmere', 'brand']] },
-        hold: { cost: 4, stops: [0], later: [1, { coins: 4 }] },
+        fly: { cost: 0, stops: [1], if: [['has', 'cashmere', 'brand']] },
+        hold: { cost: 3, stops: [0], later: [1, { coins: 5 }] },
       } },
     crash: { mine: true, look: 'crash', view: 'mine', at: ['south'], price: 0.5, soft: ['variety', 45], late: 1, clash: [['roads', 'cut']],
       parts: [{ icon: 'buyers', miss: { growth: -7 } }, { icon: 'work', miss: { jobs: -4.5 } }, { icon: 'trust', miss: { delivery: -4, growth: -1.5 } }],
       ways: {
         teach: { cost: 2, stops: [1], if: [['has', 'schools']], side: { skills: 1, variety: 1 } },
-        other: { cost: 2, stops: [0], if: [['m', 'variety', 40]] },
+        other: { cost: 1, stops: [0], if: [['m', 'variety', 40]] },
         safe: { cost: 0, stops: [2], if: [['debt', 4]] },
         roads: { cost: 1, crew: 1, stops: [0, 1], later: [1, { coins: -3 }] },
         cut: { cost: -1, stops: [2], side: { jobs: -2, skills: -1.5 }, mood: { families: -10 } },
@@ -4873,9 +4917,9 @@ const HELP = {
     trend: { good: true, look: 'trend', view: 'trend', at: ['west', 'north'], clash: [['raw', 'mark']],
       parts: [{ icon: 'buyers', hit: { growth: 4, coins: 2 } }, { icon: 'work', hit: { jobs: 2, growth: 2 }, miss: { herd: 0.6 } }, { icon: 'trust', hit: { variety: 2.5 }, miss: { variety: -1 } }],
       ways: {
-        shifts: { cost: 1, stops: [0, 1], if: [['has', 'cashmere']] },
+        shifts: { cost: 0, stops: [0, 1], if: [['has', 'cashmere']] },
         raw: { cost: 0, stops: [0], side: { herd: 0.9, variety: -2 } },
-        mark: { cost: 1, stops: [2], if: [['m', 'delivery', 52]] },
+        mark: { cost: 0, stops: [2], if: [['m', 'delivery', 48]] },
         home: { cost: 2, stops: [1] },
         few: { cost: 1, stops: [0, 2], if: [['has', 'brand', 'culture']] },
       } },
@@ -4883,27 +4927,27 @@ const HELP = {
       parts: [{ icon: 'care', miss: { skills: -2, jobs: -1 } }, { icon: 'transport', miss: { jobs: -2, growth: -2, herd: -0.5 } }, { icon: 'power', miss: { growth: -4, coins: -1 } }],
       ways: {
         alarm: { cost: 1, stops: [0, 1], if: [['line', 'grid']] },
-        masks: { cost: 1, stops: [0] },
+        masks: { cost: 2, stops: [0] },
         search: { cost: 0, stops: [1], if: [['here', 'rescue', 'guard']] },
         local: { cost: 0, stops: [2], if: [['here', 'solar', 'wind']] },
-        fix: { cost: 1, crew: 1, stops: [2] },
+        fix: { cost: 0, crew: 1, stops: [2] },
       } },
     flood: { look: 'flood', view: 'city', at: ['center'], clash: [['same', 'meadow']],
       parts: [{ icon: 'shelter', miss: { jobs: -2, stoves: 1 } }, { icon: 'water', miss: { skills: -2.5 } }, { icon: 'work', miss: { growth: -5, delivery: -2 } }],
       ways: {
-        gers: { cost: 1, stops: [0], side: { stoves: 0.7 } },
-        tanks: { cost: 1, stops: [1] },
-        bridge: { cost: 1, crew: 1, stops: [2] },
-        same: { cost: 2, stops: [0, 2], later: [2, { growth: -5, jobs: -2 }] },
-        meadow: { cost: 2, stops: [1, 2], if: [['m', 'delivery', 54]] },
+        gers: { cost: 0, stops: [0], side: { stoves: 0.7 } },
+        tanks: { cost: 2, stops: [1] },
+        bridge: { cost: 0, crew: 1, stops: [2] },
+        same: { cost: 2, stops: [0, 2], later: [2, { growth: -7, jobs: -3 }] },
+        meadow: { cost: 2, stops: [1, 2], if: [['m', 'delivery', 48]] },
       } },
     fmd: { look: 'gray', view: 'steppe', at: ['west', 'north', 'east'], clash: [['stop', 'flee']],
       parts: [{ icon: 'care', miss: { growth: -4, herd: -0.6 } }, { icon: 'knowhow', miss: { jobs: -2, growth: -2 } }, { icon: 'trust', miss: { variety: -2, growth: -2 } }],
       ways: {
-        stop: { cost: 1, stops: [1], if: [['m', 'delivery', 48]], side: { growth: -1 } },
-        shots: { cost: 2, crew: 1, stops: [0, 1], if: [['m', 'skills', 63]] },
+        stop: { cost: 0, stops: [1], if: [['m', 'delivery', 48]], side: { growth: -0.5 } },
+        shots: { cost: 1, crew: 1, stops: [0, 1], if: [['m', 'skills', 63]] },
         flee: { cost: 0, stops: [0], later: [1, { growth: -4, herd: -0.6, jobs: -1 }] },
-        cook: { cost: 1, stops: [2], if: [['has', 'meat', 'coldtrain']] },
+        cook: { cost: 0, stops: [2], if: [['has', 'meat', 'coldtrain']] },
         lab: { cost: 2, stops: [1, 2], if: [['has', 'schools', 'techpark', 'research']] },
       } },
     strike: { look: 'gray', view: 'city', at: ['center'], soft: ['delivery', 60], clash: [['order', 'plan'], ['order', 'budget']],
@@ -4911,45 +4955,45 @@ const HELP = {
       ways: {
         raise: { cost: 2, stops: [0, 1], later: [1, { coins: -3 }] },
         budget: { cost: 0, stops: [0], if: [['law', 'open']] },
-        plan: { cost: 1, stops: [0, 1], if: [['m', 'delivery', 56]] },
-        army: { cost: 1, stops: [2] },
-        order: { cost: 0, stops: [2], side: { skills: -2, delivery: -2 }, mood: { families: -12 } },
+        plan: { cost: 1, stops: [0, 1], if: [['m', 'delivery', 52]] },
+        army: { cost: 2, stops: [2] },
+        order: { cost: 0, stops: [2], side: { skills: -1, delivery: -2 }, mood: { families: -12 } },
       } },
     measles: { look: 'gray', view: 'city', at: ['center'], soft: ['air', 55], clash: [['gyms', 'close']],
       parts: [{ icon: 'care', miss: { skills: -2.5 } }, { icon: 'knowhow', miss: { delivery: -2.5, skills: -1 } }, { icon: 'transport', miss: { jobs: -2, growth: -3 } }],
       ways: {
-        gyms: { cost: 1, stops: [0] },
+        gyms: { cost: 2, stops: [0] },
         elders: { cost: 0, stops: [1], if: [['has', 'culture', 'script', 'sports']] },
         fridge: { cost: 0, stops: [2], if: [['has', 'meat', 'coldtrain']] },
-        doors: { cost: 1, crew: 1, stops: [1, 2], if: [['m', 'skills', 63]] },
-        close: { cost: 0, stops: [0], side: { skills: -3 }, mood: { families: -8 } },
+        doors: { cost: 0, crew: 1, stops: [1, 2], if: [['m', 'skills', 63]] },
+        close: { cost: 0, stops: [0], side: { skills: -1.5 }, mood: { families: -8 } },
       } },
     youth: { look: 'gray', view: 'city', at: ['center'], soft: ['jobs', 60], clash: [['seat', 'lock']],
       parts: [{ icon: 'work', miss: { skills: -2, growth: -3 } }, { icon: 'knowhow', miss: { skills: -2.5 } }, { icon: 'trust', miss: { delivery: -3, jobs: -1 } }],
       ways: {
-        back: { cost: 3, stops: [0], if: [['m', 'jobs', 59]], side: { skills: 1.5 } },
-        course: { cost: 2, stops: [1], if: [['has', 'schools', 'techpark']] },
+        back: { cost: 2, stops: [0], if: [['m', 'jobs', 59]], side: { skills: 1.5 } },
+        course: { cost: 1, stops: [1], if: [['has', 'schools', 'techpark']] },
         seat: { cost: 0, stops: [2], if: [['m', 'delivery', 50]], mood: { young: 12 } },
         first: { cost: 1, stops: [0, 1], if: [['has', 'cashmere', 'copper', 'battery', 'meat']] },
-        lock: { cost: 0, stops: [0], mood: { young: -20 }, later: [1, { skills: -4, delivery: -2 }] },
+        lock: { cost: 0, stops: [0], mood: { young: -20 }, later: [1, { skills: -2.5, delivery: -1.5 }] },
       } },
     fire: { look: 'fire', view: 'east', at: ['east', 'north'], soft: ['delivery', 60], clash: [['move', 'hay']],
       parts: [{ icon: 'water', miss: { graze: -14 } }, { icon: 'transport', miss: { jobs: -2, growth: -3 } }, { icon: 'food', miss: { herd: -0.8, growth: -3 } }],
       ways: {
-        strip: { cost: 1, crew: 1, stops: [0], side: { graze: -2 } },
+        strip: { cost: 0, crew: 1, stops: [0], side: { graze: -2 } },
         planes: { cost: 4, stops: [0, 1] },
-        burn: { cost: 0, stops: [0], if: [['here', 'rescue', 'guard']], fail: { graze: -5 } },
-        move: { cost: 1, stops: [1, 2], if: [['grass']], side: { grazeAway: -4 } },
-        hay: { cost: 2, stops: [2], if: [['line', 'rail']] },
+        burn: { cost: 0, stops: [0], if: [['here', 'rescue', 'guard']], side: { growth: 0.5 }, fail: { graze: -5 } },
+        move: { cost: 1, stops: [1, 2], if: [['grass']], side: { grazeAway: -7 } },
+        hay: { cost: 1, stops: [2], if: [['line', 'rail']] },
       } },
     cyber: { look: 'blackout', view: 'city', at: ['center'], soft: ['skills', 70], clash: [['pay', 'tell']],
       parts: [{ icon: 'knowhow', miss: { delivery: -4, growth: -1 } }, { icon: 'trust', miss: { delivery: -2, growth: -3 } }, { icon: 'transport', miss: { growth: -3, jobs: -1.5 } }],
       ways: {
-        pay: { cost: 2, stops: [0, 2], later: [1, { delivery: -4, coins: -3 }] },
+        pay: { cost: 2, stops: [0, 2], later: [1, { delivery: -3, coins: -2 }] },
         paper: { cost: 0, crew: 1, stops: [0], side: { growth: -1 } },
-        tell: { cost: 0, stops: [1], if: [['m', 'delivery', 50]] },
-        vans: { cost: 2, stops: [2] },
-        rebuild: { cost: 1, stops: [0, 1], if: [['m', 'skills', 67]] },
+        tell: { cost: 0, stops: [1], if: [['m', 'delivery', 46]] },
+        vans: { cost: 3, stops: [2] },
+        rebuild: { cost: 1, stops: [0, 1], if: [['m', 'skills', 65]] },
       } },
     fuel: { look: 'border', view: 'city', soft: ['has', 'refinery'], clash: [['far', 'cap']],
       parts: [{ icon: 'transport', miss: { growth: -5, jobs: -1.5 } }, { icon: 'power', miss: { growth: -3, jobs: -1 } }, { icon: 'trust', miss: { delivery: -4 } }],
@@ -4957,44 +5001,44 @@ const HELP = {
         first: { cost: 0, stops: [0], side: { growth: -2 } },
         far: { cost: 4, stops: [0, 2], lean: { third: 1 } },
         sun: { cost: 0, stops: [1], if: [['has', 'solar', 'wind']] },
-        app: { cost: 1, stops: [2], if: [['m', 'delivery', 50]] },
+        app: { cost: 0, stops: [2], if: [['m', 'delivery', 50]] },
         cap: { cost: 0, stops: [2], later: [1, { growth: -5, jobs: -1 }] },
       } },
     scandal: { look: 'gray', view: 'city', at: ['center'], soft: ['delivery', 60], clash: [['quiet', 'court'], ['quiet', 'pages']],
       parts: [{ icon: 'trust', miss: { delivery: -5 } }, { icon: 'knowhow', miss: { delivery: -2, growth: -3 } }, { icon: 'work', miss: { jobs: -3, coins: -1 } }],
       ways: {
-        court: { cost: 1, stops: [0], if: [['m', 'delivery', 48]] },
+        court: { cost: 0, stops: [0], if: [['m', 'delivery', 48]] },
         pages: { cost: 0, stops: [0, 1], if: [['law', 'open']] },
         class: { cost: 1, stops: [1], if: [['has', 'schools', 'research']], side: { skills: 0.5 } },
         wages: { cost: 2, stops: [2] },
-        quiet: { cost: 1, stops: [0, 2], later: [1, { delivery: -8 }] },
+        quiet: { cost: 1, stops: [0, 2], later: [1, { delivery: -6 }] },
       } },
     river: { look: 'gray', view: 'north', at: ['north'], clash: [['chase', 'legal'], ['chase', 'hire']],
       parts: [{ icon: 'water', miss: { skills: -1.5, graze: -6 } }, { icon: 'work', miss: { jobs: -2.5, graze: -4 } }, { icon: 'knowhow', miss: { growth: -3, delivery: -2 } }],
       ways: {
-        chase: { cost: 1, stops: [0], later: [1, { graze: -6, jobs: -1.5 }] },
-        hire: { cost: 3, stops: [0, 1] },
-        legal: { cost: 1, stops: [1], if: [['m', 'delivery', 52]], side: { coins: 1 } },
+        chase: { cost: 0, stops: [0], later: [1, { graze: -4, jobs: -1 }] },
+        hire: { cost: 4, stops: [0, 1] },
+        legal: { cost: 0, stops: [1], if: [['m', 'delivery', 48]], side: { coins: 1 } },
         test: { cost: 0, stops: [2], if: [['has', 'schools', 'research']], side: { skills: 0.5 } },
-        truck: { cost: 1, stops: [0] },
+        truck: { cost: 0, stops: [0] },
       } },
     prices: { look: 'crash', view: 'city', soft: ['variety', 50], clash: [['rate', 'print']],
       parts: [{ icon: 'food', miss: { growth: -4, jobs: -1 } }, { icon: 'trust', miss: { delivery: -3, growth: -2 } }, { icon: 'work', miss: { jobs: -3, growth: -1 } }],
       ways: {
-        freeze: { cost: 0, stops: [0], later: [1, { growth: -4, jobs: -1 }] },
-        local: { cost: 1, stops: [0], if: [['has', 'meat', 'farm']] },
-        rate: { cost: 0, stops: [1, 2], side: { growth: -4 }, mood: { business: -12 } },
-        print: { cost: 0, stops: [2], later: [1, { growth: -6, delivery: -2 }] },
-        card: { cost: 2, stops: [0, 2], if: [['m', 'delivery', 55]] },
+        freeze: { cost: 0, stops: [0], later: [1, { growth: -6, jobs: -2 }] },
+        local: { cost: 0, stops: [0], if: [['has', 'meat', 'farm']] },
+        rate: { cost: 1, stops: [1, 2], side: { growth: -6 }, mood: { business: -12 } },
+        print: { cost: 0, stops: [2], later: [1, { growth: -3, delivery: -1.5 }] },
+        card: { cost: 2, stops: [0, 2], if: [['m', 'delivery', 50]] },
       } },
     naadam: { good: true, look: 'video', view: 'city', at: ['center'], clash: [['fields', 'buses']],
       parts: [{ icon: 'food', hit: { coins: 2, growth: 2 } }, { icon: 'transport', hit: { growth: 3, jobs: 1 }, miss: { air: -2 } }, { icon: 'care', hit: { delivery: 3, skills: 1 }, miss: { delivery: -2 } }],
       ways: {
-        fields: { cost: 1, crew: 1, stops: [1, 2] },
-        buses: { cost: 1, stops: [1], if: [['m', 'delivery', 50]] },
-        khuushuur: { cost: 0, stops: [0], if: [['has', 'meat', 'farm']] },
+        fields: { cost: 2, crew: 1, stops: [1, 2] },
+        buses: { cost: 0, stops: [1], if: [['m', 'delivery', 50]] },
+        khuushuur: { cost: 0, stops: [0], if: [['has', 'meat', 'farm']], side: { jobs: 0.5 } },
         tents: { cost: 1, stops: [2], if: [['has', 'schools', 'rescue', 'hospital']] },
-        sponsor: { cost: -1, stops: [0], side: { delivery: -3 }, mood: { families: -8 } },
+        sponsor: { cost: -1, stops: [0], side: { delivery: -4 }, mood: { families: -8 } },
       } },
     data: { good: true, look: 'boom', view: 'north', at: ['north', 'center'], clash: [['same', 'gift']],
       parts: [{ icon: 'power', hit: { growth: 4, coins: 2 } }, { icon: 'knowhow', hit: { jobs: 2, skills: 1 } }, { icon: 'trust', hit: { variety: 2.5, delivery: 1 } }],
@@ -5018,10 +5062,10 @@ const HELP = {
       parts: [{ icon: 'transport', miss: { growth: -4, jobs: -1 } }, { icon: 'knowhow', miss: { delivery: -3, coins: -2 } }, { icon: 'shelter', miss: { jobs: -2, stoves: 1 } }],
       ways: {
         gravel: { cost: 1, stops: [0], later: [1, { growth: -4, coins: -1 }] },
-        stones: { cost: 2, crew: 1, stops: [0, 1], if: [['m', 'skills', 64]] },
+        stones: { cost: 1, crew: 1, stops: [0, 1], if: [['m', 'skills', 64]] },
         map: { cost: 1, stops: [1], if: [['has', 'schools', 'research']] },
-        gers: { cost: 1, stops: [2], side: { stoves: 0.5 } },
-        ice: { cost: 0, stops: [0], later: [1, { jobs: -2, growth: -2 }] },
+        gers: { cost: 1, stops: [2], side: { stoves: 1 } },
+        ice: { cost: 0, stops: [0], later: [1, { jobs: -1, growth: -1.5 }] },
       } },
   },
 };
@@ -5046,19 +5090,19 @@ const WORLD = {
   deals: {
     pay: {
       own: {},
-      loan: { now: 0.4, wait: 1, if: [['m', 'delivery', 46], ['debt', 14]] },         // a development bank: cheap money, slower start
+      loan: { now: 0.25, wait: 1, if: [['m', 'delivery', 46], ['debt', 14]] },         // a development bank: cheap money, slower start
       investor: { now: 0, coins: 0.35, growth: 0.75, ifLaws: ['tax', 'local'], leaves: 38 }, // a foreign company: takes most of the profit
       shares: { less: 2, coins: -0.7, if: [['m', 'delivery', 50]], good: 0.6, slow: -2 },   // people at home buy shares
     },
     buy: {
-      china: { coins: 1 },                                              // close, quick, and buys a lot
+      china: { coins: 1.2 },                                            // close, quick, and buys a lot
       russia: { coins: 0.5, variety: 0.4, if: [['line', 'rail']] },     // a long way by train
-      third: { coins: 1.5, growth: 1.2, variety: 0.8, if: [['m', 'skills', 65], ['line', 'rail']] }, // pays best, asks for quality
-      home: { growth: 0.8, jobs: 0.4, most: 2 },                        // small, but no border can close it
+      third: { coins: 1.5, growth: 1.2, variety: 0.8, if: [['m', 'skills', 63], ['line', 'rail']] }, // pays best, asks for quality
+      home: { growth: 0.7, jobs: 0.4, most: 2 },                        // small, but no border can close it
     },
     work: {
       local: { slowStart: 0.5, skills: 0.4, jobs: 0.4 },                // people learn on the job, so the first turn is slow
-      abroad: { jobs: 0.45 },                                           // an experienced crew: full speed at once
+      abroad: { jobs: 0.7 },                                           // an experienced crew: full speed at once
       grads: { skills: 0.3, jobs: 0.2, if: [['has', 'schools'], ['m', 'skills', 66]] },
     },
   },
@@ -5071,7 +5115,7 @@ const WORLD = {
   offers: {
     coalrail:   { who: 'china', early: 3, sign: { soft: 3, pact: { turns: 5, coins: 1.5, fx: { growth: 2 } }, lean: { china: 2 } },
       talk: { if: [['buyers', 2]], pact: { turns: 5, coins: 1.2, fx: { growth: 2 } }, lean: { china: 1 } } },
-    hydro:      { who: 'china', early: 4, sign: { coins: 2, soft: 5, pact: { after: 2, turns: 99, power: 4 }, later: [2, { graze: -6 }], at: 'west', lean: { china: 1 }, mood: { herders: -14 } },
+    hydro:      { who: 'china', early: 4, sign: { coins: 3, soft: 5, pact: { after: 2, turns: 99, power: 4 }, later: [2, { graze: -6 }], at: 'west', lean: { china: 1 }, mood: { herders: -10 } },
       talk: { if: [['has', 'wind', 'solar']], coins: 1, soft: 2, pact: { after: 2, turns: 99, power: 2 }, lean: { china: 0.5 } } },
     autotrucks: { who: 'china', early: 3, sign: { coins: -2, pact: { turns: 99, coins: 1.2, heavy: 0.9 }, once: { jobs: -2.5 }, lean: { china: 1.5 }, mood: { families: -10 } },
       talk: { if: [['m', 'skills', 66]], coins: -2, pact: { turns: 99, coins: 1.2, heavy: 0.9 }, once: { jobs: -0.5 }, lean: { china: 1 } } },
@@ -5081,25 +5125,25 @@ const WORLD = {
       talk: { if: [['count', 2, 'wind', 'solar']], pact: { turns: 5, power: 3, coins: 0.4 }, lean: { russia: 1 } } },
     eaeu:       { who: 'russia', from: 1, sign: { pact: { turns: 3, coins: 0.8, fx: { variety: 1.2, jobs: -1.2 } }, lean: { russia: 1.5 }, mood: { business: -10 } },
       talk: { if: [['m', 'delivery', 55]], pact: { turns: 3, coins: 0.8, fx: { variety: 1.2 } }, lean: { russia: 1.5 } } },
-    gas:        { who: 'russia', early: 4, sign: { pact: { after: 2, turns: 99, coins: 1.6 }, later: [1, { graze: -4 }], at: 'east', lean: { russia: 2, china: 1 }, mood: { herders: -8 } },
-      talk: { if: [['share', 'russia', 22]], pact: { after: 2, turns: 99, coins: 1.2 }, later: [2, { stoves: -2 }], lean: { russia: 1.5, china: 0.5 } } },
-    prepaid:    { who: 'third', sign: { coins: 6, once: { ore: -9 }, lean: { third: 1 } }, talk: { if: [['debt', 3]], coins: 6, once: { ore: -6 }, lean: { third: 1 } } },
-    engineers:  { who: 'third', early: 3, sign: { coins: -2, once: { skills: -1.5 }, later: [2, { skills: 5, growth: 2, delivery: 1 }], back: ['m', 'jobs', 59], lean: { third: 1 }, mood: { young: 10 } },
+    gas:        { who: 'russia', early: 4, sign: { pact: { after: 2, turns: 99, coins: 1.4 }, later: [1, { graze: -4 }], at: 'east', lean: { russia: 2, china: 1 }, mood: { herders: -8 } },
+      talk: { if: [['share', 'russia', 22]], pact: { after: 2, turns: 99, coins: 1 }, later: [2, { stoves: -2 }], lean: { russia: 1.5, china: 0.5 } } },
+    prepaid:    { who: 'third', sign: { coins: 6, once: { ore: -11 }, lean: { third: 1 } }, talk: { if: [['debt', 3]], coins: 6, once: { ore: -8 }, lean: { third: 1 } } },
+    engineers:  { who: 'third', early: 3, sign: { coins: -2, once: { skills: -1.5 }, later: [2, { skills: 6, growth: 3, delivery: 1 }], back: ['m', 'jobs', 59], lean: { third: 1 }, mood: { young: 10 } },
       talk: { if: [['has', 'schools']], coins: -2, pact: { turns: 3, fx: { skills: 1.6 } }, lean: { third: 1 }, mood: { young: 4 } } },
-    uranium:    { who: 'third', early: 3, sign: { pact: { turns: 99, coins: 1.6, fx: { growth: 2 }, keep: [['m', 'delivery', 40]] }, later: [1, { grazeSouth: -5 }], at: 'south', lean: { third: 2.5 }, mood: { herders: -14 } },
-      talk: { if: [['law', 'open']], pact: { turns: 99, coins: 2.4, fx: { growth: 2 }, keep: [['law', 'open']] }, later: [1, { grazeSouth: -3 }], at: 'south', lean: { third: 2 }, mood: { herders: -8 } } },
+    uranium:    { who: 'third', early: 3, sign: { pact: { turns: 99, coins: 1.3, fx: { growth: 2 }, keep: [['m', 'delivery', 40]] }, later: [1, { grazeSouth: -5 }], at: 'south', lean: { third: 2.5 }, mood: { herders: -14 } },
+      talk: { if: [['law', 'open']], pact: { turns: 99, coins: 1.8, fx: { growth: 2 }, keep: [['law', 'open']] }, later: [1, { grazeSouth: -3 }], at: 'south', lean: { third: 2 }, mood: { herders: -8 } } },
     clothes:    { who: 'third', sign: { pact: { turns: 4, coins: 1.5, fx: { growth: 1, variety: 0.8 }, keep: [['law', 'open']] }, lean: { third: 2 } },
       talk: { if: [['m', 'delivery', 58]], pact: { turns: 4, coins: 1.5, fx: { growth: 1, variety: 0.8 } }, lean: { third: 2 } } },
     cleanwater: { who: 'third', sign: { coins: -2, pact: { turns: 4, fx: { growth: 1.2, skills: 0.8, jobs: 0.5 }, keep: [['m', 'delivery', 44]] }, lean: { third: 2 }, mood: { families: 10 } },
       talk: { if: [['law', 'open']], coins: -1, pact: { turns: 4, fx: { growth: 1.2, skills: 0.8, jobs: 0.5 }, keep: [['m', 'delivery', 44]] }, lean: { third: 2 }, mood: { families: 10 } } },
-    datacenter: { who: 'third', sign: { pact: { turns: 99, coins: 2, power: -3, keep: [['power', 0]] }, lean: { third: 2 } },
-      talk: { if: [['has', 'schools']], pact: { turns: 99, coins: 2, power: -3, fx: { skills: 0.8, jobs: 0.6 }, keep: [['power', 0]] }, lean: { third: 1.5 }, mood: { young: 8 } } },
+    datacenter: { who: 'third', sign: { pact: { turns: 99, coins: 1.7, power: -3, keep: [['power', 0]] }, lean: { third: 2 } },
+      talk: { if: [['has', 'schools']], pact: { turns: 99, coins: 1.7, power: -3, fx: { skills: 0.8, jobs: 0.6 }, keep: [['power', 0]] }, lean: { third: 1.5 }, mood: { young: 8 } } },
     skies:      { who: 'third', sign: { pact: { turns: 99, per: { tourism: { coins: 0.6, growth: 0.8 } }, fx: { jobs: -0.5 } }, lean: { third: 1.5 }, mood: { business: -8 } },
       talk: { if: [['count', 2, 'tourism']], pact: { turns: 99, per: { tourism: { coins: 0.6, growth: 0.8 } } }, lean: { third: 1.5 } } },
-    reformloan: { who: 'banks', sign: { coins: 8, soft: 8, pact: { turns: 3, fx: { delivery: 2, jobs: -1.2 }, keep: [['debt', 16]] }, mood: { families: -14 } },
+    reformloan: { who: 'banks', sign: { coins: 8, soft: 8, pact: { turns: 3, fx: { delivery: 2.5, jobs: -0.8 }, keep: [['debt', 16]] }, mood: { families: -14 } },
       talk: { if: [['m', 'delivery', 52]], coins: 8, soft: 8, pact: { turns: 3, fx: { delivery: 2 }, keep: [['debt', 16]] }, mood: { families: -3 } } },
-    greenloan:  { who: 'banks', early: 4, sign: { coins: 5, soft: 5, pact: { turns: 3, task: { ids: ['wind', 'solar'], more: 2, win: 4, lose: -4 } } },
-      talk: { if: [['has', 'wind', 'solar']], coins: 5, soft: 5, pact: { turns: 3, task: { ids: ['wind', 'solar'], more: 1, win: 3, lose: -4 } } } },
+    greenloan:  { who: 'banks', early: 4, sign: { coins: 5, soft: 5, pact: { turns: 3, task: { ids: ['wind', 'solar'], more: 2, win: 6, lose: -3 } } },
+      talk: { if: [['has', 'wind', 'solar']], coins: 5, soft: 5, pact: { turns: 3, task: { ids: ['wind', 'solar'], more: 1, win: 4, lose: -3 } } } },
   },
   // From this share of the say, a partner stops offering and starts asking. The same for everybody.
   // They take turns, with at least three turns between two of them. no is the same for all three.
@@ -5152,11 +5196,11 @@ const HISTORY = {
 // hints: the screens show which plans would work. past: follow the real years. vote: people vote every
 // four years, and this is the average mood you need. bigWait, bigCost: for projects that need a deal.
 const LEVELS = {
-  easy: { tested: [475, 41], hints: true, damage: 0.6, hope: 0.6, coins: 1.7, taxes: 1.6, drift: 0.8 },
-  normal: { tested: [338, 31], rise: 14 },
-  hard: { tested: [275, 25], damage: 1.4, rise: 14, hope: 1.3, coins: 0.75, taxes: 0.75, drift: 1.2, heavy: -5 },
-  real: { tested: [299, 26], coins: 0.8, taxes: 0.75, damage: 1.5, rise: 10, past: true, vote: 44, bigWait: 1, bigCost: 1 },
-  impossible: { tested: [236, 21], damage: 1.7, rise: 18, hope: 1.5, coins: 0.7, taxes: 0.65, drift: 1.35, heavy: -8, bigCost: 1 },
+  easy: { tested: [428, 41], hints: true, damage: 0.6, hope: 0.6, coins: 1.7, taxes: 1.6, drift: 0.8 },
+  normal: { tested: [323, 32], rise: 14 },
+  hard: { tested: [247, 26], damage: 1.4, rise: 14, hope: 1.3, coins: 0.75, taxes: 0.75, drift: 1.2, heavy: -5 },
+  real: { tested: [285, 26], coins: 0.8, taxes: 0.75, damage: 1.5, rise: 10, past: true, vote: 44, bigWait: 1, bigCost: 1 },
+  impossible: { tested: [210, 22], damage: 1.7, rise: 18, hope: 1.5, coins: 0.7, taxes: 0.65, drift: 1.35, heavy: -8, bigCost: 1 },
 };
 
 // The rules of one level: [economics, world], changed as above.
@@ -5394,6 +5438,12 @@ const TEXT = {
   grass: ['Grassland', 'Бэлчээр'],
   variety: ['Industries', 'Салбар [CHECK MN]'],
   delivery: ['Government', 'Засаглал [CHECK MN]'],
+  // Shorter names, for the row of numbers on a phone.
+  air_s: ['Air', 'Агаар'],
+  skills_s: ['Skills', 'Чадвар'],
+  variety_s: ['Industry', 'Салбар'],
+  grass_s: ['Grass', 'Бэлчээр'],
+  delivery_s: ['Gov’t', 'Засаг'],
   incomeHelp: ['US dollars per person per year. Starts at the real 2025 figure.', 'Нэг хүнд жилд ногдох орлого, ам.доллараар. 2025 оны бодит тооноос эхэлнэ.'],
   jobsHelp: ['Out of 100 people aged 15 or older, how many have a job. Starts at the real 2026 figure.', '15-аас дээш насны 100 хүний хэд нь ажилтай вэ. 2026 оны бодит тооноос эхэлнэ.'],
   airHelp: ['Our own 0 to 100 scale. Higher is cleaner. It is a game rule, not a smoke measurement.', '0–100 оноо. Өндөр байх тусам агаар цэвэр. Утааны хэмжилт биш, тоглоомын дүрэм.'],
@@ -6102,7 +6152,7 @@ const TEXT = {
   lawsText: ['At most {n} laws at a time. Passing or canceling one takes a work crew.', 'Нэг дор {n} хүртэл хууль мөрдөнө. Хууль батлах, цуцлах бүрд нэг бригад орно.'],
   lawOn: ['Active', 'Мөрдөж байгаа'],
   law_herds: ['Herd limit', 'Малын тооны хязгаар'],
-  law_herds_text: ['Herds can’t grow anywhere. Herders earn a little less and grumble a lot.', 'Хаана ч малын тоо өсөхгүй. Малчдын орлого бага зэрэг буурч, нэлээд бухимдана.'],
+  law_herds_text: ['Herds can’t grow anywhere. The grass gets a rest, and herders grumble a lot.', 'Хаана ч малын тоо өсөхгүй. Бэлчээр амарна, харин малчид нэлээд бухимдана.'],
   law_coal: ['Raw coal ban', 'Түүхий нүүрсний хориг'],
   law_coal_text: ['Homes burn cleaner fuel and the smoke thins. Without warm homes or clean heating, children sit in cold rooms.', 'Айлууд сайжруулсан түлш түлж, утаа багасна. Дулаалга, цэвэр халаалтгүй бол хүүхдүүд хүйтэн гэрт сууна.'],
   law_open: ['Open contracts', 'Нээлттэй гэрээ'],
@@ -6110,7 +6160,7 @@ const TEXT = {
   law_local: ['Local jobs first', 'Монгол ажилчин түрүүнд'],
   law_local_text: ['Companies must hire people from here. Some investors go elsewhere.', 'Компаниуд эхлээд монгол хүн ажилд авна. Зарим хөрөнгө оруулагч өөр улс сонгоно.'],
   law_tax: ['Mining tax', 'Уурхайн татвар'],
-  law_tax_text: ['The mine pays 2 more coins a turn. The economy grows slower.', 'Уурхайгаас ээлж бүр 2 зоос илүү орно. Эдийн засаг арай удаан өснө.'],
+  law_tax_text: ['The mine pays 3 more coins a turn. The economy grows slower.', 'Уурхайгаас ээлж бүр 3 зоос илүү орно. Эдийн засаг арай удаан өснө.'],
   conditions: ['This time, Mongolia starts with', 'Энэ удаагийн Монгол'],
   w_sunny: ['Cheap solar panels', 'Нарны хавтан хямдарсан'],
   w_railmoney: ['A neighbor helps pay for railways', 'Хөрш улс төмөр замын зардлаас даана'],
@@ -6401,7 +6451,7 @@ const TEXT = {
   computer: ['A computer tried {tries} plans for this same Mongolia. Its best got {n} of 900 for the nine goals. You got {you}.', 'Компьютер яг энэ Монголд {tries} төлөвлөгөө туршлаа. Хамгийн сайн нь 900 онооноос {n} авсан. Та {you} оноо авлаа.'],
   computerWait: ['A computer is trying thousands of plans for this same Mongolia…', 'Компьютер яг энэ Монголд олон мянган төлөвлөгөө туршиж байна…'],
   sameAgain: ['Same Mongolia, better plan', 'Энэ Монголыг дахин тоглох'],
-  version: ['Test version 10.1', 'Туршилтын хувилбар 10.1'],
+  version: ['Test version 10.2', 'Туршилтын хувилбар 10.2'],
   points: ['out of 1000', '1000 онооноос'],
   score3: ['Good thinking added {think} of 100 points.', 'Зөв бодож олсны нэмэлт: 100 онооноос {think}.'],
   score3debt: ['Good thinking added {think} of 100 points. Debt took away {debt}.', 'Зөв бодож олсны нэмэлт: 100 онооноос {think}. Өрөөс болж {debt} оноо хасагдлаа.'],
@@ -6689,7 +6739,7 @@ const TEXT = {
   o_coalrail_fact: ['A 19.5 km railway to China is being built. It should add 30 million tonnes of coal a year, and the coal is promised to one buyer for years.', 'Хятад руу 19.5 км төмөр зам барьж байна. Жилд 30 сая тонн нүүрс нэмж гаргах тооцоотой. Нүүрсээ нэг худалдан авагчид олон жилээр амласан.'],
   o_hydro: ['A dam in the west', 'Баруун аймагт усан цахилгаан станц'],
   o_hydro_t: ['A river, a cheap loan, and a builder who is ready to start. The valley behind it goes under water.', 'Гол бий, хөнгөлөлттэй зээл бий, барих компани нь ч бэлэн. Харин хөндий нь усанд автана.'],
-  o_hydro_get: ['2 coins now, and 4 power from two turns later. It works in winter too.', 'Одоо 2 зоос, хоёр ээлжийн дараагаас 4 цахилгаан. Өвөл ч ажиллана.'],
+  o_hydro_get: ['3 coins now, and 4 power from two turns later. It works in winter too.', 'Одоо 3 зоос, хоёр ээлжийн дараагаас 4 цахилгаан. Өвөл ч ажиллана.'],
   o_hydro_owe: ['5 of cheap debt, and winter pasture in the west that never comes back.', 'Хөнгөлөлттэй зээлийн 5 өр. Баруун бүсийн өвөлжөө усан дор үүрд үлдэнэ.'],
   o_hydro_talk: ['A smaller dam', 'Жижиг далан барих'],
   o_hydro_talk_t: ['Half the power, less debt, and the valley stays.', 'Цахилгаан нь хоёр дахин бага, өр нь ч бага, хөндий хэвээр үлдэнэ.'],
@@ -6734,10 +6784,10 @@ const TEXT = {
   o_eaeu_fact: ['A trade agreement like this started on 22 July 2026. It covers 367 kinds of goods on each side, for three years.', 'Ийм худалдааны хэлэлцээр 2026 оны 7 дугаар сарын 22-нд хэрэгжиж эхэлсэн. Хоёр тал тус бүр 367 төрлийн барааг хамруулсан, гурван жилийн хугацаатай.'],
   o_gas: ['A gas pipeline to somewhere else', 'Монголоор дайрах хийн хоолой'],
   o_gas_t: ['Gas would flow through Mongolia from one neighbor to the other. You would earn a fee for every meter.', 'Хий нэг хөршөөс нөгөө рүү Монголоор дамжина. Метр бүрээс нь төлбөр авна.'],
-  o_gas_get: ['1.6 coins every turn, from two turns later until 2050.', 'Хоёр ээлжийн дараагаас 2050 он хүртэл ээлж бүр 1.6 зоос.'],
+  o_gas_get: ['1.4 coins every turn, from two turns later until 2050.', 'Хоёр ээлжийн дараагаас 2050 он хүртэл ээлж бүр 1.4 зоос.'],
   o_gas_owe: ['A long scar across the eastern steppe, and two neighbors who care a lot about it.', 'Зүүн талыг хөндлөн зүссэн урт шуудуу. Хоёр хөрш хоёулаа анхаарал тавина.'],
   o_gas_talk: ['Ask for gas for our homes', 'Айлууддаа хий авахаар тохирох'],
-  o_gas_talk_t: ['1.2 coins every turn, and part of the city stops burning coal.', 'Ээлж бүр 1.2 зоос. Хотын нэг хэсэг нүүрс түлэхээ болино.'],
+  o_gas_talk_t: ['1 coin every turn, and part of the city stops burning coal.', 'Ээлж бүр 1 зоос. Хотын нэг хэсэг нүүрс түлэхээ болино.'],
   o_gas_s: ['Welders are walking east, one meter at a time.', 'Гагнуурчид метр метрээр зүүн зүг урагшилж байна.'],
   o_gas_k: ['You needed the money less than they needed the shortcut.', 'Танд мөнгө хэрэгтэй байснаас илүү тэдэнд дөт зам хэрэгтэй байжээ.'],
   o_gas_l: ['The trench is closed again, but the grass over it is thin.', 'Шуудууг булсан ч дээр нь өвс тачир ургажээ.'],
@@ -6746,9 +6796,9 @@ const TEXT = {
   o_prepaid: ['Money now for copper later', 'Мөнгө нь одоо, зэс нь дараа'],
   o_prepaid_t: ['A trading house will pay today for copper you haven’t dug yet.', 'Худалдааны компани ухаагүй байгаа зэсийг тань өнөөдөр төлөөд авна.'],
   o_prepaid_get: ['6 coins, right now.', 'Одоо шууд 6 зоос.'],
-  o_prepaid_owe: ['9 pieces of copper out of your ground.', 'Зэсийн нөөцөөс 9 хэсэг.'],
+  o_prepaid_owe: ['11 pieces of copper out of your ground.', 'Зэсийн нөөцөөс 11 хэсэг.'],
   o_prepaid_talk: ['Ask for a fair price', 'Шударга үнэ тохирох'],
-  o_prepaid_talk_t: ['The same money for 6 pieces.', 'Мөнгө нь адилхан, харин 6 хэсэг өгнө.'],
+  o_prepaid_talk_t: ['The same money for 8 pieces.', 'Мөнгө нь адилхан, харин 8 хэсэг өгнө.'],
   o_prepaid_s: ['The money came before the coffee was cold. The copper is no longer yours.', 'Кофе хөрөхөөс өмнө мөнгө орж ирлээ. Зэс харин таных биш болсон.'],
   o_prepaid_k: ['They saw a country that could wait, and raised the price.', 'Танайх яарах шаардлагагүйг хараад үнээ нэмлээ.'],
   o_engineers: ['Study places in Japan', 'Японд сурах тэтгэлэг'],
@@ -6764,10 +6814,10 @@ const TEXT = {
   o_engineers_fact: ['A program with Japan planned for 1,000 Mongolians to study engineering there by 2023.', 'Японтой хамтарсан хөтөлбөрөөр 2023 он гэхэд 1,000 монгол залууг тэнд инженерээр сургахаар төлөвлөж байсан.'],
   o_uranium: ['A mine for reactor fuel', 'Ураны уурхай'],
   o_uranium_t: ['A company from France wants to mine uranium in the Gobi. The money is big, and so are the questions.', 'Францын компани говьд уран олборлох саналтай. Мөнгө нь их, асуулт нь ч их.'],
-  o_uranium_get: ['1.6 coins every turn and faster growth, until 2050.', '2050 он хүртэл ээлж бүр 1.6 зоос, өсөлт ч хурдасна.'],
+  o_uranium_get: ['1.3 coins every turn and faster growth, until 2050.', '2050 он хүртэл ээлж бүр 1.3 зоос, өсөлт ч хурдасна.'],
   o_uranium_owe: ['Pasture in the Gobi, and worried herders. They leave if Government falls below 40.', 'Говийн бэлчээр, малчдын санаа зовнил. Засаглал 40-өөс доош орвол компани явна.'],
   o_uranium_talk: ['Publish the contract, ask for more', 'Гэрээг ил болгож, илүүг шаардах'],
-  o_uranium_talk_t: ['2.4 coins every turn and stricter care for the land. The open contracts law must stay.', 'Ээлж бүр 2.4 зоос, газраа ч илүү хамгаална. «Нээлттэй гэрээ» хууль хүчинтэй байх ёстой.'],
+  o_uranium_talk_t: ['1.8 coins every turn and stricter care for the land. The open contracts law must stay.', 'Ээлж бүр 1.8 зоос, газраа ч илүү хамгаална. «Нээлттэй гэрээ» хууль хүчинтэй байх ёстой.'],
   o_uranium_s: ['A white fence went up in the desert. Nobody told the herders what is behind it.', 'Говьд цагаан хашаа боссон байна. Цаана нь юу байгааг малчдад хэн ч хэлсэнгүй.'],
   o_uranium_k: ['When everyone can read a contract, it gets better.', 'Бүгд уншиж чаддаг болохоор гэрээ ч сайжирдаг.'],
   o_uranium_l: ['Trucks cut new tracks across the Gobi pasture.', 'Ачааны машинууд говийн бэлчээрээр шинэ зам гаргачихжээ.'],
@@ -6792,7 +6842,7 @@ const TEXT = {
   o_cleanwater_fact: ['The United States gave 350 million dollars for water in Ulaanbaatar, from 2021 to 2026.', 'АНУ 2021–2026 онд Улаанбаатарын усан хангамжид 350 сая ам.доллар өгсөн.'],
   o_datacenter: ['A warehouse full of computers', 'Дата төв'],
   o_datacenter_t: ['They like our cold winters, because computers get hot. They need a lot of power.', 'Компьютер их халдаг болохоор манай хүйтэн өвөл тэдэнд таалагджээ. Харин цахилгаан маш их хэрэгтэй.'],
-  o_datacenter_get: ['2 coins every turn, until 2050.', '2050 он хүртэл ээлж бүр 2 зоос.'],
+  o_datacenter_get: ['1.7 coins every turn, until 2050.', '2050 он хүртэл ээлж бүр 1.7 зоос.'],
   o_datacenter_owe: ['3 power, always. If spare power falls below 0, they leave.', 'Байнга 3 цахилгаан. Цахилгааны нөөц 0-ээс доош орвол явчихна.'],
   o_datacenter_talk: ['Ask them to hire and teach', 'Манайхныг ажилд авч сургахаар тохирох'],
   o_datacenter_talk_t: ['The same deal, and our students learn there.', 'Нөхцөл нь адилхан, дээр нь манай оюутнууд тэнд дадлага хийнэ.'],
@@ -6817,10 +6867,10 @@ const TEXT = {
   o_reformloan_fact: ['At the end of 2025, government debt was 39.4% of the economy, and almost all of it was owed to other countries and banks abroad.', '2025 оны эцэст Засгийн газрын өр эдийн засгийн 39.4%-тай тэнцэж байсан. Бараг бүгд нь гадаад өр.'],
   o_greenloan: ['A loan for clean power', 'Ногоон зээл'],
   o_greenloan_t: ['Cheap money today, for wind and solar farms you haven’t built yet.', 'Бариагүй байгаа салхи, нарны станцад тань хөнгөлөлттэй зээл өгнө.'],
-  o_greenloan_get: ['5 coins now. 4 more in three turns, if the job is done.', 'Одоо 5 зоос. Ажлаа амжуулбал гурван ээлжийн дараа дахиад 4.'],
-  o_greenloan_owe: ['5 of cheap debt. Two more wind or solar farms must run within three turns, or you pay 4 coins.', 'Хөнгөлөлттэй зээлийн 5 өр. Гурван ээлжийн дотор салхи эсвэл нарны 2 станц нэмж ашиглалтад оруулна. Амжихгүй бол 4 зоос төлнө.'],
+  o_greenloan_get: ['5 coins now. 6 more in three turns, if the job is done.', 'Одоо 5 зоос. Ажлаа амжуулбал гурван ээлжийн дараа дахиад 6.'],
+  o_greenloan_owe: ['5 of cheap debt. Two more wind or solar farms must run within three turns, or you pay 3 coins.', 'Хөнгөлөлттэй зээлийн 5 өр. Гурван ээлжийн дотор салхи эсвэл нарны 2 станц нэмж ашиглалтад оруулна. Амжихгүй бол 3 зоос төлнө.'],
   o_greenloan_talk: ['Promise one, not two', 'Хоёр биш, нэгийг амлах'],
-  o_greenloan_talk_t: ['One more farm is enough. The prize is 3 coins.', 'Дахиад нэг станц барихад л болно. Урамшуулал нь 3 зоос.'],
+  o_greenloan_talk_t: ['One more farm is enough. The prize is 4 coins.', 'Дахиад нэг станц барихад л болно. Урамшуулал нь 4 зоос.'],
   o_greenloan_s: ['They will count the windmills from a satellite.', 'Салхин сэнсийг тань хиймэл дагуулаас тоолно гэнэ.'],
   o_greenloan_k: ['They saw your first one turning, and that was enough.', 'Эхний станц тань эргэж байхыг хараад л итгэчихлээ.'],
   c_nohas: ['no {list}', '{list} байхгүй'],
@@ -7387,62 +7437,9 @@ const TEXT = {
   seatFine: ['Life is good here already. They still say thank you.', 'Эндхийн амьдрал аль хэдийн сайхан байна. Гэсэн ч баярлалаа гэж хэллээ.'],
   quote: ['“{x}”', '«{x}»'],
   ch_moment: ['After your answer on the red phone (“{event}”):', 'Улаан утсаар өгсөн хариунаас болж («{event}»):'],
-  // ---------- Voices on the map: one short line from whatever is touched. vw_: who is talking ----------
-  vw_goat: ['Goat', 'Ямаа'],
-  vw_herder: ['Herder', 'Малчин'],
-  vw_driver: ['Train driver', 'Машинист'],
-  vw_truck: ['Truck driver', 'Ковшны жолооч'],
-  vw_miner: ['Miner', 'Уурхайчин'],
-  vw_family: ['Family in a ger', 'Гэр хорооллын айл'],
-  vw_office: ['Office worker', 'Оффисын ажилтан'],
-  vw_window: ['Window cleaner', 'Цонх цэвэрлэгч'],
-  vw_worker: ['Worker', 'Ажилчин'],
-  vw_temple: ['Temple bell ringer', 'Сүмийн хонхчин'],
-  vw_lake: ['Fisher on the lake', 'Нуурын загасчин'],
-  vw_peak: ['Climber', 'Уулчин'],
-  vw_statue: ['Pigeon', 'Тагтаа'],
-  vw_camel: ['The famous camel', 'Алдартай тэмээ'],
-  v_goat_good: ['Meh. (The grass is excellent.)', 'Мээ. (Өвс нь сайхан байна.)'],
-  v_goat_thin: ['Meh? (Is this all the grass?)', 'Мээ? (Өвс нь ердөө энэ үү?)'],
-  v_goat_bare: ['Meh! (I ate a road sign yesterday.)', 'Мээ! (Өчигдөр замын тэмдэг идсэн.)'],
-  v_herder_good: ['My horses are fat and the children visit.', 'Адуу тарган, хүүхдүүд ч ирдэг.'],
-  v_herder_thin: ['The grass is getting thin. Fewer animals would help.', 'Бэлчээр тачирдаж байна. Мал цөөхөн бол дээр.'],
-  v_herder_bare: ['We walk two days to find grass.', 'Өвс хайж хоёр өдөр туудаг боллоо.'],
-  v_herder_leave: ['If nothing changes here, we move to the city.', 'Энд юу ч өөрчлөгдөхгүй бол хот руу нүүнэ.'],
-  v_train_old: ['Full going out, half empty coming home. Think about it.', 'Гарахдаа дүүрэн, буцахдаа хагас хоосон. Бодууштай.'],
-  v_train_new: ['New rails! Even the cows came to look.', 'Шинэ зам! Үнээнүүд хүртэл харахаар ирсэн.'],
-  v_truck_a: ['Down, up, out. All day.', 'Доош, дээш, гадагш. Өдөржин.'],
-  v_truck_b: ['The road down gets longer every year.', 'Доош буух зам жил бүр уртсаж байна.'],
-  v_mine_much: ['There is a lot of copper down here. But not forever.', 'Доор зэс их бий. Гэхдээ мөнхийн биш.'],
-  v_mine_less: ['The easy copper is gone. Now we dig deeper.', 'Амархан зэс нь дууссан. Одоо гүн ухна.'],
-  v_mine_low: ['My son asks what comes after the mine. Good question.', 'Уурхайн дараа яах вэ гэж хүү асуудаг. Зөв асуулт.'],
-  v_ger_smoke: ['It’s freezing outside. We burn coal or we freeze.', 'Гадаа тас хүйтэн. Нүүрс түлэхгүй бол хөлдөнө.'],
-  v_ger_warm: ['The fire is out and it’s still warm in here!', 'Гал унтарсан ч гэрт дулаахан хэвээр!'],
-  v_ger_clear: ['We can see the mountain from our door again.', 'Үүднээсээ уул хардаг боллоо.'],
-  v_jobs_many: ['We need two more people. Know anyone?', 'Дахиад хоёр хүн хэрэгтэй. Таних хүн байна уу?'],
-  v_jobs_some: ['Good job, terrible traffic.', 'Ажил сайхан, түгжрэл аймшигтай.'],
-  v_jobs_few: ['Three hundred people asked for my chair.', 'Миний суудалд гурван зуун хүн горилсон.'],
-  v_glass_gray: ['I clean the glass at nine. By noon it’s gray again.', 'Есөн цагт арчдаг, үд гэхэд дахиад саарал.'],
-  v_glass_clear: ['On a clear day I can see next week from here.', 'Цэлмэг өдөр эндээс ирэх долоо хоног харагдана.'],
-  v_temple: ['This bell has heard many plans. It likes the finished ones.', 'Энэ хонх олон төлөвлөгөө сонссон. Биелснийг нь илүүд үздэг.'],
-  v_lake: ['The water is so clear that the fish see you too.', 'Ус нь тунгалаг болохоор загас ч таныг харна.'],
-  v_peak: ['It’s quiet up here. No meetings.', 'Энд нам гүм. Хурал байхгүй.'],
-  v_statue: ['Nice view from your head.', 'Таны толгой дээрээс сайхан харагдана.'],
-  v_camel: ['Everybody wants a photo. Nobody brings snacks.', 'Бүгд зураг авахуулна. Идэх юм авчрах хүн алга.'],
-  v_wild: ['It looks at you. It is not impressed.', 'Таныг харлаа. Огт тоосонгүй.'],
-  v_site_wait: ['Ready in {year}. Watch out for the crane.', '{year} онд бэлэн болно. Краныг болгоомжлоорой.'],
-  v_site_ribbon: ['It’s ready! Somebody has to cut the ribbon.', 'Бэлэн болсон! Туузыг нь хайчлах хүн хэрэгтэй.'],
-  v_site_ok0: ['Everything works here. Even the coffee machine.', 'Энд бүгд ажиллаж байна. Кофены машин хүртэл.'],
-  v_site_ok1: ['No problems today. Suspicious.', 'Өнөөдөр асуудал алга. Сэжигтэй юм.'],
-  v_open0: ['Open! Somebody has already spilled the tea.', 'Нээгдлээ! Нэг нь цайгаа аль хэдийн асгачихаж.'],
-  v_open1: ['Open! The line started yesterday.', 'Нээгдлээ! Дараалал өчигдрөөс эхэлсэн.'],
-  v_open2: ['Open! Grandmother cried a little.', 'Нээгдлээ! Эмээ жаахан уйлчихлаа.'],
-  tapHint: ['Tap things on the map. We answer.', 'Газрын зураг дээр дараад үзээрэй. Бид хариулна.'],
   // ---------- Things to touch ----------
   thenBack: ['Back to now', 'Одоо руу буцах'],
   thenLook: ['Look back at {year}', '{year} оныг эргэж харах'],
-  ribbonHint: ['Something new is ready. Cut the ribbon on the map!', 'Шинэ зүйл бэлэн боллоо. Газрын зураг дээр туузыг нь хайчлаарай!'],
-  cutRibbon: ['Cut the ribbon', 'Тууз хайчлах'],
   taleHint: ['Tap a line to fly there.', 'Мөр дээр дарвал тэр газрыг харуулна.'],
   stoppedBy: ['Stopped: {what}', 'Зогсоосон нь: {what}'],
   wonBy: ['Won: {what}', 'Авчирсан нь: {what}'],
@@ -7454,11 +7451,14 @@ const TEXT = {
   zoomOut: ['Farther', 'Холдуулах'],
   lookHome: ['Whole view', 'Бүтнээр харах'],
   mapHelp: ['The map', 'Газрын зураг'],
-  mapHelp_a: ['Tap people, animals, trains and buildings. They tell you how things are.', 'Хүн, амьтан, галт тэрэг, барилга дээр дараарай. Байдал ямар байгааг хэлж өгнө.'],
+  mapHelp_a: ['Tap a region to fly there. Tap it again to see the whole country.', 'Бүс дээр дарвал тэр газар луу ойртоно. Дахин дарвал улс бүтнээрээ харагдана.'],
+  mapHelp_d: ['The button with four corners shows the map on the whole screen.', 'Дөрвөн булантай товч газрын зургийг дэлгэц дүүрэн харуулна.'],
+  bigMap: ['Big map', 'Том зураг'],
+  smallMap: ['Back to the game', 'Тоглоом руу буцах'],
   mapHelp_b: ['Drag to move, pinch to zoom, twist two fingers to turn.', 'Чирж хөдөлгөнө. Хоёр хуруугаар томруулж, эргүүлнэ.'],
   mapHelp_c: ['Tap a past year on the timeline to see the country as it was.', 'Он цагийн зурвас дээр өнгөрсөн он дарвал тухайн үеийн улс харагдана.'],
   keysTitle: ['Keyboard', 'Гарын товч'],
-  keysText: ['1 to 9: choose a card. Enter: go on. Esc: back. Arrows: turn the map. + and −: zoom. H: help. M: sound.', '1-9: карт сонгох. Enter: үргэлжлүүлэх. Esc: буцах. Сум: зураг эргүүлэх. + ба −: ойртуулж холдуулах. H: тусламж. M: дуу.'],
+  keysText: ['1 to 9: choose a card. Enter: go on. Esc: back. Arrows: turn the map. + and −: zoom. F: big map. H: help. M: sound.', '1-9: карт сонгох. Enter: үргэлжлүүлэх. Esc: буцах. Сум: зураг эргүүлэх. + ба −: ойртуулж холдуулах. F: том зураг. H: тусламж. M: дуу.'],
 };
 
 // THE GAME ENGINE. No text and no Mongolia facts live here, so another country can
@@ -8769,11 +8769,12 @@ function updateMap(s, engine) {
 }
 
 // THE 3D COUNTRY, in the style of the logo: bright triangles in front of a night sky.
-// Mongolia is about 2,900 six-sided blocks. The state of the game sets
+// Mongolia is about 4,000 six-sided blocks. The state of the game sets
 // everything here: grass color, smog, the city, the mine, what is built and the weather.
 // It uses LAND from map.js. If a phone can't do 3D, makeWorld returns null and the flat
 // map from map.js is shown instead.
-const SCALE = 7; // map units in one 3D unit. A smaller number makes a bigger country.
+const SCALE = 4.6; // map units in one 3D unit. A smaller number makes a bigger country with smaller buildings.
+const BIG = 7 / SCALE; // how much bigger than the first map. Distances that were set by eye there are multiplied by it.
 const wx = (x) => (x - 400) / SCALE, wz = (y) => (y - 205) / SCALE; // map units to 3D units
 
 // Where things stand: the middle of each region, and the map position of each building slot.
@@ -8799,10 +8800,14 @@ const POLES = { west: [[440, 190], [340, 214], [160, 232]], east: [[510, 170], [
 const PIPE = [[322, 100], [350, 190], [384, 262], [420, 310]];
 // Where the label of each railway, power line and pipe floats.
 const LINE_AT = { 'rail-west': [262, 178], 'rail-east': [586, 200], 'grid-west': [206, 228], 'grid-east': [612, 186], 'grid-south': [450, 248], 'water-south': [374, 250] };
+// Rivers, lakes besides the big one in the north, and the town of each region. The land is real, simplified.
+const RIVERS = [[[190, 150], [236, 140], [276, 135], [322, 143], [372, 128], [410, 114], [436, 84]], [[566, 130], [574, 160], [604, 184], [630, 185], [648, 169], [682, 165], [736, 154]]];
+const LAKES = [[322, 78, 8.5, 22], [142, 138, 13, 10], [104, 208, 9, 7]]; // middle and size
+const TOWNS = { west: [214, 232], north: [374, 104], east: [634, 262], south: [476, 272] };
 // What the camera looks at: [map x, map y, half of the width that must fit].
 const VIEWS = {
-  all: [404, 212, 57, 30], plan: [404, 214, 54, 47], start: [408, 214, 58, 38], city: [478, 178, 15, 11], mine: [476, 322, 16, 11], steppe: [316, 254, 16, 11], camel: [338, 222, 16, 11],
-  end: [440, 214, 58, 40], drought: [220, 220, 24, 14], border: [540, 290, 18, 12], trend: [240, 230, 18, 12],
+  all: [404, 212, 50, 29], plan: [404, 214, 50, 45], start: [408, 212, 52, 36], city: [478, 178, 15, 11], mine: [476, 322, 16, 11], steppe: [316, 254, 16, 11], camel: [338, 222, 16, 11],
+  end: [432, 214, 52, 38], drought: [220, 220, 24, 14], border: [540, 290, 18, 12], trend: [240, 230, 18, 12],
   west: [180, 216, 17, 13], north: [326, 128, 17, 13], center: [480, 174, 17, 13], east: [654, 192, 17, 13], south: [460, 304, 20, 14],
 };
 const INK = { oxide: '#cf3266', copper: '#ff8a3c', yellow: '#ffc93d', white: '#ffffff', dark: '#252c78', steel: '#626fff', steel2: '#b9b4ec', brick: '#ff5a4d', green: '#1fce96', blue: '#2f7bff', wood: '#a04a7c', fur: '#ffae5b', cream: '#e6e0f7', glass: '#51dcee' };
@@ -8832,14 +8837,14 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
   const V = (x, y, z) => new THREE.Vector3(x, y, z), C = (c) => new THREE.Color(c);
   const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const ease = (t) => 1 - Math.pow(1 - t, 4);
-  let still = false;
+  let still = false, calm = 0; // calm: pictures still to draw when nothing moves
 
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28, 1, 1, 400);
   gl.shadowMap.enabled = true; gl.shadowMap.type = 0; /* hard edges: far cheaper, and they suit the flat shapes */ gl.shadowMap.autoUpdate = false;
   const sky = new THREE.HemisphereLight('#e8ecff', '#7a5ab8', 1.9), sun = new THREE.DirectionalLight('#ffe9cf', 2.7);
-  sun.position.set(-44, 57, 34); sun.castShadow = LOOKS[level].shade; sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(sun.shadow.camera, { left: -64, right: 64, top: 46, bottom: -46, near: 1, far: 170 });
-  sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.06;
+  sun.position.set(-44 * BIG, 57 * BIG, 34 * BIG); sun.castShadow = LOOKS[level].shade; sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -64 * BIG, right: 64 * BIG, top: 48 * BIG, bottom: -48 * BIG, near: 1, far: 175 * BIG });
+  sun.shadow.bias = -0.0007; sun.shadow.normalBias = 0.09;
   scene.add(sky, sun);
 
   // ---------- Making shapes ----------
@@ -8988,22 +8993,23 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
   const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, s = (t) => t * t * (3 - 2 * t); return lerp(lerp(hash(i, j), hash(i + 1, j), s(u)), lerp(hash(i, j + 1), hash(i + 1, j + 1), s(u)), s(v)); };
   const curves = RAILS.map((r) => new THREE.CatmullRomCurve3(r.map(([x, y]) => V(wx(x), 0, wz(y)))));
   const railPts = curves.flatMap((c) => c.getSpacedPoints(90).map((p) => [p.x * SCALE + 400, p.z * SCALE + 205]));
-  const flat = [[...CITY, 44], [...MINE, 42], [330, 262, 22], ...Object.values(SITES).flat().map(([x, y]) => [x, y, 21]), ...railPts.map(([x, y]) => [x, y, 9])];
+  const flat = [[...CITY, 44], [...MINE, 42], [330, 262, 22], ...Object.values(SITES).flat().map(([x, y]) => [x, y, 21]), ...Object.values(TOWNS).map(([x, y]) => [x, y, 19]), ...railPts.map(([x, y]) => [x, y, 9])];
   const segment = (x, y, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], t = clamp(((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy)); return [Math.hypot(x - a[0] - dx * t, y - a[1] - dy * t), t]; };
   function ground(x, y) {
     const rough = noise(x / 16, y / 16) * 0.65 + noise(x / 6 + 9, y / 6) * 0.35;
     const [d1, t1] = segment(x, y, [48, 142], [212, 268]), [d2, t2] = segment(x, y, [212, 268], [392, 362]);
-    let m = 5.4 * Math.exp(-((d1 / 36) ** 2)) * (1 - 0.15 * t1) + 2.7 * Math.exp(-((d2 / 24) ** 2)) * (1 - 0.5 * t2);
+    let m = 5.4 * Math.exp(-((d1 / 36) ** 2)) * (1 - 0.15 * t1) + 1.9 * Math.exp(-((d2 / 24) ** 2)) * (1 - 0.4 * t2);
     m += 2.8 * Math.exp(-(((x - 300) / 62) ** 2 + ((y - 170) / 34) ** 2)) + 2.6 * Math.exp(-(((x - 572) / 50) ** 2 + ((y - 128) / 30) ** 2)) + 3 * Math.exp(-(((x - 288) / 36) ** 2 + ((y - 62) / 28) ** 2));
+    m *= 1.45; const dune = clamp((y - 288) / 40) * Math.max(0, Math.sin((x * 0.8 + y * 1.9 + noise(x / 20, y / 20) * 26) / 8)) * 1.15; // sand hills in the Gobi
     let f = 1; for (const [a, b, r] of flat) { const d = Math.hypot(x - a, y - b); if (d < r * 1.5) f = Math.min(f, clamp((d - r * 0.75) / (r * 0.75))); }
-    return (0.25 + rough * 0.7 + m * (0.35 + rough * 0.95)) * f + 0.18 * (1 - f);
+    return (0.25 + rough * 0.7 + dune + m * (0.35 + rough * 0.95)) * f + 0.18 * (1 - f);
   }
   // Every place belongs to the region whose middle is nearest. The mine is in the south.
   const regionAt = (x, y) => { let b = null, d = 1e9; for (const k in REGION_AT) { const [a, c] = REGION_AT[k], e = Math.hypot((x - a) * (k === 'center' ? 1.7 : 1), (y - c) * 1.5); if (e < d) { d = e; b = k; } } return b; };
-  const R = 0.78, DEEP = 4.6, tiles = [];
+  const R = level < 3 ? 1 : 1.3, DEEP = 6.6, tiles = [], streams = RIVERS.map((r) => new THREE.CatmullRomCurve3(r.map(([x, y]) => V(x, 0, y))).getSpacedPoints(60));
   for (let row = 0, y = 20; y < 392; row++, y += R * 1.5 * SCALE) for (let x = 14 + (row % 2) * R * 0.866 * SCALE; x < 790; x += R * 1.732 * SCALE) {
     if (!inside(x, y)) continue;
-    const lake = ((x - 322) / 8.5) ** 2 + ((y - 78) / 22) ** 2 < 1, pit = Math.hypot(x - MINE[0], (y - MINE[1]) * 1.25);
+    const lake = LAKES.some(([a, b, c, d]) => ((x - a) / c) ** 2 + ((y - b) / d) ** 2 < 1) || streams.some((r) => r.some((p) => Math.hypot(p.x - x, p.z - y) < R * SCALE * 0.88)), pit = Math.hypot(x - MINE[0], (y - MINE[1]) * 1.25);
     tiles.push({ x, y, at: regionAt(x, y), h: lake ? 0.02 : ground(x, y), lake, pit: pit < 36 ? 1 - pit / 36 : 0, r: hash(x, y), c: C('#999'), a: C('#999'), b: C('#999'), y0: 0, y1: 0, now: 0 });
   }
   const heightAt = (x, y) => { let b = tiles[0], d = 1e9; for (const t of tiles) { const e = (t.x - x) ** 2 + (t.y - y) ** 2; if (e < d) { d = e; b = t; } } return b.h; };
@@ -9021,12 +9027,12 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt; uniform float uSeam;').replace('#include <color_fragment>', `#include <color_fragment>
       if (vAt.y < -.12) {
         // The ground runs through the arrow's colors, from magenta in the west to gold in the east.
-        float t = clamp((vAt.x + 50.) / 100., 0., 1.);
+        float t = clamp((vAt.x + 76.) / 152., 0., 1.);
         vec3 k = t < .35 ? mix(vec3(.62,.03,.13), vec3(.92,.09,.12), t/.35) : t < .7 ? mix(vec3(.92,.09,.12), vec3(1.,.25,.05), (t-.35)/.35) : mix(vec3(1.,.25,.05), vec3(1.,.52,.05), (t-.7)/.3);
         vec2 g = vec2(vAt.x*.42 + vAt.z*.17, vAt.y*.62); vec2 c = floor(g), f = fract(g);
         float up = step(f.x, mod(c.x + c.y, 2.) < .5 ? f.y : 1. - f.y), n = fract(sin(dot(c + up*.37, vec2(12.99,78.23)))*43758.5);
-        k *= .62 + n*.62; k *= mix(1., .22, smoothstep(-.6, -4.6, vAt.y));
-        float half_ = .1 + .5*uSeam; if (abs(vAt.y + 2.5 + (n - .5)*.18) < half_) k = mix(vec3(1.,.5,.04), vec3(1.,.8,.22), n);
+        k *= .62 + n*.62; k *= mix(1., .22, smoothstep(-.6, -6.6, vAt.y));
+        float half_ = .12 + .75*uSeam; if (abs(vAt.y + 3.4 + (n - .5)*.18) < half_) k = mix(vec3(1.,.5,.04), vec3(1.,.8,.22), n);
         diffuseColor.rgb = k; }`);
   };
   const land = new THREE.InstancedMesh(hexGeo, hexMat, tiles.length); land.castShadow = land.receiveShadow = true; land.frustumCulled = false; scene.add(land);
@@ -9042,8 +9048,8 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
     const n = t.y + (noise(t.x / 30, t.y / 30) - 0.5) * 60;
     out.lerp(tmp.copy(P.forestBad).lerp(P.forest, clamp(grass * 1.4)), clamp((150 - n) / 34) * 0.9);
     out.lerp(t.r > 0.5 ? P.sand : P.sand2, clamp((n - 236) / 60));
-    if (t.h > 1.9) out.lerp(t.r > 0.5 ? P.rock : P.rock2, clamp((t.h - 1.9) * 1.4));
-    if (t.h > 4.3 + t.r * 0.5) out.copy(P.snow);
+    if (t.h > 2.4 && n < 262) out.lerp(t.r > 0.5 ? P.rock : P.rock2, clamp((t.h - 2.4) * 1.1));
+    if (t.h > 5.7 + t.r * 0.8) out.copy(P.snow);
     out.multiplyScalar(0.9 + t.r * 0.18);
     return out.lerp(P.snow, snow * (0.72 + t.r * 0.28));
   }
@@ -9052,12 +9058,15 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
   const put = (obj, x, y, lift = 0) => { obj.position.set(wx(x), heightAt(x, y) + lift, wz(y)); scene.add(obj); return obj; };
   const windows = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 32, 32); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if (hash(i, j + 3) > 0.3) { g.fillStyle = hash(j, i) > 0.5 ? '#ffd45a' : '#ffb03a'; g.fillRect(i * 8 + 2, j * 8 + 2, 4, 5); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace; return t; })();
   const towers = [];
-  const spots = [[-1.2, -0.6, 2.6], [1.3, -0.3, 3.7], [0.5, 1.4, 2.4], [-0.6, -1.3, 3.4], [2.2, 1, 2.1], [-2.2, -0.7, 2.2], [1.5, -1.7, 2.8], [2.9, -0.8, 2.6], [0.4, -2.5, 3.1], [3.4, 0.9, 3.4], [-2.5, -2, 3.8], [2.7, -2.4, 4.4], [-3.7, -1.2, 4.2], [1.3, 2.7, 4]];
+  // Streets with room for the two landmarks, the statue and the building places. The middle is built first.
+  const taken = [[6, 2, 9], [-16, 14, 10], [24, 20, 9], ...SITES.center.map(([x, y]) => [x - CITY[0], y - CITY[1], 15])], spots = [];
+  for (let i = -5; i <= 5; i++) for (let j = -3; j <= 3; j++) { const x = i * 6.8 + (j % 2) * 1.6, z = j * 7; if ((x / 33) ** 2 + (z / 21) ** 2 < 1 && !taken.some(([a, b, r]) => Math.hypot(x - a, z - b) < r)) spots.push([x, z, 2 + hash(i, j) * 2.6 + 1.6 * Math.exp(-((x / 15) ** 2)), Math.hypot(x, z * 1.4) + hash(j, i) * 9]); }
+  spots.sort((a, b) => a[3] - b[3]);
   const shades = ['#c9bfe6', '#2f7bff', '#ff7a45', '#626fff', '#26a8e6', '#ece8fa'];
   spots.forEach(([x, z, h], i) => {
     const g = new THREE.BoxGeometry(0.95, h, 0.95); g.translate(0, h / 2, 0); const uv = g.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * (k >= 8 && k < 16 ? 0 : 0.75), uv.getY(k) * (k >= 8 && k < 16 ? 0 : h * 0.8));
     const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: shades[i % 6], emissive: '#ffffff', emissiveMap: windows, emissiveIntensity: 0.6 })); m.castShadow = m.receiveShadow = true;
-    put(m, CITY[0] + x * 8, CITY[1] + z * 7); m.userData = { at: i / spots.length, grow: 0, to: 0 }; towers.push(m);
+    put(m, CITY[0] + x, CITY[1] + z); m.userData = { at: i / spots.length, grow: 0, to: 0 }; towers.push(m);
   });
   // The two landmarks from the logo: the glass sail and the temple.
   function sail() {
@@ -9068,29 +9077,47 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals();
     const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, emissive: '#1c3cff', emissiveIntensity: 0.22 })); m.castShadow = true; return m;
   }
-  const tall = put(sail(), CITY[0] + 6, CITY[1] + 2); tall.scale.setScalar(1.15);
-  const temple = put(build([['tube', 'white', [1, 1.25, 1.1, 4], [0, 0.55, 0], [0, Math.PI / 4, 0]], ['box', 'brick', [0.5, 0.65, 0.1], [0, 0.32, 0.85]], ['tube', 'yellow', [0.75, 1.5, 0.3, 4], [0, 1.2, 0], [0, Math.PI / 4, 0]], ['box', 'brick', [1.15, 0.6, 1.15], [0, 1.6, 0]], ['tube', 'green', [0.6, 1.35, 0.4, 4], [0, 2.05, 0], [0, Math.PI / 4, 0]], ['box', 'brick', [0.8, 0.45, 0.8], [0, 2.4, 0]], ['tube', 'green', [0.05, 1.15, 0.75, 4], [0, 2.95, 0], [0, Math.PI / 4, 0]], ['tube', 'yellow', [0.01, 0.09, 0.5, 5], [0, 3.5, 0]]]), CITY[0] - 16, CITY[1] + 14);
-  const gers = []; { const list = []; for (let i = 0; i < 15; i++) { const a = 2.2 + i * 0.29 + (i % 2) * 0.1, r = 34 + (i % 3) * 7, x = CITY[0] + Math.cos(a) * r, y = CITY[1] + 6 + Math.sin(-a) * r * 0.7; list.push(...gerParts(wx(x), wz(y), 1.05)); gers.push([wx(x), wz(y)]); } const m = build(list); m.position.y = 0.18; scene.add(m); }
+  const tall = put(sail(), CITY[0] + 6, CITY[1] + 2); tall.scale.setScalar(1.5);
+  const temple = put(build([['tube', 'white', [1, 1.25, 1.1, 4], [0, 0.55, 0], [0, Math.PI / 4, 0]], ['box', 'brick', [0.5, 0.65, 0.1], [0, 0.32, 0.85]], ['tube', 'yellow', [0.75, 1.5, 0.3, 4], [0, 1.2, 0], [0, Math.PI / 4, 0]], ['box', 'brick', [1.15, 0.6, 1.15], [0, 1.6, 0]], ['tube', 'green', [0.6, 1.35, 0.4, 4], [0, 2.05, 0], [0, Math.PI / 4, 0]], ['box', 'brick', [0.8, 0.45, 0.8], [0, 2.4, 0]], ['tube', 'green', [0.05, 1.15, 0.75, 4], [0, 2.95, 0], [0, Math.PI / 4, 0]], ['tube', 'yellow', [0.01, 0.09, 0.5, 5], [0, 3.5, 0]]]), CITY[0] - 16, CITY[1] + 14); temple.scale.setScalar(1.3);
+  const gers = []; { const list = []; for (let i = 0; i < 34; i++) { const a = 1.9 + i * 0.137 + (i % 2) * 0.06, r = 34 + (i % 4) * 7, x = CITY[0] + Math.cos(a) * r, y = CITY[1] + 6 + Math.sin(-a) * r * 0.7, h = heightAt(x, y); if (SITES.center.some(([p, q]) => Math.hypot(p - x, q - y) < 15)) continue; list.push(...gerParts(wx(x), wz(y), 1.15).map(([k, c, z, at]) => [k, c, z, [at[0], at[1] + h, at[2]]])); gers.push([wx(x), wz(y), h]); } scene.add(build(list)); }
+  // A town in every other region. It has more homes when more people stay there.
+  const towns = { ger: build(gerParts(0, 0, 1.05, 'brick')), house: build([['box', 'white', [1.3, 0.8, 1], [0, 0.4, 0]], ['roof', 'brick', [1.6, 0.6, 1.3], [0, 0.8, 0]], ['box', 'blue', [0.28, 0.45, 0.06], [0, 0.23, 0.52]]]) }, homes = [];
+  for (const at in TOWNS) for (let i = 0; i < 16; i++) { const a = i * 2.4, q = 6.4 * Math.sqrt(i + 0.3), x = TOWNS[at][0] + Math.cos(a) * q, y = TOWNS[at][1] + Math.sin(a) * q * 0.85; homes.push({ at, i, x, y, h: heightAt(x, y), kind: i % 3 === 1 ? 'house' : 'ger' }); }
+  for (const k in towns) { const m = new THREE.InstancedMesh(towns[k].geometry, paint, homes.length); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; scene.add(m); towns[k] = m; }
+  function settle(full) { // full: how many homes each town shows
+    for (const k in towns) { let n = 0; for (const o of homes) if (o.kind === k && o.i < full[o.at]) towns[k].setMatrixAt(n++, M.makeRotationY(hash(o.i, 5) * 0.8 - 0.4).setPosition(wx(o.x), o.h, wz(o.y))); towns[k].count = n; towns[k].instanceMatrix.needsUpdate = true; }
+  }
+  // The forests of the north. Where the grass dies, the forest gets thinner too.
+  const woods = (() => {
+    const free = tiles.filter((t) => { const n = t.y + (noise(t.x / 30, t.y / 30) - 0.5) * 60; return !t.lake && n < 136 && t.h < 4.6 && t.x > 190 && !flat.some(([a, b, r]) => Math.hypot(t.x - a, t.y - b) < r * 0.8); }).sort((a, b) => a.r - b.r), list = free.flatMap((t) => (level < 3 ? [0, 1] : [0]).map((k) => ({ t, k }))).sort((a, b) => hash(a.t.x, a.k) - hash(b.t.x, b.k)).slice(0, level < 3 ? 520 : 170);
+    const m = new THREE.InstancedMesh(build([['tube', 'wood', [0.09, 0.12, 0.5, 4], [0, 0.25, 0]], ['tube', '#12a886', [0.02, 0.58, 1.2, 5], [0, 1.05, 0]], ['tube', '#1fc79a', [0.01, 0.4, 0.95, 5], [0, 1.7, 0]]]).geometry, paint, list.length); m.castShadow = true; m.frustumCulled = false;
+    list.forEach(({ t, k }, i) => { const z = 0.75 + hash(t.y, k) * 0.65; m.setMatrixAt(i, M.makeRotationY(t.r * 6).scale(V(z, z * 1.1, z)).setPosition(wx(t.x) + (k - 0.5) * 0.9, t.h, wz(t.y) + (hash(k, t.x) - 0.5) * 1.1)); }); scene.add(m); m.userData.all = list.length; return m;
+  })();
+  // A few clouds high above, so the country looks as big as it is.
+  const CLOUDS = [[90, 96, 1.1], [236, 60, 0.9], [420, 58, 1], [560, 92, 1.2], [730, 120, 0.9], [60, 262, 1], [250, 330, 1.1], [640, 320, 1.2], [776, 236, 0.8]];
+  const clouds = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshLambertMaterial({ color: '#e9ecff', flatShading: true, transparent: true, opacity: 0.9 }), CLOUDS.length * 4); clouds.frustumCulled = false; scene.add(clouds);
   const pitTruck = build([['box', 'yellow', [1.5, 0.6, 1], [-0.2, 0.75, 0]], ['box', 'yellow', [0.5, 0.75, 0.9], [0.8, 0.75, 0]], ['box', 'glass', [0.08, 0.32, 0.7], [1.06, 0.9, 0]], ['box', 'copper', [1.2, 0.35, 0.8], [-0.25, 1.15, 0]], ...[[-0.6, 0.45], [-0.6, -0.45], [0.7, 0.45], [0.7, -0.45]].map(([x, z]) => ['tube', 'dark', [0.34, 0.34, 0.26, 10], [x, 0.34, z], [Math.PI / 2, 0, 0]])]); scene.add(pitTruck);
-  put(build([['box', 'yellow', [0.24, 3.4, 0.24], [0, 1.7, 0]], ['box', 'yellow', [3.4, 0.22, 0.22], [1, 3.3, 0], [0, 0, 0.35]], ['box', 'dark', [1, 0.7, 0.9], [-0.2, 0.5, 0]], ['box', 'copper', [0.6, 0.5, 0.5], [2.5, 2.7, 0]], ['box', 'dark', [0.05, 1.1, 0.05], [2.5, 3.4, 0]]]), 512, 318).scale.setScalar(0.85);
+  // The blocks under the truck's road around the mine, so it drives on the ground.
+  const road = Array.from({ length: 48 }, (_, i) => { const a = i * Math.PI / 24, x = MINE[0] + Math.cos(a) * 4.6 * SCALE, y = MINE[1] + Math.sin(a) * 4.6 * 0.8 * SCALE; return tiles.reduce((b, t) => ((t.x - x) ** 2 + (t.y - y) ** 2 < (b.x - x) ** 2 + (b.y - y) ** 2 ? t : b)); });
+  put(build([['box', 'yellow', [0.24, 3.4, 0.24], [0, 1.7, 0]], ['box', 'yellow', [3.4, 0.22, 0.22], [1, 3.3, 0], [0, 0, 0.35]], ['box', 'dark', [1, 0.7, 0.9], [-0.2, 0.5, 0]], ['box', 'copper', [0.6, 0.5, 0.5], [2.5, 2.7, 0]], ['box', 'dark', [0.05, 1.1, 0.05], [2.5, 3.4, 0]]]), 512, 318).scale.setScalar(1.25);
 
   const rails = curves.map((c, i) => {
     const n = Math.round(c.getLength() / 0.75), parts = [];
     for (let k = 0; k <= n; k++) { const u = k / n, p = c.getPointAt(u), d = c.getTangentAt(u), a = Math.atan2(-d.z, d.x); parts.push(['box', 'wood', [0.2, 0.07, 0.95], [p.x, 0.27, p.z], [0, a, 0]], ['box', i ? 'yellow' : 'steel2', [0.8, 0.1, 0.1], [p.x + Math.sin(a) * 0.27, 0.33, p.z + Math.cos(a) * 0.27], [0, a, 0]], ['box', i ? 'yellow' : 'steel2', [0.8, 0.1, 0.1], [p.x - Math.sin(a) * 0.27, 0.33, p.z - Math.cos(a) * 0.27], [0, a, 0]]); }
     const track = build(parts); track.castShadow = false; scene.add(track);
-    const cars = [engineCar(), wagon(), wagon(), wagon()]; cars.forEach((m) => { m.castShadow = false; scene.add(m); });
-    return { c, len: c.getLength(), track, cars, on: i === 0, speed: 2.4 + i * 0.5 };
+    const cars = [engineCar(), ...Array.from({ length: 6 }, wagon)]; cars.forEach((m) => { m.castShadow = false; m.scale.setScalar(1.3); scene.add(m); });
+    return { c, len: c.getLength(), track, cars, on: i === 0, speed: 3.4 + i * 0.7 };
   });
   // Animals: eight in each region, shown as the herds grow.
-  const goats = []; for (const at of ['west', 'north', 'east', 'south']) for (let i = 0; i < 12; i++) {
-    const [cx, cy] = REGION_AT[at], m = build(animal('white', i % 4 ? 'cream' : 'wood', 0, 0, 1.6)), a = i * 2.4, q = 22 + hash(i, cx) * 34, x = cx + Math.cos(a) * q * 1.3, y = cy + Math.sin(a) * q * 0.7;
-    m.userData = { at, i, p: hash(i, 3) * 6 }; put(m, x, y); m.rotation.y = hash(i, 4) * 6; goats.push(m);
+  const goats = []; for (const at of ['west', 'north', 'east', 'south']) for (let i = 0; i < 14; i++) {
+    const [cx, cy] = REGION_AT[at], m = build(animal('white', i % 4 ? 'cream' : 'wood', 0, 0, 1.6)), a = i * 2.4, q = 22 + hash(i, cx) * 34; let x = cx + Math.cos(a) * q * 1.3, y = cy + Math.sin(a) * q * 0.7; if (Math.hypot(x - MINE[0], (y - MINE[1]) * 1.25) < 42) x -= 84; // not in the mine
+    m.userData = { at, i, p: hash(i, 3) * 6 }; put(m, x, y); m.userData.y = m.position.y; m.rotation.y = hash(i, 4) * 6; goats.push(m);
   }
-  const star = put(camel(true), 330, 262); star.scale.setScalar(1.7); star.rotation.y = 0.35; star.visible = false;
-  const crates = [0, 1, 2].map((i) => { const m = build([['box', 'copper', [1.1, 0.5, 0.6], [0, 0.25, 0]], ['box', '#ffa56a', [0.9, 0.08, 0.4], [0, 0.52, 0]]]); put(m, 444 + i * 12, 304 + (i % 2) * 8); m.rotation.y = i; return m; });
+  const star = put(camel(true), 330, 262); star.scale.setScalar(2); star.rotation.y = 0.35; star.visible = false;
+  const crates = [0, 1, 2].map((i) => { const m = build([['box', 'copper', [1.1, 0.5, 0.6], [0, 0.25, 0]], ['box', '#ffa56a', [0.9, 0.08, 0.4], [0, 0.52, 0]]]); put(m, 444 + i * 9, 304 + (i % 2) * 6); m.rotation.y = i; return m; });
 
   const wild = {};
-  for (const id in MOMENTS.animals) { const m = put(WILD[id](), ...MOMENTS.animals[id].at); m.scale.setScalar(0.95); m.rotation.y = -0.5 + hash(id.length, 9); m.visible = false; m.userData = { p: hash(id.length, 2) * 6, y: m.position.y, turn: m.rotation.y }; wild[id] = m; }
+  for (const id in MOMENTS.animals) { const m = put(WILD[id](), ...MOMENTS.animals[id].at); m.scale.setScalar(1.25); m.rotation.y = -0.5 + hash(id.length, 9); m.visible = false; m.userData = { p: hash(id.length, 2) * 6, y: m.position.y, turn: m.rotation.y }; wild[id] = m; }
   let monument = null;
 
   // Building slots are empty until something is built there.
@@ -9109,10 +9136,10 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
     const m = build(list); m.visible = false; scene.add(m); return m; })();
 
   // Smoke: solid little balls that rise, swell and shrink away.
-  const puffGeo = new THREE.IcosahedronGeometry(1, 1), puffs = new THREE.InstancedMesh(puffGeo, new THREE.MeshLambertMaterial({ color: '#7a6d9c', flatShading: true, transparent: true, opacity: 0.8 }), 90); puffs.frustumCulled = false; scene.add(puffs);
-  const smog = new THREE.InstancedMesh(puffGeo, new THREE.MeshLambertMaterial({ color: '#6b5674', flatShading: true, transparent: true, opacity: 0.62 }), 26); smog.frustumCulled = false; scene.add(smog);
+  const puffGeo = new THREE.IcosahedronGeometry(1, 1), puffs = new THREE.InstancedMesh(puffGeo, new THREE.MeshLambertMaterial({ color: '#7a6d9c', flatShading: true, transparent: true, opacity: 0.8 }), 140); puffs.frustumCulled = false; scene.add(puffs);
+  const smog = new THREE.InstancedMesh(puffGeo, new THREE.MeshLambertMaterial({ color: '#6b5674', flatShading: true, transparent: true, opacity: 0.62 }), 34); smog.frustumCulled = false; scene.add(smog);
   const chip = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(16, 3); g.lineTo(30, 28); g.lineTo(3, 24); g.fill(); return new THREE.CanvasTexture(c); })();
-  const flakes = (() => { const n = 1400, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = (hash(i, 1) - 0.5) * 120; a[i * 3 + 1] = hash(i, 2) * 26; a[i * 3 + 2] = (hash(i, 3) - 0.5) * 70; } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3)); const p = new THREE.Points(g, new THREE.PointsMaterial({ color: '#ffffff', size: 0.55, map: chip, transparent: true, alphaTest: 0.4 })); p.visible = false; p.frustumCulled = false; scene.add(p); return p; })();
+  const flakes = (() => { const n = 1800, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = (hash(i, 1) - 0.5) * 184; a[i * 3 + 1] = hash(i, 2) * 26; a[i * 3 + 2] = (hash(i, 3) - 0.5) * 106; } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3)); const p = new THREE.Points(g, new THREE.PointsMaterial({ color: '#ffffff', size: 0.55, map: chip, transparent: true, alphaTest: 0.4 })); p.visible = false; p.frustumCulled = false; scene.add(p); return p; })();
   const nuggets = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.42), new THREE.MeshLambertMaterial({ color: '#ffc93d', emissive: '#a04a00', flatShading: true }), 60); nuggets.visible = false; nuggets.frustumCulled = false; scene.add(nuggets);
 
   // ---------- Effects ----------
@@ -9135,8 +9162,8 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
         }` })); m.frustumCulled = false; back.add(m); }
 
   // The logo's arrow. It runs behind the country, turns, and climbs. grow goes from 0 to 1.
-  const arrow = { now: 0, from: 0, to: 0, t: 1, len: 1, mesh: null, head: null, steps: 46, curve: new THREE.CatmullRomCurve3([[-44, -5.5], [-20, -6.5], [2, -6], [15, -3], [23, 3.5], [26, 12], [26.5, 21]].map(([x, y]) => V(x, y, -29))) };
-  { const pos = [], col = [], n = arrow.steps, rim = []; for (let i = 0; i <= n; i++) { const p = arrow.curve.getPointAt(i / n), d = arrow.curve.getTangentAt(i / n), w = 2.7; rim.push([[p.x - d.y * w, p.y + d.x * w, p.z], [p.x + d.y * w, p.y - d.x * w, p.z]]); }
+  const arrow = { now: 0, from: 0, to: 0, t: 1, len: 1, mesh: null, head: null, steps: 46, curve: new THREE.CatmullRomCurve3([[-44, -5.5], [-20, -6.5], [2, -6], [15, -3], [23, 3.5], [26, 12], [26.5, 21]].map(([x, y]) => V(x * BIG, y * BIG, -29 * BIG))) };
+  { const pos = [], col = [], n = arrow.steps, rim = []; for (let i = 0; i <= n; i++) { const p = arrow.curve.getPointAt(i / n), d = arrow.curve.getTangentAt(i / n), w = 2.7 * BIG; rim.push([[p.x - d.y * w, p.y + d.x * w, p.z], [p.x + d.y * w, p.y - d.x * w, p.z]]); }
     const tri = (k, f, ...q) => { const u = k * 7.4, c = C(DAWN[Math.floor(u)]).lerp(C(DAWN[Math.floor(u) + 1]), u % 1).multiplyScalar(f); for (const v of q) { pos.push(...v); col.push(c.r, c.g, c.b); } };
     for (let i = 0; i < n; i++) { const [a, b] = rim[i], [c, d] = rim[i + 1]; if (i % 2) { tri(i / n, 1.12, a, b, c); tri(i / n, 0.8, b, d, c); } else { tri(i / n, 1.02, a, b, d); tri(i / n, 0.88, a, d, c); } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
@@ -9146,11 +9173,11 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
   function growArrow(dt) {
     const a = arrow; if (a.t < 1) { a.t = still ? 1 : Math.min(1, a.t + dt / a.len); a.now = lerp(a.from, a.to, a.t * a.t * (3 - 2 * a.t)); }
     const n = Math.round(a.now * a.steps), u = n / a.steps, on = a.now > 0.02; a.mesh.visible = a.head.visible = on; if (!on) return;
-    a.mesh.geometry.setDrawRange(0, n * 6); const p = a.curve.getPointAt(u), d = a.curve.getTangentAt(u); a.head.position.copy(p); a.head.rotation.z = Math.atan2(-d.x, d.y); a.head.scale.setScalar(0.85);
+    a.mesh.geometry.setDrawRange(0, n * 6); const p = a.curve.getPointAt(u), d = a.curve.getTangentAt(u); a.head.position.copy(p); a.head.rotation.z = Math.atan2(-d.x, d.y); a.head.scale.setScalar(0.85 * BIG);
   }
 
   // Triangles that fly out when something is built, and a beam of light over it.
-  const bits = [], MAXBITS = 320, bitMesh = new THREE.InstancedMesh(new THREE.TetrahedronGeometry(0.42), new THREE.MeshBasicMaterial(), MAXBITS); bitMesh.frustumCulled = false; bitMesh.count = 0; bitMesh.setColorAt(0, C('#fff')); scene.add(bitMesh);
+  const bits = [], MAXBITS = 320, bitMesh = new THREE.InstancedMesh(new THREE.TetrahedronGeometry(0.5), new THREE.MeshBasicMaterial(), MAXBITS); bitMesh.frustumCulled = false; bitMesh.count = 0; bitMesh.setColorAt(0, C('#fff')); scene.add(bitMesh);
   const beams = []; const beamGeo = new THREE.CylinderGeometry(1.3, 2.1, 16, 6, 1, true).translate(0, 8, 0);
   { const a = beamGeo.attributes.position, c = new Float32Array(a.count * 3), h = C('#ffc93d'); for (let i = 0; i < a.count; i++) { const f = a.getY(i) > 8 ? 0 : 0.75; c.set([h.r * f, h.g * f, h.b * f], i * 3); } beamGeo.setAttribute('color', new THREE.BufferAttribute(c, 3)); }
   function burst(x, y, z, n = 36, colors = DAWN, power = 1, wait = 0) {
@@ -9169,7 +9196,7 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
   }
 
   // ---------- Changing with the game ----------
-  let wrapped = [], ghost = null, picked = null, hop = null, wave = null, dirty = 0.5, dirtyTo = 0.5, snowTo = 0, night = 0, nightTo = 0, grey = 0, greyTo = 0, event = null, last = '', shadowFor = 2;
+  let ghost = null, picked = null, hop = null, wave = null, dirty = 0.5, dirtyTo = 0.5, snowTo = 0, night = 0, nightTo = 0, grey = 0, greyTo = 0, event = null, last = '', shadowFor = 2;
   // The blocks around a point go up and down like water. Only the ones in this region, if it is named.
   function ripple(x, y, far = 46, at = null) {
     if (hop) for (const [i] of hop.list) place(tiles[i], i, tiles[i].y1);
@@ -9188,7 +9215,7 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
     const seam = clamp(s.ore / engine.eco.ore), key = [...Object.values(grass).map((g) => Math.round(g * 40)), snowTo, Math.round(seam * 20), chosen, glow && glow.join('+')].join();
     let origin = null;
     for (const slot of sites) {
-      const b = s.built.filter((x) => x.at === slot.at && !engine.free(x.id))[slot.i], id = b ? b.id : null, st = !b ? 'off' : (b.from < s.turn || (b.from <= s.turn && !b.isNew)) && !wrapped.includes(id + '@' + slot.at) ? 'on' : 'site';
+      const b = s.built.filter((x) => x.at === slot.at && !engine.free(x.id))[slot.i], id = b ? b.id : null, st = !b ? 'off' : (b.from < s.turn || (b.from <= s.turn && !b.isNew)) ? 'on' : 'site';
       if (id !== slot.id) { if (slot.done) scene.remove(slot.done); slot.done = null; slot.id = id; if (id) { slot.done = put(MODELS[id](), slot.x, slot.y); slot.done.traverse((o) => { if (o.userData.speed) spinners.push(o); }); } slot.state = 'off'; }
       if (st !== slot.state) { slot.state = st; slot.at0 = 0; slot.wait = st === 'off' || still ? 0 : 0.35 * Math.random(); if (st !== 'off') { origin = [slot.x, slot.y]; if (last) { const q = [wx(slot.x), heightAt(slot.x, slot.y), wz(slot.y)]; burst(...q, st === 'on' ? 34 : 20, DAWN, st === 'on' ? 1 : 0.7, slot.wait); beam(...q, slot.wait); } } shadowFor = 1.6; }
       slot.site.visible = st === 'site'; if (slot.done) slot.done.visible = st === 'on';
@@ -9200,12 +9227,13 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
     if (key !== last) {
       const first = !last; last = key;
       const from = ev === 'dzud' ? [90, 120] : origin || CITY, dug = clamp(1 - s.ore / engine.eco.ore) * 5;
-      tiles.forEach((t) => { t.a.copy(t.c); tint(t, grass[t.at], snowTo, t.b); if (glow ? !glow.includes(t.at) : chosen && t.at !== chosen) t.b.multiplyScalar(0.4); t.y0 = t.now; t.y1 = t.pit ? 0.2 - (Math.ceil(t.pit * 4) / 4) * (1.5 + dug * 0.52) : t.h; t.d = chosen || glow ? 0 : Math.hypot(t.x - from[0], t.y - from[1]) / 620; });
+      tiles.forEach((t) => { t.a.copy(t.c); tint(t, grass[t.at], snowTo, t.b); if (glow ? !glow.includes(t.at) : chosen && t.at !== chosen) t.b.multiplyScalar(0.4); t.y0 = t.now; t.y1 = t.pit ? -0.05 - (Math.ceil(t.pit * 6) / 6) * (2.4 + dug * 0.6) : t.h; t.d = chosen || glow ? 0 : Math.hypot(t.x - from[0], t.y - from[1]) / 620; });
       wave = { t: first || still ? 9 : 0, seam0: uSeam.value, seam, calm: !!chosen || !!glow || !origin };
     }
-    const rich = clamp(0.3 + Math.log(s.m.income / 7000) / 2.2);
+    const rich = clamp(0.42 + Math.log(s.m.income / 7000) / 2.6);
     towers.forEach((m) => { m.userData.to = m.userData.at <= rich ? 1 : 0; });
-    goats.forEach((m) => { m.visible = m.userData.i < s.land[m.userData.at].herd * 1.6 + (ev === 'trend' ? 3 : 0) && ev !== 'video'; });
+    goats.forEach((m) => { m.visible = m.userData.i < s.land[m.userData.at].herd * 1.8 + (ev === 'trend' ? 3 : 0) && ev !== 'video'; });
+    settle(Object.fromEntries(Object.keys(TOWNS).map((at) => [at, Math.round(s.land[at].people / engine.regions[at].people * 11)]))); woods.count = Math.round(woods.userData.all * clamp(0.35 + grass.north * 0.8));
     star.visible = ev === 'video'; nuggets.visible = ev === 'boom'; crates.forEach((m, i) => { m.visible = ev === 'crash' || ev === 'boom' || ev === 'border' || i < 1; });
     shadowFor = Math.max(shadowFor, 1.6); wake();
   }
@@ -9215,13 +9243,13 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
   const jumps = [], LAKE = [322, 78], PEAK = [96, 178];
   function things() {
     const list = [], add = (kind, o, high, r, x = {}) => list.push({ kind, o, p: V(o.position.x, o.position.y + high, o.position.z), r, ...x }), spotOf = (kind, [x, y], h, r, z = {}) => list.push({ kind, p: V(wx(x), h, wz(y)), r, ...z });
-    goats.forEach((o) => { if (o.visible) add('goat', o, 0.7, 1.2, { at: o.userData.at, lives: true }); });
-    for (const id in wild) if (wild[id].visible) add('wild', wild[id], 1.4, 2.4, { id, lives: true });
-    for (const s of sites) if (s.state !== 'off') add('site', s.state === 'on' ? s.done : s.site, 1.4, 2.6, { id: s.id, at: s.at, slot: s.i, done: s.state === 'on' });
+    goats.forEach((o) => { if (o.visible) add('goat', o, 0.7, 1.4, { at: o.userData.at, lives: true }); });
+    for (const id in wild) if (wild[id].visible) add('wild', wild[id], 1.7, 3, { id, lives: true });
+    for (const s of sites) if (s.state !== 'off') add('site', s.state === 'on' ? s.done : s.site, 1.8, 3.4, { id: s.id, at: s.at, slot: s.i, done: s.state === 'on' });
     rails.forEach((r, i) => { if (r.on && r.cars[0].visible) add('train', r.cars[1], 0.6, 2.4, { id: i, lives: true }); });
-    add('truck', pitTruck, 0.5, 1.4, { lives: true }); spotOf('mine', MINE, -0.6, 3.6); add('sail', tall, 3, 1.8); add('temple', temple, 1.5, 1.6);
-    spotOf('tower', [CITY[0] - 2, CITY[1] - 4], 2, 2.4); gers.forEach(([x, z], i) => { if (i % 2) list.push({ kind: 'ger', p: V(x, 0.7, z), r: 1.3 }); });
-    spotOf('lake', LAKE, 0.2, 2.6); spotOf('peak', PEAK, 4, 3.4); if (monument) add('statue', monument, 4, 2.4); if (star.visible) add('camel', star, 2, 3);
+    add('truck', pitTruck, 0.5, 1.4, { lives: true }); spotOf('mine', MINE, -0.6, 5); add('sail', tall, 4, 2.4); add('temple', temple, 2, 2.2);
+    spotOf('tower', [CITY[0] - 6, CITY[1] - 6], 2, 3.4); gers.forEach(([x, z, h], i) => { if (i % 2) list.push({ kind: 'ger', p: V(x, 0.7 + h, z), r: 1.5 }); });
+    spotOf('lake', LAKE, 0.2, 3.6); spotOf('peak', PEAK, 6, 5); if (monument) add('statue', monument, 4, 2.4); if (star.visible) add('camel', star, 2, 3);
     return list;
   }
   // The thing nearest to a point of the screen, or null.
@@ -9241,29 +9269,30 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
   function float(id, at) {
     if (ghost && ghost.id === id && ghost.at === at) return; if (ghost) { scene.remove(ghost.model); ghost = null; }
     const slot = id && MODELS[id] && sites.find((s) => s.at === at && s.state === 'off'); wake(); if (!slot) return;
-    const model = MODELS[id](); model.traverse((o) => { if (o.isMesh) { o.material = glass; o.castShadow = false; } }); put(model, slot.x, slot.y); model.scale.setScalar(1.25); ghost = { id, at, model, y: model.position.y }; ripple(slot.x, slot.y, 34);
+    const model = MODELS[id](); model.traverse((o) => { if (o.isMesh) { o.material = glass; o.castShadow = false; } }); put(model, slot.x, slot.y); model.scale.setScalar(1.6); ghost = { id, at, model, y: model.position.y }; ripple(slot.x, slot.y, 34);
   }
 
   // ---------- The camera ----------
   const eye = { x: 0, z: 0, r: 40, el: 0.62, az: 0 }, goal = { ...eye }, pan = { x: 0, z: 0, zoom: 1, turn: 0 }, soft = { zoom: 1, turn: 0, x: 0, y: 0 }, leanTo = { x: 0, y: 0 };
-  let inset = { top: 0, bottom: 0, left: 0 }, W = 1, H = 1, trip = null, viewName = 'all';
+  let inset = { top: 0, bottom: 0, left: 0 }, W = 1, H = 1, trip = null, viewName = 'all', away = false;
   const shown = { top: 0, bottom: 0, left: 0 };
-  function focus(name, quick) {
-    viewName = name;
+  // visit: only a look around. The view of the screen stays the same, and home() goes back to it.
+  function focus(name, quick, visit = false) {
+    if (!visit) viewName = name; away = visit;
     const tall = W < H * 0.9; let v = VIEWS[name];
     if (!v) v = VIEWS.all;
-    Object.assign(goal, { x: wx(v[0]) - (tall && v[2] > 55 ? -2 : 0), z: wz(v[1]), r: tall ? v[3] : v[2], el: name === 'mine' ? 0.72 : v[2] > 40 ? (tall ? (v[3] > 45 ? 0.98 : 0.74) : 0.62) : 0.56, az: v[2] > 40 ? 0 : (v[0] - 400) / 1400 });
+    Object.assign(goal, { x: wx(v[0]) + (tall && v[2] > 48 ? 3 : 0), z: wz(v[1]), r: (tall ? v[3] : v[2]) * BIG * (v[2] > 40 ? 1 : 0.86), el: name === 'mine' ? 0.72 : v[2] > 40 ? (tall ? (v[3] > 45 ? 0.98 : 0.74) : 0.62) : 0.56, az: v[2] > 40 ? 0 : (v[0] - 400) / 1400 });
     pan.x = pan.z = 0; pan.zoom = 1; pan.turn = 0;
-    trip = still || quick ? null : { t: 0, from: { ...eye }, len: Math.abs(eye.r - goal.r) + Math.hypot(eye.x - goal.x, eye.z - goal.z) > 14 ? 1.5 : 0.95 };
+    trip = still || quick ? null : { t: 0, from: { ...eye }, len: Math.abs(eye.r - goal.r) + Math.hypot(eye.x - goal.x, eye.z - goal.z) > 14 * BIG ? 1.5 : 0.95 };
     if (!trip) Object.assign(eye, goal); if (still || quick) { soft.zoom = 1; soft.turn = 0; } wake();
   }
-  const moved = () => Math.abs(pan.x) + Math.abs(pan.z) > 0.5 || Math.abs(pan.zoom - 1) > 0.02 || Math.abs(pan.turn) > 0.02;
+  const moved = () => away || Math.abs(pan.x) + Math.abs(pan.z) > 0.5 || Math.abs(pan.zoom - 1) > 0.02 || Math.abs(pan.turn) > 0.02;
   function aim(time) {
     const sway = still ? 0 : Math.sin(time * 0.17) * 0.05, r = eye.r * soft.zoom, az = eye.az + sway + soft.turn + soft.x * 0.07, el = eye.el - soft.y * 0.035, tan = Math.tan(cam.fov * Math.PI / 360);
     const freeH = Math.max(120, H - shown.top - shown.bottom), px = Math.min((W - shown.left) * 0.98, freeH * 2.15);
     const d = 2 * r * H / (2 * tan * px), tx = eye.x + pan.x, tz = eye.z + pan.z;
     cam.position.set(tx + Math.sin(az) * Math.cos(el) * d, Math.sin(el) * d, tz + Math.cos(az) * Math.cos(el) * d); cam.lookAt(tx, 0.4, tz);
-    cam.setViewOffset(W, H, -shown.left / 2, H / 2 - (shown.top + freeH * 0.52), W, H); cam.far = d + 120; cam.near = Math.max(1, d - 90); cam.updateProjectionMatrix();
+    cam.setViewOffset(W, H, -shown.left / 2, H / 2 - (shown.top + freeH * 0.52), W, H); cam.far = d + 220; cam.near = Math.max(1, d - 140); cam.updateProjectionMatrix();
   }
   // Drag to look around, pinch or scroll to zoom.
   // Two fingers, the right mouse button or the Shift key turn it.
@@ -9274,7 +9303,7 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
     const f = fingers.get(e.pointerId); if (!f) return;
     const k = 2 * eye.r * pan.zoom / Math.min(W, 1400);
     if (fingers.size === 1 && (e.shiftKey || e.buttons === 2)) turn((e.clientX - f[0]) * -0.006);
-    else if (fingers.size === 1) { const a = eye.az + soft.turn, dx = (e.clientX - f[0]) * k, dz = (e.clientY - f[1]) * k * 1.4; pan.x = clamp(pan.x - dx * Math.cos(a) - dz * Math.sin(a), -52 - eye.x, 52 - eye.x); pan.z = clamp(pan.z + dx * Math.sin(a) - dz * Math.cos(a), -24 - eye.z, 24 - eye.z); }
+    else if (fingers.size === 1) { const a = eye.az + soft.turn, dx = (e.clientX - f[0]) * k, dz = (e.clientY - f[1]) * k * 1.4; pan.x = clamp(pan.x - dx * Math.cos(a) - dz * Math.sin(a), -52 * BIG - eye.x, 52 * BIG - eye.x); pan.z = clamp(pan.z + dx * Math.sin(a) - dz * Math.cos(a), -24 * BIG - eye.z, 24 * BIG - eye.z); }
     fingers.set(e.pointerId, [e.clientX, e.clientY]);
     if (fingers.size === 2) { const [a, b] = [...fingers.values()], g = Math.hypot(a[0] - b[0], a[1] - b[1]); if (gap) zoom(gap / g); gap = g; const w = Math.atan2(a[1] - b[1], a[0] - b[0]); if (slant !== null) { const d = Math.atan2(Math.sin(w - slant), Math.cos(w - slant)); turn(d); } slant = w; } wake();
   });
@@ -9292,12 +9321,11 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
   });
   for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, (e) => { fingers.delete(e.pointerId); gap = 0; slant = null; });
   const turn = (d) => { pan.turn = clamp(pan.turn + d, -Math.PI * 0.75, Math.PI * 0.75); wake(); };
-  const zoom = (f) => { pan.zoom = clamp(pan.zoom * f, 6 / eye.r, 62 / eye.r); wake(); };
+  const zoom = (f) => { pan.zoom = clamp(pan.zoom * f, 7 / eye.r, 62 * BIG / eye.r); wake(); };
   canvas.addEventListener('wheel', (e) => { e.preventDefault(); zoom(Math.exp(e.deltaY * 0.0012)); }, { passive: false });
 
-  let voiceAt = null; // the thing that is talking
   // Points on the land that labels hold on to.
-  const PINS = [...Object.entries(REGION_AT).map(([k, [x, y]]) => [k, x, y, k === 'center' ? 7 : 3.4]), ['mine', ...MINE, 1.2],
+  const PINS = [...Object.entries(REGION_AT).map(([k, [x, y]]) => [k, x, y, k === 'center' ? 9 : 5]), ['mine', ...MINE, 1.2],
     ...Object.entries(SITES).flatMap(([at, list]) => list.map(([x, y], i) => [`${at}-${i}`, x, y, 0.6])), ...Object.entries(LINE_AT).map(([k, [x, y]]) => [k, x, y, 0.8]), ...Object.entries(MOMENTS.animals).map(([k, { at }]) => ['wild-' + k, ...at, 4.4])];
 
   // ---------- Every frame ----------
@@ -9320,12 +9348,12 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
     dirty = reach(dirty, dirtyTo, dt, 1.6); night = reach(night, nightTo, dt); grey = reach(grey, greyTo, dt);
     sky.intensity = lerp(1.9, 0.9, night); sun.intensity = lerp(2.7, 0.4, night) * (1 - grey * 0.35); sky.color.set('#e8ecff').lerp(tmp.set('#5a78d8'), night);
     towers.forEach((m, i) => { const u = m.userData; u.grow = reach(u.grow, u.to, dt, 2); m.scale.set(1.25, Math.max(0.02, u.grow * 1.25), 1.25); m.visible = u.grow > 0.03; m.material.emissiveIntensity = night > 0.5 ? (Math.sin(time * 9 + i * 7) > (i % 3 ? 0.6 : -0.7) || still ? (i % 3 ? 0.08 : 1.3) : 0) : 0.42; });
-    for (const s of sites) if (s.state !== 'off') { s.at0 += dt; const o = s.state === 'on' ? s.done : s.site, k = still ? 1 : clamp((s.at0 - s.wait) / 0.55); if (o) { const b = k === 1 ? 1 : k === 0 ? 0.001 : 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2, z = s.state === 'on' ? 1.2 : 0.95; o.scale.set(z * (0.5 + 0.5 * b), z * b, z * (0.5 + 0.5 * b)); } }
+    for (const s of sites) if (s.state !== 'off') { s.at0 += dt; const o = s.state === 'on' ? s.done : s.site, k = still ? 1 : clamp((s.at0 - s.wait) / 0.55); if (o) { const b = k === 1 ? 1 : k === 0 ? 0.001 : 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2, z = s.state === 'on' ? 1.55 : 1.25; o.scale.set(z * (0.5 + 0.5 * b), z * b, z * (0.5 + 0.5 * b)); } }
     if (!still) spinners.forEach((b) => { b.rotation.z = -time * b.userData.speed * (event === 'blackout' ? 0.3 : 1); });
     const slow = event === 'blackout' || event === 'crash' ? 0.35 : event === 'boom' ? 2 : 1;
-    rails.forEach((r) => { if (!r.on) return; const L = r.len - 6, trip = still ? L * 0.6 : (time * r.speed) % (L * 2), back = trip > L, d = back ? L * 2 - trip : trip; r.cars.forEach((c, i) => { const u = clamp((back ? d + i * 1.5 : d + 5 - i * 1.5) / r.len, 0, 1), p = r.c.getPointAt(u), g = r.c.getTangentAt(u); c.position.set(p.x, 0.38, p.z); c.rotation.y = Math.atan2(-g.z, g.x) + (back ? Math.PI : 0); }); });
-    { const a = still ? 0.6 : time * 0.35 * slow, rr = 2.7; pitTruck.position.set(wx(MINE[0]) + Math.cos(a) * rr, 0.05, wz(MINE[1]) + Math.sin(a) * rr * 0.8); pitTruck.rotation.y = -a - Math.PI / 2; pitTruck.scale.setScalar(0.75); }
-    if (!still) goats.forEach((g) => { g.rotation.x = Math.max(0, Math.sin(time * 0.8 + g.userData.p)) * 0.16; g.position.y = 0.2 + Math.max(0, Math.sin(time * 6 + g.userData.p) - 0.94) * 2; });
+    rails.forEach((r) => { if (!r.on) return; const L = r.len - 14, trip = still ? L * 0.6 : (time * r.speed) % (L * 2), back = trip > L, d = back ? L * 2 - trip : trip; r.cars.forEach((c, i) => { const u = clamp((back ? d + i * 1.95 : d + 12 - i * 1.95) / r.len, 0, 1), p = r.c.getPointAt(u), g = r.c.getTangentAt(u); c.position.set(p.x, 0.38, p.z); c.rotation.y = Math.atan2(-g.z, g.x) + (back ? Math.PI : 0); }); });
+    { const a = still ? 0.6 : time * 0.35 * slow, rr = 4.6, x = Math.cos(a) * rr, z = Math.sin(a) * rr * 0.8, step = road[((Math.round(a / Math.PI * 24) % 48) + 48) % 48]; pitTruck.position.set(wx(MINE[0]) + x, reach(pitTruck.position.y, step ? step.now : 0, dt, 5), wz(MINE[1]) + z); pitTruck.rotation.y = -a - Math.PI / 2; }
+    if (!still) goats.forEach((g) => { g.rotation.x = Math.max(0, Math.sin(time * 0.8 + g.userData.p)) * 0.16; g.position.y = g.userData.y + Math.max(0, Math.sin(time * 6 + g.userData.p) - 0.94) * 2; });
     if (!still) for (const k in wild) { const m = wild[k], u = m.userData; if (m.visible) { m.position.y = u.y + Math.max(0, Math.sin(time * 3 + u.p) - 0.8) * 1.6; m.rotation.y = u.turn + Math.sin(time * 0.4 + u.p) * 0.5; } }
     for (let i = jumps.length - 1; i >= 0; i--) {
       const j = jumps[i]; j.t += dt; const k = clamp(j.t / 0.62), o = j.o, up = Math.abs(Math.sin(k * Math.PI * 2)) * (1 - k) * j.high;
@@ -9333,29 +9361,29 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
       if (k >= 1 || still) { if (!j.lives) o.position.y = j.y; jumps.splice(i, 1); }
     }
     if (ghost) ghost.model.position.y = ghost.y + 0.7 + (still ? 0 : Math.sin(time * 4) * 0.22);
-    if (star.visible && !still) { star.position.y = 0.2 + Math.abs(Math.sin(time * 2.2)) * 0.35; star.rotation.z = Math.sin(time * 2.2) * 0.05; }
+    if (star.visible && !still) { star.position.y = 0.25 + Math.abs(Math.sin(time * 2.2)) * 0.35; star.rotation.z = Math.sin(time * 2.2) * 0.05; }
 
+    { let n = 0; const open = event && event !== 'trend' && event !== 'video' && event !== 'boom' ? 0.6 : 1, high = clamp((eye.r * pan.zoom - 34) / 16); clouds.visible = high > 0; CLOUDS.forEach(([x, y, z], i) => { const far = still ? 0 : ((time * 1.1 + i * 40) % 60) - 30; for (let k = 0; k < 4; k++) { const q = z * (k === 1 ? 2.7 : 1.9 - k * 0.15) * open * high; M.makeScale(q * 1.6, q * 0.62, q).setPosition(wx(x) + far + (k - 1.4) * 2.7 * z, 13 + (i % 3) * 1.4, wz(y) + (k % 2) * 1.2); clouds.setMatrixAt(n++, M); } }); clouds.instanceMatrix.needsUpdate = true; }
     smokers.length = 0; const heat = clamp(dirty * 1.3);
-    gers.forEach((g, i) => { if (i % 2 === 0) smokers.push([g[0], 1.3, g[1], heat, i]); });
-    sites.forEach((s, i) => { if (s.state === 'on' && s.id === 'copper') smokers.push([wx(s.x) - 1, 4.4, wz(s.y) - 0.6, 1.5, 3 + i], [wx(s.x) + 0.1, 5.2, wz(s.y) - 0.7, 1.5, 8 + i]); });
-    for (let i = 0; i < 90; i++) { const s = smokers[i % smokers.length], n = Math.floor(i / smokers.length), k = ((still ? 0 : time * 0.16) + n / 7 + s[4] * 0.13) % 1, z = n < 7 ? s[3] * 0.62 * Math.sin(k * Math.PI) ** 0.7 : 0; M.makeScale(z, z, z).setPosition(s[0] + k * k * 2.2, s[1] + k * 3.4, s[2] + Math.sin(k * 5 + i) * 0.2); puffs.setMatrixAt(i, M); }
+    gers.forEach((g, i) => { if (i % 2 === 0) smokers.push([g[0], 1.3 + g[2], g[1], heat, i]); });
+    sites.forEach((s, i) => { if (s.state === 'on' && s.id === 'copper') smokers.push([wx(s.x) - 1.5, 6.4, wz(s.y) - 0.9, 2, 3 + i], [wx(s.x) + 0.15, 7.6, wz(s.y) - 1, 2, 8 + i]); });
+    for (let i = 0; i < 140; i++) { const s = smokers[i % smokers.length], n = Math.floor(i / smokers.length), k = ((still ? 0 : time * 0.16) + n / 7 + s[4] * 0.13) % 1, z = n < 7 ? s[3] * 0.62 * Math.sin(k * Math.PI) ** 0.7 : 0; M.makeScale(z, z, z).setPosition(s[0] + k * k * 2.2, s[1] + k * 3.4, s[2] + Math.sin(k * 5 + i) * 0.2); puffs.setMatrixAt(i, M); }
     puffs.instanceMatrix.needsUpdate = true;
-    for (let i = 0; i < 26; i++) { const a = i * 2.4, q = Math.sqrt((i + 0.5) / 26), z = (1.1 + hash(i, 5) * 1.5) * clamp(dirty * 1.75 - i / 26 * 0.75) * (1 + (still ? 0 : Math.sin(time * 0.5 + i) * 0.06)); M.makeScale(z * 1.5, z * 0.72, z).setPosition(wx(CITY[0]) + Math.cos(a) * q * 6.6, 3.6 + hash(i, 6) * 2.2, wz(CITY[1]) + Math.sin(a) * q * 3.7); smog.setMatrixAt(i, M); }
+    for (let i = 0; i < 34; i++) { const a = i * 2.4, q = Math.sqrt((i + 0.5) / 34), z = (1.4 + hash(i, 5) * 1.7) * clamp(dirty * 1.75 - i / 34 * 0.75) * (1 + (still ? 0 : Math.sin(time * 0.5 + i) * 0.06)); M.makeScale(z * 1.5, z * 0.72, z).setPosition(wx(CITY[0]) + Math.cos(a) * q * 9.8, 4.6 + hash(i, 6) * 2.6, wz(CITY[1]) + Math.sin(a) * q * 5.4); smog.setMatrixAt(i, M); }
     smog.instanceMatrix.needsUpdate = true; smog.visible = dirty > 0.03;
     // Drifting chips: snow, dust, rain or sparks from a fire. On other days a few sparks rise.
-    { const snow = event === 'dzud', storm = event === 'dust', rain = event === 'flood', fire = event === 'fire', dust = event === 'drought' || storm, g = flakes.geometry, a = g.attributes.position, n = snow || storm || rain ? 1400 : fire ? 700 : dust ? 420 : 70; g.setDrawRange(0, n); flakes.visible = event !== 'blackout';
-      flakes.material.color.set(snow ? '#ffffff' : rain ? '#9fd0ff' : fire ? '#ff7a2c' : dust ? '#ffb65c' : '#ffc93d'); flakes.material.size = snow ? 0.55 : dust ? 0.5 : 0.4;
-      if (!still) { for (let i = 0; i < n; i++) { let y = a.getY(i) + dt * (rain ? -(22 + (i % 7)) : snow ? -(5 + (i % 5)) : dust ? Math.sin(time + i) * 0.8 : fire ? 2 + (i % 5) : 0.5 + (i % 4) * 0.25); if (y < 0) y += 26; if (y > 26) y -= 26; a.setY(i, y); let x = a.getX(i) + dt * (snow ? 7 : storm ? 26 : dust ? 11 : rain ? 3 : fire ? 5 : Math.sin(time * 0.5 + i) * 0.6); if (x > 60) x -= 120; a.setX(i, x); } a.needsUpdate = true; } }
+    { const snow = event === 'dzud', storm = event === 'dust', rain = event === 'flood', fire = event === 'fire', dust = event === 'drought' || storm, g = flakes.geometry, a = g.attributes.position, n = snow || storm || rain ? 1800 : fire ? 800 : dust ? 520 : 90; g.setDrawRange(0, n); flakes.visible = event !== 'blackout';
+      flakes.material.color.set(snow ? '#ffffff' : rain ? '#9fd0ff' : fire ? '#ff7a2c' : dust ? '#ffb65c' : '#ffc93d'); flakes.material.size = snow ? 0.7 : dust ? 0.65 : 0.5;
+      if (!still) { for (let i = 0; i < n; i++) { let y = a.getY(i) + dt * (rain ? -(22 + (i % 7)) : snow ? -(5 + (i % 5)) : dust ? Math.sin(time + i) * 0.8 : fire ? 2 + (i % 5) : 0.5 + (i % 4) * 0.25); if (y < 0) y += 26; if (y > 26) y -= 26; a.setY(i, y); let x = a.getX(i) + dt * (snow ? 7 : storm ? 26 : dust ? 11 : rain ? 3 : fire ? 5 : Math.sin(time * 0.5 + i) * 0.6); if (x > 92) x -= 184; a.setX(i, x); } a.needsUpdate = true; } }
     if (nuggets.visible) { const e = new THREE.Euler(), q = new THREE.Quaternion(), p = V(0, 0, 0), u = V(1, 1, 1); for (let i = 0; i < 60; i++) { const k = ((still ? 0 : time * 0.42) + i / 60) % 1, a = i * 2.4, w = 1 + hash(i, 7) * 4.6; p.set(wx(MINE[0]) + Math.cos(a) * w * k, -1 + 34 * k * (1 - k) * (0.6 + hash(i, 8) * 0.5), wz(MINE[1]) + Math.sin(a) * w * k); q.setFromEuler(e.set(k * 9 + i, i, k * 5)); M.compose(p, q, u); nuggets.setMatrixAt(i, M); } nuggets.instanceMatrix.needsUpdate = true; }
     aim(time);
-    if (onMove) { cam.updateMatrixWorld(); const out = {}; for (const [k, x, y, h] of PINS) { const p = V(wx(x), h, wz(y)).project(cam); out[k] = [(p.x + 1) / 2 * W, (1 - p.y) / 2 * H]; }
-      if (voiceAt) { const p = (voiceAt.o ? voiceAt.o.position.clone().setY(voiceAt.o.position.y + (voiceAt.high || 1.6)) : voiceAt.p.clone()).project(cam); out.voice = [(p.x + 1) / 2 * W, (1 - p.y) / 2 * H]; } onMove(out); }
+    if (onMove) { cam.updateMatrixWorld(); const out = {}; for (const [k, x, y, h] of PINS) { const p = V(wx(x), h, wz(y)).project(cam); out[k] = [(p.x + 1) / 2 * W, (1 - p.y) / 2 * H]; } onMove(out); }
     if (shadowFor > 0) { const n = shadowFor; shadowFor -= dt; if (LOOKS[level].shade && (++shadeTurn % 3 === 0 || (n > 0 && shadowFor <= 0))) gl.shadowMap.needsUpdate = true; }
     gl.clear(); gl.render(back, flatCam); gl.clearDepth(); gl.render(scene, cam);
   }
-  function sharpness() { const look = LOOKS[level]; gl.setPixelRatio(Math.min(devicePixelRatio || 1, look.dpr, Math.sqrt(look.px * 1e6 / (W * H)))); gl.setSize(W, H, false); }
+  function sharpness() { const look = LOOKS[level]; gl.setPixelRatio(Math.min(devicePixelRatio || 1, look.dpr, Math.sqrt(look.px * 1e6 / (W * H)))); gl.setSize(W, H, false); calm = 4; } // a new size wipes the picture, so draw again
   function resize() { W = canvas.clientWidth || 1; H = canvas.clientHeight || 1; sharpness(); focus(viewName, true); }
-  let raf = 0, before = 0, drawn = 0, clock = 0, calm = 0, busyTo = 0, shadeTurn = 0;
+  let raf = 0, before = 0, drawn = 0, clock = 0, busyTo = 0, shadeTurn = 0;
   // Watch how long pictures take. Too slow: go down the list, two or more places at once if it is very slow.
   let ticks = [], tried = null, rest = 0;
   function setLook(n) { level = Math.max(0, Math.min(LOOKS.length - 1, n)); if (sun.castShadow !== LOOKS[level].shade) { sun.castShadow = LOOKS[level].shade; shadowFor = 1; } sharpness(); ticks = []; rest = 3; }
@@ -9393,27 +9421,23 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
   const pictures = photos(); gl.autoClear = false;
   addEventListener('resize', resize); resize();
   return { update, focus, pictures, pick, thingAt, poke, float, turn, zoom, moved,
-    home() { focus(viewName); }, ripple: (at) => ripple(...(REGION_AT[at] || MINE), 60),
+    home() { focus(viewName); }, visit(at) { focus(at, false, true); }, ripple: (at) => ripple(...(REGION_AT[at] || MINE), 70),
     // The mouse makes the country lean a little. It never asks for more pictures by itself.
     lean(x, y) { leanTo.x = still ? 0 : x; leanTo.y = still ? 0 : y; },
-    talker(x) { voiceAt = x; wake(); }, spotAt: (at) => ({ p: V(wx((REGION_AT[at] || MINE)[0]), at === 'center' ? 5 : 2, wz((REGION_AT[at] || MINE)[1])) }),
-    siteAt(at, i) { const s = sites.find((x) => x.at === at && x.i === i); return s && s.done ? { kind: 'site', o: s.done, high: 3, p: s.done.position } : null; },
-    // New buildings that wait for their ribbon to be cut: ['schools@north'].
-    wrap(ids) { wrapped = ids; },
-    party(at, i) { const [x, y] = i === undefined ? REGION_AT[at] : SITES[at][i]; ripple(x, y, 60); for (let k = 0; k < 3; k++) burst(wx(x), heightAt(x, y) + 1, wz(y), 30, DAWN, 1.1, k * 0.16); }, look: () => level, listen(tapped, moved) { onTap = tapped; onMove = moved; wake(); }, inset(top, bottom, left = 0, quick = false) { inset = { top, bottom, left }; if (quick) Object.assign(shown, inset); wake(); }, still(v) { still = v; wake(); },
+    look: () => level, listen(tapped, moved) { onTap = tapped; onMove = moved; wake(); }, inset(top, bottom, left = 0, quick = false) { inset = { top, bottom, left }; if (quick) Object.assign(shown, inset); wake(); }, still(v) { still = v; wake(); },
     // Send the arrow to a height from 0 to 1, in some seconds.
     arrow(to, len = 1.6, from) { Object.assign(arrow, { from: from ?? arrow.now, to, t: 0, len }); if (from !== undefined) arrow.now = from; wake(); },
     // Which wild animals stand on the map.
     animals(ids) { for (const k in wild) { const on = ids.includes(k); if (on && !wild[k].visible && last) { const p = wild[k].position; burst(p.x, p.y, p.z, 16, ['#4bf2b8', '#ffc93d'], 0.6); } wild[k].visible = on; } wake(); },
     // The player's statue in the city, or null to take it away.
-    monument(kind) { if (monument) scene.remove(monument); monument = kind ? put(statue(kind), 502, 196) : null; if (monument) { monument.scale.setScalar(1.25); monument.rotation.y = -0.15; } shadowFor = 1; wake(); },
+    monument(kind) { if (monument) scene.remove(monument); monument = kind ? put(statue(kind), 502, 196) : null; if (monument) { monument.scale.setScalar(1.6); monument.rotation.y = -0.15; } shadowFor = 1; wake(); },
     // A picture of the country as it is now: w x h points.
     photo(w, h, view = 'end') {
       const was = { ...eye }, old = { ...shown }, zoomed = pan.zoom, name = viewName, watcher = onMove, c = document.createElement('canvas'), size0 = [W, H]; c.width = w; c.height = h;
       onMove = null; const keep = { ...inset }; inset = { top: 0, bottom: 0, left: 0 }; Object.assign(shown, inset); W = w; H = h; focus(view, true); gl.setPixelRatio(1); gl.setSize(w, h, false); if (wave) wave.t = 99; frame(still ? 0 : clock, 0.0001);
       c.getContext('2d').drawImage(canvas, 0, 0, w, h); [W, H] = size0; inset = keep; Object.assign(shown, old); Object.assign(eye, was); soft.zoom = pan.zoom = zoomed; viewName = name; onMove = watcher; sharpness(); wake(); return c;
     },
-    cheer() { for (let i = 0; i < 6; i++) burst(-24 + i * 10, 2, -4 + (i % 3) * 5, 34, DAWN, 1.5, i * 0.22); }, sky: () => ({ dirty: dirtyTo, event }) };
+    cheer() { for (let i = 0; i < 6; i++) burst((-24 + i * 10) * BIG, 2, (-4 + (i % 3) * 5) * BIG, 34, DAWN, 1.8, i * 0.22); }, sky: () => ({ dirty: dirtyTo, event }) };
 }
 
 // THE EXTRA PARTS: the simple start, the short moments between turns, the ending, the collection,
@@ -9785,58 +9809,26 @@ const extraActs = {
   },
 };
 
-// THINGS TO TOUCH: people, animals and machines on the map that answer a tap, looking back along the
-// timeline, ribbons on new buildings, the project that floats over the map before it is built,
+// THINGS TO TOUCH: animals and machines on the map that jump when tapped, flying to a region, looking
+// back along the timeline, the project that floats over the map before it is built,
 // the buttons that turn the map, and the keyboard. Nothing here changes the rules of the game.
 
-// ---------- Voices on the map ----------
-// What is touched says one line about how things really are. The words are in text.js (v_...).
-let talk = null, hushed = 0, spoken = 0;
-function speak(who, text, thing, long = 5200) {
-  clearTimeout(hushed); const box = $('voice'); if (!world) return;
-  box.innerHTML = `<small>${who}</small><p>${text}</p>`; box.hidden = false; box.classList.remove('fresh'); void box.offsetWidth; box.classList.add('fresh');
-  talk = { thing, wide: box.offsetWidth / 2 + 6, high: box.offsetHeight }; world.talker(thing); hushed = setTimeout(hush, long);
-}
-function hush() { clearTimeout(hushed); if (!talk) return; talk = null; $('voice').hidden = true; if (world) world.talker(null); }
-// The bubble stays over its place while the map moves, and stays on the screen.
-function holdVoice(places) {
-  if (!talk || !places.voice) return; const [x, y] = places.voice, low = $('panel').querySelector('.dock'), floor = low ? low.getBoundingClientRect().top : innerHeight, half = Math.min(talk.wide, innerWidth / 2);
-  const X = Math.max(half, Math.min(innerWidth - half, x)), under = y - talk.high < (innerWidth < 900 ? 168 : 96) && y + 40 + talk.high < floor, Y = under ? y + 40 : Math.max(talk.high + 74, Math.min(floor - 6, y - 8));
-  $('voice').style.transform = `translate(${X.toFixed(1)}px,${Y.toFixed(1)}px) translate(-50%,${under ? 0 : -100}%)`; $('voice').classList.toggle('under', under); $('voice').style.setProperty('--tail', `${Math.max(-half + 22, Math.min(half - 22, x - X))}px`);
-}
-const landWord = (g, at) => `${grassWord(g.land[at].grass)}`;
-function voiceOf(x) {
-  const g = peek === null ? app.game : pastCountry(peek), has = (...ids) => engine.has ? ids.some((id) => g.built.some((b) => b.id === id && b.from < g.turn)) : false, say2 = (who, key, vars) => [t('vw_' + who), t('v_' + key, vars)], ore = g.ore / engine.eco.ore;
-  if (x.kind === 'goat') return say2('goat', 'goat_' + landWord(g, x.at));
-  if (x.kind === 'land') return x.at === engine.CITY ? voiceOf({ kind: spoken % 2 ? 'ger' : 'tower' }) : say2('herder', engine.leaving(g) === x.at ? 'herder_leave' : 'herder_' + landWord(g, x.at));
-  if (x.kind === 'wild') return [t('an_' + x.id), t('v_wild')];
-  if (x.kind === 'train') return say2('driver', x.id ? 'train_new' : 'train_old');
-  if (x.kind === 'truck') return say2('truck', ore > 0.45 ? 'truck_a' : 'truck_b');
-  if (x.kind === 'mine') return say2('miner', ore > 0.62 ? 'mine_much' : ore > 0.3 ? 'mine_less' : 'mine_low');
-  if (x.kind === 'ger') return say2('family', has('insulation', 'heating') ? 'ger_warm' : g.m.air >= 55 ? 'ger_clear' : 'ger_smoke');
-  if (x.kind === 'tower') return say2('office', g.m.jobs >= 60 ? 'jobs_many' : g.m.jobs < 50 ? 'jobs_few' : 'jobs_some');
-  if (x.kind === 'sail') return say2('window', g.m.air < 50 ? 'glass_gray' : 'glass_clear');
-  if (x.kind === 'site') {
-    const b = g.built.find((y) => y.id === x.id && y.at === x.at), name = t(x.id); if (!b) return say2('worker', 'site_ok0');
-    if (!x.done) return [name, app.ribbons.some((r) => r.id === x.id && r.at === x.at) ? t('v_site_ribbon') : t('v_site_wait', { year: b.from < engine.LAST ? year(b.from).from : 2050 })];
-    const run = engine.running(g, g.built, true).find((y) => y.id === x.id && y.at === x.at); return [name, run && run.bad.length ? t('bad_' + run.bad[0]) : t('v_site_ok' + spoken % 2)];
-  }
-  return say2(x.kind, x.kind);
-}
-const VOICE_SOUND = { goat: 'bleat', camel: 'bleat', train: 'whistle', temple: 'bell', truck: 'build_factory', mine: 'build_factory', site: 'crew', lake: 'build_water', wild: 'found', peak: 'build_wind' };
-// A tap on the map. Some screens use it for something else first (see openRegion in ui.js).
+// ---------- Touching the map ----------
+const TOUCH_SOUND = { goat: 'bleat', camel: 'bleat', train: 'whistle', temple: 'bell', truck: 'build_factory', mine: 'build_factory', site: 'crew', lake: 'build_water', wild: 'found', peak: 'build_wind' };
+// A tap on the map. A thing jumps, and a tap on the land flies there. A second tap on the same region
+// shows the whole country again. Some screens use a tap for something else first (see openRegion in ui.js).
+let flown = null;
 function touch(at, e) {
   if (!world || !e || app.tour !== null) return false;
-  let x = world.thingAt(e.clientX, e.clientY); if (!x && at) x = { kind: 'land', at, ...world.spotAt(at) };
-  if (!x) { hush(); return false; }
-  spoken += 1; prefs.touched = true; world.poke({ r: 1, ...x });
-  if (x.kind === 'site' && !x.done) { const i = app.ribbons.findIndex((r) => r.id === x.id && r.at === x.at); if (i >= 0) { act.cut({ i }); return true; } }
-  if (x.kind === 'wild' && app.step !== 'start' && !book.get().animals.includes(x.id) && animalsNow(app.game).includes(x.id)) { act.animal({ k: x.id }); return true; }
-  play(VOICE_SOUND[x.kind] || 'pick'); const [who, text] = voiceOf(x); speak(who, text, x); return true;
+  const x = world.thingAt(e.clientX, e.clientY);
+  if (x) {
+    if (x.kind === 'wild' && app.step !== 'start' && !book.get().animals.includes(x.id) && animalsNow(app.game).includes(x.id)) { act.animal({ k: x.id }); return true; }
+    world.poke(x); play(TOUCH_SOUND[x.kind] || 'pick'); return true;
+  }
+  if (app.step === 'plan' || (!at && !flown)) return false;
+  const back = !at || flown === at; flown = back ? null : at; play(back ? 'close' : 'open');
+  if (back) world.home(); else { world.visit(at); setTimeout(() => { if (flown === at) world.ripple(at); }, 700); } lookChanged(); return true;
 }
-// Once, on the first screen: a line that says the map can be touched.
-let invited = 0;
-function invite() { clearTimeout(invited); if (!world || prefs.touched || prefs.still) return; invited = setTimeout(() => { if (app.step === 'start' && !talk && !$('sheet').open) speak(t('vw_goat'), t('tapHint'), { kind: 'land', ...world.spotAt('east') }, 9000); }, 3200); }
 
 // ---------- Looking back along the timeline ----------
 let peek = null; // the part of the timeline that is shown on the map, or null for now
@@ -9845,23 +9837,13 @@ function pastCountry(i) {
   const x = s.seed === g.seed && s.mode === app.mode && s.level === app.level && s.list[i + 1]; return x && x.game.turn === i + 1 ? x.game : null;
 }
 function lookAt(i) {
-  const g = pastCountry(i); if (!g || i === peek) return; peek = i; hush(); play('tap');
+  const g = pastCountry(i); if (!g || i === peek) return; peek = i; play('tap');
   document.body.classList.add('peeking'); $('panel').querySelectorAll('.seam [data-i]').forEach((b) => b.classList.toggle('seen', +b.dataset.i === i));
   $('then').innerHTML = `<b>${year(i).to}</b><span>${t('climb')} ${points(g)}/${outOf()}</span><em>${t('thenBack')}</em>`; $('then').hidden = false; meters(g.m);
-  if (world) { world.wrap([]); world.focus(app.step === 'end' ? 'end' : 'all'); world.animals(animalsNow(g)); world.update(g, engine, null, g.turn); } else updateMap(g, engine);
+  if (world) { world.focus(app.step === 'end' ? 'end' : 'all'); world.animals(animalsNow(g)); world.update(g, engine, null, g.turn); } else updateMap(g, engine);
 }
 // Back to now. quiet: the screen is about to be drawn again anyway.
 function lookNow(quiet) { if (peek === null) return; peek = null; document.body.classList.remove('peeking'); $('then').hidden = true; if (!quiet) { play('close'); render(false); if (world) world.focus(viewNow()); } }
-
-// ---------- New buildings: cut the ribbon ----------
-// Only for show: the building works the same if nobody cuts it.
-function findRibbons(r) {
-  const g = app.game; app.cuts = 0;
-  app.ribbons = g.built.filter((b) => b.from === r.turn && !engine.PROJECTS[b.id].program).slice(0, 5).map((b) => { const free = engine.free(b.id); return { id: b.id, at: b.at, slot: free ? undefined : g.built.filter((x) => x.at === b.at && !engine.free(x.id)).indexOf(b) }; });
-}
-const SCISSORS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8l12 11M8 16L20 5" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/><circle cx="5.500" cy="6" r="3" fill="none" stroke="currentColor" stroke-width="2.400"/><circle cx="5.500" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="2.400"/></svg>';
-const ribbonTags = () => app.ribbons.map((r, i) => `<button class="tag ribbon" data-act="cut" data-i="${i}" data-pin="${r.slot === undefined ? `${r.id}-${r.at}` : `${r.at}-${r.slot}`}" aria-label="${t('cutRibbon')}: ${t(r.id)}">${SCISSORS}<b>${t(r.id)}</b></button>`).join('');
-const wrappedNow = () => (app.step === 'results' ? app.ribbons.map((r) => `${r.id}@${r.at}`) : []);
 
 // ---------- Before it is built ----------
 // Which numbers a project pushes up or down. Only the direction, never how much.
@@ -9874,8 +9856,10 @@ function showPushes(id) { if (id === aimed && id === null) return; aimed = id; c
 function hover(at) { if (world) world.float(app.arm && at && fit(app.arm, at).is !== 'no' ? app.arm : null, at); }
 
 // ---------- The map's own buttons ----------
-const LOOK = { turnLeft: 'M19 12a7 7 0 1 1-2.500-5.400M17 3v4.500h-4.500', turnRight: 'M5 12a7 7 0 1 0 2.500-5.400M7 3v4.500h4.500', zoomIn: 'M12 5v14M5 12h14', zoomOut: 'M5 12h14', lookHome: 'M4 11l8-7 8 7M6.500 9.500V20h11V9.500' };
-const lookButtons = () => { $('look').innerHTML = Object.keys(LOOK).map((k) => `<button data-act="${k}" aria-label="${t(k)}" title="${t(k)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${LOOK[k]}"/></svg></button>`).join(''); };
+const LOOK = { bigMap: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', turnLeft: 'M19 12a7 7 0 1 1-2.500-5.400M17 3v4.500h-4.500', turnRight: 'M5 12a7 7 0 1 0 2.500-5.400M7 3v4.500h4.500', zoomIn: 'M12 5v14M5 12h14', zoomOut: 'M5 12h14', lookHome: 'M4 11l8-7 8 7M6.500 9.500V20h11V9.500' };
+const lookButtons = () => { $('look').innerHTML = Object.keys(LOOK).map((k) => `<button data-act="${k}" aria-label="${t(k)}" title="${t(k)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${LOOK[k]}"/></svg>${k === 'bigMap' ? `<b>${t('smallMap')}</b>` : ''}</button>`).join(''); };
+// The map on the whole screen, without the panel. Pressing the button again, or going on, brings the panel back.
+function wideMap(on) { if (!world || document.body.classList.contains('wide') === on) return; document.body.classList.toggle('wide', on); measure(); sizes = { at: 0 }; for (const el of $('tags').children) el.near = null; if (on) world.zoom(innerWidth < innerHeight * 0.9 ? 0.6 : 0.9); }
 const lookChanged = () => { if (world) document.body.classList.toggle('looked', world.moved()); };
 
 // ---------- Dangers, one after the other ----------
@@ -9889,20 +9873,15 @@ function showdown(stopped, end) {
 const handActs = {
   then(d) { if (+d.i === peek) lookNow(); else lookAt(+d.i); },
   now() { lookNow(); },
-  cut(d) {
-    const r = app.ribbons[+d.i]; if (!r) return; app.ribbons.splice(+d.i, 1); app.cuts += 1; const last = !app.ribbons.length;
-    paintCountry(); tags(); play(BUILD_SOUND[r.id] ? 'build_' + BUILD_SOUND[r.id] : 'build'); setTimeout(play, 420, last ? 'found' : 'better');
-    if (world) { world.party(r.at, r.slot); const x = { kind: 'site', ...world.spotAt(r.at) }; const y = r.slot !== undefined && world.siteAt(r.at, r.slot); speak(t(r.id), t('v_open' + (app.game.seed + app.game.turn + app.cuts) % 3), y || x, 3800); }
-    const el = $('panel').querySelector('.ribbons'); if (el && last) el.remove(); store.set({ app, prefs });
-  },
   // A line of the story: fly there. Tap it again to see the whole country.
   look(d, b) {
     if (peek !== null) lookNow(true); const on = b.getAttribute('aria-pressed') === 'true'; $('panel').querySelectorAll('.tale [data-act=look]').forEach((x) => x.setAttribute('aria-pressed', 'false'));
-    b.setAttribute('aria-pressed', String(!on)); hush(); play(on ? 'close' : 'open'); if (!world) return; world.focus(on ? 'all' : d.k); if (!on) setTimeout(() => world.ripple(d.k), 700);
+    b.setAttribute('aria-pressed', String(!on)); play(on ? 'close' : 'open'); if (!world) return; world.focus(on ? 'all' : d.k); if (!on) setTimeout(() => world.ripple(d.k), 700);
   },
+  bigMap() { const on = !document.body.classList.contains('wide'); play(on ? 'open' : 'close'); wideMap(on); if (!on) act.lookHome(); },
   turnLeft() { world.turn(-0.5); play('tap'); lookChanged(); }, turnRight() { world.turn(0.5); play('tap'); lookChanged(); },
   zoomIn() { world.zoom(0.75); play('tap'); lookChanged(); }, zoomOut() { world.zoom(1.34); play('tap'); lookChanged(); },
-  lookHome() { world.home(); play('close'); lookChanged(); },
+  lookHome() { flown = null; world.home(); play('close'); lookChanged(); },
 };
 
 // ---------- The keyboard and the mouse ----------
@@ -9912,9 +9891,9 @@ document.addEventListener('keydown', (e) => {
   const open = $('sheet').open, box = open ? $('sheet') : $('panel'), seen = (q) => [...box.querySelectorAll(q)].filter((b) => !b.disabled && b.offsetParent), hit = (b) => { if (!b) return; e.preventDefault(); b.click(); };
   if (/^[1-9]$/.test(e.key) && app.tour === null) { const b = seen(open ? '.pickone,.modes .door,.law,.thumb' : '.way,.doors .door,.trio .door,.pickone,.shelf .thumb,.cards .pick')[e.key - 1]; if (b) { hit(b); keyed = true; } return; }
   if (e.key === 'Enter') { if (!keyed && e.target.closest('button,a,summary')) return; keyed = false; if (app.tour !== null && !$('tour').hidden) return hit($('bubble').querySelector('.big')); return hit(seen(open ? '.stick .big' : '.foot .big,.play').at(-1)); }
-  if (e.key === 'Escape') { if (open) return; if (peek !== null) return lookNow(); if (app.step === 'plan' && app.arm) return act.disarm(); if (app.step === 'plan' && app.at) return act.back(); return hush(); }
+  if (e.key === 'Escape') { if (open) return; if (document.body.classList.contains('wide')) return act.bigMap(); if (peek !== null) return lookNow(); if (app.step === 'plan' && app.arm) return act.disarm(); if (app.step === 'plan' && app.at) return act.back(); if (flown) { flown = null; world.home(); lookChanged(); } return; }
   if (open) return;
-  const k = e.key.toLowerCase(), does = { h: 'help', '?': 'help', m: 'mute', ...(world ? { arrowleft: 'turnLeft', arrowright: 'turnRight', '+': 'zoomIn', '=': 'zoomIn', '-': 'zoomOut', 0: 'lookHome' } : {}) }[k];
+  const k = e.key.toLowerCase(), does = { h: 'help', '?': 'help', m: 'mute', ...(world ? { ...(app.step === 'start' ? {} : { f: 'bigMap' }), arrowleft: 'turnLeft', arrowright: 'turnRight', '+': 'zoomIn', '=': 'zoomIn', '-': 'zoomOut', 0: 'lookHome' } : {}) }[k];
   if (does && !(k.startsWith('arrow') && e.target.closest('.seam'))) { e.preventDefault(); act[does](); }
 });
 document.addEventListener('pointerdown', () => { keyed = false; }, true);
@@ -9957,7 +9936,7 @@ const wantsStill = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 // level: easy, normal, hard or real. tour: the step of the guided first turn, or null.
 // was: the score before this turn. fix: the shelf on the plan screen. mo: the moment between two turns. fin: the ending. parked: a game left halfway.
 // draft: the ways the player picked for this turn's problem. pick: the answer to an offer, before it is final. deal: a project being set up. arm: a project waiting for a place on the map. saw: what the player has already opened.
-const fresh = () => ({ mode: 'full', level: 'normal', tour: null, draft: [], pick: null, deal: null, arm: null, tab: null, saw: {}, hush: -1, was: null, idea: 0, fix: null, mo: null, ribbons: [], cuts: 0, jokes: [], joke: null, fin: null, page: null, rewound: 0, daily: null, battle: false, parked: null, step: 'start', game: engine.newGame(1), plan: null, at: null, bold: false, report: null, before: null, answer: null, kase: null, ask: null });
+const fresh = () => ({ mode: 'full', level: 'normal', tour: null, draft: [], pick: null, deal: null, arm: null, tab: null, saw: {}, hush: -1, was: null, idea: 0, fix: null, mo: null, jokes: [], joke: null, fin: null, page: null, rewound: 0, daily: null, battle: false, parked: null, step: 'start', game: engine.newGame(1), plan: null, at: null, bold: false, report: null, before: null, answer: null, kase: null, ask: null });
 const saved = store.get();
 let app = fresh();
 if (saved && saved.app && saved.app.game && saved.app.game.m) app = { ...app, ...saved.app };
@@ -10036,7 +10015,7 @@ function meters(shown) {
       const income = k === 'income', diff = income ? speedOf(old[k], v, engine.YEARS * (app.step === 'end' ? engine.LAST : 1)) : Math.round(v) - Math.round(old[k]);
       if (Math.abs(diff) >= 0.05) d = `<i class="${diff > 0 ? 'good' : 'poor'}">${signed(diff, income ? 1 : 0)}${income ? t('perYear') : ''}</i>`;
     }
-    return `<button class="meter ${k !== 'income' && v < 35 ? 'low' : ''}" data-act="metric" data-k="${k}"><b>${brief(k, v)}</b>${d}<span>${sign(METER_SIGN[k])}${t(k)}</span><u style="--w:${w}%">${pledge ? `<s style="left:${target}%"></s>` : ''}</u></button>`;
+    return `<button class="meter ${k !== 'income' && v < 35 ? 'low' : ''}" data-act="metric" data-k="${k}"><b>${brief(k, v)}</b>${d}<span>${sign(METER_SIGN[k])}<em class="long">${t(k)}</em><em class="short">${t(TEXT[k + '_s'] ? k + '_s' : k)}</em></span><u style="--w:${w}%">${pledge ? `<s style="left:${target}%"></s>` : ''}</u></button>`;
   }).join('');
 }
 const LOGO = `<svg class="logo" stroke-width="1.6" stroke-linejoin="round" role="img" aria-label="Nextgolia" xmlns="http://www.w3.org/2000/svg" viewBox="96 116 2168 652"><defs><linearGradient id="ar" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#FF4D5E"/><stop offset="1" stop-color="#FFC03D"/></linearGradient></defs><g transform="translate(440 450) scale(.8) translate(-540 -535)"><path d="M129.7 826.0L284.7 828.7L282.7 917.7Z" fill="#e54572" stroke="#e54572"/><path d="M129.7 826.0L282.7 917.7L126.3 910.0Z" fill="#cf3266" stroke="#cf3266"/><path d="M284.7 828.7L415.3 827.1L282.7 917.7Z" fill="#ef627b" stroke="#ef627b"/><path d="M415.3 827.1L416.7 921.1L282.7 917.7Z" fill="#de3e60" stroke="#de3e60"/><path d="M415.3 827.1L522.4 819.9L530.5 918.5Z" fill="#f45662" stroke="#f45662"/><path d="M415.3 827.1L530.5 918.5L416.7 921.1Z" fill="#db4158" stroke="#db4158"/><path d="M522.4 819.9L607.0 806.2L530.5 918.5Z" fill="#fc716d" stroke="#fc716d"/><path d="M607.0 806.2L627.0 908.3L530.5 918.5Z" fill="#ec4e51" stroke="#ec4e51"/><path d="M607.0 806.2L669.3 786.2L709.0 887.7Z" fill="#ff6854" stroke="#ff6854"/><path d="M607.0 806.2L709.0 887.7L627.0 908.3Z" fill="#e4504c" stroke="#e4504c"/><path d="M669.3 786.2L711.0 761.1L709.0 887.7Z" fill="#ff8464" stroke="#ff8464"/><path d="M711.0 761.1L778.5 852.9L709.0 887.7Z" fill="#ef6148" stroke="#ef6148"/><path d="M711.0 761.1L737.2 731.2L833.7 800.9Z" fill="#ff7f4b" stroke="#ff7f4b"/><path d="M711.0 761.1L833.7 800.9L778.5 852.9Z" fill="#e46345" stroke="#e46345"/><path d="M737.2 731.2L754.7 691.7L833.7 800.9Z" fill="#ff985d" stroke="#ff985d"/><path d="M754.7 691.7L871.4 733.7L833.7 800.9Z" fill="#ef7640" stroke="#ef7640"/><path d="M754.7 691.7L765.3 636.4L893.0 655.2Z" fill="#ff9746" stroke="#ff9746"/><path d="M754.7 691.7L893.0 655.2L871.4 733.7Z" fill="#e47740" stroke="#e47740"/><path d="M765.3 636.4L768.6 562.4L893.0 655.2Z" fill="#ffae5b" stroke="#ffae5b"/><path d="M768.6 562.4L902.5 565.5L893.0 655.2Z" fill="#ef8d3e" stroke="#ef8d3e"/><path d="M768.6 562.4L764.5 469.1L903.3 462.5Z" fill="#ffb047" stroke="#ffb047"/><path d="M768.6 562.4L903.3 462.5L902.5 565.5Z" fill="#e48d41" stroke="#e48d41"/><path d="M764.5 469.1L754.3 356.0L903.3 462.5Z" fill="#ffc45c" stroke="#ffc45c"/><path d="M754.3 356.0L897.7 344.0L903.3 462.5Z" fill="#efa53f" stroke="#efa53f"/><path d="M676.5 362.5L807.6 130.8L826.0 350.0Z" fill="#FFE98A" stroke="#FFE98A"/><path d="M807.6 130.8L975.5 337.5L826.0 350.0Z" fill="#FF9A3C" stroke="#FF9A3C"/><g transform="translate(674 850) scale(0.92)"><path d="M-148.0 0.0L-143.5 -124.0L-25.0 0.0Z" fill="#3B4BFF" stroke="#3B4BFF"/><path d="M-143.5 -124.0L-22.8 -124.0L-25.0 0.0Z" fill="#626fff" stroke="#626fff"/><path d="M-25.0 0.0L-22.8 -124.0L62.0 -124.0L62.0 0.0Z" fill="#2A35C9" stroke="#2A35C9"/><path d="M-143.5 -124.0L-128.4 -248.0L-22.8 -124.0Z" fill="#2F7BFF" stroke="#2F7BFF"/><path d="M-128.4 -248.0L-15.2 -248.0L-22.8 -124.0Z" fill="#5995ff" stroke="#5995ff"/><path d="M-22.8 -124.0L-15.2 -248.0L62.0 -248.0L62.0 -124.0Z" fill="#245BE0" stroke="#245BE0"/><path d="M-128.4 -248.0L-100.0 -372.0L-15.2 -248.0Z" fill="#1FA8FF" stroke="#1FA8FF"/><path d="M-100.0 -372.0L-1.0 -372.0L-15.2 -248.0Z" fill="#4cb9ff" stroke="#4cb9ff"/><path d="M-15.2 -248.0L-1.0 -372.0L62.0 -372.0L62.0 -248.0Z" fill="#1A84EA" stroke="#1A84EA"/><path d="M-100.0 -372.0L-52.2 -496.0L-1.0 -372.0Z" fill="#26D3E6" stroke="#26D3E6"/><path d="M-52.2 -496.0L22.9 -496.0L-1.0 -372.0Z" fill="#51dceb" stroke="#51dceb"/><path d="M-1.0 -372.0L22.9 -496.0L62.0 -496.0L62.0 -372.0Z" fill="#1BAFD0" stroke="#1BAFD0"/><path d="M-52.2 -496.0L42.9 -613.8L22.9 -496.0Z" fill="#8CF5C4" stroke="#8CF5C4"/><path d="M42.9 -613.8L70.5 -613.8L22.9 -496.0Z" fill="#a3f7d0" stroke="#a3f7d0"/><path d="M22.9 -496.0L70.5 -613.8L62.0 -613.8L62.0 -496.0Z" fill="#4FDDB8" stroke="#4FDDB8"/></g><g transform="translate(474 850) scale(0.98)"><path d="M-150.0 0.0L-118.0 -150.0L0.0 -150.0L0.0 0.0Z" fill="#FFFFFF" stroke="#FFFFFF"/><path d="M0.0 0.0L0.0 -150.0L118.0 -150.0L150.0 0.0Z" fill="#C9BFE6" stroke="#C9BFE6"/><path d="M-40.0 0.0L-34.0 -84.0L0.0 -84.0L0.0 0.0Z" fill="#FF5A4D" stroke="#FF5A4D"/><path d="M0.0 0.0L0.0 -84.0L34.0 -84.0L40.0 0.0Z" fill="#C22B4B" stroke="#C22B4B"/><path d="M-172.0 -170.0L-82.5 -144.0L-104.0 -196.0Z" fill="#FFE58A" stroke="#FFE58A"/><path d="M-82.5 -144.0L0.0 -140.0L0.0 -196.0L-104.0 -196.0Z" fill="#FFCB3D" stroke="#FFCB3D"/><path d="M0.0 -140.0L82.5 -144.0L104.0 -196.0L0.0 -196.0Z" fill="#F59A2B" stroke="#F59A2B"/><path d="M82.5 -144.0L172.0 -170.0L104.0 -196.0Z" fill="#D9702A" stroke="#D9702A"/><path d="M-92.0 -192.0L-92.0 -276.0L0.0 -276.0L0.0 -192.0Z" fill="#FF5A4D" stroke="#FF5A4D"/><path d="M0.0 -192.0L0.0 -276.0L92.0 -276.0L92.0 -192.0Z" fill="#B8264F" stroke="#B8264F"/><path d="M-150.0 -290.0L-70.4 -264.0L-74.0 -330.0Z" fill="#4AF0B4" stroke="#4AF0B4"/><path d="M-70.4 -264.0L0.0 -260.0L0.0 -330.0L-74.0 -330.0Z" fill="#1FCB95" stroke="#1FCB95"/><path d="M0.0 -260.0L70.4 -264.0L74.0 -330.0L0.0 -330.0Z" fill="#129C80" stroke="#129C80"/><path d="M70.4 -264.0L150.0 -290.0L74.0 -330.0Z" fill="#0B756B" stroke="#0B756B"/><path d="M-62.0 -326.0L-62.0 -382.0L0.0 -382.0L0.0 -326.0Z" fill="#FF5A4D" stroke="#FF5A4D"/><path d="M0.0 -326.0L0.0 -382.0L62.0 -382.0L62.0 -326.0Z" fill="#B8264F" stroke="#B8264F"/><path d="M-118.0 -398.0L-52.8 -372.0L-10.0 -472.0Z" fill="#4AF0B4" stroke="#4AF0B4"/><path d="M-52.8 -372.0L0.0 -368.0L0.0 -472.0L-10.0 -472.0Z" fill="#1FCB95" stroke="#1FCB95"/><path d="M0.0 -368.0L52.8 -372.0L10.0 -472.0L0.0 -472.0Z" fill="#129C80" stroke="#129C80"/><path d="M52.8 -372.0L118.0 -398.0L10.0 -472.0Z" fill="#0B756B" stroke="#0B756B"/><path d="M-10.0 -470.0L0.0 -470.0L0.0 -530.0Z" fill="#FFE58A" stroke="#FFE58A"/><path d="M0.0 -470.0L10.0 -470.0L0.0 -530.0Z" fill="#F59A2B" stroke="#F59A2B"/></g><g transform="translate(276 852) scale(0.92)"><path d="M-150.0 0.0L-150.0 -92.0L-52.0 -104.0L-52.0 0.0Z" fill="#FFFFFF" stroke="#FFFFFF"/><path d="M-52.0 0.0L-52.0 -104.0L52.0 -104.0L52.0 0.0Z" fill="#ECE6F7" stroke="#ECE6F7"/><path d="M52.0 0.0L52.0 -104.0L150.0 -92.0L150.0 0.0Z" fill="#B9AEDB" stroke="#B9AEDB"/><path d="M-168.0 -88.0L-34.0 -186.0L-48.0 -100.0Z" fill="#FFFFFF" stroke="#FFFFFF"/><path d="M-34.0 -186.0L-48.0 -100.0L48.0 -100.0L34.0 -186.0Z" fill="#EDE8F8" stroke="#EDE8F8"/><path d="M34.0 -186.0L48.0 -100.0L168.0 -88.0Z" fill="#C9BFE6" stroke="#C9BFE6"/><path d="M-168.0 -88.0L-48.0 -100.0L-48.0 -84.0L-166.0 -72.0Z" fill="#3D8BFF" stroke="#3D8BFF"/><path d="M-48.0 -100.0L48.0 -100.0L48.0 -84.0L-48.0 -84.0Z" fill="#2F6BF0" stroke="#2F6BF0"/><path d="M48.0 -100.0L168.0 -88.0L166.0 -72.0L48.0 -84.0Z" fill="#2450B8" stroke="#2450B8"/><path d="M-36.0 -182.0L-20.0 -206.0L20.0 -206.0L36.0 -182.0Z" fill="#FF6A3D" stroke="#FF6A3D"/><path d="M-32.0 0.0L-32.0 -74.0L0.0 -74.0L0.0 0.0Z" fill="#FF8A3C" stroke="#FF8A3C"/><path d="M0.0 0.0L0.0 -74.0L32.0 -74.0L32.0 0.0Z" fill="#E8462F" stroke="#E8462F"/></g></g><g transform="translate(898.6277581929755 560) scale(0.17495756626191408)"><g transform="scale(1 -1)"><path transform="translate(0 0)" fill="#fff" d="M1073 196 980 143V640H1230V0H980L227 436L320 490V0H70V640H320Z"/><path transform="translate(1300 0)" fill="#fff" d="M721 176H957Q948 118 899.5 75.0Q851 32 758.5 8.5Q666 -15 523 -15Q372 -15 262.5 9.0Q153 33 94.0 90.0Q35 147 35 244Q35 340 92.5 397.5Q150 455 259.0 480.0Q368 505 523 505Q675 505 772.0 478.0Q869 451 915.0 390.5Q961 330 959 227H279Q284 201 307.5 179.0Q331 157 380.5 143.5Q430 130 513 130Q599 130 654.5 142.0Q710 154 721 176ZM513 360Q407 360 351.5 337.0Q296 314 286 291H726Q719 317 670.0 338.5Q621 360 513 360Z"/><g transform="translate(2294 0)"><path fill="#fff" d="M10 490H304L970 0H676Z"/><path fill="url(#ar)" d="M10 0H304L812 398L952 560V800H1060Z" opacity="0"/><path fill="url(#ar)" d="M10 0H304L880 451L1035 330V800H565L686 655Z"/></g><path transform="translate(3379 0)" fill="#fff" d="M20 490H608V340H20ZM194 640H434V0H194Z"/><path transform="translate(4007 0)" fill="#fff" d="M449 69Q307 69 215.0 92.5Q123 116 79.0 163.5Q35 211 35 283Q35 350 78.0 399.5Q121 449 212.5 477.0Q304 505 449 505Q478 505 508.0 505.0Q538 505 567 505H949V379Q884 376 817.5 385.5Q751 395 695 411L684 426Q729 412 769.5 390.0Q810 368 835.0 337.0Q860 306 860 263Q860 201 817.5 157.5Q775 114 684.5 91.5Q594 69 449 69ZM662 -215V-188Q662 -158 635.5 -152.5Q609 -147 552 -147H273Q202 -147 158.5 -137.0Q115 -127 92.5 -110.0Q70 -93 62.5 -72.5Q55 -52 55 -32Q55 11 87.0 35.5Q119 60 185.0 70.0Q251 80 353 80L449 69Q365 69 332.0 60.5Q299 52 299 27Q299 13 312.0 6.5Q325 0 347 0H642Q741 0 798.0 -14.5Q855 -29 878.5 -63.5Q902 -98 902 -158V-215ZM449 200Q515 200 555.5 210.5Q596 221 614.0 239.0Q632 257 632 279Q632 304 614.0 322.0Q596 340 556.0 350.0Q516 360 449 360Q383 360 342.0 350.0Q301 340 282.0 322.0Q263 304 263 279Q263 257 281.5 239.0Q300 221 341.0 210.5Q382 200 449 200Z"/><path transform="translate(4976 0)" fill="#fff" d="M510 -15Q351 -15 245.5 11.0Q140 37 87.5 94.0Q35 151 35 244Q35 337 87.5 394.5Q140 452 245.5 478.5Q351 505 510 505Q668 505 772.5 478.5Q877 452 929.0 394.5Q981 337 981 244Q981 151 929.0 94.0Q877 37 772.5 11.0Q668 -15 510 -15ZM510 130Q584 130 634.0 142.5Q684 155 710.0 180.5Q736 206 736 244Q736 282 710.5 308.0Q685 334 635.0 347.0Q585 360 510 360Q436 360 384.5 347.0Q333 334 306.5 308.5Q280 283 280 244Q280 206 306.0 180.5Q332 155 383.5 142.5Q435 130 510 130Z"/><path transform="translate(5992 0)" fill="#fff" d="M60 690H300V0H60Z"/><path transform="translate(6352 0)" fill="#fff" d="M309 747V597H55V747ZM62 490H302V0H62Z"/><path transform="translate(6716 0)" fill="#fff" d="M408 -14Q300 -14 216.0 16.5Q132 47 83.5 105.0Q35 163 35 245Q35 331 83.5 389.0Q132 447 216.0 476.0Q300 505 408 505Q528 505 615.5 472.5Q703 440 750.5 381.5Q798 323 798 245Q798 187 771.0 139.5Q744 92 693.0 57.5Q642 23 570.0 4.5Q498 -14 408 -14ZM498 138Q574 138 637.5 147.5Q701 157 739.5 180.0Q778 203 778 245Q778 288 739.5 311.0Q701 334 637.5 343.0Q574 352 498 352Q396 352 340.0 325.5Q284 299 284 245Q284 210 309.0 186.0Q334 162 382.0 150.0Q430 138 498 138ZM778 490H1018V0H792Q792 0 788.5 23.0Q785 46 781.5 89.0Q778 132 778 190Z"/></g></g></svg>`, logo = (id) => LOGO.replace(/(["#])ar([")])/g, `$1ar${id}$2`); // each copy needs its own color name
@@ -10084,7 +10063,7 @@ const seam = () => {
   return `<div class="seam" style="--n:${engine.LAST}" role="group" aria-label="${t('calendar')}. ${t('turnOf', { n: Math.min(engine.LAST, at + 1), all: engine.LAST })}">${engine.eco.turns.map((y, i) => { const past = i < at && !!pastCountry(i), next = show && i >= at;
     return `<button data-act="${past ? 'then' : 'calendar'}" ${past ? `data-i="${i}"` : ''} aria-label="${past ? t('thenLook', { year: y.to }) : `${y.to}${next && !hidden ? `, ${t('ev_' + g.order[i])}` : ''}`}" ${past || show ? '' : 'disabled'} style="--c:${FX_COLORS[1 + Math.floor(i * 8 / engine.LAST)]}" class="${i < at ? 'dug' : i === at ? 'now' : ''}"><b><em>20</em>${y.to - 2000}</b>${show && hidden && i > at ? '<em class="q">?</em>' : next ? `${art(g.order[i], 26)}<i class="${engine.isReady(g, i) ? 'yes' : 'no'}"></i>` : ''}</button>`; }).join('')}</div>`;
 };
-const dock = (html, cls = '', foot = '') => `<div class="dock ${cls}">${seam()}<div class="in">${html}</div>${foot ? `<div class="foot">${foot}</div>` : ''}</div>`;
+const dock = (html, cls = '', foot = '') => `<div class="dock ${cls}">${seam()}<div class="in">${html}</div><button class="down" data-act="down" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 7l6 6 6-6"/></svg></button>${foot ? `<div class="foot">${foot}</div>` : ''}</div>`;
 const door = (act, attrs, title, sub = '', off = false, icon = '') => `<button class="door" data-act="${act}" ${attrs} ${off ? 'disabled' : ''}>${icon}<b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</button>`;
 const ARROW = { up: '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l16 17H26v17H14V20H4z"/></svg>', same: '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 10h32v8H4zM4 23h32v8H4z"/></svg>', down: '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 37L4 20h10V3h12v17h10z"/></svg>' };
 
@@ -10164,7 +10143,7 @@ const screens = {
     const page = (id, extra = '') => btn(id, `${sign(id)}<span>${t(id + 'Button')}${extra}</span>`, 'pill');
     const pills = [knows('laws') ? page('laws', ` ${p.laws.length}/${engine.eco.maxLaws}`) : '', knows('world') ? page('world') : '', knows('people') ? page('people') : '', page('money')].filter(Boolean);
     return `<div class="say quiet"><h2 tabindex="-1" class="plain">${t('planTitle', y)}</h2></div>` + dock(`${coach()}${voteLine()}<div class="desk">${purse}<div class="row" style="--n:${pills.length}">${pills.join('')}</div></div>
-      ${queue ? `<div class="queue">${queue}</div>` : ''}${app.mode === 'vision' ? board(sum) : fixes(sum)}`, 'build', btn('build', t('goLabel', { year: g.turn + 1 < engine.LAST ? year(g.turn + 1).from : 2050 })));
+      ${app.mode === 'vision' ? board(sum) : fixes(sum)}`, 'build', (queue ? `<div class="queue">${queue}</div>` : '') + btn('build', t('goLabel', { year: g.turn + 1 < engine.LAST ? year(g.turn + 1).from : 2050 })));
   },
 
   think() {
@@ -10192,7 +10171,7 @@ const screens = {
     const tale = r.tale.filter((_, i) => best.includes(i)).map((x, n) => `<li style="--n:${n + 1}" class="${x.good ? 'good' : 'poor'}">${x.at && world ? `<button data-act="look" data-k="${x.at}" aria-pressed="false">${PIN}` : ''}${x.at ? `<b>${t(x.at)}</b>` : ''}${r.newLinks.includes(x.key) ? `<i>${t('chainFound')}</i>` : ''}<span>${x.key === 'moment' ? `<em>${t('ch_moment', { event: t('ph_' + x.id.split('_')[0]) })}</em> ${t(`ph_${x.id}_l`)}` : x.key === 'later' ? `<em>${t('ch_later', { event: t('ev_' + x.id.split('_')[0]) })}</em> ${t(`w_${x.id}_l`)}` : x.key.startsWith('offer_') ? `<em>${t('ch_later', { event: t('o_' + x.id) })}</em> ${t(`o_${x.id}_${x.key === 'offer_lost' ? 'lost' : x.how === 'talk' && TEXT[`o_${x.id}_kl`] ? 'kl' : 'l'}`)}` : x.key.startsWith('pair_') ? `${pairName(x.key.slice(5))}: ${t(x.key)}` : t('ch_' + x.key + (r.turn % 2 && TEXT[`ch_${x.key}_b`] ? '_b' : ''), { name: x.id ? t(x.key.startsWith('pact_') ? 'o_' + x.id : x.key === 'squeezed' ? 'who_' + x.id : x.id) : '' })}</span>${x.at && world ? '</button>' : ''}</li>`).join('');
     return say(t('happened', y), '', verdict) + dock(`<div class="stack"><h3>${t('ev_' + r.event)}</h3><p class="lead"><b class="${done === 3 ? 'yes' : done ? '' : 'no'}">${done === 3 ? t(E.good ? 'allTaken' : 'allStopped') : t((E.good ? ['noneTaken', 'someTaken'] : ['noneStopped', 'someStopped'])[+!!done], { n: done })}</b></p>
       ${r.promise === null ? '' : `<p class="verdict ${r.promise ? '' : 'no'}">${t(r.promise ? 'promiseKept' : 'promiseBroken')}</p>`}${r.vote ? `<p class="verdict ${r.vote.won ? '' : 'no'}">${t(r.vote.won ? 'voteWon' : r.vote.law ? 'voteLostLaw' : 'voteLost', { n: r.vote.mood, need: engine.level.vote, law: r.vote.law ? t('law_' + r.vote.law) : '' })}</p>` : ''}${r.forced ? `<p><b>${t('forced', { n: r.forced })}</b></p>` : ''}${app.line ? nomin(app.line, y.age) : jokeClip()}${clue(r.turn + 1)}</div>
-      <div class="stack">${app.ribbons.length ? `<p class="ribbons">${SCISSORS}${t('ribbonHint')}</p>` : ''}${app.mode === 'vision' ? progress() : ''}<ol class="tale">${tale}</ol><p class="small">${world && r.tale.some((x, i) => x.at && best.includes(i)) ? `${t('taleHint')} ` : ''}${t('chainsCount', { n: g.links.length, all: chainKeys().length })}</p>${app.line ? jokeClip() : ''}</div>`, 'two',
+      <div class="stack">${app.mode === 'vision' ? progress() : ''}<ol class="tale">${tale}</ol><p class="small">${world && r.tale.some((x, i) => x.at && best.includes(i)) ? `${t('taleHint')} ` : ''}${t('chainsCount', { n: g.links.length, all: chainKeys().length })}</p>${app.line ? jokeClip() : ''}</div>`, 'two',
       `${btn('rows', t('numbersFor'), 'pill')}${g.turn < engine.LAST ? btn('next', t('nextTurn', { year: year(g.turn).from })) : btn('end', t('toEnd'))}`);
   },
 
@@ -10341,9 +10320,8 @@ function regionScreen(at, sum, purse) {
 // waiting project fits. One region: every building, empty place and missing line.
 function tags() {
   const box = $('tags');
-  box.hidden = app.step !== 'plan' && !(app.step === 'results' && app.ribbons.length && !document.body.classList.contains('racing'));
+  box.hidden = app.step !== 'plan';
   if (box.hidden) { box.innerHTML = ''; return; }
-  if (app.step === 'results') { box.innerHTML = ribbonTags(); return; }
   const g = planned(), away = engine.leaving(g), sum = sums();
   if (app.at) {
     const at = app.at, here = g.built.filter((b) => b.at === at && !engine.free(b.id)), run = engine.running(g, g.built, true);
@@ -10372,7 +10350,7 @@ function paintCountry(view) {
   if (app.step === 'plan') app.mapState = { ...planned(), event: engine.eventOf(g), answer: null };
   const s = app.step === 'plan' || app.step === 'think' ? app.mapState : g, ev = !live ? null : app.step === 'think' ? s.event : engine.eventOf(g);
   if (!world) return updateMap(s, engine);
-  world.wrap(wrappedNow()); if (app.step !== 'plan' || !app.arm) world.float(null);
+  if (app.step !== 'plan' || !app.arm) world.float(null);
   const look = app.step === 'moment' ? app.mo.kind === 'phone' && MOMENTS.calls[app.mo.id].look : ev && engine.EVENTS[ev].look, stands = app.step === 'end' && app.fin ? app.fin.statue : null;
   if (stands !== stood) world.monument(stood = stands);
   world.animals(app.step === 'start' ? Object.keys(MOMENTS.animals) : animalsNow(g));
@@ -10383,11 +10361,22 @@ function paintCountry(view) {
 const viewNow = () => { const g = app.game; return { news: () => viewOf(g), outcome: () => viewOf(g), offer: () => OFFER_VIEW[(g.offer || engine.offerOf(g)).id] || 'border', plan: () => app.at || 'plan', moment: () => (momentView() || (() => 'all'))(), end: () => 'end', start: () => 'start' }[app.step]?.() || 'all'; };
 function measure(quick) {
   if (!world) return;
-  const d = $('panel').querySelector('.dock'), s = $('panel').querySelector('.say'), wide = innerWidth >= 900;
+  const big = document.body.classList.contains('wide'), d = big ? null : $('panel').querySelector('.dock'), s = big ? null : $('panel').querySelector('.say'), wide = innerWidth >= 900;
   document.documentElement.style.setProperty('--dock', `${d ? d.offsetHeight : 0}px`);
   document.documentElement.style.setProperty('--haze', `${s ? Math.min(s.getBoundingClientRect().bottom + 40, innerHeight * 0.62) : 120}px`);
-  world.inset(wide || !s ? $('top').offsetHeight * 0.6 : Math.min(s.getBoundingClientRect().bottom - 6, innerHeight * 0.5) * (app.step === 'plan' ? 0.85 : 1), d ? d.offsetHeight : 0, wide ? innerWidth * (app.step === 'start' || app.step === 'end' ? 0.34 : app.step !== 'plan' ? 0.22 : app.at || app.arm ? 0.06 : 0.14) : 0, quick);
+  world.inset(wide || !s ? $('top').offsetHeight * 0.6 : Math.min(s.getBoundingClientRect().bottom - 6, innerHeight * 0.5) * (app.step === 'plan' ? 0.85 : 1), d ? d.offsetHeight : 0, wide && !big ? innerWidth * (app.step === 'start' || app.step === 'end' ? 0.38 : app.step !== 'plan' ? 0.22 : app.at || app.arm ? 0.06 : 0.17) : 0, quick);
 }
+// Shows where a row or the panel goes on past its edge.
+function edges() {
+  const inside = $('panel').querySelector('.in'); if (!inside) return;
+  const d = inside.parentNode, foot = d.querySelector('.foot'); d.style.setProperty('--foot', `${foot ? foot.offsetHeight : 0}px`);
+  for (const [name, part] of [['--first', '.desk,.purse,.arm'], ['--tabs', '.tabs']]) { const el = inside.querySelector(part); if (el) d.style.setProperty(name, `${el.offsetTop + inside.offsetTop * (el.offsetParent !== d)}px`); }
+  d.classList.toggle('more', inside.scrollHeight - inside.scrollTop - inside.clientHeight > 26);
+  for (const row of $('panel').querySelectorAll('.cards,.shelf,.tabs,.queue')) {
+    row.classList.toggle('cut-l', row.scrollLeft > 6); row.classList.toggle('cut-r', row.scrollWidth - row.scrollLeft - row.clientWidth > 6);
+  }
+}
+$('panel').addEventListener('scroll', edges, { capture: true, passive: true });
 // The years race by over the country, then the results come up. Tap to skip.
 let race = 0;
 function playYears(done) {
@@ -10455,7 +10444,7 @@ function pointTour() {
 
 function render(focus) {
   const g = app.game, turn = Math.min(g.turn, engine.LAST - 1);
-  lookNow(true); if (focus) { hush(); document.body.classList.remove('looked'); }
+  lookNow(true); document.body.classList.remove('wide'); if (focus) { flown = null; document.body.classList.remove('looked'); }
   document.documentElement.lang = prefs.lang;
   document.documentElement.classList.toggle('still', prefs.still);
   document.body.dataset.step = app.step; document.body.dataset.mode = app.mode; document.body.classList.toggle('arming', !!app.arm && app.step === 'plan' && !app.at);
@@ -10471,7 +10460,7 @@ function render(focus) {
   meters(); showPushes(app.step === 'plan' ? app.arm : null); lookButtons();
   tags();
   paintCountry(focus ? viewNow() : null);
-  measure();
+  measure(); edges();
   if (focus) {
     $('panel').classList.remove('enter'); void $('panel').offsetWidth; $('panel').classList.add('enter');
     ($('panel').querySelector('h1,h2') || $('panel')).focus({ preventScroll: true });
@@ -10489,6 +10478,7 @@ function redraw(selector) {
   $('panel').classList.remove('enter');
   render(false);
   keep.forEach(([q, y, x]) => { const e = $('panel').querySelector(q); if (e) { e.scrollTop = y; e.scrollLeft = x; } });
+  edges();
   purse().forEach((p, i) => { if (before[i] !== undefined && p.innerHTML !== before[i]) p.classList.add('bump'); });
   const el = selector && $('panel').querySelector(selector);
   if (el) (el.disabled ? $('panel') : el).focus({ preventScroll: true });
@@ -10497,7 +10487,6 @@ function redraw(selector) {
 function moment() {
   const total = $('panel').querySelector('.total');
   if (world) { if (app.step === 'start') world.arrow(1, 2.2, 0); else if (app.step === 'end') { world.arrow(Math.max(0.12, Math.min(1, engine.score(app.game).total / (app.mode === 'vision' ? 47 : 800))), 2.4, 0); world.cheer(); } else world.arrow(0, 0.7); }
-  if (app.step === 'start') invite();
   if (app.step === 'start' && !prefs.still) assembleLogo($('panel').querySelector('.hero'));
   if (app.step === 'results' && app.answer && app.answer.ok) fx.burst($('panel').querySelector('.verdict'), 40);
   if (total && !prefs.still) { const to = +total.textContent, begin = performance.now(), step = (now) => { const k = Math.min(1, (now - begin) / 1500); total.textContent = Math.round(to * (1 - (1 - k) ** 3)); if (k < 1 && total.isConnected) requestAnimationFrame(step); else fx.burst(total, 60, 1.6); }; total.textContent = 0; requestAnimationFrame(step); }
@@ -10523,12 +10512,13 @@ const menuSheet = () => sheet(`<h2>${t('menu')}</h2>${btn('sound', `${t('sound')
 const act = {
   tourNext() { app.tour += 1; play('pick'); store.set({ app, prefs }); showTour(); },
   tourSkip() { app.tour = null; redraw(); },
+  down() { const e = $('panel').querySelector('.in'); e.scrollBy({ top: e.clientHeight * 0.75, behavior: prefs.still ? 'auto' : 'smooth' }); },
   level(d) { app.level = d.k; play('pick'); act.more(); $('sheet').querySelector(`[data-act=level][data-k=${d.k}]`).focus({ preventScroll: true }); },
   // What to do on this screen, and what the words mean. Always one tap away.
   help() {
     const step = { outcome: 'news', think: 'results' }[app.step] || app.step, words = [['coins', 'money'], ['crews', 'work'], ['power', 'power'], ['say', 'world'], ['trust', 'trust'], ['debt', 'laws'], ['calendar', 'any']];
     sheet(`<h2>${t('helpTitle')}</h2><ol class="how">${['a', 'b', 'c'].filter((k) => TEXT[`how_${step}_${k}`]).map((k) => `<li>${t(`how_${step}_${k}`)}</li>`).join('')}</ol>
-      ${world ? `<h3>${t('mapHelp')}</h3><ul class="dots-list">${['a', 'b', 'c'].map((k) => `<li>${t('mapHelp_' + k)}</li>`).join('')}</ul>${matchMedia('(hover:hover)').matches ? `<p class="small"><b>${t('keysTitle')}.</b> ${t('keysText')}</p>` : ''}` : ''}
+      ${world ? `<h3>${t('mapHelp')}</h3><ul class="dots-list">${['a', 'd', 'b', 'c'].map((k) => `<li>${t('mapHelp_' + k)}</li>`).join('')}</ul>${matchMedia('(hover:hover)').matches ? `<p class="small"><b>${t('keysTitle')}.</b> ${t('keysText')}</p>` : ''}` : ''}
       <h3>${t('numbersTop')}</h3><ul class="gloss">${engine.METRICS.map((k) => `<li>${sign(METER_SIGN[k])}<div><b>${t(k)}</b><p>${t('gloss_' + k)}</p></div></li>`).join('')}</ul>
       <h3>${t('otherWords')}</h3><ul class="gloss">${words.map(([k, icon]) => `<li>${sign(icon)}<div><b>${t('word_' + k)}</b><p>${t('gloss_' + k)}</p></div></li>`).join('')}</ul>`);
   },
@@ -10741,7 +10731,6 @@ const act = {
     app.kase = !app.ask && report.turn >= 4 && !state.detectiveDone ? engine.detective(state, report) : null;
     if (app.kase) { state.detectiveDone = true; app.kase.list = app.kase.suspects.slice().sort(); }
     else if (!app.ask && report.turn === engine.LAST - 1 && !state.detectiveDone) app.ask = 'air';
-    findRibbons(report);
     const n = nominNext(state, report); app.line = n.line; state.abroad = n.abroad; app.idea = 0; pickJoke(report); note('chains', state.links);
     if (app.ask || app.kase) return go('think');
     showYears();
@@ -10833,7 +10822,7 @@ if (world) { world.still(prefs.still); $('mapbox').remove(); } else { canvas.rem
 render(true);
 measure(true);
 if (world) for (const n of ['pointerup', 'wheel']) canvas.addEventListener(n, () => setTimeout(lookChanged, 30));
-addEventListener('resize', () => { measure(); if (app.tour !== null) pointTour(); });
+addEventListener('resize', () => { measure(); edges(); if (app.tour !== null) pointTour(); });
 if (document.fonts) document.fonts.ready.then(() => measure());
 // Tap a region on the map. The labels follow the map as it moves.
 // On the planning screen a tap opens a region. Everywhere else, what you touch answers.
@@ -10845,18 +10834,17 @@ const openRegion = (at, e) => {
 let sizes = { at: 0 };
 const tidyBox = (a, el) => { const b = el && el.getBoundingClientRect(); return b ? { right: Math.max(a.right, b.right), bottom: Math.max(a.bottom, b.bottom) } : a; };
 if (world) world.listen(openRegion, (places) => {
-  holdVoice(places);
   if ($('tags').hidden) return;
   // Keep every label on the screen, and push apart the ones that touch.
   const now = performance.now();
   // Measuring the page is slow, so do it a few times a second, not for every picture.
   if (sizes.of !== $('tags').firstChild || now - sizes.at > 250) {
-    const title = document.querySelector('main h2'), dock = document.querySelector('.dock'), head = title && document.createRange(); if (head) head.selectNodeContents(title);
-    sizes = { of: $('tags').firstChild, at: now, list: [...$('tags').children].map((el) => ({ el, half: el.offsetWidth / 2 + 4, high: el.offsetHeight / 2 + 3 })), spots: !!$('tags').querySelector('.spot'), words: head ? tidyBox(head.getBoundingClientRect(), document.querySelector('.say .verdict')) : { right: 0, bottom: 0 }, bar: $('top').getBoundingClientRect().bottom + 4, edge: dock ? dock.getBoundingClientRect().top - 4 : innerHeight };
+    const big = document.body.classList.contains('wide'), title = !big && document.querySelector('main h2'), dock = !big && document.querySelector('.dock'), head = title && document.createRange(); if (head) head.selectNodeContents(title);
+    sizes = { of: $('tags').firstChild, at: now, list: [...$('tags').children].map((el) => ({ el, half: el.offsetWidth / 2 + 4, high: el.offsetHeight / 2 + 3 })), spots: !!$('tags').querySelector('.spot'), words: head ? tidyBox(head.getBoundingClientRect(), document.querySelector('.say .verdict')) : { right: 0, bottom: 0 }, bar: $('top').getBoundingClientRect().bottom + 4, score: ((!big && document.querySelector('.climb')) || $('top')).getBoundingClientRect(), edge: dock ? dock.getBoundingClientRect().top - 4 : innerHeight - 76 };
   }
-  const { spots, words, bar } = sizes, high = spots ? innerHeight : sizes.edge;
+  const { spots, words, bar, score } = sizes, high = sizes.edge;
   const all = sizes.list.map(({ el, half, high }) => { const [x, y] = places[el.dataset.pin]; return { el, half, high, x: Math.max(half, Math.min(innerWidth - half, x)), y }; });
-  const hold = (a) => { a.y = Math.max((a.x - a.half > words.right ? bar : words.bottom + 4) + a.high, Math.min(high - a.high, a.y)); a.x = Math.max(a.half, Math.min(innerWidth - a.half, a.x)); };
+  const hold = (a) => { a.y = Math.max((a.x - a.half < words.right ? words.bottom + 4 : a.x + a.half > score.left ? score.bottom + 4 : bar) + a.high, Math.min(high - a.high, a.y)); a.x = Math.max(a.half, Math.min(innerWidth - a.half, a.x)); };
   if (!spots) all.forEach(hold);
   for (let turn = 0; turn < (spots ? 0 : 40); turn++) for (let i = 0; i < all.length; i++) for (let j = 0; j < i; j++) {
     const a = all[j], b = all[i], over = a.high + b.high - Math.abs(a.y - b.y), side = a.half + b.half - 4 - Math.abs(a.x - b.x); if (over <= 0 || side <= 0) continue;
@@ -10866,7 +10854,8 @@ if (world) world.listen(openRegion, (places) => {
   }
   // Still touching, on a small phone: give each label the nearest free place, and keep it there.
   const hits = (a, b) => a.half + b.half - 5 > Math.abs(a.x - b.x) && a.high + b.high - 3 > Math.abs(a.y - b.y);
-  if (!spots && all.some((a, i) => all.slice(0, i).some((b) => hits(a, b)))) all.forEach((a, i) => {
+  if (all.some((a, i) => all.slice(0, i).some((b) => hits(a, b)))) all.forEach((a, i) => {
+    if (spots && !a.el.classList.contains('line')) return; // the places in a region stay where they are
     const before = all.slice(0, i), pin = places[a.el.dataset.pin], old = a.el.near, at = { x: a.x, y: a.y };
     const free = (x, y) => { a.x = x; a.y = y; hold(a); return !before.some((b) => hits(a, b)); };
     if (old && free(pin[0] + old[0], pin[1] + old[1])) return;
@@ -10877,7 +10866,7 @@ if (world) world.listen(openRegion, (places) => {
 });
 else { document.body.classList.add('flat'); $('mapbox').append($('tags')); }
 // With a mouse, scrolling over the cards moves them sideways.
-$('panel').addEventListener('wheel', (e) => { const row = e.target.closest('.cards'); if (row && !e.shiftKey && Math.abs(e.deltaY) > Math.abs(e.deltaX) && row.scrollWidth > row.clientWidth) { row.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+$('panel').addEventListener('wheel', (e) => { const row = e.target.closest('.cards,.shelf,.tabs,.queue'); if (row && !e.shiftKey && Math.abs(e.deltaY) > Math.abs(e.deltaX) && row.scrollWidth > row.clientWidth) { row.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
 
 // Drag a project from the panel onto the map. Moving sideways scrolls the row instead.
 let drag = null, dragged = false;

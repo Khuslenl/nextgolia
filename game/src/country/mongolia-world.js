@@ -18,19 +18,19 @@ const WORLD = {
   deals: {
     pay: {
       own: {},
-      loan: { now: 0.4, wait: 1, if: [['m', 'delivery', 46], ['debt', 14]] },         // a development bank: cheap money, slower start
+      loan: { now: 0.25, wait: 1, if: [['m', 'delivery', 46], ['debt', 14]] },         // a development bank: cheap money, slower start
       investor: { now: 0, coins: 0.35, growth: 0.75, ifLaws: ['tax', 'local'], leaves: 38 }, // a foreign company: takes most of the profit
       shares: { less: 2, coins: -0.7, if: [['m', 'delivery', 50]], good: 0.6, slow: -2 },   // people at home buy shares
     },
     buy: {
-      china: { coins: 1 },                                              // close, quick, and buys a lot
+      china: { coins: 1.2 },                                            // close, quick, and buys a lot
       russia: { coins: 0.5, variety: 0.4, if: [['line', 'rail']] },     // a long way by train
-      third: { coins: 1.5, growth: 1.2, variety: 0.8, if: [['m', 'skills', 65], ['line', 'rail']] }, // pays best, asks for quality
-      home: { growth: 0.8, jobs: 0.4, most: 2 },                        // small, but no border can close it
+      third: { coins: 1.5, growth: 1.2, variety: 0.8, if: [['m', 'skills', 63], ['line', 'rail']] }, // pays best, asks for quality
+      home: { growth: 0.7, jobs: 0.4, most: 2 },                        // small, but no border can close it
     },
     work: {
       local: { slowStart: 0.5, skills: 0.4, jobs: 0.4 },                // people learn on the job, so the first turn is slow
-      abroad: { jobs: 0.45 },                                           // an experienced crew: full speed at once
+      abroad: { jobs: 0.7 },                                           // an experienced crew: full speed at once
       grads: { skills: 0.3, jobs: 0.2, if: [['has', 'schools'], ['m', 'skills', 66]] },
     },
   },
@@ -43,7 +43,7 @@ const WORLD = {
   offers: {
     coalrail:   { who: 'china', early: 3, sign: { soft: 3, pact: { turns: 5, coins: 1.5, fx: { growth: 2 } }, lean: { china: 2 } },
       talk: { if: [['buyers', 2]], pact: { turns: 5, coins: 1.2, fx: { growth: 2 } }, lean: { china: 1 } } },
-    hydro:      { who: 'china', early: 4, sign: { coins: 2, soft: 5, pact: { after: 2, turns: 99, power: 4 }, later: [2, { graze: -6 }], at: 'west', lean: { china: 1 }, mood: { herders: -14 } },
+    hydro:      { who: 'china', early: 4, sign: { coins: 3, soft: 5, pact: { after: 2, turns: 99, power: 4 }, later: [2, { graze: -6 }], at: 'west', lean: { china: 1 }, mood: { herders: -10 } },
       talk: { if: [['has', 'wind', 'solar']], coins: 1, soft: 2, pact: { after: 2, turns: 99, power: 2 }, lean: { china: 0.5 } } },
     autotrucks: { who: 'china', early: 3, sign: { coins: -2, pact: { turns: 99, coins: 1.2, heavy: 0.9 }, once: { jobs: -2.5 }, lean: { china: 1.5 }, mood: { families: -10 } },
       talk: { if: [['m', 'skills', 66]], coins: -2, pact: { turns: 99, coins: 1.2, heavy: 0.9 }, once: { jobs: -0.5 }, lean: { china: 1 } } },
@@ -53,25 +53,25 @@ const WORLD = {
       talk: { if: [['count', 2, 'wind', 'solar']], pact: { turns: 5, power: 3, coins: 0.4 }, lean: { russia: 1 } } },
     eaeu:       { who: 'russia', from: 1, sign: { pact: { turns: 3, coins: 0.8, fx: { variety: 1.2, jobs: -1.2 } }, lean: { russia: 1.5 }, mood: { business: -10 } },
       talk: { if: [['m', 'delivery', 55]], pact: { turns: 3, coins: 0.8, fx: { variety: 1.2 } }, lean: { russia: 1.5 } } },
-    gas:        { who: 'russia', early: 4, sign: { pact: { after: 2, turns: 99, coins: 1.6 }, later: [1, { graze: -4 }], at: 'east', lean: { russia: 2, china: 1 }, mood: { herders: -8 } },
-      talk: { if: [['share', 'russia', 22]], pact: { after: 2, turns: 99, coins: 1.2 }, later: [2, { stoves: -2 }], lean: { russia: 1.5, china: 0.5 } } },
-    prepaid:    { who: 'third', sign: { coins: 6, once: { ore: -9 }, lean: { third: 1 } }, talk: { if: [['debt', 3]], coins: 6, once: { ore: -6 }, lean: { third: 1 } } },
-    engineers:  { who: 'third', early: 3, sign: { coins: -2, once: { skills: -1.5 }, later: [2, { skills: 5, growth: 2, delivery: 1 }], back: ['m', 'jobs', 59], lean: { third: 1 }, mood: { young: 10 } },
+    gas:        { who: 'russia', early: 4, sign: { pact: { after: 2, turns: 99, coins: 1.4 }, later: [1, { graze: -4 }], at: 'east', lean: { russia: 2, china: 1 }, mood: { herders: -8 } },
+      talk: { if: [['share', 'russia', 22]], pact: { after: 2, turns: 99, coins: 1 }, later: [2, { stoves: -2 }], lean: { russia: 1.5, china: 0.5 } } },
+    prepaid:    { who: 'third', sign: { coins: 6, once: { ore: -11 }, lean: { third: 1 } }, talk: { if: [['debt', 3]], coins: 6, once: { ore: -8 }, lean: { third: 1 } } },
+    engineers:  { who: 'third', early: 3, sign: { coins: -2, once: { skills: -1.5 }, later: [2, { skills: 6, growth: 3, delivery: 1 }], back: ['m', 'jobs', 59], lean: { third: 1 }, mood: { young: 10 } },
       talk: { if: [['has', 'schools']], coins: -2, pact: { turns: 3, fx: { skills: 1.6 } }, lean: { third: 1 }, mood: { young: 4 } } },
-    uranium:    { who: 'third', early: 3, sign: { pact: { turns: 99, coins: 1.6, fx: { growth: 2 }, keep: [['m', 'delivery', 40]] }, later: [1, { grazeSouth: -5 }], at: 'south', lean: { third: 2.5 }, mood: { herders: -14 } },
-      talk: { if: [['law', 'open']], pact: { turns: 99, coins: 2.4, fx: { growth: 2 }, keep: [['law', 'open']] }, later: [1, { grazeSouth: -3 }], at: 'south', lean: { third: 2 }, mood: { herders: -8 } } },
+    uranium:    { who: 'third', early: 3, sign: { pact: { turns: 99, coins: 1.3, fx: { growth: 2 }, keep: [['m', 'delivery', 40]] }, later: [1, { grazeSouth: -5 }], at: 'south', lean: { third: 2.5 }, mood: { herders: -14 } },
+      talk: { if: [['law', 'open']], pact: { turns: 99, coins: 1.8, fx: { growth: 2 }, keep: [['law', 'open']] }, later: [1, { grazeSouth: -3 }], at: 'south', lean: { third: 2 }, mood: { herders: -8 } } },
     clothes:    { who: 'third', sign: { pact: { turns: 4, coins: 1.5, fx: { growth: 1, variety: 0.8 }, keep: [['law', 'open']] }, lean: { third: 2 } },
       talk: { if: [['m', 'delivery', 58]], pact: { turns: 4, coins: 1.5, fx: { growth: 1, variety: 0.8 } }, lean: { third: 2 } } },
     cleanwater: { who: 'third', sign: { coins: -2, pact: { turns: 4, fx: { growth: 1.2, skills: 0.8, jobs: 0.5 }, keep: [['m', 'delivery', 44]] }, lean: { third: 2 }, mood: { families: 10 } },
       talk: { if: [['law', 'open']], coins: -1, pact: { turns: 4, fx: { growth: 1.2, skills: 0.8, jobs: 0.5 }, keep: [['m', 'delivery', 44]] }, lean: { third: 2 }, mood: { families: 10 } } },
-    datacenter: { who: 'third', sign: { pact: { turns: 99, coins: 2, power: -3, keep: [['power', 0]] }, lean: { third: 2 } },
-      talk: { if: [['has', 'schools']], pact: { turns: 99, coins: 2, power: -3, fx: { skills: 0.8, jobs: 0.6 }, keep: [['power', 0]] }, lean: { third: 1.5 }, mood: { young: 8 } } },
+    datacenter: { who: 'third', sign: { pact: { turns: 99, coins: 1.7, power: -3, keep: [['power', 0]] }, lean: { third: 2 } },
+      talk: { if: [['has', 'schools']], pact: { turns: 99, coins: 1.7, power: -3, fx: { skills: 0.8, jobs: 0.6 }, keep: [['power', 0]] }, lean: { third: 1.5 }, mood: { young: 8 } } },
     skies:      { who: 'third', sign: { pact: { turns: 99, per: { tourism: { coins: 0.6, growth: 0.8 } }, fx: { jobs: -0.5 } }, lean: { third: 1.5 }, mood: { business: -8 } },
       talk: { if: [['count', 2, 'tourism']], pact: { turns: 99, per: { tourism: { coins: 0.6, growth: 0.8 } } }, lean: { third: 1.5 } } },
-    reformloan: { who: 'banks', sign: { coins: 8, soft: 8, pact: { turns: 3, fx: { delivery: 2, jobs: -1.2 }, keep: [['debt', 16]] }, mood: { families: -14 } },
+    reformloan: { who: 'banks', sign: { coins: 8, soft: 8, pact: { turns: 3, fx: { delivery: 2.5, jobs: -0.8 }, keep: [['debt', 16]] }, mood: { families: -14 } },
       talk: { if: [['m', 'delivery', 52]], coins: 8, soft: 8, pact: { turns: 3, fx: { delivery: 2 }, keep: [['debt', 16]] }, mood: { families: -3 } } },
-    greenloan:  { who: 'banks', early: 4, sign: { coins: 5, soft: 5, pact: { turns: 3, task: { ids: ['wind', 'solar'], more: 2, win: 4, lose: -4 } } },
-      talk: { if: [['has', 'wind', 'solar']], coins: 5, soft: 5, pact: { turns: 3, task: { ids: ['wind', 'solar'], more: 1, win: 3, lose: -4 } } } },
+    greenloan:  { who: 'banks', early: 4, sign: { coins: 5, soft: 5, pact: { turns: 3, task: { ids: ['wind', 'solar'], more: 2, win: 6, lose: -3 } } },
+      talk: { if: [['has', 'wind', 'solar']], coins: 5, soft: 5, pact: { turns: 3, task: { ids: ['wind', 'solar'], more: 1, win: 4, lose: -3 } } } },
   },
   // From this share of the say, a partner stops offering and starts asking. The same for everybody.
   // They take turns, with at least three turns between two of them. no is the same for all three.

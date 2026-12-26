@@ -1,9 +1,10 @@
 // THE 3D COUNTRY, in the style of the logo: bright triangles in front of a night sky.
-// Mongolia is about 2,900 six-sided blocks. The state of the game sets
+// Mongolia is about 4,000 six-sided blocks. The state of the game sets
 // everything here: grass color, smog, the city, the mine, what is built and the weather.
 // It uses LAND from map.js. If a phone can't do 3D, makeWorld returns null and the flat
 // map from map.js is shown instead.
-const SCALE = 7; // map units in one 3D unit. A smaller number makes a bigger country.
+const SCALE = 4.6; // map units in one 3D unit. A smaller number makes a bigger country with smaller buildings.
+const BIG = 7 / SCALE; // how much bigger than the first map. Distances that were set by eye there are multiplied by it.
 const wx = (x) => (x - 400) / SCALE, wz = (y) => (y - 205) / SCALE; // map units to 3D units
 
 // Where things stand: the middle of each region, and the map position of each building slot.
@@ -29,10 +30,14 @@ const POLES = { west: [[440, 190], [340, 214], [160, 232]], east: [[510, 170], [
 const PIPE = [[322, 100], [350, 190], [384, 262], [420, 310]];
 // Where the label of each railway, power line and pipe floats.
 const LINE_AT = { 'rail-west': [262, 178], 'rail-east': [586, 200], 'grid-west': [206, 228], 'grid-east': [612, 186], 'grid-south': [450, 248], 'water-south': [374, 250] };
+// Rivers, lakes besides the big one in the north, and the town of each region. The land is real, simplified.
+const RIVERS = [[[190, 150], [236, 140], [276, 135], [322, 143], [372, 128], [410, 114], [436, 84]], [[566, 130], [574, 160], [604, 184], [630, 185], [648, 169], [682, 165], [736, 154]]];
+const LAKES = [[322, 78, 8.5, 22], [142, 138, 13, 10], [104, 208, 9, 7]]; // middle and size
+const TOWNS = { west: [214, 232], north: [374, 104], east: [634, 262], south: [476, 272] };
 // What the camera looks at: [map x, map y, half of the width that must fit].
 const VIEWS = {
-  all: [404, 212, 57, 30], plan: [404, 214, 54, 47], start: [408, 214, 58, 38], city: [478, 178, 15, 11], mine: [476, 322, 16, 11], steppe: [316, 254, 16, 11], camel: [338, 222, 16, 11],
-  end: [440, 214, 58, 40], drought: [220, 220, 24, 14], border: [540, 290, 18, 12], trend: [240, 230, 18, 12],
+  all: [404, 212, 50, 29], plan: [404, 214, 50, 45], start: [408, 212, 52, 36], city: [478, 178, 15, 11], mine: [476, 322, 16, 11], steppe: [316, 254, 16, 11], camel: [338, 222, 16, 11],
+  end: [432, 214, 52, 38], drought: [220, 220, 24, 14], border: [540, 290, 18, 12], trend: [240, 230, 18, 12],
   west: [180, 216, 17, 13], north: [326, 128, 17, 13], center: [480, 174, 17, 13], east: [654, 192, 17, 13], south: [460, 304, 20, 14],
 };
 const INK = { oxide: '#cf3266', copper: '#ff8a3c', yellow: '#ffc93d', white: '#ffffff', dark: '#252c78', steel: '#626fff', steel2: '#b9b4ec', brick: '#ff5a4d', green: '#1fce96', blue: '#2f7bff', wood: '#a04a7c', fur: '#ffae5b', cream: '#e6e0f7', glass: '#51dcee' };
@@ -62,14 +67,14 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
   const V = (x, y, z) => new THREE.Vector3(x, y, z), C = (c) => new THREE.Color(c);
   const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const ease = (t) => 1 - Math.pow(1 - t, 4);
-  let still = false;
+  let still = false, calm = 0; // calm: pictures still to draw when nothing moves
 
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28, 1, 1, 400);
   gl.shadowMap.enabled = true; gl.shadowMap.type = 0; /* hard edges: far cheaper, and they suit the flat shapes */ gl.shadowMap.autoUpdate = false;
   const sky = new THREE.HemisphereLight('#e8ecff', '#7a5ab8', 1.9), sun = new THREE.DirectionalLight('#ffe9cf', 2.7);
-  sun.position.set(-44, 57, 34); sun.castShadow = LOOKS[level].shade; sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(sun.shadow.camera, { left: -64, right: 64, top: 46, bottom: -46, near: 1, far: 170 });
-  sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.06;
+  sun.position.set(-44 * BIG, 57 * BIG, 34 * BIG); sun.castShadow = LOOKS[level].shade; sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -64 * BIG, right: 64 * BIG, top: 48 * BIG, bottom: -48 * BIG, near: 1, far: 175 * BIG });
+  sun.shadow.bias = -0.0007; sun.shadow.normalBias = 0.09;
   scene.add(sky, sun);
 
   // ---------- Making shapes ----------
@@ -218,22 +223,23 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
   const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, s = (t) => t * t * (3 - 2 * t); return lerp(lerp(hash(i, j), hash(i + 1, j), s(u)), lerp(hash(i, j + 1), hash(i + 1, j + 1), s(u)), s(v)); };
   const curves = RAILS.map((r) => new THREE.CatmullRomCurve3(r.map(([x, y]) => V(wx(x), 0, wz(y)))));
   const railPts = curves.flatMap((c) => c.getSpacedPoints(90).map((p) => [p.x * SCALE + 400, p.z * SCALE + 205]));
-  const flat = [[...CITY, 44], [...MINE, 42], [330, 262, 22], ...Object.values(SITES).flat().map(([x, y]) => [x, y, 21]), ...railPts.map(([x, y]) => [x, y, 9])];
+  const flat = [[...CITY, 44], [...MINE, 42], [330, 262, 22], ...Object.values(SITES).flat().map(([x, y]) => [x, y, 21]), ...Object.values(TOWNS).map(([x, y]) => [x, y, 19]), ...railPts.map(([x, y]) => [x, y, 9])];
   const segment = (x, y, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], t = clamp(((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy)); return [Math.hypot(x - a[0] - dx * t, y - a[1] - dy * t), t]; };
   function ground(x, y) {
     const rough = noise(x / 16, y / 16) * 0.65 + noise(x / 6 + 9, y / 6) * 0.35;
     const [d1, t1] = segment(x, y, [48, 142], [212, 268]), [d2, t2] = segment(x, y, [212, 268], [392, 362]);
-    let m = 5.4 * Math.exp(-((d1 / 36) ** 2)) * (1 - 0.15 * t1) + 2.7 * Math.exp(-((d2 / 24) ** 2)) * (1 - 0.5 * t2);
+    let m = 5.4 * Math.exp(-((d1 / 36) ** 2)) * (1 - 0.15 * t1) + 1.9 * Math.exp(-((d2 / 24) ** 2)) * (1 - 0.4 * t2);
     m += 2.8 * Math.exp(-(((x - 300) / 62) ** 2 + ((y - 170) / 34) ** 2)) + 2.6 * Math.exp(-(((x - 572) / 50) ** 2 + ((y - 128) / 30) ** 2)) + 3 * Math.exp(-(((x - 288) / 36) ** 2 + ((y - 62) / 28) ** 2));
+    m *= 1.45; const dune = clamp((y - 288) / 40) * Math.max(0, Math.sin((x * 0.8 + y * 1.9 + noise(x / 20, y / 20) * 26) / 8)) * 1.15; // sand hills in the Gobi
     let f = 1; for (const [a, b, r] of flat) { const d = Math.hypot(x - a, y - b); if (d < r * 1.5) f = Math.min(f, clamp((d - r * 0.75) / (r * 0.75))); }
-    return (0.25 + rough * 0.7 + m * (0.35 + rough * 0.95)) * f + 0.18 * (1 - f);
+    return (0.25 + rough * 0.7 + dune + m * (0.35 + rough * 0.95)) * f + 0.18 * (1 - f);
   }
   // Every place belongs to the region whose middle is nearest. The mine is in the south.
   const regionAt = (x, y) => { let b = null, d = 1e9; for (const k in REGION_AT) { const [a, c] = REGION_AT[k], e = Math.hypot((x - a) * (k === 'center' ? 1.7 : 1), (y - c) * 1.5); if (e < d) { d = e; b = k; } } return b; };
-  const R = 0.78, DEEP = 4.6, tiles = [];
+  const R = level < 3 ? 1 : 1.3, DEEP = 6.6, tiles = [], streams = RIVERS.map((r) => new THREE.CatmullRomCurve3(r.map(([x, y]) => V(x, 0, y))).getSpacedPoints(60));
   for (let row = 0, y = 20; y < 392; row++, y += R * 1.5 * SCALE) for (let x = 14 + (row % 2) * R * 0.866 * SCALE; x < 790; x += R * 1.732 * SCALE) {
     if (!inside(x, y)) continue;
-    const lake = ((x - 322) / 8.5) ** 2 + ((y - 78) / 22) ** 2 < 1, pit = Math.hypot(x - MINE[0], (y - MINE[1]) * 1.25);
+    const lake = LAKES.some(([a, b, c, d]) => ((x - a) / c) ** 2 + ((y - b) / d) ** 2 < 1) || streams.some((r) => r.some((p) => Math.hypot(p.x - x, p.z - y) < R * SCALE * 0.88)), pit = Math.hypot(x - MINE[0], (y - MINE[1]) * 1.25);
     tiles.push({ x, y, at: regionAt(x, y), h: lake ? 0.02 : ground(x, y), lake, pit: pit < 36 ? 1 - pit / 36 : 0, r: hash(x, y), c: C('#999'), a: C('#999'), b: C('#999'), y0: 0, y1: 0, now: 0 });
   }
   const heightAt = (x, y) => { let b = tiles[0], d = 1e9; for (const t of tiles) { const e = (t.x - x) ** 2 + (t.y - y) ** 2; if (e < d) { d = e; b = t; } } return b.h; };
@@ -251,12 +257,12 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt; uniform float uSeam;').replace('#include <color_fragment>', `#include <color_fragment>
       if (vAt.y < -.12) {
         // The ground runs through the arrow's colors, from magenta in the west to gold in the east.
-        float t = clamp((vAt.x + 50.) / 100., 0., 1.);
+        float t = clamp((vAt.x + 76.) / 152., 0., 1.);
         vec3 k = t < .35 ? mix(vec3(.62,.03,.13), vec3(.92,.09,.12), t/.35) : t < .7 ? mix(vec3(.92,.09,.12), vec3(1.,.25,.05), (t-.35)/.35) : mix(vec3(1.,.25,.05), vec3(1.,.52,.05), (t-.7)/.3);
         vec2 g = vec2(vAt.x*.42 + vAt.z*.17, vAt.y*.62); vec2 c = floor(g), f = fract(g);
         float up = step(f.x, mod(c.x + c.y, 2.) < .5 ? f.y : 1. - f.y), n = fract(sin(dot(c + up*.37, vec2(12.99,78.23)))*43758.5);
-        k *= .62 + n*.62; k *= mix(1., .22, smoothstep(-.6, -4.6, vAt.y));
-        float half_ = .1 + .5*uSeam; if (abs(vAt.y + 2.5 + (n - .5)*.18) < half_) k = mix(vec3(1.,.5,.04), vec3(1.,.8,.22), n);
+        k *= .62 + n*.62; k *= mix(1., .22, smoothstep(-.6, -6.6, vAt.y));
+        float half_ = .12 + .75*uSeam; if (abs(vAt.y + 3.4 + (n - .5)*.18) < half_) k = mix(vec3(1.,.5,.04), vec3(1.,.8,.22), n);
         diffuseColor.rgb = k; }`);
   };
   const land = new THREE.InstancedMesh(hexGeo, hexMat, tiles.length); land.castShadow = land.receiveShadow = true; land.frustumCulled = false; scene.add(land);
@@ -272,8 +278,8 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
     const n = t.y + (noise(t.x / 30, t.y / 30) - 0.5) * 60;
     out.lerp(tmp.copy(P.forestBad).lerp(P.forest, clamp(grass * 1.4)), clamp((150 - n) / 34) * 0.9);
     out.lerp(t.r > 0.5 ? P.sand : P.sand2, clamp((n - 236) / 60));
-    if (t.h > 1.9) out.lerp(t.r > 0.5 ? P.rock : P.rock2, clamp((t.h - 1.9) * 1.4));
-    if (t.h > 4.3 + t.r * 0.5) out.copy(P.snow);
+    if (t.h > 2.4 && n < 262) out.lerp(t.r > 0.5 ? P.rock : P.rock2, clamp((t.h - 2.4) * 1.1));
+    if (t.h > 5.7 + t.r * 0.8) out.copy(P.snow);
     out.multiplyScalar(0.9 + t.r * 0.18);
     return out.lerp(P.snow, snow * (0.72 + t.r * 0.28));
   }
@@ -282,12 +288,15 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
   const put = (obj, x, y, lift = 0) => { obj.position.set(wx(x), heightAt(x, y) + lift, wz(y)); scene.add(obj); return obj; };
   const windows = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 32, 32); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if (hash(i, j + 3) > 0.3) { g.fillStyle = hash(j, i) > 0.5 ? '#ffd45a' : '#ffb03a'; g.fillRect(i * 8 + 2, j * 8 + 2, 4, 5); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace; return t; })();
   const towers = [];
-  const spots = [[-1.2, -0.6, 2.6], [1.3, -0.3, 3.7], [0.5, 1.4, 2.4], [-0.6, -1.3, 3.4], [2.2, 1, 2.1], [-2.2, -0.7, 2.2], [1.5, -1.7, 2.8], [2.9, -0.8, 2.6], [0.4, -2.5, 3.1], [3.4, 0.9, 3.4], [-2.5, -2, 3.8], [2.7, -2.4, 4.4], [-3.7, -1.2, 4.2], [1.3, 2.7, 4]];
+  // Streets with room for the two landmarks, the statue and the building places. The middle is built first.
+  const taken = [[6, 2, 9], [-16, 14, 10], [24, 20, 9], ...SITES.center.map(([x, y]) => [x - CITY[0], y - CITY[1], 15])], spots = [];
+  for (let i = -5; i <= 5; i++) for (let j = -3; j <= 3; j++) { const x = i * 6.8 + (j % 2) * 1.6, z = j * 7; if ((x / 33) ** 2 + (z / 21) ** 2 < 1 && !taken.some(([a, b, r]) => Math.hypot(x - a, z - b) < r)) spots.push([x, z, 2 + hash(i, j) * 2.6 + 1.6 * Math.exp(-((x / 15) ** 2)), Math.hypot(x, z * 1.4) + hash(j, i) * 9]); }
+  spots.sort((a, b) => a[3] - b[3]);
   const shades = ['#c9bfe6', '#2f7bff', '#ff7a45', '#626fff', '#26a8e6', '#ece8fa'];
   spots.forEach(([x, z, h], i) => {
     const g = new THREE.BoxGeometry(0.95, h, 0.95); g.translate(0, h / 2, 0); const uv = g.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * (k >= 8 && k < 16 ? 0 : 0.75), uv.getY(k) * (k >= 8 && k < 16 ? 0 : h * 0.8));
     const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: shades[i % 6], emissive: '#ffffff', emissiveMap: windows, emissiveIntensity: 0.6 })); m.castShadow = m.receiveShadow = true;
-    put(m, CITY[0] + x * 8, CITY[1] + z * 7); m.userData = { at: i / spots.length, grow: 0, to: 0 }; towers.push(m);
+    put(m, CITY[0] + x, CITY[1] + z); m.userData = { at: i / spots.length, grow: 0, to: 0 }; towers.push(m);
   });
   // The two landmarks from the logo: the glass sail and the temple.
   function sail() {
@@ -298,29 +307,47 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals();
     const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, emissive: '#1c3cff', emissiveIntensity: 0.22 })); m.castShadow = true; return m;
   }
-  const tall = put(sail(), CITY[0] + 6, CITY[1] + 2); tall.scale.setScalar(1.15);
-  const temple = put(build([['tube', 'white', [1, 1.25, 1.1, 4], [0, 0.55, 0], [0, Math.PI / 4, 0]], ['box', 'brick', [0.5, 0.65, 0.1], [0, 0.32, 0.85]], ['tube', 'yellow', [0.75, 1.5, 0.3, 4], [0, 1.2, 0], [0, Math.PI / 4, 0]], ['box', 'brick', [1.15, 0.6, 1.15], [0, 1.6, 0]], ['tube', 'green', [0.6, 1.35, 0.4, 4], [0, 2.05, 0], [0, Math.PI / 4, 0]], ['box', 'brick', [0.8, 0.45, 0.8], [0, 2.4, 0]], ['tube', 'green', [0.05, 1.15, 0.75, 4], [0, 2.95, 0], [0, Math.PI / 4, 0]], ['tube', 'yellow', [0.01, 0.09, 0.5, 5], [0, 3.5, 0]]]), CITY[0] - 16, CITY[1] + 14);
-  const gers = []; { const list = []; for (let i = 0; i < 15; i++) { const a = 2.2 + i * 0.29 + (i % 2) * 0.1, r = 34 + (i % 3) * 7, x = CITY[0] + Math.cos(a) * r, y = CITY[1] + 6 + Math.sin(-a) * r * 0.7; list.push(...gerParts(wx(x), wz(y), 1.05)); gers.push([wx(x), wz(y)]); } const m = build(list); m.position.y = 0.18; scene.add(m); }
+  const tall = put(sail(), CITY[0] + 6, CITY[1] + 2); tall.scale.setScalar(1.5);
+  const temple = put(build([['tube', 'white', [1, 1.25, 1.1, 4], [0, 0.55, 0], [0, Math.PI / 4, 0]], ['box', 'brick', [0.5, 0.65, 0.1], [0, 0.32, 0.85]], ['tube', 'yellow', [0.75, 1.5, 0.3, 4], [0, 1.2, 0], [0, Math.PI / 4, 0]], ['box', 'brick', [1.15, 0.6, 1.15], [0, 1.6, 0]], ['tube', 'green', [0.6, 1.35, 0.4, 4], [0, 2.05, 0], [0, Math.PI / 4, 0]], ['box', 'brick', [0.8, 0.45, 0.8], [0, 2.4, 0]], ['tube', 'green', [0.05, 1.15, 0.75, 4], [0, 2.95, 0], [0, Math.PI / 4, 0]], ['tube', 'yellow', [0.01, 0.09, 0.5, 5], [0, 3.5, 0]]]), CITY[0] - 16, CITY[1] + 14); temple.scale.setScalar(1.3);
+  const gers = []; { const list = []; for (let i = 0; i < 34; i++) { const a = 1.9 + i * 0.137 + (i % 2) * 0.06, r = 34 + (i % 4) * 7, x = CITY[0] + Math.cos(a) * r, y = CITY[1] + 6 + Math.sin(-a) * r * 0.7, h = heightAt(x, y); if (SITES.center.some(([p, q]) => Math.hypot(p - x, q - y) < 15)) continue; list.push(...gerParts(wx(x), wz(y), 1.15).map(([k, c, z, at]) => [k, c, z, [at[0], at[1] + h, at[2]]])); gers.push([wx(x), wz(y), h]); } scene.add(build(list)); }
+  // A town in every other region. It has more homes when more people stay there.
+  const towns = { ger: build(gerParts(0, 0, 1.05, 'brick')), house: build([['box', 'white', [1.3, 0.8, 1], [0, 0.4, 0]], ['roof', 'brick', [1.6, 0.6, 1.3], [0, 0.8, 0]], ['box', 'blue', [0.28, 0.45, 0.06], [0, 0.23, 0.52]]]) }, homes = [];
+  for (const at in TOWNS) for (let i = 0; i < 16; i++) { const a = i * 2.4, q = 6.4 * Math.sqrt(i + 0.3), x = TOWNS[at][0] + Math.cos(a) * q, y = TOWNS[at][1] + Math.sin(a) * q * 0.85; homes.push({ at, i, x, y, h: heightAt(x, y), kind: i % 3 === 1 ? 'house' : 'ger' }); }
+  for (const k in towns) { const m = new THREE.InstancedMesh(towns[k].geometry, paint, homes.length); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; scene.add(m); towns[k] = m; }
+  function settle(full) { // full: how many homes each town shows
+    for (const k in towns) { let n = 0; for (const o of homes) if (o.kind === k && o.i < full[o.at]) towns[k].setMatrixAt(n++, M.makeRotationY(hash(o.i, 5) * 0.8 - 0.4).setPosition(wx(o.x), o.h, wz(o.y))); towns[k].count = n; towns[k].instanceMatrix.needsUpdate = true; }
+  }
+  // The forests of the north. Where the grass dies, the forest gets thinner too.
+  const woods = (() => {
+    const free = tiles.filter((t) => { const n = t.y + (noise(t.x / 30, t.y / 30) - 0.5) * 60; return !t.lake && n < 136 && t.h < 4.6 && t.x > 190 && !flat.some(([a, b, r]) => Math.hypot(t.x - a, t.y - b) < r * 0.8); }).sort((a, b) => a.r - b.r), list = free.flatMap((t) => (level < 3 ? [0, 1] : [0]).map((k) => ({ t, k }))).sort((a, b) => hash(a.t.x, a.k) - hash(b.t.x, b.k)).slice(0, level < 3 ? 520 : 170);
+    const m = new THREE.InstancedMesh(build([['tube', 'wood', [0.09, 0.12, 0.5, 4], [0, 0.25, 0]], ['tube', '#12a886', [0.02, 0.58, 1.2, 5], [0, 1.05, 0]], ['tube', '#1fc79a', [0.01, 0.4, 0.95, 5], [0, 1.7, 0]]]).geometry, paint, list.length); m.castShadow = true; m.frustumCulled = false;
+    list.forEach(({ t, k }, i) => { const z = 0.75 + hash(t.y, k) * 0.65; m.setMatrixAt(i, M.makeRotationY(t.r * 6).scale(V(z, z * 1.1, z)).setPosition(wx(t.x) + (k - 0.5) * 0.9, t.h, wz(t.y) + (hash(k, t.x) - 0.5) * 1.1)); }); scene.add(m); m.userData.all = list.length; return m;
+  })();
+  // A few clouds high above, so the country looks as big as it is.
+  const CLOUDS = [[90, 96, 1.1], [236, 60, 0.9], [420, 58, 1], [560, 92, 1.2], [730, 120, 0.9], [60, 262, 1], [250, 330, 1.1], [640, 320, 1.2], [776, 236, 0.8]];
+  const clouds = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshLambertMaterial({ color: '#e9ecff', flatShading: true, transparent: true, opacity: 0.9 }), CLOUDS.length * 4); clouds.frustumCulled = false; scene.add(clouds);
   const pitTruck = build([['box', 'yellow', [1.5, 0.6, 1], [-0.2, 0.75, 0]], ['box', 'yellow', [0.5, 0.75, 0.9], [0.8, 0.75, 0]], ['box', 'glass', [0.08, 0.32, 0.7], [1.06, 0.9, 0]], ['box', 'copper', [1.2, 0.35, 0.8], [-0.25, 1.15, 0]], ...[[-0.6, 0.45], [-0.6, -0.45], [0.7, 0.45], [0.7, -0.45]].map(([x, z]) => ['tube', 'dark', [0.34, 0.34, 0.26, 10], [x, 0.34, z], [Math.PI / 2, 0, 0]])]); scene.add(pitTruck);
-  put(build([['box', 'yellow', [0.24, 3.4, 0.24], [0, 1.7, 0]], ['box', 'yellow', [3.4, 0.22, 0.22], [1, 3.3, 0], [0, 0, 0.35]], ['box', 'dark', [1, 0.7, 0.9], [-0.2, 0.5, 0]], ['box', 'copper', [0.6, 0.5, 0.5], [2.5, 2.7, 0]], ['box', 'dark', [0.05, 1.1, 0.05], [2.5, 3.4, 0]]]), 512, 318).scale.setScalar(0.85);
+  // The blocks under the truck's road around the mine, so it drives on the ground.
+  const road = Array.from({ length: 48 }, (_, i) => { const a = i * Math.PI / 24, x = MINE[0] + Math.cos(a) * 4.6 * SCALE, y = MINE[1] + Math.sin(a) * 4.6 * 0.8 * SCALE; return tiles.reduce((b, t) => ((t.x - x) ** 2 + (t.y - y) ** 2 < (b.x - x) ** 2 + (b.y - y) ** 2 ? t : b)); });
+  put(build([['box', 'yellow', [0.24, 3.4, 0.24], [0, 1.7, 0]], ['box', 'yellow', [3.4, 0.22, 0.22], [1, 3.3, 0], [0, 0, 0.35]], ['box', 'dark', [1, 0.7, 0.9], [-0.2, 0.5, 0]], ['box', 'copper', [0.6, 0.5, 0.5], [2.5, 2.7, 0]], ['box', 'dark', [0.05, 1.1, 0.05], [2.5, 3.4, 0]]]), 512, 318).scale.setScalar(1.25);
 
   const rails = curves.map((c, i) => {
     const n = Math.round(c.getLength() / 0.75), parts = [];
     for (let k = 0; k <= n; k++) { const u = k / n, p = c.getPointAt(u), d = c.getTangentAt(u), a = Math.atan2(-d.z, d.x); parts.push(['box', 'wood', [0.2, 0.07, 0.95], [p.x, 0.27, p.z], [0, a, 0]], ['box', i ? 'yellow' : 'steel2', [0.8, 0.1, 0.1], [p.x + Math.sin(a) * 0.27, 0.33, p.z + Math.cos(a) * 0.27], [0, a, 0]], ['box', i ? 'yellow' : 'steel2', [0.8, 0.1, 0.1], [p.x - Math.sin(a) * 0.27, 0.33, p.z - Math.cos(a) * 0.27], [0, a, 0]]); }
     const track = build(parts); track.castShadow = false; scene.add(track);
-    const cars = [engineCar(), wagon(), wagon(), wagon()]; cars.forEach((m) => { m.castShadow = false; scene.add(m); });
-    return { c, len: c.getLength(), track, cars, on: i === 0, speed: 2.4 + i * 0.5 };
+    const cars = [engineCar(), ...Array.from({ length: 6 }, wagon)]; cars.forEach((m) => { m.castShadow = false; m.scale.setScalar(1.3); scene.add(m); });
+    return { c, len: c.getLength(), track, cars, on: i === 0, speed: 3.4 + i * 0.7 };
   });
   // Animals: eight in each region, shown as the herds grow.
-  const goats = []; for (const at of ['west', 'north', 'east', 'south']) for (let i = 0; i < 12; i++) {
-    const [cx, cy] = REGION_AT[at], m = build(animal('white', i % 4 ? 'cream' : 'wood', 0, 0, 1.6)), a = i * 2.4, q = 22 + hash(i, cx) * 34, x = cx + Math.cos(a) * q * 1.3, y = cy + Math.sin(a) * q * 0.7;
-    m.userData = { at, i, p: hash(i, 3) * 6 }; put(m, x, y); m.rotation.y = hash(i, 4) * 6; goats.push(m);
+  const goats = []; for (const at of ['west', 'north', 'east', 'south']) for (let i = 0; i < 14; i++) {
+    const [cx, cy] = REGION_AT[at], m = build(animal('white', i % 4 ? 'cream' : 'wood', 0, 0, 1.6)), a = i * 2.4, q = 22 + hash(i, cx) * 34; let x = cx + Math.cos(a) * q * 1.3, y = cy + Math.sin(a) * q * 0.7; if (Math.hypot(x - MINE[0], (y - MINE[1]) * 1.25) < 42) x -= 84; // not in the mine
+    m.userData = { at, i, p: hash(i, 3) * 6 }; put(m, x, y); m.userData.y = m.position.y; m.rotation.y = hash(i, 4) * 6; goats.push(m);
   }
-  const star = put(camel(true), 330, 262); star.scale.setScalar(1.7); star.rotation.y = 0.35; star.visible = false;
-  const crates = [0, 1, 2].map((i) => { const m = build([['box', 'copper', [1.1, 0.5, 0.6], [0, 0.25, 0]], ['box', '#ffa56a', [0.9, 0.08, 0.4], [0, 0.52, 0]]]); put(m, 444 + i * 12, 304 + (i % 2) * 8); m.rotation.y = i; return m; });
+  const star = put(camel(true), 330, 262); star.scale.setScalar(2); star.rotation.y = 0.35; star.visible = false;
+  const crates = [0, 1, 2].map((i) => { const m = build([['box', 'copper', [1.1, 0.5, 0.6], [0, 0.25, 0]], ['box', '#ffa56a', [0.9, 0.08, 0.4], [0, 0.52, 0]]]); put(m, 444 + i * 9, 304 + (i % 2) * 6); m.rotation.y = i; return m; });
 
   const wild = {};
-  for (const id in MOMENTS.animals) { const m = put(WILD[id](), ...MOMENTS.animals[id].at); m.scale.setScalar(0.95); m.rotation.y = -0.5 + hash(id.length, 9); m.visible = false; m.userData = { p: hash(id.length, 2) * 6, y: m.position.y, turn: m.rotation.y }; wild[id] = m; }
+  for (const id in MOMENTS.animals) { const m = put(WILD[id](), ...MOMENTS.animals[id].at); m.scale.setScalar(1.25); m.rotation.y = -0.5 + hash(id.length, 9); m.visible = false; m.userData = { p: hash(id.length, 2) * 6, y: m.position.y, turn: m.rotation.y }; wild[id] = m; }
   let monument = null;
 
   // Building slots are empty until something is built there.
@@ -339,10 +366,10 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
     const m = build(list); m.visible = false; scene.add(m); return m; })();
 
   // Smoke: solid little balls that rise, swell and shrink away.
-  const puffGeo = new THREE.IcosahedronGeometry(1, 1), puffs = new THREE.InstancedMesh(puffGeo, new THREE.MeshLambertMaterial({ color: '#7a6d9c', flatShading: true, transparent: true, opacity: 0.8 }), 90); puffs.frustumCulled = false; scene.add(puffs);
-  const smog = new THREE.InstancedMesh(puffGeo, new THREE.MeshLambertMaterial({ color: '#6b5674', flatShading: true, transparent: true, opacity: 0.62 }), 26); smog.frustumCulled = false; scene.add(smog);
+  const puffGeo = new THREE.IcosahedronGeometry(1, 1), puffs = new THREE.InstancedMesh(puffGeo, new THREE.MeshLambertMaterial({ color: '#7a6d9c', flatShading: true, transparent: true, opacity: 0.8 }), 140); puffs.frustumCulled = false; scene.add(puffs);
+  const smog = new THREE.InstancedMesh(puffGeo, new THREE.MeshLambertMaterial({ color: '#6b5674', flatShading: true, transparent: true, opacity: 0.62 }), 34); smog.frustumCulled = false; scene.add(smog);
   const chip = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(16, 3); g.lineTo(30, 28); g.lineTo(3, 24); g.fill(); return new THREE.CanvasTexture(c); })();
-  const flakes = (() => { const n = 1400, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = (hash(i, 1) - 0.5) * 120; a[i * 3 + 1] = hash(i, 2) * 26; a[i * 3 + 2] = (hash(i, 3) - 0.5) * 70; } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3)); const p = new THREE.Points(g, new THREE.PointsMaterial({ color: '#ffffff', size: 0.55, map: chip, transparent: true, alphaTest: 0.4 })); p.visible = false; p.frustumCulled = false; scene.add(p); return p; })();
+  const flakes = (() => { const n = 1800, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = (hash(i, 1) - 0.5) * 184; a[i * 3 + 1] = hash(i, 2) * 26; a[i * 3 + 2] = (hash(i, 3) - 0.5) * 106; } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3)); const p = new THREE.Points(g, new THREE.PointsMaterial({ color: '#ffffff', size: 0.55, map: chip, transparent: true, alphaTest: 0.4 })); p.visible = false; p.frustumCulled = false; scene.add(p); return p; })();
   const nuggets = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.42), new THREE.MeshLambertMaterial({ color: '#ffc93d', emissive: '#a04a00', flatShading: true }), 60); nuggets.visible = false; nuggets.frustumCulled = false; scene.add(nuggets);
 
   // ---------- Effects ----------
@@ -365,8 +392,8 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
         }` })); m.frustumCulled = false; back.add(m); }
 
   // The logo's arrow. It runs behind the country, turns, and climbs. grow goes from 0 to 1.
-  const arrow = { now: 0, from: 0, to: 0, t: 1, len: 1, mesh: null, head: null, steps: 46, curve: new THREE.CatmullRomCurve3([[-44, -5.5], [-20, -6.5], [2, -6], [15, -3], [23, 3.5], [26, 12], [26.5, 21]].map(([x, y]) => V(x, y, -29))) };
-  { const pos = [], col = [], n = arrow.steps, rim = []; for (let i = 0; i <= n; i++) { const p = arrow.curve.getPointAt(i / n), d = arrow.curve.getTangentAt(i / n), w = 2.7; rim.push([[p.x - d.y * w, p.y + d.x * w, p.z], [p.x + d.y * w, p.y - d.x * w, p.z]]); }
+  const arrow = { now: 0, from: 0, to: 0, t: 1, len: 1, mesh: null, head: null, steps: 46, curve: new THREE.CatmullRomCurve3([[-44, -5.5], [-20, -6.5], [2, -6], [15, -3], [23, 3.5], [26, 12], [26.5, 21]].map(([x, y]) => V(x * BIG, y * BIG, -29 * BIG))) };
+  { const pos = [], col = [], n = arrow.steps, rim = []; for (let i = 0; i <= n; i++) { const p = arrow.curve.getPointAt(i / n), d = arrow.curve.getTangentAt(i / n), w = 2.7 * BIG; rim.push([[p.x - d.y * w, p.y + d.x * w, p.z], [p.x + d.y * w, p.y - d.x * w, p.z]]); }
     const tri = (k, f, ...q) => { const u = k * 7.4, c = C(DAWN[Math.floor(u)]).lerp(C(DAWN[Math.floor(u) + 1]), u % 1).multiplyScalar(f); for (const v of q) { pos.push(...v); col.push(c.r, c.g, c.b); } };
     for (let i = 0; i < n; i++) { const [a, b] = rim[i], [c, d] = rim[i + 1]; if (i % 2) { tri(i / n, 1.12, a, b, c); tri(i / n, 0.8, b, d, c); } else { tri(i / n, 1.02, a, b, d); tri(i / n, 0.88, a, d, c); } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
@@ -376,11 +403,11 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
   function growArrow(dt) {
     const a = arrow; if (a.t < 1) { a.t = still ? 1 : Math.min(1, a.t + dt / a.len); a.now = lerp(a.from, a.to, a.t * a.t * (3 - 2 * a.t)); }
     const n = Math.round(a.now * a.steps), u = n / a.steps, on = a.now > 0.02; a.mesh.visible = a.head.visible = on; if (!on) return;
-    a.mesh.geometry.setDrawRange(0, n * 6); const p = a.curve.getPointAt(u), d = a.curve.getTangentAt(u); a.head.position.copy(p); a.head.rotation.z = Math.atan2(-d.x, d.y); a.head.scale.setScalar(0.85);
+    a.mesh.geometry.setDrawRange(0, n * 6); const p = a.curve.getPointAt(u), d = a.curve.getTangentAt(u); a.head.position.copy(p); a.head.rotation.z = Math.atan2(-d.x, d.y); a.head.scale.setScalar(0.85 * BIG);
   }
 
   // Triangles that fly out when something is built, and a beam of light over it.
-  const bits = [], MAXBITS = 320, bitMesh = new THREE.InstancedMesh(new THREE.TetrahedronGeometry(0.42), new THREE.MeshBasicMaterial(), MAXBITS); bitMesh.frustumCulled = false; bitMesh.count = 0; bitMesh.setColorAt(0, C('#fff')); scene.add(bitMesh);
+  const bits = [], MAXBITS = 320, bitMesh = new THREE.InstancedMesh(new THREE.TetrahedronGeometry(0.5), new THREE.MeshBasicMaterial(), MAXBITS); bitMesh.frustumCulled = false; bitMesh.count = 0; bitMesh.setColorAt(0, C('#fff')); scene.add(bitMesh);
   const beams = []; const beamGeo = new THREE.CylinderGeometry(1.3, 2.1, 16, 6, 1, true).translate(0, 8, 0);
   { const a = beamGeo.attributes.position, c = new Float32Array(a.count * 3), h = C('#ffc93d'); for (let i = 0; i < a.count; i++) { const f = a.getY(i) > 8 ? 0 : 0.75; c.set([h.r * f, h.g * f, h.b * f], i * 3); } beamGeo.setAttribute('color', new THREE.BufferAttribute(c, 3)); }
   function burst(x, y, z, n = 36, colors = DAWN, power = 1, wait = 0) {
@@ -399,7 +426,7 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
   }
 
   // ---------- Changing with the game ----------
-  let wrapped = [], ghost = null, picked = null, hop = null, wave = null, dirty = 0.5, dirtyTo = 0.5, snowTo = 0, night = 0, nightTo = 0, grey = 0, greyTo = 0, event = null, last = '', shadowFor = 2;
+  let ghost = null, picked = null, hop = null, wave = null, dirty = 0.5, dirtyTo = 0.5, snowTo = 0, night = 0, nightTo = 0, grey = 0, greyTo = 0, event = null, last = '', shadowFor = 2;
   // The blocks around a point go up and down like water. Only the ones in this region, if it is named.
   function ripple(x, y, far = 46, at = null) {
     if (hop) for (const [i] of hop.list) place(tiles[i], i, tiles[i].y1);
@@ -418,7 +445,7 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
     const seam = clamp(s.ore / engine.eco.ore), key = [...Object.values(grass).map((g) => Math.round(g * 40)), snowTo, Math.round(seam * 20), chosen, glow && glow.join('+')].join();
     let origin = null;
     for (const slot of sites) {
-      const b = s.built.filter((x) => x.at === slot.at && !engine.free(x.id))[slot.i], id = b ? b.id : null, st = !b ? 'off' : (b.from < s.turn || (b.from <= s.turn && !b.isNew)) && !wrapped.includes(id + '@' + slot.at) ? 'on' : 'site';
+      const b = s.built.filter((x) => x.at === slot.at && !engine.free(x.id))[slot.i], id = b ? b.id : null, st = !b ? 'off' : (b.from < s.turn || (b.from <= s.turn && !b.isNew)) ? 'on' : 'site';
       if (id !== slot.id) { if (slot.done) scene.remove(slot.done); slot.done = null; slot.id = id; if (id) { slot.done = put(MODELS[id](), slot.x, slot.y); slot.done.traverse((o) => { if (o.userData.speed) spinners.push(o); }); } slot.state = 'off'; }
       if (st !== slot.state) { slot.state = st; slot.at0 = 0; slot.wait = st === 'off' || still ? 0 : 0.35 * Math.random(); if (st !== 'off') { origin = [slot.x, slot.y]; if (last) { const q = [wx(slot.x), heightAt(slot.x, slot.y), wz(slot.y)]; burst(...q, st === 'on' ? 34 : 20, DAWN, st === 'on' ? 1 : 0.7, slot.wait); beam(...q, slot.wait); } } shadowFor = 1.6; }
       slot.site.visible = st === 'site'; if (slot.done) slot.done.visible = st === 'on';
@@ -430,12 +457,13 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
     if (key !== last) {
       const first = !last; last = key;
       const from = ev === 'dzud' ? [90, 120] : origin || CITY, dug = clamp(1 - s.ore / engine.eco.ore) * 5;
-      tiles.forEach((t) => { t.a.copy(t.c); tint(t, grass[t.at], snowTo, t.b); if (glow ? !glow.includes(t.at) : chosen && t.at !== chosen) t.b.multiplyScalar(0.4); t.y0 = t.now; t.y1 = t.pit ? 0.2 - (Math.ceil(t.pit * 4) / 4) * (1.5 + dug * 0.52) : t.h; t.d = chosen || glow ? 0 : Math.hypot(t.x - from[0], t.y - from[1]) / 620; });
+      tiles.forEach((t) => { t.a.copy(t.c); tint(t, grass[t.at], snowTo, t.b); if (glow ? !glow.includes(t.at) : chosen && t.at !== chosen) t.b.multiplyScalar(0.4); t.y0 = t.now; t.y1 = t.pit ? -0.05 - (Math.ceil(t.pit * 6) / 6) * (2.4 + dug * 0.6) : t.h; t.d = chosen || glow ? 0 : Math.hypot(t.x - from[0], t.y - from[1]) / 620; });
       wave = { t: first || still ? 9 : 0, seam0: uSeam.value, seam, calm: !!chosen || !!glow || !origin };
     }
-    const rich = clamp(0.3 + Math.log(s.m.income / 7000) / 2.2);
+    const rich = clamp(0.42 + Math.log(s.m.income / 7000) / 2.6);
     towers.forEach((m) => { m.userData.to = m.userData.at <= rich ? 1 : 0; });
-    goats.forEach((m) => { m.visible = m.userData.i < s.land[m.userData.at].herd * 1.6 + (ev === 'trend' ? 3 : 0) && ev !== 'video'; });
+    goats.forEach((m) => { m.visible = m.userData.i < s.land[m.userData.at].herd * 1.8 + (ev === 'trend' ? 3 : 0) && ev !== 'video'; });
+    settle(Object.fromEntries(Object.keys(TOWNS).map((at) => [at, Math.round(s.land[at].people / engine.regions[at].people * 11)]))); woods.count = Math.round(woods.userData.all * clamp(0.35 + grass.north * 0.8));
     star.visible = ev === 'video'; nuggets.visible = ev === 'boom'; crates.forEach((m, i) => { m.visible = ev === 'crash' || ev === 'boom' || ev === 'border' || i < 1; });
     shadowFor = Math.max(shadowFor, 1.6); wake();
   }
@@ -445,13 +473,13 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
   const jumps = [], LAKE = [322, 78], PEAK = [96, 178];
   function things() {
     const list = [], add = (kind, o, high, r, x = {}) => list.push({ kind, o, p: V(o.position.x, o.position.y + high, o.position.z), r, ...x }), spotOf = (kind, [x, y], h, r, z = {}) => list.push({ kind, p: V(wx(x), h, wz(y)), r, ...z });
-    goats.forEach((o) => { if (o.visible) add('goat', o, 0.7, 1.2, { at: o.userData.at, lives: true }); });
-    for (const id in wild) if (wild[id].visible) add('wild', wild[id], 1.4, 2.4, { id, lives: true });
-    for (const s of sites) if (s.state !== 'off') add('site', s.state === 'on' ? s.done : s.site, 1.4, 2.6, { id: s.id, at: s.at, slot: s.i, done: s.state === 'on' });
+    goats.forEach((o) => { if (o.visible) add('goat', o, 0.7, 1.4, { at: o.userData.at, lives: true }); });
+    for (const id in wild) if (wild[id].visible) add('wild', wild[id], 1.7, 3, { id, lives: true });
+    for (const s of sites) if (s.state !== 'off') add('site', s.state === 'on' ? s.done : s.site, 1.8, 3.4, { id: s.id, at: s.at, slot: s.i, done: s.state === 'on' });
     rails.forEach((r, i) => { if (r.on && r.cars[0].visible) add('train', r.cars[1], 0.6, 2.4, { id: i, lives: true }); });
-    add('truck', pitTruck, 0.5, 1.4, { lives: true }); spotOf('mine', MINE, -0.6, 3.6); add('sail', tall, 3, 1.8); add('temple', temple, 1.5, 1.6);
-    spotOf('tower', [CITY[0] - 2, CITY[1] - 4], 2, 2.4); gers.forEach(([x, z], i) => { if (i % 2) list.push({ kind: 'ger', p: V(x, 0.7, z), r: 1.3 }); });
-    spotOf('lake', LAKE, 0.2, 2.6); spotOf('peak', PEAK, 4, 3.4); if (monument) add('statue', monument, 4, 2.4); if (star.visible) add('camel', star, 2, 3);
+    add('truck', pitTruck, 0.5, 1.4, { lives: true }); spotOf('mine', MINE, -0.6, 5); add('sail', tall, 4, 2.4); add('temple', temple, 2, 2.2);
+    spotOf('tower', [CITY[0] - 6, CITY[1] - 6], 2, 3.4); gers.forEach(([x, z, h], i) => { if (i % 2) list.push({ kind: 'ger', p: V(x, 0.7 + h, z), r: 1.5 }); });
+    spotOf('lake', LAKE, 0.2, 3.6); spotOf('peak', PEAK, 6, 5); if (monument) add('statue', monument, 4, 2.4); if (star.visible) add('camel', star, 2, 3);
     return list;
   }
   // The thing nearest to a point of the screen, or null.
@@ -471,29 +499,30 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
   function float(id, at) {
     if (ghost && ghost.id === id && ghost.at === at) return; if (ghost) { scene.remove(ghost.model); ghost = null; }
     const slot = id && MODELS[id] && sites.find((s) => s.at === at && s.state === 'off'); wake(); if (!slot) return;
-    const model = MODELS[id](); model.traverse((o) => { if (o.isMesh) { o.material = glass; o.castShadow = false; } }); put(model, slot.x, slot.y); model.scale.setScalar(1.25); ghost = { id, at, model, y: model.position.y }; ripple(slot.x, slot.y, 34);
+    const model = MODELS[id](); model.traverse((o) => { if (o.isMesh) { o.material = glass; o.castShadow = false; } }); put(model, slot.x, slot.y); model.scale.setScalar(1.6); ghost = { id, at, model, y: model.position.y }; ripple(slot.x, slot.y, 34);
   }
 
   // ---------- The camera ----------
   const eye = { x: 0, z: 0, r: 40, el: 0.62, az: 0 }, goal = { ...eye }, pan = { x: 0, z: 0, zoom: 1, turn: 0 }, soft = { zoom: 1, turn: 0, x: 0, y: 0 }, leanTo = { x: 0, y: 0 };
-  let inset = { top: 0, bottom: 0, left: 0 }, W = 1, H = 1, trip = null, viewName = 'all';
+  let inset = { top: 0, bottom: 0, left: 0 }, W = 1, H = 1, trip = null, viewName = 'all', away = false;
   const shown = { top: 0, bottom: 0, left: 0 };
-  function focus(name, quick) {
-    viewName = name;
+  // visit: only a look around. The view of the screen stays the same, and home() goes back to it.
+  function focus(name, quick, visit = false) {
+    if (!visit) viewName = name; away = visit;
     const tall = W < H * 0.9; let v = VIEWS[name];
     if (!v) v = VIEWS.all;
-    Object.assign(goal, { x: wx(v[0]) - (tall && v[2] > 55 ? -2 : 0), z: wz(v[1]), r: tall ? v[3] : v[2], el: name === 'mine' ? 0.72 : v[2] > 40 ? (tall ? (v[3] > 45 ? 0.98 : 0.74) : 0.62) : 0.56, az: v[2] > 40 ? 0 : (v[0] - 400) / 1400 });
+    Object.assign(goal, { x: wx(v[0]) + (tall && v[2] > 48 ? 3 : 0), z: wz(v[1]), r: (tall ? v[3] : v[2]) * BIG * (v[2] > 40 ? 1 : 0.86), el: name === 'mine' ? 0.72 : v[2] > 40 ? (tall ? (v[3] > 45 ? 0.98 : 0.74) : 0.62) : 0.56, az: v[2] > 40 ? 0 : (v[0] - 400) / 1400 });
     pan.x = pan.z = 0; pan.zoom = 1; pan.turn = 0;
-    trip = still || quick ? null : { t: 0, from: { ...eye }, len: Math.abs(eye.r - goal.r) + Math.hypot(eye.x - goal.x, eye.z - goal.z) > 14 ? 1.5 : 0.95 };
+    trip = still || quick ? null : { t: 0, from: { ...eye }, len: Math.abs(eye.r - goal.r) + Math.hypot(eye.x - goal.x, eye.z - goal.z) > 14 * BIG ? 1.5 : 0.95 };
     if (!trip) Object.assign(eye, goal); if (still || quick) { soft.zoom = 1; soft.turn = 0; } wake();
   }
-  const moved = () => Math.abs(pan.x) + Math.abs(pan.z) > 0.5 || Math.abs(pan.zoom - 1) > 0.02 || Math.abs(pan.turn) > 0.02;
+  const moved = () => away || Math.abs(pan.x) + Math.abs(pan.z) > 0.5 || Math.abs(pan.zoom - 1) > 0.02 || Math.abs(pan.turn) > 0.02;
   function aim(time) {
     const sway = still ? 0 : Math.sin(time * 0.17) * 0.05, r = eye.r * soft.zoom, az = eye.az + sway + soft.turn + soft.x * 0.07, el = eye.el - soft.y * 0.035, tan = Math.tan(cam.fov * Math.PI / 360);
     const freeH = Math.max(120, H - shown.top - shown.bottom), px = Math.min((W - shown.left) * 0.98, freeH * 2.15);
     const d = 2 * r * H / (2 * tan * px), tx = eye.x + pan.x, tz = eye.z + pan.z;
     cam.position.set(tx + Math.sin(az) * Math.cos(el) * d, Math.sin(el) * d, tz + Math.cos(az) * Math.cos(el) * d); cam.lookAt(tx, 0.4, tz);
-    cam.setViewOffset(W, H, -shown.left / 2, H / 2 - (shown.top + freeH * 0.52), W, H); cam.far = d + 120; cam.near = Math.max(1, d - 90); cam.updateProjectionMatrix();
+    cam.setViewOffset(W, H, -shown.left / 2, H / 2 - (shown.top + freeH * 0.52), W, H); cam.far = d + 220; cam.near = Math.max(1, d - 140); cam.updateProjectionMatrix();
   }
   // Drag to look around, pinch or scroll to zoom.
   // Two fingers, the right mouse button or the Shift key turn it.
@@ -504,7 +533,7 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
     const f = fingers.get(e.pointerId); if (!f) return;
     const k = 2 * eye.r * pan.zoom / Math.min(W, 1400);
     if (fingers.size === 1 && (e.shiftKey || e.buttons === 2)) turn((e.clientX - f[0]) * -0.006);
-    else if (fingers.size === 1) { const a = eye.az + soft.turn, dx = (e.clientX - f[0]) * k, dz = (e.clientY - f[1]) * k * 1.4; pan.x = clamp(pan.x - dx * Math.cos(a) - dz * Math.sin(a), -52 - eye.x, 52 - eye.x); pan.z = clamp(pan.z + dx * Math.sin(a) - dz * Math.cos(a), -24 - eye.z, 24 - eye.z); }
+    else if (fingers.size === 1) { const a = eye.az + soft.turn, dx = (e.clientX - f[0]) * k, dz = (e.clientY - f[1]) * k * 1.4; pan.x = clamp(pan.x - dx * Math.cos(a) - dz * Math.sin(a), -52 * BIG - eye.x, 52 * BIG - eye.x); pan.z = clamp(pan.z + dx * Math.sin(a) - dz * Math.cos(a), -24 * BIG - eye.z, 24 * BIG - eye.z); }
     fingers.set(e.pointerId, [e.clientX, e.clientY]);
     if (fingers.size === 2) { const [a, b] = [...fingers.values()], g = Math.hypot(a[0] - b[0], a[1] - b[1]); if (gap) zoom(gap / g); gap = g; const w = Math.atan2(a[1] - b[1], a[0] - b[0]); if (slant !== null) { const d = Math.atan2(Math.sin(w - slant), Math.cos(w - slant)); turn(d); } slant = w; } wake();
   });
@@ -522,12 +551,11 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
   });
   for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, (e) => { fingers.delete(e.pointerId); gap = 0; slant = null; });
   const turn = (d) => { pan.turn = clamp(pan.turn + d, -Math.PI * 0.75, Math.PI * 0.75); wake(); };
-  const zoom = (f) => { pan.zoom = clamp(pan.zoom * f, 6 / eye.r, 62 / eye.r); wake(); };
+  const zoom = (f) => { pan.zoom = clamp(pan.zoom * f, 7 / eye.r, 62 * BIG / eye.r); wake(); };
   canvas.addEventListener('wheel', (e) => { e.preventDefault(); zoom(Math.exp(e.deltaY * 0.0012)); }, { passive: false });
 
-  let voiceAt = null; // the thing that is talking
   // Points on the land that labels hold on to.
-  const PINS = [...Object.entries(REGION_AT).map(([k, [x, y]]) => [k, x, y, k === 'center' ? 7 : 3.4]), ['mine', ...MINE, 1.2],
+  const PINS = [...Object.entries(REGION_AT).map(([k, [x, y]]) => [k, x, y, k === 'center' ? 9 : 5]), ['mine', ...MINE, 1.2],
     ...Object.entries(SITES).flatMap(([at, list]) => list.map(([x, y], i) => [`${at}-${i}`, x, y, 0.6])), ...Object.entries(LINE_AT).map(([k, [x, y]]) => [k, x, y, 0.8]), ...Object.entries(MOMENTS.animals).map(([k, { at }]) => ['wild-' + k, ...at, 4.4])];
 
   // ---------- Every frame ----------
@@ -550,12 +578,12 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
     dirty = reach(dirty, dirtyTo, dt, 1.6); night = reach(night, nightTo, dt); grey = reach(grey, greyTo, dt);
     sky.intensity = lerp(1.9, 0.9, night); sun.intensity = lerp(2.7, 0.4, night) * (1 - grey * 0.35); sky.color.set('#e8ecff').lerp(tmp.set('#5a78d8'), night);
     towers.forEach((m, i) => { const u = m.userData; u.grow = reach(u.grow, u.to, dt, 2); m.scale.set(1.25, Math.max(0.02, u.grow * 1.25), 1.25); m.visible = u.grow > 0.03; m.material.emissiveIntensity = night > 0.5 ? (Math.sin(time * 9 + i * 7) > (i % 3 ? 0.6 : -0.7) || still ? (i % 3 ? 0.08 : 1.3) : 0) : 0.42; });
-    for (const s of sites) if (s.state !== 'off') { s.at0 += dt; const o = s.state === 'on' ? s.done : s.site, k = still ? 1 : clamp((s.at0 - s.wait) / 0.55); if (o) { const b = k === 1 ? 1 : k === 0 ? 0.001 : 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2, z = s.state === 'on' ? 1.2 : 0.95; o.scale.set(z * (0.5 + 0.5 * b), z * b, z * (0.5 + 0.5 * b)); } }
+    for (const s of sites) if (s.state !== 'off') { s.at0 += dt; const o = s.state === 'on' ? s.done : s.site, k = still ? 1 : clamp((s.at0 - s.wait) / 0.55); if (o) { const b = k === 1 ? 1 : k === 0 ? 0.001 : 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2, z = s.state === 'on' ? 1.55 : 1.25; o.scale.set(z * (0.5 + 0.5 * b), z * b, z * (0.5 + 0.5 * b)); } }
     if (!still) spinners.forEach((b) => { b.rotation.z = -time * b.userData.speed * (event === 'blackout' ? 0.3 : 1); });
     const slow = event === 'blackout' || event === 'crash' ? 0.35 : event === 'boom' ? 2 : 1;
-    rails.forEach((r) => { if (!r.on) return; const L = r.len - 6, trip = still ? L * 0.6 : (time * r.speed) % (L * 2), back = trip > L, d = back ? L * 2 - trip : trip; r.cars.forEach((c, i) => { const u = clamp((back ? d + i * 1.5 : d + 5 - i * 1.5) / r.len, 0, 1), p = r.c.getPointAt(u), g = r.c.getTangentAt(u); c.position.set(p.x, 0.38, p.z); c.rotation.y = Math.atan2(-g.z, g.x) + (back ? Math.PI : 0); }); });
-    { const a = still ? 0.6 : time * 0.35 * slow, rr = 2.7; pitTruck.position.set(wx(MINE[0]) + Math.cos(a) * rr, 0.05, wz(MINE[1]) + Math.sin(a) * rr * 0.8); pitTruck.rotation.y = -a - Math.PI / 2; pitTruck.scale.setScalar(0.75); }
-    if (!still) goats.forEach((g) => { g.rotation.x = Math.max(0, Math.sin(time * 0.8 + g.userData.p)) * 0.16; g.position.y = 0.2 + Math.max(0, Math.sin(time * 6 + g.userData.p) - 0.94) * 2; });
+    rails.forEach((r) => { if (!r.on) return; const L = r.len - 14, trip = still ? L * 0.6 : (time * r.speed) % (L * 2), back = trip > L, d = back ? L * 2 - trip : trip; r.cars.forEach((c, i) => { const u = clamp((back ? d + i * 1.95 : d + 12 - i * 1.95) / r.len, 0, 1), p = r.c.getPointAt(u), g = r.c.getTangentAt(u); c.position.set(p.x, 0.38, p.z); c.rotation.y = Math.atan2(-g.z, g.x) + (back ? Math.PI : 0); }); });
+    { const a = still ? 0.6 : time * 0.35 * slow, rr = 4.6, x = Math.cos(a) * rr, z = Math.sin(a) * rr * 0.8, step = road[((Math.round(a / Math.PI * 24) % 48) + 48) % 48]; pitTruck.position.set(wx(MINE[0]) + x, reach(pitTruck.position.y, step ? step.now : 0, dt, 5), wz(MINE[1]) + z); pitTruck.rotation.y = -a - Math.PI / 2; }
+    if (!still) goats.forEach((g) => { g.rotation.x = Math.max(0, Math.sin(time * 0.8 + g.userData.p)) * 0.16; g.position.y = g.userData.y + Math.max(0, Math.sin(time * 6 + g.userData.p) - 0.94) * 2; });
     if (!still) for (const k in wild) { const m = wild[k], u = m.userData; if (m.visible) { m.position.y = u.y + Math.max(0, Math.sin(time * 3 + u.p) - 0.8) * 1.6; m.rotation.y = u.turn + Math.sin(time * 0.4 + u.p) * 0.5; } }
     for (let i = jumps.length - 1; i >= 0; i--) {
       const j = jumps[i]; j.t += dt; const k = clamp(j.t / 0.62), o = j.o, up = Math.abs(Math.sin(k * Math.PI * 2)) * (1 - k) * j.high;
@@ -563,29 +591,29 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
       if (k >= 1 || still) { if (!j.lives) o.position.y = j.y; jumps.splice(i, 1); }
     }
     if (ghost) ghost.model.position.y = ghost.y + 0.7 + (still ? 0 : Math.sin(time * 4) * 0.22);
-    if (star.visible && !still) { star.position.y = 0.2 + Math.abs(Math.sin(time * 2.2)) * 0.35; star.rotation.z = Math.sin(time * 2.2) * 0.05; }
+    if (star.visible && !still) { star.position.y = 0.25 + Math.abs(Math.sin(time * 2.2)) * 0.35; star.rotation.z = Math.sin(time * 2.2) * 0.05; }
 
+    { let n = 0; const open = event && event !== 'trend' && event !== 'video' && event !== 'boom' ? 0.6 : 1, high = clamp((eye.r * pan.zoom - 34) / 16); clouds.visible = high > 0; CLOUDS.forEach(([x, y, z], i) => { const far = still ? 0 : ((time * 1.1 + i * 40) % 60) - 30; for (let k = 0; k < 4; k++) { const q = z * (k === 1 ? 2.7 : 1.9 - k * 0.15) * open * high; M.makeScale(q * 1.6, q * 0.62, q).setPosition(wx(x) + far + (k - 1.4) * 2.7 * z, 13 + (i % 3) * 1.4, wz(y) + (k % 2) * 1.2); clouds.setMatrixAt(n++, M); } }); clouds.instanceMatrix.needsUpdate = true; }
     smokers.length = 0; const heat = clamp(dirty * 1.3);
-    gers.forEach((g, i) => { if (i % 2 === 0) smokers.push([g[0], 1.3, g[1], heat, i]); });
-    sites.forEach((s, i) => { if (s.state === 'on' && s.id === 'copper') smokers.push([wx(s.x) - 1, 4.4, wz(s.y) - 0.6, 1.5, 3 + i], [wx(s.x) + 0.1, 5.2, wz(s.y) - 0.7, 1.5, 8 + i]); });
-    for (let i = 0; i < 90; i++) { const s = smokers[i % smokers.length], n = Math.floor(i / smokers.length), k = ((still ? 0 : time * 0.16) + n / 7 + s[4] * 0.13) % 1, z = n < 7 ? s[3] * 0.62 * Math.sin(k * Math.PI) ** 0.7 : 0; M.makeScale(z, z, z).setPosition(s[0] + k * k * 2.2, s[1] + k * 3.4, s[2] + Math.sin(k * 5 + i) * 0.2); puffs.setMatrixAt(i, M); }
+    gers.forEach((g, i) => { if (i % 2 === 0) smokers.push([g[0], 1.3 + g[2], g[1], heat, i]); });
+    sites.forEach((s, i) => { if (s.state === 'on' && s.id === 'copper') smokers.push([wx(s.x) - 1.5, 6.4, wz(s.y) - 0.9, 2, 3 + i], [wx(s.x) + 0.15, 7.6, wz(s.y) - 1, 2, 8 + i]); });
+    for (let i = 0; i < 140; i++) { const s = smokers[i % smokers.length], n = Math.floor(i / smokers.length), k = ((still ? 0 : time * 0.16) + n / 7 + s[4] * 0.13) % 1, z = n < 7 ? s[3] * 0.62 * Math.sin(k * Math.PI) ** 0.7 : 0; M.makeScale(z, z, z).setPosition(s[0] + k * k * 2.2, s[1] + k * 3.4, s[2] + Math.sin(k * 5 + i) * 0.2); puffs.setMatrixAt(i, M); }
     puffs.instanceMatrix.needsUpdate = true;
-    for (let i = 0; i < 26; i++) { const a = i * 2.4, q = Math.sqrt((i + 0.5) / 26), z = (1.1 + hash(i, 5) * 1.5) * clamp(dirty * 1.75 - i / 26 * 0.75) * (1 + (still ? 0 : Math.sin(time * 0.5 + i) * 0.06)); M.makeScale(z * 1.5, z * 0.72, z).setPosition(wx(CITY[0]) + Math.cos(a) * q * 6.6, 3.6 + hash(i, 6) * 2.2, wz(CITY[1]) + Math.sin(a) * q * 3.7); smog.setMatrixAt(i, M); }
+    for (let i = 0; i < 34; i++) { const a = i * 2.4, q = Math.sqrt((i + 0.5) / 34), z = (1.4 + hash(i, 5) * 1.7) * clamp(dirty * 1.75 - i / 34 * 0.75) * (1 + (still ? 0 : Math.sin(time * 0.5 + i) * 0.06)); M.makeScale(z * 1.5, z * 0.72, z).setPosition(wx(CITY[0]) + Math.cos(a) * q * 9.8, 4.6 + hash(i, 6) * 2.6, wz(CITY[1]) + Math.sin(a) * q * 5.4); smog.setMatrixAt(i, M); }
     smog.instanceMatrix.needsUpdate = true; smog.visible = dirty > 0.03;
     // Drifting chips: snow, dust, rain or sparks from a fire. On other days a few sparks rise.
-    { const snow = event === 'dzud', storm = event === 'dust', rain = event === 'flood', fire = event === 'fire', dust = event === 'drought' || storm, g = flakes.geometry, a = g.attributes.position, n = snow || storm || rain ? 1400 : fire ? 700 : dust ? 420 : 70; g.setDrawRange(0, n); flakes.visible = event !== 'blackout';
-      flakes.material.color.set(snow ? '#ffffff' : rain ? '#9fd0ff' : fire ? '#ff7a2c' : dust ? '#ffb65c' : '#ffc93d'); flakes.material.size = snow ? 0.55 : dust ? 0.5 : 0.4;
-      if (!still) { for (let i = 0; i < n; i++) { let y = a.getY(i) + dt * (rain ? -(22 + (i % 7)) : snow ? -(5 + (i % 5)) : dust ? Math.sin(time + i) * 0.8 : fire ? 2 + (i % 5) : 0.5 + (i % 4) * 0.25); if (y < 0) y += 26; if (y > 26) y -= 26; a.setY(i, y); let x = a.getX(i) + dt * (snow ? 7 : storm ? 26 : dust ? 11 : rain ? 3 : fire ? 5 : Math.sin(time * 0.5 + i) * 0.6); if (x > 60) x -= 120; a.setX(i, x); } a.needsUpdate = true; } }
+    { const snow = event === 'dzud', storm = event === 'dust', rain = event === 'flood', fire = event === 'fire', dust = event === 'drought' || storm, g = flakes.geometry, a = g.attributes.position, n = snow || storm || rain ? 1800 : fire ? 800 : dust ? 520 : 90; g.setDrawRange(0, n); flakes.visible = event !== 'blackout';
+      flakes.material.color.set(snow ? '#ffffff' : rain ? '#9fd0ff' : fire ? '#ff7a2c' : dust ? '#ffb65c' : '#ffc93d'); flakes.material.size = snow ? 0.7 : dust ? 0.65 : 0.5;
+      if (!still) { for (let i = 0; i < n; i++) { let y = a.getY(i) + dt * (rain ? -(22 + (i % 7)) : snow ? -(5 + (i % 5)) : dust ? Math.sin(time + i) * 0.8 : fire ? 2 + (i % 5) : 0.5 + (i % 4) * 0.25); if (y < 0) y += 26; if (y > 26) y -= 26; a.setY(i, y); let x = a.getX(i) + dt * (snow ? 7 : storm ? 26 : dust ? 11 : rain ? 3 : fire ? 5 : Math.sin(time * 0.5 + i) * 0.6); if (x > 92) x -= 184; a.setX(i, x); } a.needsUpdate = true; } }
     if (nuggets.visible) { const e = new THREE.Euler(), q = new THREE.Quaternion(), p = V(0, 0, 0), u = V(1, 1, 1); for (let i = 0; i < 60; i++) { const k = ((still ? 0 : time * 0.42) + i / 60) % 1, a = i * 2.4, w = 1 + hash(i, 7) * 4.6; p.set(wx(MINE[0]) + Math.cos(a) * w * k, -1 + 34 * k * (1 - k) * (0.6 + hash(i, 8) * 0.5), wz(MINE[1]) + Math.sin(a) * w * k); q.setFromEuler(e.set(k * 9 + i, i, k * 5)); M.compose(p, q, u); nuggets.setMatrixAt(i, M); } nuggets.instanceMatrix.needsUpdate = true; }
     aim(time);
-    if (onMove) { cam.updateMatrixWorld(); const out = {}; for (const [k, x, y, h] of PINS) { const p = V(wx(x), h, wz(y)).project(cam); out[k] = [(p.x + 1) / 2 * W, (1 - p.y) / 2 * H]; }
-      if (voiceAt) { const p = (voiceAt.o ? voiceAt.o.position.clone().setY(voiceAt.o.position.y + (voiceAt.high || 1.6)) : voiceAt.p.clone()).project(cam); out.voice = [(p.x + 1) / 2 * W, (1 - p.y) / 2 * H]; } onMove(out); }
+    if (onMove) { cam.updateMatrixWorld(); const out = {}; for (const [k, x, y, h] of PINS) { const p = V(wx(x), h, wz(y)).project(cam); out[k] = [(p.x + 1) / 2 * W, (1 - p.y) / 2 * H]; } onMove(out); }
     if (shadowFor > 0) { const n = shadowFor; shadowFor -= dt; if (LOOKS[level].shade && (++shadeTurn % 3 === 0 || (n > 0 && shadowFor <= 0))) gl.shadowMap.needsUpdate = true; }
     gl.clear(); gl.render(back, flatCam); gl.clearDepth(); gl.render(scene, cam);
   }
-  function sharpness() { const look = LOOKS[level]; gl.setPixelRatio(Math.min(devicePixelRatio || 1, look.dpr, Math.sqrt(look.px * 1e6 / (W * H)))); gl.setSize(W, H, false); }
+  function sharpness() { const look = LOOKS[level]; gl.setPixelRatio(Math.min(devicePixelRatio || 1, look.dpr, Math.sqrt(look.px * 1e6 / (W * H)))); gl.setSize(W, H, false); calm = 4; } // a new size wipes the picture, so draw again
   function resize() { W = canvas.clientWidth || 1; H = canvas.clientHeight || 1; sharpness(); focus(viewName, true); }
-  let raf = 0, before = 0, drawn = 0, clock = 0, calm = 0, busyTo = 0, shadeTurn = 0;
+  let raf = 0, before = 0, drawn = 0, clock = 0, busyTo = 0, shadeTurn = 0;
   // Watch how long pictures take. Too slow: go down the list, two or more places at once if it is very slow.
   let ticks = [], tried = null, rest = 0;
   function setLook(n) { level = Math.max(0, Math.min(LOOKS.length - 1, n)); if (sun.castShadow !== LOOKS[level].shade) { sun.castShadow = LOOKS[level].shade; shadowFor = 1; } sharpness(); ticks = []; rest = 3; }
@@ -623,25 +651,21 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
   const pictures = photos(); gl.autoClear = false;
   addEventListener('resize', resize); resize();
   return { update, focus, pictures, pick, thingAt, poke, float, turn, zoom, moved,
-    home() { focus(viewName); }, ripple: (at) => ripple(...(REGION_AT[at] || MINE), 60),
+    home() { focus(viewName); }, visit(at) { focus(at, false, true); }, ripple: (at) => ripple(...(REGION_AT[at] || MINE), 70),
     // The mouse makes the country lean a little. It never asks for more pictures by itself.
     lean(x, y) { leanTo.x = still ? 0 : x; leanTo.y = still ? 0 : y; },
-    talker(x) { voiceAt = x; wake(); }, spotAt: (at) => ({ p: V(wx((REGION_AT[at] || MINE)[0]), at === 'center' ? 5 : 2, wz((REGION_AT[at] || MINE)[1])) }),
-    siteAt(at, i) { const s = sites.find((x) => x.at === at && x.i === i); return s && s.done ? { kind: 'site', o: s.done, high: 3, p: s.done.position } : null; },
-    // New buildings that wait for their ribbon to be cut: ['schools@north'].
-    wrap(ids) { wrapped = ids; },
-    party(at, i) { const [x, y] = i === undefined ? REGION_AT[at] : SITES[at][i]; ripple(x, y, 60); for (let k = 0; k < 3; k++) burst(wx(x), heightAt(x, y) + 1, wz(y), 30, DAWN, 1.1, k * 0.16); }, look: () => level, listen(tapped, moved) { onTap = tapped; onMove = moved; wake(); }, inset(top, bottom, left = 0, quick = false) { inset = { top, bottom, left }; if (quick) Object.assign(shown, inset); wake(); }, still(v) { still = v; wake(); },
+    look: () => level, listen(tapped, moved) { onTap = tapped; onMove = moved; wake(); }, inset(top, bottom, left = 0, quick = false) { inset = { top, bottom, left }; if (quick) Object.assign(shown, inset); wake(); }, still(v) { still = v; wake(); },
     // Send the arrow to a height from 0 to 1, in some seconds.
     arrow(to, len = 1.6, from) { Object.assign(arrow, { from: from ?? arrow.now, to, t: 0, len }); if (from !== undefined) arrow.now = from; wake(); },
     // Which wild animals stand on the map.
     animals(ids) { for (const k in wild) { const on = ids.includes(k); if (on && !wild[k].visible && last) { const p = wild[k].position; burst(p.x, p.y, p.z, 16, ['#4bf2b8', '#ffc93d'], 0.6); } wild[k].visible = on; } wake(); },
     // The player's statue in the city, or null to take it away.
-    monument(kind) { if (monument) scene.remove(monument); monument = kind ? put(statue(kind), 502, 196) : null; if (monument) { monument.scale.setScalar(1.25); monument.rotation.y = -0.15; } shadowFor = 1; wake(); },
+    monument(kind) { if (monument) scene.remove(monument); monument = kind ? put(statue(kind), 502, 196) : null; if (monument) { monument.scale.setScalar(1.6); monument.rotation.y = -0.15; } shadowFor = 1; wake(); },
     // A picture of the country as it is now: w x h points.
     photo(w, h, view = 'end') {
       const was = { ...eye }, old = { ...shown }, zoomed = pan.zoom, name = viewName, watcher = onMove, c = document.createElement('canvas'), size0 = [W, H]; c.width = w; c.height = h;
       onMove = null; const keep = { ...inset }; inset = { top: 0, bottom: 0, left: 0 }; Object.assign(shown, inset); W = w; H = h; focus(view, true); gl.setPixelRatio(1); gl.setSize(w, h, false); if (wave) wave.t = 99; frame(still ? 0 : clock, 0.0001);
       c.getContext('2d').drawImage(canvas, 0, 0, w, h); [W, H] = size0; inset = keep; Object.assign(shown, old); Object.assign(eye, was); soft.zoom = pan.zoom = zoomed; viewName = name; onMove = watcher; sharpness(); wake(); return c;
     },
-    cheer() { for (let i = 0; i < 6; i++) burst(-24 + i * 10, 2, -4 + (i % 3) * 5, 34, DAWN, 1.5, i * 0.22); }, sky: () => ({ dirty: dirtyTo, event }) };
+    cheer() { for (let i = 0; i < 6; i++) burst((-24 + i * 10) * BIG, 2, (-4 + (i % 3) * 5) * BIG, 34, DAWN, 1.8, i * 0.22); }, sky: () => ({ dirty: dirtyTo, event }) };
 }

@@ -1,4 +1,4 @@
-# The game: version 10
+# The game: version 10.2
 
 Open `index.html` in a browser to play. It is one file and works offline. It is built from the files in `src/`, so change those, never `index.html` itself.
 
@@ -18,7 +18,7 @@ Open `index.html` in a browser to play. It is one file and works offline. It is 
 | Regions and starting conditions | `src/country/mongolia-regions.js` | Both |
 | Sound effects, and which problem or project gets which sound | `src/sound.js` | Both |
 | Start screen, end screens, collection, moments, picture card, result code | `src/extras.js` | Both |
-| What the map says when it is tapped, looking back in time, ribbons, map buttons, keyboard | `src/hands.js` | Both |
+| Tapping things on the map, the full-screen map, looking back in time, map buttons, keyboard | `src/hands.js` | Both |
 | 3D map, pictures, the other screens, colors | `src/scene.js`, `src/art.js`, `src/ui.js`, `src/style.css` | Both |
 
 After a change, Claude runs `node game/build.mjs` to rebuild the page and `node game/tools/balance.mjs` to check the balance.
@@ -27,11 +27,12 @@ After a change, Claude runs `node game/build.mjs` to rebuild the page and `node 
 
 Nothing here changes the rules or the score.
 
-- Tap people, animals, trains, buildings and mountains. Each answers with one line that depends on how the country is really doing (`v_...` in `src/text.js`).
+- Tap a building, train, animal or person on the map: it jumps and makes its sound. Tap the land to fly down to that region, and tap again to fly back.
+- The button with four corners (or the F key) opens the map on the full screen.
 - Tap or slide along the past years on the timeline to see the country as it was.
-- In the results, tap a line with a pin to fly there. New buildings wait for the player to cut the ribbon.
+- In the results, tap a line with a pin to fly there.
 - Before a project is placed, it floats over the map, and arrows on the top numbers show which ones it pushes up or down, never by how much.
-- Keys: 1 to 9 choose, Enter goes on, Esc goes back, arrows turn the map, + and - zoom, 0 whole view, H help, M sound.
+- Keys: 1 to 9 choose, Enter goes on, Esc goes back, arrows turn the map, + and - zoom, 0 whole view, F full-screen map, H help, M sound.
 
 ## Sound
 
@@ -64,13 +65,13 @@ The levels change numbers only. All of them are game rules, except the real year
 
 | Level | What is different | A careful simulated player: points of 900 | Same player: objectives of 47 |
 |---|---|---|---|
-| Easy | Marks what the country has, gives tips, more money, problems hurt 40% less | 475 | 41 |
-| Normal | The player checks for themselves | 338 | 31 |
-| Hard | Less money, problems hurt 40% more, people expect more, partners make demands sooner | 275 | 25 |
-| Real life | Replays 2001 to 2024, see below | 299 | 26 |
-| Impossible | Much less money, problems hurt 70% more, big projects cost a coin more | 236 | 21 |
+| Easy | Marks what the country has, gives tips, more money, problems hurt 40% less | 428 | 41 |
+| Normal | The player checks for themselves | 323 | 32 |
+| Hard | Less money, problems hurt 40% more, people expect more, partners make demands sooner | 247 | 26 |
+| Real life | Replays 2001 to 2024, see below | 285 | 26 |
+| Impossible | Much less money, problems hurt 70% more, big projects cost a coin more | 210 | 22 |
 
-A computer search finished all 47 objectives on the first four levels, after thousands of tries. It hasn't been run on Impossible.
+A computer search finished all 47 objectives on every level, after 2,500 tries on Easy and 14,800 on Impossible. On Impossible it did so in 2 of the 3 countries it tried.
 
 From Normal up, plans for problems ask for more as the years pass: by 2050 up to 14 more points of Government or Skills, and less for the others. The Vision 2050 mode asks for more still, and from 2039 plans that cost coins cost one more.
 
@@ -162,7 +163,7 @@ Income grows by a percentage each year: `13 x points / (points + 32)`. Projects,
 
 ### Money
 
-Every open building costs a little each turn. Coins can go to projects, upgrades (the price plus 1, half as strong again), extra crews (3 coins, then 5), problems and debt.
+Every open building costs a little each turn. Coins can go to projects, upgrades (a coin less than the project, half as strong again), extra crews (3 coins, then 5), problems and debt.
 
 ## Balance test
 
@@ -170,32 +171,33 @@ On Normal. Add a level's name (`easy`, `hard`, `real`, `impossible`) to test ano
 
 | Strategy | Average | Income in 2050 |
 |---|---|---|
-| Plans ahead | 525 | $20,600 |
-| City first | 332 | $16,100 |
-| Balanced | 301 | $18,700 |
-| Balanced, signs every offer | 282 | $18,700 |
-| Only education | 264 | $14,800 |
-| Countryside first | 256 | $11,400 |
-| Balanced, ignores problems | 240 | $15,900 |
-| Balanced, guesses at problems | 228 | $16,400 |
-| Only factories | 152 | $18,600 |
-| Random clicking | 117 | $10,800 |
-| Turn by turn | 105 | $9,800 |
-| Copper giant | 104 | $12,700 |
-| Borrow and build | 36 | $18,800 |
-| Only mining | 23 | $10,800 |
+| Plans ahead | 459 | $18,800 |
+| City first | 305 | $15,900 |
+| Balanced | 256 | $18,000 |
+| Balanced, signs every offer | 249 | $18,000 |
+| Only education | 241 | $14,900 |
+| Countryside first | 224 | $11,800 |
+| Balanced, ignores problems | 218 | $15,300 |
+| Balanced, guesses at problems | 207 | $15,800 |
+| Only factories | 147 | $18,400 |
+| Random clicking | 116 | $11,300 |
+| Copper giant | 93 | $12,500 |
+| Borrow and build | 41 | $18,400 |
+| Turn by turn | 29 | $8,100 |
+| Only mining | 21 | $11,100 |
 | Do nothing | 19 | $6,800 |
 
-- **Planning wins:** the planner beat every other strategy in all 40 games.
+- **Planning wins:** the planner beat every other strategy in 39 of 40 games.
 - **Guessing doesn't pay:** a player who guesses at problems does a little worse than one who leaves them alone.
-- **Not measured since version 4:** how different the best plans are from each other, and which projects are rarely worth it. In version 4 the copper plant, battery factory, cashmere factories, fashion house and cold trains were weak.
+- **Are the choices worth it? (10.2)** A search looked for the best plan in 20 countries, then again with one project forced in or left out. Forcing in a weak project now costs 11 to 39 points of about 600: copper plant 11, fashion house 15, tech park 22, battery factory 32, cold trains 39. Before 10.2 it cost 25 to 82. The measurement can be off by about 20 points.
+- **Which plans for problems do strong players pick?** Before 10.2 some plans were picked almost every time, for example lending rates and warmer gers. Now no plan is picked more than about 8 times out of 10. About ten plans are still almost never the best.
 
 ## Vision 2050 mode test
 
 `node game/tools/balance.mjs vision`
 
-- **All 47 are possible.** A computer search finished all 47 in 3 of the 4 countries it tried, with income between $38,400 and $39,000, after 4,600 to 15,200 tries. In the fourth it reached 46 before its time ran out.
-- **It is hard.** On Normal, a careful simulated player who follows the list finishes about 31. A random one finishes about 19.
+- **All 47 are possible.** A computer search finished all 47 on Normal after 5,800 tries, with an income of $38,400.
+- **It is hard.** On Normal, a careful simulated player who follows the list finishes about 32. One who clicks without a plan finishes about 20.
 
 The 3D country is based on the factories owner's work in pull request 5. Its colors, shapes and effects come from the logo (`src/logo.svg`, `src/fx.js`): night blue, bright triangles and the rising arrow.
 
