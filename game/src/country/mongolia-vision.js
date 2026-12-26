@@ -6,6 +6,8 @@ const VISION = {
   // Twelve turns of two years, and Nomin's age at the end of each one.
   turns: Array.from({ length: 12 }, (_, i) => ({ from: 2027 + i * 2, to: 2028 + i * 2, age: 11 + i * 2 })),
   startCoins: 20,
+  rise: 1.6, dearer: { from: 6, more: 1 }, // rule: plans for problems ask for more in a longer game, and from the seventh turn (2039) those that cost coins cost one more
+  ore: 60, // rule: twelve turns instead of eight, so the same mine is dug in more steps
   taxes: { base: 10, double: 3 }, // rule: the budget is bigger here, because there is much more to build
   // rule: four more turns than the short game, so each project moves the numbers a little less
   limits: { jobs: [73, 50], variety: [82, 110], skills: [90, 100], air: [100, 50], delivery: [100, 70] },

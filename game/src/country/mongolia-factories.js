@@ -22,6 +22,7 @@ const FACTORIES = {
   noWorkersSpeed: 0.5,   // rule: speed without enough people
   noRailSpeed: 0.5,      // rule: speed of heavy goods without a railway
   noWaterSpeed: 0.5,     // rule: speed of the copper plant without water
+  noOreSpeed: 0.25,      // rule: speed of the copper plant when the mine is empty and it only melts scrap metal
   uglySpeed: 0.35,       // rule: speed of tourist camps on bare land or next to the copper plant
 
   projects: {
@@ -32,8 +33,8 @@ const FACTORIES = {
     water:    { line: 'water', cost: 3, delay: 0, graze: 1.5, fx: { jobs: 0.5 } },
     cashmere: { deal: ['pay', 'buy', 'work'], where: ['west', 'north', 'south'], cost: 4, delay: 0, crew: 2, coins: 1, power: -2, factory: true, sells: true, herd: 0.7,
       fx: { growth: 6, jobs: 2.5, variety: 3.5, skills: 0.4 } },
-    copper:   { deal: ['pay', 'buy', 'work'], where: ['south'], cost: 5, delay: 0, crew: 2, coins: 6, orePrice: 1.5, power: -3, factory: true, sells: true, heavy: true, thirsty: true, graze: -1,
-      fx: { growth: 18, jobs: 3, skills: 0.8, air: -0.8 } },
+    copper:   { deal: ['pay', 'buy', 'work'], where: ['south'], cost: 5, delay: 0, crew: 2, coins: 6, orePrice: 1.5, power: -3, factory: true, sells: true, heavy: true, thirsty: true, graze: -2,
+      fx: { growth: 18, jobs: 3, skills: 0.8 } },
     meat:     { deal: ['pay', 'buy', 'work'], where: ['west', 'north', 'east'], cost: 3, delay: 0, crew: 1, coins: 1, power: -1, factory: true, sells: true, heavy: true, herd: -0.6,
       fx: { growth: 3, jobs: 1.8, variety: 2.3 } },
     wind:     { deal: ['pay', 'work'], where: ['south', 'east'], cost: 5, delay: 1, power: 4, fx: { jobs: 0.3, variety: 0.8, air: 0.8 } },

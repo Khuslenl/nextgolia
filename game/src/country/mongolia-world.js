@@ -41,8 +41,8 @@ const WORLD = {
   // must not break. once, later: single changes. lean: how much more of a say they get. mood: how people take it.
   // The real story behind each one is in text.js (o_..._fact) and sources.js.
   offers: {
-    coalrail:   { who: 'china', early: 3, sign: { pact: { turns: 5, coins: 1.5, fx: { growth: 2 }, fixed: true }, lean: { china: 3 } },
-      talk: { if: [['buyers', 2]], pact: { turns: 5, coins: 1.2, fx: { growth: 2 } }, lean: { china: 1.5 } } },
+    coalrail:   { who: 'china', early: 3, sign: { soft: 3, pact: { turns: 5, coins: 1.5, fx: { growth: 2 } }, lean: { china: 2 } },
+      talk: { if: [['buyers', 2]], pact: { turns: 5, coins: 1.2, fx: { growth: 2 } }, lean: { china: 1 } } },
     hydro:      { who: 'china', early: 4, sign: { coins: 2, soft: 5, pact: { after: 2, turns: 99, power: 4 }, later: [2, { graze: -6 }], at: 'west', lean: { china: 1 }, mood: { herders: -14 } },
       talk: { if: [['has', 'wind', 'solar']], coins: 1, soft: 2, pact: { after: 2, turns: 99, power: 2 }, lean: { china: 0.5 } } },
     autotrucks: { who: 'china', early: 3, sign: { coins: -2, pact: { turns: 99, coins: 1.2, heavy: 0.9 }, once: { jobs: -2.5 }, lean: { china: 1.5 }, mood: { families: -10 } },
@@ -75,7 +75,8 @@ const WORLD = {
   },
   // From this share of the say, a partner stops offering and starts asking. The same for everybody.
   // They take turns, with at least three turns between two of them. no is the same for all three.
-  demand: { wait: 0.5, pause: 3, no: { trust: -8, squeeze: true } },
+  // from: nobody makes demands before the fourth turn.
+  demand: { from: 3, wait: 0.5, pause: 3, no: { trust: -8, squeeze: true } },
   demands: {
     price:    { sign: { coins: -3, trust: 6 }, talk: { if: [['buyers', 2]], trust: 0 } },
     machines: { sign: { once: { jobs: -2, variety: -2 }, trust: 6 }, talk: { if: [['m', 'skills', 68]], trust: 0 } },

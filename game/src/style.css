@@ -599,7 +599,7 @@ h3 .count{margin-left:6px;color:var(--gold)}
 /* An offer: what you get against what it costs */
 .scale{display:grid;grid-template-columns:1fr 1fr;gap:9px}.scale>div{padding:11px 13px 12px;border-radius:10px;background:#0f5a55}.scale .no{background:#5e1c44}.scale h3{font-size:14px;margin-bottom:4px;color:var(--mint)}.scale .no h3{color:#ffb9ae}.scale p{font-size:15px;font-weight:550;line-height:1.34}
 /* Small things that make it feel finished */
-.way,.pickone,.thumb,.tag,.chip,.law{transition:transform .18s var(--out),box-shadow .18s,background-color .18s}
+.way,.pickone,.thumb,.chip,.law{transition:transform .18s var(--out),box-shadow .18s,background-color .18s}
 .way.on{animation:choose .3s var(--pop)}@keyframes choose{40%{transform:scale(1.025)}}
 @media(hover:hover){.pickone:hover:not(:disabled):not([aria-pressed=true]){box-shadow:inset 0 0 0 2px var(--gold)}.thumb:not(.off):hover{transform:translateY(-4px);box-shadow:0 0 0 2px var(--gold)}.chip:hover{filter:brightness(1.12)}.tabs button:hover:not([aria-pressed=true]){background:#2a36a8}.climb:hover{filter:brightness(1.18)}.meter:hover span{color:#fff}.mini:hover{color:#fff}}
 .coach p{flex:1 1 auto}.coach .todo{flex:0 1 auto}
@@ -619,3 +619,5 @@ h3 .count{margin-left:6px;color:var(--gold)}
 /* The headline waits for the last of the three dangers. */
 [data-step=outcome] .enter .say h2{animation:stampin .5s var(--pop) 1.75s both}@keyframes stampin{from{transform:scale(1.35);opacity:0}}
 @media(min-width:900px){.outcome .in{grid-template-columns:minmax(0,1fr)}.outcome .results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.outcome .stack{grid-column:1}}
+/* Small phones: smaller labels on the map, so none covers another. */
+@media(max-width:899px){.tag:not(.ribbon,.line,.beast){padding:6px 7px 7px;gap:4px}.tag:not(.ribbon,.line,.beast) b{font-size:12.5px}.minetag span{font-size:11.5px}}

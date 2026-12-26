@@ -15,6 +15,9 @@
 // ['law', id]. ['power', units to spare]. ['grass'] good grass in another region. ['green'] good
 // grass here. ['debt', at most]. ['friend', partner] the partner trusts you.
 const HELP = {
+  // Later in the game a plan that needs a number needs more of it, times rise of the level (mongolia-history.js).
+  // Jobs move less than the other numbers, so they rise less.
+  rises: { delivery: 1, skills: 1, variety: 0.8, jobs: 0.4 },
   picks: 2,                // how many ways the player can choose
   solved: { delivery: 2 }, // when all three dangers are stopped
 
@@ -35,7 +38,8 @@ const HELP = {
   ],
 
   // look: the sky and scenery. view: where the camera goes. at: regions where it can happen.
-  // soft: with this number high enough, the damage is halved. good: a happy event. late: not in the
+  // soft: with this number high enough, or with one of these projects running (has), the damage is halved.
+  // mine: only while there is copper left. power, in a way: buys what the grid is short of this turn. good: a happy event. late: not in the
   // first turns. winter: no sun power. power, price, heavy: power units, copper price and speed of heavy goods.
   problems: {
     dzud: { look: 'dzud', view: 'steppe', at: ['west', 'north', 'east'], winter: true, soft: ['grass', 55], late: 2, clash: [['train', 'move']],
@@ -47,10 +51,10 @@ const HELP = {
         plows: { cost: 2, crew: 1, stops: [1, 2], if: [['m', 'delivery', 48]] },
         sleds: { cost: 1, stops: [2], if: [['here', 'rescue', 'hospital', 'guard']] },
       } },
-    blackout: { look: 'blackout', view: 'city', at: ['center'], winter: true, power: -2, soft: ['air', 55], late: 3, clash: [['turns', 'night']],
+    blackout: { look: 'blackout', view: 'city', at: ['center'], winter: true, power: -2, soft: ['has', 'insulation', 'greencity'], late: 3, clash: [['turns', 'night']],
       parts: [{ icon: 'power', miss: { air: -5, growth: -1 } }, { icon: 'shelter', miss: { skills: -2.5, jobs: -0.5 } }, { icon: 'work', miss: { growth: -5, jobs: -1 } }],
       ways: {
-        import: { cost: 3, stops: [0, 1], lean: { russia: 1 }, later: [1, { coins: -2 }] },
+        import: { cost: 3, stops: [0, 1], power: true, lean: { russia: 1 }, later: [1, { coins: -2 }] },
         turns: { cost: 0, stops: [0], if: [['m', 'delivery', 50]], side: { growth: -1 } },
         school: { cost: 1, stops: [1], side: { delivery: 1 } },
         spare: { cost: 1, stops: [0, 2], if: [['power', 1]] },
@@ -74,7 +78,7 @@ const HELP = {
         fly: { cost: 1, stops: [1], if: [['has', 'cashmere', 'brand']] },
         hold: { cost: 4, stops: [0], later: [1, { coins: 4 }] },
       } },
-    crash: { look: 'crash', view: 'mine', at: ['south'], price: 0.5, soft: ['variety', 45], late: 1, clash: [['roads', 'cut']],
+    crash: { mine: true, look: 'crash', view: 'mine', at: ['south'], price: 0.5, soft: ['variety', 45], late: 1, clash: [['roads', 'cut']],
       parts: [{ icon: 'buyers', miss: { growth: -7 } }, { icon: 'work', miss: { jobs: -4.5 } }, { icon: 'trust', miss: { delivery: -4, growth: -1.5 } }],
       ways: {
         teach: { cost: 2, stops: [1], if: [['has', 'schools']], side: { skills: 1, variety: 1 } },
@@ -83,7 +87,7 @@ const HELP = {
         roads: { cost: 1, crew: 1, stops: [0, 1], later: [1, { coins: -3 }] },
         cut: { cost: -1, stops: [2], side: { jobs: -2, skills: -1.5 }, mood: { families: -10 } },
       } },
-    boom: { good: true, look: 'boom', view: 'mine', at: ['south'], price: 1.5, clash: [['night', 'train']],
+    boom: { good: true, mine: true, look: 'boom', view: 'mine', at: ['south'], price: 1.5, clash: [['night', 'train']],
       parts: [{ icon: 'transport', hit: { coins: 3, growth: 2 } }, { icon: 'work', hit: { jobs: 1.5, growth: 2 }, miss: { variety: -2 } }, { icon: 'trust', hit: { delivery: 3, coins: 1 }, miss: { delivery: -3 } }],
       ways: {
         trains: { cost: 2, stops: [0] },
@@ -182,7 +186,7 @@ const HELP = {
         vans: { cost: 2, stops: [2] },
         rebuild: { cost: 1, stops: [0, 1], if: [['m', 'skills', 67]] },
       } },
-    fuel: { look: 'border', view: 'city', soft: ['air', 60], clash: [['far', 'cap']],
+    fuel: { look: 'border', view: 'city', soft: ['has', 'refinery'], clash: [['far', 'cap']],
       parts: [{ icon: 'transport', miss: { growth: -5, jobs: -1.5 } }, { icon: 'power', miss: { growth: -3, jobs: -1 } }, { icon: 'trust', miss: { delivery: -4 } }],
       ways: {
         first: { cost: 0, stops: [0], side: { growth: -2 } },

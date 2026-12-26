@@ -64,13 +64,15 @@ The levels change numbers only. All of them are game rules, except the real year
 
 | Level | What is different | A careful simulated player: points of 900 | Same player: objectives of 47 |
 |---|---|---|---|
-| Easy | Marks what the country has, gives tips, more money, problems hurt 40% less | 465 | 40 |
-| Normal | The player checks for themselves | 343 | 30 |
-| Hard | Less money, problems hurt 40% more, people expect more, partners make demands sooner | 289 | 22 |
-| Real life | Replays 2001 to 2024, see below | 298 | 23 |
-| Impossible | Much less money, problems hurt 70% more, big projects cost a coin more | 225 | 17 |
+| Easy | Marks what the country has, gives tips, more money, problems hurt 40% less | 475 | 41 |
+| Normal | The player checks for themselves | 338 | 31 |
+| Hard | Less money, problems hurt 40% more, people expect more, partners make demands sooner | 275 | 25 |
+| Real life | Replays 2001 to 2024, see below | 299 | 26 |
+| Impossible | Much less money, problems hurt 70% more, big projects cost a coin more | 236 | 21 |
 
 A computer search finished all 47 objectives on the first four levels, after thousands of tries. It hasn't been run on Impossible.
+
+From Normal up, plans for problems ask for more as the years pass: by 2050 up to 14 more points of Government or Skills, and less for the others. The Vision 2050 mode asks for more still, and from 2039 plans that cost coins cost one more.
 
 ### Real life
 
@@ -168,20 +170,20 @@ On Normal. Add a level's name (`easy`, `hard`, `real`, `impossible`) to test ano
 
 | Strategy | Average | Income in 2050 |
 |---|---|---|
-| Plans ahead | 518 | $19,900 |
-| City first | 339 | $16,300 |
-| Balanced | 307 | $18,900 |
-| Balanced, signs every offer | 292 | $18,900 |
-| Only education | 274 | $15,100 |
-| Countryside first | 261 | $11,700 |
-| Balanced, ignores problems | 246 | $16,100 |
-| Balanced, guesses at problems | 233 | $16,500 |
-| Only factories | 142 | $18,700 |
+| Plans ahead | 525 | $20,600 |
+| City first | 332 | $16,100 |
+| Balanced | 301 | $18,700 |
+| Balanced, signs every offer | 282 | $18,700 |
+| Only education | 264 | $14,800 |
+| Countryside first | 256 | $11,400 |
+| Balanced, ignores problems | 240 | $15,900 |
+| Balanced, guesses at problems | 228 | $16,400 |
+| Only factories | 152 | $18,600 |
 | Random clicking | 117 | $10,800 |
-| Copper giant | 113 | $13,900 |
-| Turn by turn | 109 | $10,000 |
-| Borrow and build | 38 | $18,800 |
-| Only mining | 33 | $13,000 |
+| Turn by turn | 105 | $9,800 |
+| Copper giant | 104 | $12,700 |
+| Borrow and build | 36 | $18,800 |
+| Only mining | 23 | $10,800 |
 | Do nothing | 19 | $6,800 |
 
 - **Planning wins:** the planner beat every other strategy in all 40 games.
@@ -193,7 +195,7 @@ On Normal. Add a level's name (`easy`, `hard`, `real`, `impossible`) to test ano
 `node game/tools/balance.mjs vision`
 
 - **All 47 are possible.** A computer search finished all 47 in 3 of the 4 countries it tried, with income between $38,400 and $39,000, after 4,600 to 15,200 tries. In the fourth it reached 46 before its time ran out.
-- **It is hard.** On Normal, a careful simulated player who follows the list finishes about 30. A random one finishes about 18.
+- **It is hard.** On Normal, a careful simulated player who follows the list finishes about 31. A random one finishes about 19.
 
 The 3D country is based on the factories owner's work in pull request 5. Its colors, shapes and effects come from the logo (`src/logo.svg`, `src/fx.js`): night blue, bright triangles and the rising arrow.
 
