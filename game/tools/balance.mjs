@@ -1,7 +1,7 @@
 // BALANCE TEST. Plays thousands of games with different strategies and prints a table.
 // Run it with:  node game/tools/balance.mjs         (add "quick" to leave out the search for best plans)
 //               node game/tools/balance.mjs vision  (can all 47 objectives be finished?)
-// Add easy, hard or real to test another difficulty level.
+// Add easy, hard, real or impossible to test another difficulty level.
 import fs from 'node:fs';
 import os from 'node:os';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
@@ -9,7 +9,7 @@ const read = (f) => fs.readFileSync(new URL('../src/' + f, import.meta.url), 'ut
 const load = new Function(read('country/mongolia-economics.js') + read('country/mongolia-factories.js') +
   read('country/mongolia-vision.js') + read('country/mongolia-regions.js') + read('country/mongolia-problems.js') + read('country/mongolia-world.js') + read('country/mongolia-history.js') + read('engine.js') +
   'return (vision, level) => { const [base, places] = vision ? visionRules(ECONOMICS, REGIONS) : [ECONOMICS, REGIONS], [eco, ties] = levelRules(base, WORLD, level); return makeEngine(eco, FACTORIES, places, WORLDS, HELP, ties); };')();
-const LEVEL = workerData?.level || ['easy', 'hard', 'real'].find((x) => process.argv.includes(x)) || 'normal';
+const LEVEL = workerData?.level || ['easy', 'hard', 'real', 'impossible'].find((x) => process.argv.includes(x)) || 'normal';
 const G = load(false, LEVEL);
 const GAMES = 300, THINKING = 40; // the thinking players are slow, so they play fewer
 const ALL = Object.keys(G.PROJECTS);

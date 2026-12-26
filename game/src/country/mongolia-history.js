@@ -23,6 +23,7 @@ const LEVELS = {
   normal: { tested: [343, 30] },
   hard: { tested: [289, 22], damage: 1.4, hope: 1.3, coins: 0.75, taxes: 0.75, drift: 1.2, heavy: -5 },
   real: { tested: [298, 23], coins: 0.8, taxes: 0.75, damage: 1.5, past: true, vote: 44, bigWait: 1, bigCost: 1 },
+  impossible: { tested: [225, 17], damage: 1.7, hope: 1.5, coins: 0.7, taxes: 0.65, drift: 1.35, heavy: -8, bigCost: 1 },
 };
 
 // The rules of one level: [economics, world], changed as above.

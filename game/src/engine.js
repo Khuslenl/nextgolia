@@ -115,6 +115,7 @@ function makeEngine(eco, fac, regions, worlds, help, ties) {
       case 'power': return spare(s, turn) >= x[0];
       case 'grass': return LANDS.some((r) => r !== at && s.land[r].grass >= fac.healthy);
       case 'green': return s.land[at].grass >= fac.healthy;
+      case 'grassIn': return s.land[x[0]].grass >= x[1];
       case 'debt': return s.debt + s.soft <= x[0];
       case 'nohas': return !live(s).some((b) => x.includes(b.id));
       case 'count': return live(s).filter((b) => x.slice(1).includes(b.id)).length >= x[0];
@@ -178,6 +179,19 @@ function makeEngine(eco, fac, regions, worlds, help, ties) {
   // The most dangers of a turn that any two ways could stop, with the country as it is now.
   function ready(s, turn) { return Math.max(...pairsOf(EVENTS[s.order[turn]]).map((ids) => solve(s, { ways: ids }, turn).stopped.filter(Boolean).length)); }
   const isReady = (s, turn) => ready(s, turn) === 3;
+
+  // ---------- Between turns ----------
+  // A small change from one of the moments between turns: { coins, think, mood, m, later: [turns, changes], id, how, at }.
+  // It is written down with the turn, so looking back at the game can repeat it.
+  function gift(s0, x) {
+    const s = copy(s0);
+    s.coins = Math.max(0, s.coins + (x.coins || 0)); s.think = Math.min(100, s.think + (x.think || 0));
+    for (const k in x.mood) s.mood[k] = (s.mood[k] || 0) + x.mood[k];
+    for (const k in x.m) s.m[k] = clamp(s.m[k] + x.m[k], 0, 100);
+    if (x.later) s.later.push({ turn: s.turn + x.later[0], fx: x.later[1], moment: x.id, how: x.how, at: x.at || CITY });
+    s.gifts = [...(s.gifts || []), x];
+    return s;
+  }
 
   // ---------- Setting up a big project: who pays, who buys, who works there ----------
   const DEALS = ties.deals, rows = (id) => PROJECTS[id].deal || [];
@@ -533,6 +547,7 @@ function makeEngine(eco, fac, regions, worlds, help, ties) {
         if (!x.quiet) tale.push({ key: ok ? 'offer_later' : 'offer_lost', at: x.at, good: ok && worth(x.fx) > 0, id: x.offer, how: x.how });
         continue;
       }
+      if (x.moment) { change(x.fx, 'later', x.at); tale.push({ key: 'moment', at: null, good: worth(x.fx) > 0, id: x.moment + '_' + x.how }); continue; }
       change(x.fx, 'later', x.at); tale.push({ key: 'later', at: x.at === CITY ? null : x.at, good: worth(x.fx) > 0, id: x.event + '_' + x.way });
     }
     s.later = s.later.filter((x) => x.turn > s.turn);
@@ -621,9 +636,9 @@ function makeEngine(eco, fac, regions, worlds, help, ties) {
     for (const b of list) s.level[b.id] = (s.level[b.id] || 0) + 1;
     const report = { turn: s.turn, event: evId, spot, answer, offer: s.offer, felt, builds, speed, dug, opened: opened.map((b) => b.id), why, tale, newLinks, flags,
       before, after: { ...s.m }, landBefore, rate, coins, bill, forced, promise, vote };
-    s.history.push({ turn: s.turn, choice: s.eventChoice, offer: s.offer && s.offer.how, offerId: s.offer && s.offer.id, plan: { speed, borrow, extra: more, builds, laws }, before, after: { ...s.m } });
+    s.history.push({ turn: s.turn, gifts: s0.gifts, choice: s.eventChoice, offer: s.offer && s.offer.how, offerId: s.offer && s.offer.id, plan: { speed, borrow, extra: more, builds, laws }, before, after: { ...s.m } });
     s.turn += 1;
-    s.eventChoice = s.answer = s.offer = s.squeeze = null;
+    s.eventChoice = s.answer = s.offer = s.squeeze = s.gifts = null;
     return { state: s, report };
   }
 
@@ -736,6 +751,7 @@ function makeEngine(eco, fac, regions, worlds, help, ties) {
   // the problem, or 0, 1, 2 for autoAnswer. Anything that isn't allowed is left out, so one early
   // change can be followed to 2050.
   function wish(s, t) {
+    for (const x of t.gifts || []) s = gift(s, x);
     s = chooseEvent(s, typeof t.choice === 'object' && t.choice ? allowed(s, t.choice) : autoAnswer(s, t.choice));
     if (t.offer !== undefined) { const how = autoOffer(s, t.offer), x = talks(s, how); s = answerOffer(s, x && s.coins + (x.gets.coins || 0) < 0 ? 'no' : how); }
     let teams = crews(s), laws = s.laws;
@@ -764,7 +780,7 @@ function makeEngine(eco, fac, regions, worlds, help, ties) {
   // Looks back at a finished game. keep: the project that helped most. change: the one
   // different decision that would have helped most.
   function lookBack(s) {
-    const turns = s.history.map((h) => ({ choice: h.choice, offer: h.offer || undefined, ...h.plan })), real = score(s).country;
+    const turns = s.history.map((h) => ({ gifts: h.gifts, choice: h.choice, offer: h.offer || undefined, ...h.plan })), real = score(s).country;
     const start = turns.map((_, i) => i).reduce((list, i) => [...list, i ? replay(0, null, [turns[i - 1]], list[i - 1]) : Object.assign(newGame(s.seed), { promise: s.promise })], []);
     const test = (t, edit) => replay(0, null, turns.slice(t).map((x, i) => (i ? x : { ...x, ...edit })), start[t]);
     let keep = null, change = null;
@@ -822,6 +838,6 @@ function makeEngine(eco, fac, regions, worlds, help, ties) {
   }
 
   return { METRICS, PROJECTS, EVENTS, PLACES, LANDS, CITY, LAST, YEARS, PROMISES, OPTIONS, UPS, eco, fac, regions, help, random, newGame, conditions, eventOf, total, live, has, fits, blocked,
-    missing, inTime, slotsUsed, costOf, upCost, canUp, priceOf, hireCost, crews, mine, placeOf, holds, spare, solve, autoAnswer, softened, chooseEvent, withPlan, put, stop, rows, usual, dealStop, company, waits, terms, influence, PARTNERS, ties, offerOf, talks, answerOffer, pactsOn, countOf, demand, feelings, moodOf, voteIn, level, GROUPS, powerOf, running, pairsIn, reasons, leaving, ready, isReady, preview, resolve, free, objectives,
+    missing, inTime, slotsUsed, costOf, upCost, canUp, priceOf, hireCost, crews, mine, placeOf, holds, spare, solve, autoAnswer, softened, chooseEvent, withPlan, put, stop, rows, usual, dealStop, company, waits, terms, influence, PARTNERS, ties, offerOf, talks, answerOffer, pactsOn, countOf, demand, feelings, moodOf, voteIn, level, GROUPS, powerOf, running, pairsIn, reasons, leaving, ready, isReady, preview, resolve, gift, free, objectives,
     direction, question, detective, goals, score, wish, replay, lookBack, searcher };
 }

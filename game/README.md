@@ -1,4 +1,4 @@
-# The game: version 6
+# The game: version 9
 
 Open `index.html` in a browser to play. It is one file and works offline. It is built from the files in `src/`, so change those, never `index.html` itself.
 
@@ -10,13 +10,15 @@ Open `index.html` in a browser to play. It is one file and works offline. It is 
 | The world: offers, factory deals, influence, demand, the four groups of people | `src/country/mongolia-world.js` | Both |
 | Vision 2050 mode: extra projects, laws and the 47 objectives | `src/country/mongolia-vision.js` | Both |
 | Difficulty levels, and the real years that Real life replays | `src/country/mongolia-history.js` | Both |
+| The moments between turns: red phone, envelope, a day as somebody else, questions from the room. Also the animals, the 15 endings and the jokes | `src/country/mongolia-moments.js` | Both |
 | Sources for real numbers | `src/country/mongolia-sources.js` | Both |
 | Any words, English or Mongolian | `src/text.js` | Both |
 | Nomin's story | `src/story.js` | Both |
 | How a turn is worked out | `src/engine.js` | Both |
 | Regions and starting conditions | `src/country/mongolia-regions.js` | Both |
 | Sound effects, and which problem or project gets which sound | `src/sound.js` | Both |
-| 3D map, pictures, screens, colors | `src/scene.js`, `src/art.js`, `src/ui.js`, `src/style.css` | Both |
+| Start screen, end screens, collection, moments, picture card, result code | `src/extras.js` | Both |
+| 3D map, pictures, the other screens, colors | `src/scene.js`, `src/art.js`, `src/ui.js`, `src/style.css` | Both |
 
 After a change, Claude runs `node game/build.mjs` to rebuild the page and `node game/tools/balance.mjs` to check the balance.
 
@@ -38,9 +40,14 @@ The page makes every sound itself, so there are no recordings and nothing to lic
 - **Free game:** the normal game with everything open.
 - **Vision 2050:** 12 turns of two years, 46 projects, eight laws (five at a time), more room and more crews. The goal is to finish all 47 real objectives. The full list, and what each one needs, is in `docs/vision-2050.md`.
 
-In all three, the player picks a project and then taps or drags it to a place on the map, which shows where it fits and why it doesn't.
+The start screen has one big Play button, which picks Learn as you play. The other modes and levels are behind "More ways". Two more ways to play use the same rules:
 
-## Four difficulty levels
+- **Country of the day:** everybody who plays on the same date gets the same country and problems.
+- **Class battle:** one player shares a game code, the class plays the same country, and each player's 16-letter result code can be typed in to compare. Nothing is sent anywhere.
+
+In all of them, the player picks a project and then taps or drags it to a place on the map, which shows where it fits and why it doesn't.
+
+## Five difficulty levels
 
 The levels change numbers only. All of them are game rules, except the real years listed below.
 
@@ -50,8 +57,9 @@ The levels change numbers only. All of them are game rules, except the real year
 | Normal | The player checks for themselves | 343 | 30 |
 | Hard | Less money, problems hurt 40% more, people expect more, partners make demands sooner | 289 | 22 |
 | Real life | Replays 2001 to 2024, see below | 298 | 23 |
+| Impossible | Much less money, problems hurt 70% more, big projects cost a coin more | 225 | 17 |
 
-A computer search finished all 47 objectives on every level, after thousands of tries.
+A computer search finished all 47 objectives on the first four levels, after thousands of tries. It hasn't been run on Impossible.
 
 ### Real life
 
@@ -70,6 +78,23 @@ Each turn from 2027 to 2050 copies the same number of real years from 2001 to 20
 - A strip at the top shows where the player is in the turn: problem, offer, plan, results.
 - Tapping a number on top shows how good it is and what raises it.
 - "Delivery" is now called **Government** and "Variety" is called **Industries**. In the code they are still `delivery` and `variety`.
+
+## Moments between turns
+
+At most one moment comes between two turns, and always at the same place in the game, so it isn't luck. All of it is made up. The words are in `src/text.js`, the rules in `src/country/mongolia-moments.js`.
+
+- **Red phone:** a sudden problem and 15 seconds to answer. Both quick answers cost something. The third is better, and only open to a country that built what it needs. When the time runs out, the second answer counts.
+- **Envelope:** in the first turn the player can bet one coin on how the country will look in 2040. It is opened when that year comes.
+- **A day as somebody else:** three scenes show a herder or a city worker living with the player's own choices. Then the player picks one wish. The wish that answers the worst scene helps most.
+- **Convince the room:** before some big projects, three people ask a question. The honest answer is the best one, also when the honest answer is "no". Twice a game at most.
+
+## Things that show how the country is doing
+
+- **Fixes:** the plan screen sorts projects by the problem they fix, worst problem first.
+- **Animals:** seven animals come back to the map when their region is healthy enough. Tap one to read a real fact with its source. When they come back is a game rule.
+- **15 endings** and a statue in the city, picked from how the player played. The first one in the list that fits is used, so the order in the file matters.
+- **After the end:** a picture to save, a replay of all the years, and "go back to one turn and choose differently".
+- **Collection:** endings, animals and records are kept on the player's own device. If the device doesn't allow saving, the game still works.
 
 ## The rules in short
 
@@ -128,7 +153,7 @@ Every open building costs a little each turn. Coins can go to projects, upgrades
 
 ## Balance test
 
-On Normal. Add a level's name (`easy`, `hard`, `real`) to test another one. Scored out of 900, thinking points left out. 300 games for each strategy, 40 for the two that think.
+On Normal. Add a level's name (`easy`, `hard`, `real`, `impossible`) to test another one. Scored out of 900, thinking points left out. 300 games for each strategy, 40 for the two that think.
 
 | Strategy | Average | Income in 2050 |
 |---|---|---|

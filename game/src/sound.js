@@ -127,6 +127,8 @@ function soundWorkshop() {
     news_care: [2.4, 0.42, (o) => { [0, 0.75].forEach((t) => synth.bell(o, t, 0.7, NOTE[7], 0.6)); synth.bow(o, 0.3, NOTE[3], 1.7, 0.5, { to: NOTE[2] }); synth.valley(o, 0.4); }],
     news_crowd: [2.3, 0.46, (o) => { [0, 0.36, 0.72, 0.9, 1.08].forEach((t, i) => { synth.drum(o, t, i === 4 ? 1 : 0.75, 74); synth.wood(o, t + 0.18, 0.35, 300); }); [150, 178, 202].forEach((f, i) => synth.bow(o, 0.05 + i * 0.05, f, 1.8, 0.28, { shake: 0.02, attack: 0.5 })); synth.valley(o, 0.35); }],
     news_good: [2.2, 0.44, (o) => { strum(o, 0, [5, 6, 8, 10, 11, 13], 0.075, 0.75); synth.bow(o, 0.3, NOTE[8], 1.3, 0.35, { to: NOTE[10] }); synth.bell(o, 0.5, 0.25, NOTE[13], 0.5); synth.valley(o, 0.35); }],
+    phone: [2.1, 0.44, (o) => { [0, 0.95].forEach((t) => { for (let i = 0; i < 13; i++) synth.metal(o, t + i * 0.045, 0.5, i % 2 ? 1180 : 1400, 0.09); }); synth.valley(o, 0.2); }],
+    found: [1.6, 0.42, (o) => { synth.air(o, 0, [[0, 700], [0.3, 1900]], [[0, 0], [0.15, 0.25], [0.4, 0]], 1); strum(o, 0.12, [10, 13, 15], 0.09, 0.7); synth.bell(o, 0.4, 0.35, NOTE[15], 0.45); synth.valley(o, 0.3); }],
     offer: [2, 0.42, (o) => { [0, 0.16].forEach((t) => synth.wood(o, t, 0.9, 260)); synth.bell(o, 0.42, 0.35, 1320, 0.3); synth.bow(o, 0.5, NOTE[5], 0.5, 0.5); synth.bow(o, 0.95, NOTE[6], 0.85, 0.5); synth.valley(o, 0.3); }],
     // How it went
     all: [2.6, 0.5, (o) => { synth.drum(o, 0, 0.9); synth.bow(o, 0, NOTE[5], 0.32, 0.7); synth.bow(o, 0.28, NOTE[8], 0.32, 0.7); synth.bow(o, 0.56, NOTE[10], 1.4, 0.8); strum(o, 0.56, [5, 8, 10, 12, 13], 0.05, 0.55); synth.drum(o, 0.56, 1); synth.valley(o, 0.4); }],

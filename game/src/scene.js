@@ -179,6 +179,29 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
     restore: () => group(build([['tube', 'oxide', [2.1, 1.7, 0.35, 8], [0, 0.17, 0]], ['tube', 'copper', [1.6, 1.3, 0.38, 8], [0, 0.19, 0]], ['tube', 'green', [1.1, 0.9, 0.42, 8], [0, 0.21, 0]], ...tree(0, 0, 1.4), ...tree(-1, 0.6, 0.8), ...tree(1, 0.5, 0.9), ...tree(0.3, 1.1, 0.7)])),
     buses: () => group(build([['box', 'green', [3.4, 1.2, 1.2], [0, 0.95, 0]], ['box', 'glass', [3.1, 0.5, 1.24], [0, 1.15, 0]], ['box', 'white', [3.42, 0.12, 1.22], [0, 1.6, 0]], ['box', 'glass', [0.06, 0.6, 1], [1.71, 1.1, 0]], ...[-1.1, 1.1].flatMap((x) => [0.6, -0.6].map((z) => ['tube', 'dark', [0.32, 0.32, 0.2, 10], [x, 0.32, z], [Math.PI / 2, 0, 0]])), ['box', 'yellow', [0.7, 0.16, 0.5], [-0.8, 1.75, 0]]])),
   });
+  // Wild animals, found on the map where the land is healthy. Four legs, a body, a head and what makes each one special.
+  const legs = (c, x, z, h, w = 0.2) => [[x, z], [x, -z], [-x, z], [-x, -z]].map(([a, b]) => ['box', c, [w, h, w], [a, h / 2, b]]);
+  const WILD = {
+    leopard: () => build([...legs('#d9d4ea', 0.9, 0.3, 0.8, 0.26), ['box', '#ece8f8', [2.4, 0.85, 0.85], [0, 1.1, 0]], ['box', '#ffffff', [0.8, 0.75, 0.8], [1.5, 1.5, 0]], ['box', '#c9bfe6', [0.35, 0.32, 0.45], [1.95, 1.35, 0]], ...[0.25, -0.25].flatMap((z) => [['box', '#5a4a86', [0.2, 0.25, 0.16], [1.35, 1.95, z * 1.1]], ['box', 'dark', [0.06, 0.12, 0.12], [1.92, 1.62, z]]]),
+      ['tube', '#ece8f8', [0.2, 0.24, 1.7, 7], [-1.8, 1.45, 0], [0, 0, 0.95]], ['ball', '#5a4a86', [0.26, 0], [-2.5, 1.95, 0]], ...[[-0.8, 0.2], [-0.3, -0.2], [0.2, 0.22], [0.7, -0.18]].flatMap(([x, z]) => [['box', '#5a4a86', [0.26, 0.05, 0.22], [x, 1.54, z]], ['box', '#5a4a86', [0.24, 0.22, 0.05], [x + 0.1, 1.2, 0.44]]])]),
+    saiga: () => build([...legs('#e6c79a', 0.75, 0.26, 1.1, 0.16), ['box', '#ffd9a0', [2, 0.85, 0.75], [0, 1.45, 0]], ['box', '#ffe9c4', [1.7, 0.2, 0.6], [0, 1, 0]], ['box', '#ffd9a0', [0.42, 0.9, 0.42], [1.05, 1.95, 0], [0, 0, -0.45]], ['box', '#ffd9a0', [0.75, 0.55, 0.5], [1.45, 2.4, 0]], ['tube', '#d99a6a', [0.2, 0.32, 0.55, 7], [1.95, 2.15, 0], [0, 0, 0.5]], ['box', 'dark', [0.08, 0.12, 0.54], [1.5, 2.5, 0]], ...[0.16, -0.16].map((z) => ['tube', 'copper', [0.03, 0.1, 1, 6], [1.2, 3.1, z], [0, 0, 0.18]])]),
+    taimen: () => build([['tube', 'blue', [2, 2, 0.18, 10], [0, 0.09, 0]], ['tube', 'glass', [1.6, 1.6, 0.2, 10], [0, 0.1, 0]], ['tube', '#c8483a', [0.55, 0.42, 1.6, 8], [0.25, 1.45, 0], [0, 0, -1]], ['tube', '#a83a4e', [0.42, 0.14, 1, 8], [-0.85, 0.75, 0], [0, 0, -1]], ['tube', '#8f8ae0', [0.12, 0.55, 0.85, 8], [1.25, 2.1, 0], [0, 0, -1]], ['box', '#ff7a5c', [0.14, 1.05, 0.16], [-1.35, 0.5, 0], [0, 0, 0.5]], ['box', '#ff7a5c', [0.75, 0.42, 0.12], [0, 1.95, 0], [0, 0, 0.55]], ...[0.38, -0.38].map((z) => ['box', '#ffffff', [0.18, 0.18, 0.1], [1.15, 2.2, z]]), ...[0.44, -0.44].map((z) => ['box', 'dark', [0.09, 0.1, 0.1], [1.17, 2.2, z]])]),
+    takhi: () => build([...legs('#5a3a3a', 0.8, 0.28, 1.1, 0.22), ['box', '#e0a35a', [2.2, 1, 0.9], [0, 1.55, 0]], ['box', '#f6dcae', [1.8, 0.2, 0.75], [0, 1.05, 0]], ['box', '#e0a35a', [0.6, 1.3, 0.55], [1.15, 2.2, 0], [0, 0, -0.55]], ['box', '#e0a35a', [1, 0.55, 0.5], [1.75, 2.7, 0], [0, 0, -0.3]], ['box', '#ffffff', [0.3, 0.42, 0.52], [2.2, 2.55, 0], [0, 0, -0.3]], ['box', '#3a2030', [0.9, 0.42, 0.18], [1, 2.75, 0], [0, 0, 0.95]], ['box', '#3a2030', [0.24, 1.2, 0.24], [-1.25, 1.35, 0], [0, 0, -0.3]]]),
+    gazelle: () => build([...legs('#ffe0b0', 0.65, 0.22, 1.2, 0.13), ['box', '#f0a860', [1.8, 0.7, 0.6], [0, 1.5, 0]], ['box', '#ffffff', [1.6, 0.22, 0.5], [0, 1.12, 0]], ['ball', '#ffffff', [0.33, 0], [-0.95, 1.55, 0]], ['box', '#f0a860', [0.32, 0.95, 0.32], [0.95, 2.05, 0], [0, 0, -0.35]], ['box', '#f0a860', [0.65, 0.42, 0.38], [1.35, 2.55, 0]], ['box', 'dark', [0.07, 0.1, 0.42], [1.4, 2.62, 0]], ...[0.13, -0.13].map((z) => ['tube', '#3a2a5a', [0.03, 0.09, 0.75, 6], [1.1, 3.05, z], [0, 0, 0.35]])]),
+    camel: () => { const c = camel(false); c.scale.setScalar(0.92); return group(c); },
+    bear: () => build([...legs('#7a4a3a', 0.85, 0.4, 0.85, 0.42), ['box', '#a8683f', [2.3, 1.3, 1.25], [0, 1.4, 0]], ['ball', '#b87848', [0.72, 1], [0.6, 1.9, 0]], ['box', '#a8683f', [0.95, 0.9, 0.95], [1.5, 1.85, 0]], ['box', '#e8c79a', [0.45, 0.42, 0.5], [2.1, 1.65, 0]], ['box', 'dark', [0.14, 0.16, 0.24], [2.33, 1.78, 0]], ...[0.4, -0.4].flatMap((z) => [['ball', '#7a4a3a', [0.22, 0], [1.35, 2.42, z]], ['box', 'dark', [0.06, 0.13, 0.13], [1.99, 2.05, z * 0.55]]])]),
+  };
+  // The statue of the player: a person who points at the future, on a high stone. Or a goat.
+  const STATUES = {
+    gold: 'yellow', stone: 'cream', half: 'steel2', goat: 'yellow',
+  };
+  function statue(kind) {
+    const c = STATUES[kind], base = [['box', 'steel', [2.6, 0.5, 2.6], [0, 0.25, 0]], ['box', 'steel2', [2, 1.5, 2], [0, 1.2, 0]], ['box', 'copper', [1.2, 0.5, 0.06], [0, 1.25, 1.02]]];
+    if (kind === 'goat') return build([...base, ...animal(INK[c], '#ffe98a', 0, 0, 3).map(([a, b, q, at, turn]) => [a, b, q, [at[0], at[1] + 1.9, at[2]], turn]), ...[0.2, -0.2].map((z) => ['tube', 'copper', [0.05, 0.16, 1, 6], [1.1, 4.6, z], [0, 0, 0.5]])]);
+    const legsOnly = [['box', c, [0.42, 1.5, 0.5], [-0.3, 2.7, 0]], ['box', c, [0.42, 1.5, 0.5], [0.3, 2.7, 0]]];
+    if (kind === 'half') return build([...base, ...legsOnly, ['box', 'yellow', [0.1, 4.6, 0.1], [1.4, 2.5, 1.1]], ['box', 'yellow', [0.1, 4.6, 0.1], [-1.4, 2.5, 1.1]], ['box', 'yellow', [3, 0.1, 0.1], [0, 4.4, 1.1]], ['box', 'yellow', [3, 0.1, 0.1], [0, 3.1, 1.1]], ['box', 'wood', [2.8, 0.08, 0.7], [0, 3.2, 1.2]]]);
+    return build([...base, ...legsOnly, ['box', c, [1.5, 1.6, 0.8], [0, 4.1, 0]], ['tube', c, [0.75, 1.05, 1.5, 8], [0, 3.3, 0]], ['ball', c, [0.52, 1], [0, 5.35, 0]], ['tube', c, [0.05, 0.6, 0.5, 8], [0, 5.9, 0]], ['box', c, [0.36, 1.5, 0.4], [-0.95, 3.9, 0]], ['box', c, [1.7, 0.36, 0.4], [1.4, 5, 0], [0, 0, 0.5]], ...(kind === 'gold' ? [['tube', 'copper', [0, 0.55, 0.9, 4], [2.35, 5.65, 0], [0, 0, -0.9]]] : [])]);
+  }
   function engineCar() { return build([['box', 'yellow', [1.3, 0.55, 0.6], [0, 0.42, 0]], ['box', 'blue', [0.5, 0.45, 0.62], [-0.38, 0.86, 0]], ['box', 'glass', [0.3, 0.22, 0.64], [-0.36, 0.92, 0]], ['box', 'dark', [1.3, 0.16, 0.5], [0, 0.1, 0]], ['box', 'brick', [0.12, 0.3, 0.62], [0.65, 0.3, 0]]]); }
   function wagon() { return build([['box', 'copper', [1.25, 0.5, 0.58], [0, 0.42, 0]], ['box', 'dark', [1.25, 0.16, 0.46], [0, 0.1, 0]], ['box', 'oxide', [1.05, 0.12, 0.42], [0, 0.68, 0]]]); }
   function scaffold() { // a building site, shown until a project is ready
@@ -295,6 +318,10 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
   }
   const star = put(camel(true), 330, 262); star.scale.setScalar(1.7); star.rotation.y = 0.35; star.visible = false;
   const crates = [0, 1, 2].map((i) => { const m = build([['box', 'copper', [1.1, 0.5, 0.6], [0, 0.25, 0]], ['box', '#ffa56a', [0.9, 0.08, 0.4], [0, 0.52, 0]]]); put(m, 444 + i * 12, 304 + (i % 2) * 8); m.rotation.y = i; return m; });
+
+  const wild = {};
+  for (const id in MOMENTS.animals) { const m = put(WILD[id](), ...MOMENTS.animals[id].at); m.scale.setScalar(0.95); m.rotation.y = -0.5 + hash(id.length, 9); m.visible = false; m.userData = { p: hash(id.length, 2) * 6, y: m.position.y, turn: m.rotation.y }; wild[id] = m; }
+  let monument = null;
 
   // Building slots are empty until something is built there.
   const sites = [];
@@ -455,7 +482,7 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
 
   // Points on the land that labels hold on to.
   const PINS = [...Object.entries(REGION_AT).map(([k, [x, y]]) => [k, x, y, k === 'center' ? 7 : 3.4]), ['mine', ...MINE, 1.2],
-    ...Object.entries(SITES).flatMap(([at, list]) => list.map(([x, y], i) => [`${at}-${i}`, x, y, 0.6])), ...Object.entries(LINE_AT).map(([k, [x, y]]) => [k, x, y, 0.8])];
+    ...Object.entries(SITES).flatMap(([at, list]) => list.map(([x, y], i) => [`${at}-${i}`, x, y, 0.6])), ...Object.entries(LINE_AT).map(([k, [x, y]]) => [k, x, y, 0.8]), ...Object.entries(MOMENTS.animals).map(([k, { at }]) => ['wild-' + k, ...at, 4.4])];
 
   // ---------- Every frame ----------
   function frame(time, dt) {
@@ -482,6 +509,7 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
     rails.forEach((r) => { if (!r.on) return; const L = r.len - 6, trip = still ? L * 0.6 : (time * r.speed) % (L * 2), back = trip > L, d = back ? L * 2 - trip : trip; r.cars.forEach((c, i) => { const u = clamp((back ? d + i * 1.5 : d + 5 - i * 1.5) / r.len, 0, 1), p = r.c.getPointAt(u), g = r.c.getTangentAt(u); c.position.set(p.x, 0.38, p.z); c.rotation.y = Math.atan2(-g.z, g.x) + (back ? Math.PI : 0); }); });
     { const a = still ? 0.6 : time * 0.35 * slow, rr = 2.7; pitTruck.position.set(wx(MINE[0]) + Math.cos(a) * rr, 0.05, wz(MINE[1]) + Math.sin(a) * rr * 0.8); pitTruck.rotation.y = -a - Math.PI / 2; pitTruck.scale.setScalar(0.75); }
     if (!still) goats.forEach((g) => { g.rotation.x = Math.max(0, Math.sin(time * 0.8 + g.userData.p)) * 0.16; g.position.y = 0.2 + Math.max(0, Math.sin(time * 6 + g.userData.p) - 0.94) * 2; });
+    if (!still) for (const k in wild) { const m = wild[k], u = m.userData; if (m.visible) { m.position.y = u.y + Math.max(0, Math.sin(time * 3 + u.p) - 0.8) * 1.6; m.rotation.y = u.turn + Math.sin(time * 0.4 + u.p) * 0.5; } }
     if (star.visible && !still) { star.position.y = 0.2 + Math.abs(Math.sin(time * 2.2)) * 0.35; star.rotation.z = Math.sin(time * 2.2) * 0.05; }
 
     smokers.length = 0; const heat = clamp(dirty * 1.3);
@@ -534,7 +562,8 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
     const w = 320, h = 230, out = {}, stage = new THREE.Scene(), lens = new THREE.PerspectiveCamera(26, w / h, 1, 60), l = new THREE.DirectionalLight('#ffe9cf', 2.9);
     l.position.set(-5, 9, 7); stage.add(new THREE.HemisphereLight('#e8ecff', '#7a5ab8', 2), l); gl.setPixelRatio(1); gl.setSize(w, h, false);
     const tall = { wind: 5.6, refinery: 4.8, copper: 4.6, schools: 3.8, greencity: 3.4, techpark: 3.8, water: 3.4, grid: 3.2, culture: 3.2 };
-    for (const id in MODELS) { const m = MODELS[id](), top = tall[id] || 2.6, d = Math.max(9.6, top * 3.5); stage.add(m); lens.position.set(d * 0.42, top / 2 + d * 0.42, d * 0.84); lens.lookAt(0.1, top * 0.42, 0); gl.render(stage, lens); const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(canvas, 0, 0); out[id] = c.toDataURL('image/png'); stage.remove(m); }
+    const all = { ...MODELS, ...Object.fromEntries(Object.keys(WILD).map((k) => ['wild_' + k, WILD[k]])), ...Object.fromEntries(Object.keys(STATUES).map((k) => ['statue_' + k, () => statue(k)])) };
+    for (const id in all) { const m = all[id](), top = tall[id] || (id.startsWith('statue_') ? 6.4 : id.startsWith('wild_') ? 2.9 : 2.6), d = Math.max(id.startsWith('wild_') ? 8 : 9.6, top * (id.startsWith('statue_') ? 2.5 : 3.5)); stage.add(m); lens.position.set(d * 0.42, top / 2 + d * 0.42, d * 0.84); lens.lookAt(0.1, top * 0.42, 0); gl.render(stage, lens); const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(canvas, 0, 0); out[id] = c.toDataURL('image/png'); stage.remove(m); }
     return out;
   }
   const pictures = photos(); gl.autoClear = false;
@@ -542,5 +571,15 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
   return { update, focus, pictures, pick, look: () => level, listen(tapped, moved) { onTap = tapped; onMove = moved; wake(); }, inset(top, bottom, left = 0, quick = false) { inset = { top, bottom, left }; if (quick) Object.assign(shown, inset); wake(); }, still(v) { still = v; wake(); },
     // Send the arrow to a height from 0 to 1, in some seconds.
     arrow(to, len = 1.6, from) { Object.assign(arrow, { from: from ?? arrow.now, to, t: 0, len }); if (from !== undefined) arrow.now = from; wake(); },
+    // Which wild animals stand on the map.
+    animals(ids) { for (const k in wild) { const on = ids.includes(k); if (on && !wild[k].visible && last) { const p = wild[k].position; burst(p.x, p.y, p.z, 16, ['#4bf2b8', '#ffc93d'], 0.6); } wild[k].visible = on; } wake(); },
+    // The player's statue in the city, or null to take it away.
+    monument(kind) { if (monument) scene.remove(monument); monument = kind ? put(statue(kind), 502, 196) : null; if (monument) { monument.scale.setScalar(1.25); monument.rotation.y = -0.15; } shadowFor = 1; wake(); },
+    // A picture of the country as it is now: w x h points.
+    photo(w, h, view = 'end') {
+      const was = { ...eye }, old = { ...shown }, zoomed = pan.zoom, name = viewName, watcher = onMove, c = document.createElement('canvas'), size0 = [W, H]; c.width = w; c.height = h;
+      onMove = null; const keep = { ...inset }; inset = { top: 0, bottom: 0, left: 0 }; Object.assign(shown, inset); W = w; H = h; focus(view, true); gl.setPixelRatio(1); gl.setSize(w, h, false); if (wave) wave.t = 99; frame(still ? 0 : clock, 0.0001);
+      c.getContext('2d').drawImage(canvas, 0, 0, w, h); [W, H] = size0; inset = keep; Object.assign(shown, old); Object.assign(eye, was); pan.zoom = zoomed; viewName = name; onMove = watcher; sharpness(); wake(); return c;
+    },
     cheer() { for (let i = 0; i < 6; i++) burst(-24 + i * 10, 2, -4 + (i % 3) * 5, 34, DAWN, 1.5, i * 0.22); }, sky: () => ({ dirty: dirtyTo, event }) };
 }

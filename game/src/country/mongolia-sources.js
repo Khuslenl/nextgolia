@@ -52,6 +52,14 @@ const SOURCES = {
   border2020: { kind: 'real', year: '2020', who: 'East Asia Forum', url: 'https://eastasiaforum.org/2021/01/14/mongolia-weathers-the-storms-of-2020/' },
   votes: { kind: 'real', year: '2000–2024', who: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Politics_of_Mongolia' },
   late: { kind: 'real', year: '2014', who: 'Bent Flyvbjerg, University of Oxford', url: 'https://arxiv.org/pdf/1409.0003' },
+  // The animals on the map. Read on 2026-12-26.
+  leopard: { kind: 'real', year: '2021', who: 'WWF', url: 'https://www.worldwildlife.org/news/stories/exciting-new-survey-shows-stable-snow-leopard-population-in-mongolia/' },
+  saiga: { kind: 'real', year: '2024', who: 'Saiga Conservation Alliance', url: 'https://saiga-conservation.org/2025/01/23/mongolian-saiga-population-reaches-23215/' },
+  taimen: { kind: 'real', year: '2026', who: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Hucho_taimen' },
+  takhi: { kind: 'real', year: '1992', who: 'Natural Habitat Adventures', url: 'https://www.nathab.com/blog/return-of-the-takhi-how-przewalskis-horses-headed-home-to-roam-mongolia' },
+  gazelle: { kind: 'real', year: '2024', who: 'Wildlife Conservation Society', url: 'https://newsroom.wcs.org/News-Releases/articleType/ArticleView/articleId/22382/More-Than-2-Million-Gazelle-Still-Roam-the-Mongolian-Steppe-Mongolia-Hosts-99-Percent-of-Mongolian-Gazelle-Population.aspx' },
+  camel: { kind: 'real', year: '2026', who: 'EDGE of Existence, ZSL', url: 'https://edgeofexistence.org/species/wild-camel' },
+  bear: { kind: 'real', year: '2021', who: 'Genetic study, via Wikipedia', url: 'https://en.wikipedia.org/wiki/Gobi_bear' },
   // The page of each of the nine goals.
   goal_values: { kind: 'goal', year: '2050', who: 'officialSite', url: 'https://vision2050.gov.mn/eng/vis1.html' },
   goal_people: { kind: 'goal', year: '2050', who: 'officialSite', url: 'https://vision2050.gov.mn/eng/vis2.html' },
