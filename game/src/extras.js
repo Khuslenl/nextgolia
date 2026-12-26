@@ -24,23 +24,19 @@ function saveTurn() {
 const savedTurns = () => { const s = turns.get(); return s.seed === app.game.seed && s.mode === app.mode && s.level === app.level && s.list.length === engine.LAST + 1 ? s.list : null; };
 
 // ---------- One main score ----------
-const points = (g = app.game) => engine.score(g).total, outOf = () => (app.mode === 'vision' ? 47 : 1000);
-// Always in view: how close the country is to Vision 2050. While the player predicts, it shows the old score.
+const points = (g = app.game) => engine.score(g).total, outOf = () => (app.mode === 'vision' ? 47 : 100);
+// Always in view: how close the country is to Vision 2050.
+const ofAll = (n) => (app.mode === 'vision' ? `${n}/47` : `${n}%`);
 function climb() {
-  if (['start', 'end'].includes(app.step)) return '';
-  const n = app.step === 'think' ? app.was : points(), d = app.step === 'results' && app.was !== null ? n - app.was : 0;
-  return `<button class="climb" data-act="goals" aria-label="${t('climbTitle')}: ${n}/${outOf()}" style="--w:${Math.min(100, n / outOf() * 100)}%"><span>${t('climb')}</span><b>${n}</b><small>/${outOf()}</small>${d ? `<i class="${d > 0 ? 'good' : 'poor'}">${signed(d)}</i>` : ''}<u></u></button>`;
+  if (['start', 'brief', 'end'].includes(app.step)) return '';
+  const n = points(), d = app.step === 'results' && app.was !== null ? n - app.was : 0;
+  return `<button class="climb" data-act="goals" aria-label="${t('climbTitle')}: ${ofAll(n)}" style="--w:${Math.min(100, n / outOf() * 100)}%"><span>${t('climb')}</span><b>${n}${app.mode === 'vision' ? '' : '%'}</b>${app.mode === 'vision' ? '<small>/47</small>' : ''}${d ? `<i class="${d > 0 ? 'good' : 'poor'}">${signed(d)}</i>` : ''}<u></u></button>`;
 }
 
 // ---------- Projects sorted by what you want to fix ----------
 const FIXES = { income: 'money', jobs: 'work', air: 'air', skills: 'knowhow', grass: 'grass', power: 'power' };
 const helpsFix = (k) => (k === 'power' ? Object.keys(engine.PROJECTS).filter((id) => known(id) && (engine.PROJECTS[id].power > 0 || id === 'grid')) : raises(k));
-// Small signs on a project card: the three things it helps most.
-const signsOf = (id) => {
-  const p = engine.PROJECTS[id], f = p.fx, list = [['money', (f.growth || 0) / 3 + (p.coins || 0) / 3], ['work', (f.jobs || 0) / 1.4], ['air', p.covers ? 3 : (f.air || 0)], ['knowhow', (f.skills || 0) / 1.4], ['grass', p.herd < 0 || p.graze > 0 ? 2 : (f.grass || 0) / 1.4], ['buyers', (f.variety || 0) / 3], ['goals', (f.delivery || 0) / 2], ['power', p.power > 0 || id === 'grid' ? 3 : 0], ['transport', id === 'rail' ? 3 : 0]];
-  return `<span class="gives">${list.filter((x) => x[1] >= 0.6).sort((a, b) => b[1] - a[1]).slice(0, 3).map((x) => sign(x[0])).join('')}</span>`;
-};
-const firstFix = () => (hints() ? 'for' : 'all');
+const firstFix = () => (app.mode === 'learn' ? 'all' : hints() ? 'for' : 'all');
 // One idea at a time, with the projects that would help.
 function ideas(sum) {
   const list = advice(), i = (app.idea || 0) % list.length, [text, ids] = list[i];
@@ -50,39 +46,32 @@ function ideas(sum) {
 const fixTab = (k, name, icon, now) => `<button data-act="fix" data-k="${k}" aria-pressed="${k === now}">${sign(icon)}${name}</button>`;
 function fixes(sum) {
   const all = Object.keys(engine.PROJECTS).filter(known);
-  if (app.mode === 'learn' && app.game.turn < 2) return shelf(all, sum);
+  if (app.mode === 'learn' && app.game.turn < 1) return shelf(all, sum);
   const now = app.fix || firstFix(), ids = Object.keys(FIXES).filter((k) => knows(k) || k === 'air');
   return `<div class="tabs fixes" role="group" aria-label="${t('fixAsk')}">${fixTab('for', t('fix_for'), 'advice', now)}${ids.map((k) => fixTab(k, t(k), FIXES[k], now)).join('')}${fixTab('all', t('fix_all'), 'any', now)}</div>${now === 'for' ? ideas(sum) : shelf(now === 'all' ? all : helpsFix(now), sum)}`;
 }
 
 // ---------- The short moments between turns ----------
 const anyOf = (list, seed) => { const r = engine.random(seed), out = list.slice(); for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; } return out; };
-const callsOf = (g) => anyOf(Object.keys(MOMENTS.calls), g.seed * 7 + 1), betsOf = (g) => anyOf(Object.keys(MOMENTS.bets), g.seed * 13 + 5).slice(0, 3);
-const openTurn = () => +Object.keys(MOMENTS.when[app.mode]).find((k) => MOMENTS.when[app.mode][k] === 'open');
-const clockRuns = () => (prefs.clock === undefined ? !hints() : prefs.clock);
+const callsOf = (g) => anyOf(Object.keys(MOMENTS.calls), g.seed * 7 + 1);
+const clockRuns = () => !!prefs.clock;
 function momentOf(g) {
   const kind = MOMENTS.when[app.mode][g.turn];
-  if (!kind || g.met === g.turn || (kind === 'open' && !g.bet)) return null;
+  if (!kind || g.met === g.turn) return null;
   if (kind === 'phone') return { kind, id: callsOf(g)[g.calls || 0], phase: 'story' };
-  if (kind === 'seat') {
+  {
     const id = Object.keys(MOMENTS.seats)[(g.sat || 0) + (g.seed % 2) & 1], worst = engine.PLACES.filter((p) => p !== engine.CITY).sort((a, b) => g.land[a].grass - g.land[b].grass)[0];
     return { kind, id, at: id === 'herder' ? worst : engine.CITY, phase: 'day' };
   }
-  return { kind, id: g.bet, phase: 'ask' };
 }
-// The start of a turn: a moment if there is one, then the news.
+// The start of a turn: a moment if there is one, then what this turn is about (openTurnNow in numbers.js).
 function enter() {
-  if (!app.game.promise && app.mode !== 'learn') return go('promise');
   saveTurn(); app.mo = momentOf(app.game);
-  if (app.mo) go('moment', { phone: 'phone', seat: 'crew', seal: 'offer', open: 'offer' }[app.mo.kind]); else begin2();
+  if (app.mo) go('moment', { phone: 'phone', seat: 'crew' }[app.mo.kind]); else openTurnNow();
 }
-// After the moment: the people at the door, then the problem.
-function begin2() { app.guest = app.told = app.pick = null; app.crowd = false; if (knows('asks') && anyoneLeft(app.game)) go('door'); else go('news'); }
 const give = (x) => { app.game = engine.gift(app.game, x); };
 // Who liked it and who didn't, without numbers.
-const felt = ({ mood = {}, coins = 0 }) => { const list = [...Object.entries(mood).map(([k, n]) => `<li class="${n > 0 ? 'yes' : 'no'}">${face(n > 0 ? 90 : 10)}${t('p_' + k)}</li>`), ...(coins ? [`<li class="${coins > 0 ? 'yes' : 'no'}">${signed(coins)}${coin}</li>`] : [])]; return list.length ? `<ul class="facts felt">${list.join('')}</ul>` : ''; };
-const PHONE = '<svg class="phone" viewBox="0 0 120 90" aria-hidden="true"><path d="M22 44h76l12 40H10z" fill="#c02a55"/><path d="M22 44h76l-38 40z" fill="#ff5a4d"/><path d="M8 20Q60-12 112 20v14H86V24Q60 14 34 24v10H8z" fill="#ff7a5c"/><path d="M8 20Q60-12 112 20L60 12z" fill="#ffb38a"/><circle cx="60" cy="60" r="15" fill="#0b1030"/><circle cx="60" cy="60" r="6" fill="#ffc93d"/></svg>';
-const ENVELOPE = '<svg class="phone" viewBox="0 0 120 90" aria-hidden="true"><path d="M8 14h104v66H8z" fill="#ffe3b0"/><path d="M8 80l40-36h24l40 36z" fill="#ffc93d"/><path d="M8 14h104L60 54z" fill="#ff8a3c"/><path d="M60 40l11 9-4 14H53l-4-14z" fill="#c02a55"/></svg>';
+const felt = ({ mood = {}, coins = 0 }) => { const list = [...Object.entries(mood).map(([k, n]) => `<li class="${n > 0 ? 'yes' : 'no'}">${face(n > 0 ? 90 : 10)}${t('p_' + k)}</li>`), ...(coins ? [`<li class="${coins > 0 ? 'yes' : 'no'}">${cash(coins, true)}</li>`] : [])]; return list.length ? `<ul class="facts felt">${list.join('')}</ul>` : ''; };
 
 // The ending of a text's name when another line fits the country better.
 const another = (x, k, g, at) => { const hit = ((x.words || {})[k] || []).find(([c]) => engine.holds(g, c, at || engine.CITY)); return hit ? '_' + hit[1] : ''; };
@@ -90,17 +79,9 @@ const momentScreens = {
   phone() {
     const m = app.mo, g = app.game, c = MOMENTS.calls[m.id], over = `${t('phoneRings')} · ${year(g.turn).from}`, title = t('ph_' + m.id);
     if (m.phase === 'done') return say(title, over) + dock(`<div class="result ${m.how === 'c' ? 'good' : 'plain'}"><h3>${t(`ph_${m.id}_${m.how}`)}</h3><p>${m.slow ? `<b>${t('phoneSlow')}</b> ` : ''}${t(`ph_${m.id}_${m.how}_r${another(c, m.how, g)}`)}</p>${felt(c.ways[m.how])}${c.ways[m.how].later ? `<p class="small">${t('phoneLater')}</p>` : ''}</div>`, '', btn('leave', t('goOnGame')));
-    if (m.phase === 'story') return say(title, over, '', 'loud') + dock(`<div class="ring">${PHONE}<div class="stack"><p class="lead">${t(`ph_${m.id}_t`)}</p><p class="small">${t(clockRuns() ? 'phoneText' : 'phoneTextNo', { n: MOMENTS.seconds })}</p></div></div>`, '', btn('clock', t(clockRuns() ? 'clockOn' : 'clockOff'), 'pill') + btn('phoneAsk', t('phoneReady')));
-    const card = (k) => { const w = c.ways[k], ok = k !== 'c' || engine.holds(g, c.c, engine.CITY), poor = g.coins + (w.coins || 0) < 0; return `<li><button class="way ${k === 'c' && ok ? 'gift' : ''}" data-act="phoneSay" data-k="${k}" ${ok && !poor ? '' : 'disabled'}><b>${t(`ph_${m.id}_${k}`)}</b>${k === 'c' ? `<span class="only"><em>${t(ok ? 'phoneBoth' : 'phoneOnly')}</em> ${ok ? '' : need(c.c, engine.CITY)}</span>` : ''}${w.coins ? `<span class="meta"><span class="tagc">${signed(w.coins)}${coin}</span></span>` : ''}</button></li>`; };
+    if (m.phase === 'story') return say(title, over, '', 'loud') + dock(`<div class="stack"><p class="lead">${t(`ph_${m.id}_t`)}</p><p class="small">${t(clockRuns() ? 'phoneText' : 'phoneTextNo', { n: MOMENTS.seconds })}</p></div>`, '', btn('clock', t(clockRuns() ? 'clockOn' : 'clockOff'), 'pill') + btn('phoneAsk', t('phoneReady')));
+    const card = (k) => { const w = c.ways[k], ok = k !== 'c' || engine.holds(g, c.c, engine.CITY), poor = g.coins + (w.coins || 0) < 0; return `<li><button class="way ${k === 'c' && ok ? 'gift' : ''}" data-act="phoneSay" data-k="${k}" ${ok && !poor ? '' : 'disabled'}><b>${t(`ph_${m.id}_${k}`)}</b>${k === 'c' ? `<span class="only"><em>${t(ok ? 'phoneBoth' : 'phoneOnly')}</em> ${ok ? '' : need(c.c, engine.CITY)}</span>` : ''}${w.coins ? `<span class="meta"><span class="tagc">${cash(w.coins, true)}</span></span>` : ''}</button></li>`; };
     return say(title, over) + dock(`${clockRuns() ? '<div class="clock" id="clock"><u></u></div>' : ''}<p>${t(`ph_${m.id}_t`)}</p><ul class="ways three">${['a', 'b', 'c'].map(card).join('')}</ul>`, 'tall');
-  },
-  seal() {
-    const g = app.game;
-    return say(t('sealTitle')) + dock(`<div class="ring">${ENVELOPE}<div class="stack"><p class="lead">${t('sealText', { a: MOMENTS.stake, b: MOMENTS.win, c: MOMENTS.thinkWin, year: year(openTurn()).from })}</p><p class="small">${t('sealNote')}</p></div></div><div class="doors bets">${betsOf(g).map((k) => door('bet', `data-k="${k}"`, t('bet_' + k), cap(betNeed(k)))).join('')}</div>`, '', btn('noBet', t('sealSkip'), 'big alt'));
-  },
-  open() {
-    const m = app.mo, won = m.phase === 'done' && m.won, y = year(app.game.turn).from;
-    return say(t(m.phase === 'done' ? (won ? 'openRight' : 'openWrong') : 'openTitle', { year: y }), t('sealed2027')) + dock(`<div class="ring ${m.phase === 'done' ? 'opened' : ''}">${ENVELOPE}<div class="stack">${m.phase === 'done' ? `<div class="result ${won ? 'good' : 'poor'}"><h3>${t('bet_' + m.id)}</h3><p>${cap(betNeed(m.id, true))}</p></div><p class="lead">${t(won ? 'openRightText' : 'openWrongText', { b: MOMENTS.win })}</p>` : `<p class="lead">${t('quote', { x: t('bet_' + m.id) })}</p>`}</div></div>`, '', m.phase === 'done' ? btn('leave', t('goOnGame')) : btn('unseal', t('openButton')));
   },
   seat() {
     const m = app.mo, g = app.game, S = MOMENTS.seats[m.id], over = t('seatOver', { place: t(m.at), year: year(g.turn).from }), good = (k) => S.scenes[k].every((c) => engine.holds(g, c, m.at));
@@ -112,11 +93,10 @@ const momentScreens = {
     const answer = (x, i) => `<li class="result ${['right', 'honest'].includes(x) ? 'good' : 'poor'}"><h3>${t('room_who_' + MOMENTS.room.asks[m.asks[i]].who)}: ${t('room_' + m.asks[i])}</h3><p>${t('room_' + x)}</p></li>`;
     if (m.marks.length === m.asks.length) return say(n ? t('roomResult', { n }) : t('roomNone'), name) + dock(`<ul class="results">${m.marks.map(answer).join('')}</ul>`, '', btn('leaveRoom', t('roomStart')));
     const ask = m.asks[m.marks.length], [up, down] = prosOf(m.b.id), deal = m.b.who ? Object.entries(m.b.who).map(([r, k]) => `<li><b>${t('row_' + r)}</b> ${t(`${r}_${k}`, { land: t('land_' + engine.company(app.game, m.b.id, m.b.at)[1]) })}</li>`).join('') : '';
-    return say(t('roomTitle'), `${name} · ${t('roomAsk', { n: m.marks.length + 1 })}`) + dock(`<div class="stack">${last ? `<ul class="results">${answer(last, m.marks.length - 1)}</ul>` : `<p>${t('roomText', { name })}</p>`}<div class="asker">${face(50)}<div><b>${t('room_who_' + MOMENTS.room.asks[ask].who)}</b><p class="lead">${t('quote', { x: t('room_' + ask) })}</p></div></div><div class="pair">${btn('roomSay', t('roomYes'), 'big', 'data-k="yes"')}${btn('roomSay', t('roomNo'), 'big alt', 'data-k="no"')}</div></div>
+    return say(t('roomTitle'), `${name} · ${t('roomAsk', { n: m.marks.length + 1 })}`) + dock(`<div class="stack">${last ? `<ul class="results">${answer(last, m.marks.length - 1)}</ul>` : `<p>${t('roomText', { name })}</p>`}<div class="asker"><div><b>${t('room_who_' + MOMENTS.room.asks[ask].who)}</b><p class="lead">${t('quote', { x: t('room_' + ask) })}</p></div></div><div class="pair">${btn('roomSay', t('roomYes'), 'big', 'data-k="yes"')}${btn('roomSay', t('roomNo'), 'big alt', 'data-k="no"')}</div></div>
       <div class="paper"><h3>${t('roomFacts')}</h3><ul class="pros">${up.length ? `<li class="yes"><b>${t('helpsWith')}</b> ${list(up)}</li>` : ''}${down.length ? `<li class="no"><b>${t('hurtsWith')}</b> ${list(down)}</li>` : ''}${deal}<li><b>${t('power')}</b> ${m.spare}</li></ul></div>`, 'two');
   },
 };
-const betNeed = (k, have) => (k === 'own' ? t('bet_own_need') : `${need(MOMENTS.bets[k][0])}. ${haveNow(MOMENTS.bets[k][0], app.game)}`);
 // What a project helps and what it costs, in words.
 function prosOf(id) {
   const p = engine.PROJECTS[id], f = { ...p.fx }, up = [], down = [], name = (k) => t(k === 'growth' ? 'income' : k);
@@ -129,7 +109,7 @@ function prosOf(id) {
 // A new big project in the plan: three people want to know something first.
 function roomFor() {
   const g = app.game, R = MOMENTS.room, b = app.plan.builds.find((x) => !x.up && !x.swap && !x.buyout && engine.PROJECTS[x.id].big);
-  if (!b || (g.rooms || 0) >= R.most || g.roomAt === g.turn || (app.mode === 'learn' && g.turn < 4)) return null;
+  if (!b || (g.rooms || 0) >= R.most || g.roomAt === g.turn || app.mode === 'learn') return null;
   const p = engine.PROJECTS[b.id], spare = sums().power, truth = (k) => !!R.asks[k].truth(p, b, spare);
   const fair = Object.keys(R.asks).filter((k) => (k !== 'power' || p.power < 0) && (k !== 'stay' || (b.who && b.who.pay))), mix = anyOf(fair, g.seed + g.turn * 31), no = mix.find((k) => !truth(k)), yes = mix.find(truth);
   const asks = anyOf([...new Set([no, yes, ...mix].filter(Boolean))].slice(0, 3), g.seed + g.turn);
@@ -151,13 +131,8 @@ function startClock() {
   }, 100);
 }
 
-// ---------- Front page jokes ----------
-function pickJoke(r) { const k = Object.keys(MOMENTS.jokes).find((x) => !app.jokes.includes(x) && MOMENTS.jokes[x](r)); if (k) app.jokes.push(k); app.joke = k || null; }
-const jokeClip = () => (app.joke ? `<div class="paper front"><small>${t('paperJoke')}, ${year(app.report.turn).to}</small><p>${t('jk_' + app.joke)}</p></div>` : '');
-
 // ---------- Wild animals ----------
 const animalsNow = (g) => Object.keys(MOMENTS.animals).filter((k) => MOMENTS.animals[k].if.every((c) => engine.holds(g, c)));
-const animalTags = () => animalsNow(app.game).filter((k) => !book.get().animals.includes(k)).slice(0, 2).map((k) => `<button class="tag beast" data-act="animal" data-k="${k}" data-pin="wild-${k}" aria-label="${t('animalSpot')}">${PAW}</button>`).join('');
 const PAW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11q5 3 5 7 0 3-5 2-5 1-5-2 0-4 5-7z"/><circle cx="5.500" cy="11" r="2.300"/><circle cx="9.500" cy="6" r="2.400"/><circle cx="14.500" cy="6" r="2.400"/><circle cx="18.500" cy="11" r="2.300"/></svg>';
 const animalPic = (k, off) => `<span class="pic ${off ? 'dark' : ''}">${world && world.pictures['wild_' + k] ? `<img src="${world.pictures['wild_' + k]}" alt="">` : PAW}</span>`;
 
@@ -166,7 +141,7 @@ function theEnding(g) {
   const s = engine.score(g), live = engine.live(g), share = engine.influence(g), herd = (x) => engine.PLACES.reduce((n, p) => n + x.land[p].herd, 0), first = engine.newGame(g.seed);
   const x = { part: s.total / outOf(), m: g.m, debt: g.debt + g.soft, built: (ids) => live.filter((b) => ids.includes(b.id)).length, left: engine.PLACES.filter((p) => p !== engine.CITY && g.land[p].people < first.land[p].people).length, herd: herd(g) / herd(first), share: Math.max(...engine.PARTNERS.map((p) => share[p])), fast: g.history.filter((h) => h.plan.speed === 'fast').length / engine.LAST };
   const id = Object.keys(MOMENTS.endings).find((k) => MOMENTS.endings[k](x));
-  return { id, statue: MOMENTS.statue(x, id) };
+  return { id };
 }
 // Runs once, when the last year is over.
 function finish() {
@@ -176,8 +151,7 @@ function finish() {
   if (!app.rewound) { next.best = { ...c.best, [slot]: Math.max(b.best[slot] || 0, n) }; if (app.daily) next.daily = { [app.daily]: Math.max(b.daily[app.daily] || 0, n) }; }
   book.set(next); app.page = app.battle ? 'score' : 'paper';
 }
-const PAGES = ['paper', 'story', 'score', 'what'];
-const statuePic = (k) => (world && world.pictures['statue_' + k] ? `<img src="${world.pictures['statue_' + k]}" alt="">` : '');
+const PAGES = ['paper', 'score', 'story', 'what'];
 let snap = { of: null, url: '' }; // the photo of the finished country
 const photo = () => { if (!world) return ''; if (snap.of !== app.game) { try { paintCountry(); snap = { of: app.game, url: world.photo(1000, 560).toDataURL('image/jpeg', 0.86) }; } catch { snap = { of: app.game, url: '' }; } } return snap.url; };
 const endPages = {
@@ -185,25 +159,25 @@ const endPages = {
   paper() {
     const g = app.game, f = app.fin, s = engine.score(g), order = Object.entries(s.goals).sort((a, b) => b[1] - a[1]), url = photo();
     return `<article class="news50"><header><b>${t('paperName')}</b><span>2050.12.31</span></header><h3>${t('end_' + f.id)}</h3><p class="stand">${t(`end_${f.id}_t`)}</p>${url ? `<img class="shot" src="${url}" alt="">` : ''}
-        <div class="cols"><div class="statue">${statuePic(f.statue)}<p>${t('statue_' + f.statue)}</p></div><div><p><b>${t('np_best')}</b> ${t('g_' + order[0][0])}</p><p><b>${t('np_todo')}</b> ${t('g_' + order.at(-1)[0])}</p>${becoming(g).length ? `<p><b>${t('np_became')}</b> ${list(becoming(g).map((k) => t('road_' + k)))}</p>` : ''}${app.jokes.length ? `<p class="aside">${t('jk_' + app.jokes[0])}</p>` : ''}</div></div></article>
+        <p><b>${t('np_best')}</b> ${t('g_' + order[0][0])}. <b>${t('np_todo')}</b> ${t('g_' + order.at(-1)[0])}.</p>${becoming(g).length ? `<p><b>${t('np_became')}</b> ${list(becoming(g).map((k) => t('road_' + k)))}</p>` : ''}</article>
       <div class="stack">${f.fresh ? `<p class="verdict">${t('endNew')}</p>` : ''}${nomin(app.line, 33)}<div class="pair">${btn('picture', t('savePicture'), 'pill')}${savedTurns() ? btn('replay', t('replayButton'), 'pill') : ''}</div>${btn('book', `${sign('any')} ${t('bookButton')} · ${foundCount()}/${findable()}`, 'pill')}${Object.keys(g.facts).length ? btn('mine47', `${sign('people')} ${t('myDecisions')} ${Object.keys(g.facts).length}`, 'pill') : ''}</div>`;
   },
   score() {
-    const vision = app.mode === 'vision', g = app.game, s = engine.score(g), first = { ...engine.eco.start, ...engine.fac.start }, goal = engine.eco.incomeGoal, part = s.total / (vision ? s.of * 1.25 : 1000), band = vision && s.total === s.of ? 'band_all' : part >= 0.6 ? 'band_high' : part >= 0.33 ? 'band_mid' : 'band_low';
-    return `<div class="stack"><p class="lead">${t(band)}</p>${vision ? '' : `<p>${t(s.debt ? 'score3debt' : 'score3', { think: s.think, debt: s.debt })}</p>`}<h3>${t('goalsTitle')}</h3>${goalBars(g)}${vision ? btn('goals', t('objectivesTitle'), 'pill') : ''}</div>
+    const vision = app.mode === 'vision', g = app.game, s = engine.score(g), first = { ...engine.eco.start, ...engine.fac.start }, goal = engine.eco.incomeGoal, part = s.total / outOf(), band = vision && s.total === s.of ? 'band_all' : part >= 0.85 ? 'band_top' : part >= 0.6 ? 'band_high' : part >= 0.35 ? 'band_mid' : 'band_low', kept = g.dates.filter(Boolean).length;
+    return `<div class="stack"><p class="lead">${t(band)}</p><ol class="dates">${g.promise.map((c, i) => `<li class="${g.dates[i] ? 'yes' : 'no'}"><b>${engine.C.promise.years[i]}</b><span>${need(c)} ${g.dates[i] ? '✓' : '✗'}</span></li>`).join('')}</ol><p class="small">${t('datesKept', { n: kept })}</p><h3>${t('realTitle')}</h3>${realTable(true)}<p>${t('realEnd')}</p><h3>${t('goalsTitle')}</h3>${goalBars(g)}${vision ? btn('goals', t('objectivesTitle'), 'pill') : ''}</div>
       <div class="stack">${app.rewound ? `<p class="small">${t('rewound', { year: app.rewound })}</p>` : `<div class="paper"><h3>${t('battle')}</h3><p>${t('yourResult')}</p><p class="code">${resultCode(g)}</p><label class="codeline">${t('theirResult')} <input id="theirs" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="22"></label>${btn('compare', t('compare'), 'pill')}</div>`}
         <h3>${t('goalTitle')}</h3><div><p>${t('goalText', { goal: money(goal), you: money(g.m.income), start: money(first.income) })}</p>${sourceLine('goal')}<p>${t('goalSpeed', { you: speedOf(first.income, g.m.income, 24).toFixed(1), need: speedOf(first.income, goal, 24).toFixed(1) })}</p>${sourceLine('growth')}</div><p>${t('code')}: <b class="code">${g.seed}</b> · ${t('level_' + app.level)}</p></div>`;
   },
   what() {
-    const old = savedTurns(), mine = onlyMining(), you = points(), bar = (name, n, cls) => `<li class="${cls}"><span>${name}</span><b>${n}</b><u style="--w:${n / outOf() * 100}%"></u></li>`;
+    const old = savedTurns(), mine = onlyMining(), you = points(), bar = (name, n, cls) => `<li class="${cls}"><span>${name}</span><b>${ofAll(n)}</b><u style="--w:${n / outOf() * 100}%"></u></li>`;
     return `<div class="stack"><h3>${t('lookBack')}</h3><div id="back" class="stack">${looked.html || `<p class="small">${t('computerWait')}</p>`}</div></div>
-      <div class="stack"><h3>${t('ghostTitle')}</h3><p>${t('ghostText', { n: mine, you })}</p><ul class="goals versus">${bar(t('ghostYou'), you, 'mine')}${bar(t('ghostMine'), mine, 'them')}</ul></div>
+      <div class="stack"><h3>${t('ghostTitle')}</h3><p>${t('ghostText', { n: ofAll(mine), you: ofAll(you) })}</p><ul class="goals versus">${bar(t('ghostYou'), you, 'mine')}${bar(t('ghostMine'), mine, 'them')}</ul></div>
       ${old ? `<div class="stack"><h3>${t('rewindTitle')}</h3><p class="small">${t('rewindText')}</p><div class="yearsgrid">${old.slice(0, -1).map((x, i) => `<button class="pill" data-act="rewind" data-k="${i}">${year(i).from}</button>`).join('')}</div></div>` : ''}`;
   },
 };
 // The same game, but the country only digs.
 let ghost = { of: null, n: 0 };
-function onlyMining() { const g = app.game; if (ghost.of !== g) { const s = engine.replay(g.seed, g.promise, Array.from({ length: engine.LAST }, () => ({ choice: 0, speed: 'fast', builds: [], laws: [] }))); ghost = { of: g, n: engine.score(s).country }; } return ghost.n; }
+function onlyMining() { const g = app.game; if (ghost.of !== g) { const s = engine.replay(g.seed, Array.from({ length: engine.LAST }, () => ({ choice: 0, speed: 'fast', builds: [], laws: [] }))); ghost = { of: g, n: engine.score(s).total }; } return ghost.n; }
 let looked = { of: null, html: '', keep: '', change: '' }; // what lookBack found, for the page and the picture
 
 // ---------- A picture to keep ----------
@@ -212,7 +186,7 @@ async function drawCard() {
   if (document.fonts) await Promise.all(['800 40px Dawn', '600 30px Onest', '800 30px Onest'].map((q) => document.fonts.load(q, 'AбӨ').catch(() => 0)));
   const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0b1030'); bg.addColorStop(0.55, '#26309a'); bg.addColorStop(1, '#8a3a6a'); x.fillStyle = bg; x.fillRect(0, 0, W, H);
   const pic = (url) => new Promise((done) => { if (!url) return done(null); const i = new Image(); i.onload = () => done(i); i.onerror = () => done(null); i.src = url; });
-  const [land, mark, stone] = await Promise.all([pic(photo()), pic('data:image/svg+xml,' + encodeURIComponent(logo('p').replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300"').replace(/xmlns="http:\/\/www\.w3\.org\/2000\/svg"(.*?)xmlns="http:\/\/www\.w3\.org\/2000\/svg"/, 'xmlns="http://www.w3.org/2000/svg"$1'))), pic(world && world.pictures['statue_' + f.statue])]);
+  const [land, mark] = await Promise.all([pic(photo()), pic('data:image/svg+xml,' + encodeURIComponent(logo('p').replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300"').replace(/xmlns="http:\/\/www\.w3\.org\/2000\/svg"(.*?)xmlns="http:\/\/www\.w3\.org\/2000\/svg"/, 'xmlns="http://www.w3.org/2000/svg"$1')))]);
   // Writes a text in rows, at most `rows` of them, and gives back where the next one can start.
   const line = (text, y, size, weight, color, { family = 'Onest', most = W - pad * 2, high = 1.2, left = pad, rows = 9 } = {}) => {
     x.fillStyle = color; const long = Math.max(...text.split(' ').map((w) => { x.font = `${weight} ${size}px ${family}`; return x.measureText(w).width; })); if (long > most) size = Math.floor(size * most / long);
@@ -223,9 +197,8 @@ async function drawCard() {
   if (land) { x.drawImage(land, 0, 0, W, 605); const fade = x.createLinearGradient(0, 0, 0, 606); fade.addColorStop(0, '#0b1030cc'); fade.addColorStop(0.3, '#0b103000'); fade.addColorStop(0.72, '#1c236600'); fade.addColorStop(1, '#1c2366'); x.fillStyle = fade; x.fillRect(0, 0, W, 607); }
   if (mark) x.drawImage(mark, pad - 10, 34, 330, 330 * mark.height / mark.width);
   x.textAlign = 'right'; x.font = '700 30px Onest'; x.fillStyle = '#c3c8f2'; x.fillText('2027–2050', W - pad, 86); x.textAlign = 'left';
-  if (stone) x.drawImage(stone, W - 390, 560, 370, 370 * stone.height / stone.width);
-  let y = line(t('endYou'), 612, 30, 700, '#ffc93d'); y = line(t('end_' + f.id), y + 32, 68, 800, '#fff', { family: 'Dawn', most: 660, high: 1.06 }); y = line(t(`end_${f.id}_t`), y - 10, 29, 550, '#e6e8ff', { most: 660, high: 1.28 });
-  y = Math.max(y + 78, 1010); const paint = x.createLinearGradient(pad, 0, 420, 0); ['#ff5a4d', '#ff8a3c', '#ffc93d'].forEach((k, i) => paint.addColorStop(i / 2, k)); x.font = '800 112px Dawn'; x.fillStyle = paint; x.fillText(n, pad, y); const wide = x.measureText(String(n)).width; line(`/ ${outOf()} · ${t('level_' + app.level)}`, y, 31, 700, '#c3c8f2', { left: pad + wide + 20 });
+  let y = line(t('endYou'), 612, 30, 700, '#ffc93d'); y = line(t('end_' + f.id), y + 32, 68, 800, '#fff', { family: 'Dawn', high: 1.06 }); y = line(t(`end_${f.id}_t`), y - 10, 29, 550, '#e6e8ff', { high: 1.28 });
+  y = Math.max(y + 78, 1010); const paint = x.createLinearGradient(pad, 0, 420, 0); ['#ff5a4d', '#ff8a3c', '#ffc93d'].forEach((k, i) => paint.addColorStop(i / 2, k)); x.font = '800 112px Dawn'; x.fillStyle = paint; x.fillText(ofAll(n), pad, y); const wide = x.measureText(ofAll(n)).width; line(`${t('climb')} · ${t('level_' + app.level)}`, y, 31, 700, '#c3c8f2', { left: pad + wide + 20 });
   y += 62; const half = (W - pad * 2) / 2 - 16; [[t('cardBest'), looked.keep, '#4bf2b8'], [t('cardWorst'), looked.change, '#ff9d92']].filter((q) => q[1]).forEach(([a, b, k], i) => { const left = pad + i * (half + 32); line(a, y, 24, 700, k, { most: half, left }); line(b, y + 32, 25, 600, '#fff', { most: half, left, rows: 3 }); });
   line(`${t('cardAsk')} ${t('code')}: ${app.game.seed}`, H - 76, 30, 800, '#ffc93d', { rows: 1 }); line(t('modelNote'), H - 34, 18, 500, '#c3c8f2', { rows: 1 });
   return c;
@@ -260,8 +233,8 @@ const extraScreens = {
     const b = book.get(), last = b.last, best = b.daily[today()], p = app.parked;
     return `<div class="say free first"><div class="hero">${logo('h')}</div><h1 tabindex="-1">${words(t('question'))}</h1></div>
       ${dock(`<p class="lead">${t('introShort')}</p>${p ? btn('resume', t('goOn', { year: rulesFor(p.mode, p.level).eco.turns[Math.min(p.game.turn, rulesFor(p.mode, p.level).LAST - 1)].from }), 'big') : ''}
-      <button class="big play ${p ? 'second' : ''}" data-act="play"><b>${t(p ? 'playAnew' : 'play')}</b><small>${last ? t('playNext', { mode: t('mode_' + last.mode), level: t('level_' + last.level) }) : t('playFirst')}</small></button>
-      <div class="trio">${door('daily', '', t('daily'), best === undefined ? t('dailySub') : t('dailyDone', { n: best }), false, sign('any'))}${door('more', '', t('moreWays'), t('moreWaysSub'), false, sign('goals'))}${door('book', '', t('bookButton'), t('bookSub', { n: foundCount(), all: findable() }), false, PAW)}</div>
+      <button class="big play ${p ? 'second' : ''}" data-act="${last ? 'more' : 'play'}"><b>${t(last ? 'playAnew' : 'play')}</b><small>${t(last ? 'playNewSub' : 'playFirst')}</small></button>
+      <div class="links">${last ? '' : btn('more', t('skipGuide'), 'pill')}${btn('daily', best === undefined ? t('daily') : `${t('daily')}: ${best}%`, 'pill')}${last ? btn('book', t('bookButton'), 'pill') : ''}</div>
       <p class="small fine">${t('modelNote')} ${t('version')}.</p>`, 'begin')}`;
   },
   moment: () => momentScreens[app.mo.kind](),
@@ -274,13 +247,21 @@ const extraScreens = {
 };
 const extraActs = {
   // The start
-  play() { const last = book.get().last; act.begin({ k: last ? last.mode : 'learn', level: last ? last.level : 'easy' }, document.querySelector('.play')); },
+  play() { act.begin({ k: 'learn', level: 'easy' }); },
   resume() { app = { ...fresh(), ...app.parked, parked: null }; useMode(app.mode, app.level); fx.wipe(() => go(app.step)); },
   daily() { const day = today(); play('start'); startGame(seedOf(day), 'full', 'normal', { daily: day }); },
+  // Setting up a game: where it begins, how long it is, and how hard.
   more(d) {
-    sheet(`<h2>${t('moreWays')}</h2><h3>${t('levelAsk')}</h3><div class="switch levels">${Object.keys(LEVELS).map((k) => `<button data-act="level" data-k="${k}" aria-pressed="${k === app.level}">${t('level_' + k)}</button>`).join('')}</div><p class="small about-level">${t(`level_${app.level}_text`)} <b>${t('levelTested', { a: LEVELS[app.level].tested[0], b: LEVELS[app.level].tested[1] })}</b></p>
-      <h3>${t('modeAsk')}</h3><div class="modes">${MODES.map((k) => door('begin', `data-k="${k}"`, t('mode_' + k), t(`mode_${k}_sub`))).join('')}</div><label class="codeline">${t('codeText')} <input id="codebox" inputmode="numeric" maxlength="5" size="5" placeholder="${t('code')}"></label>${btn('battle', `${t('battle')}. ${t('battleSub')}`, 'pill')}`, !d);
+    const s = app.set = { start: '', mode: 'full', ...app.set }, y = $('sheet').scrollTop, card = (k) => `<button class="startcard" data-act="setStart" data-k="${k}" aria-pressed="${s.start === k}"><b>${t(k ? 'st_' + k : 'st_any')}</b><span>${t(k ? `st_${k}_s` : 'st_any_s')}</span></button>`;
+    sheet(`<h2>${t('newGame')}</h2><h3>${t('startAsk')}</h3><div class="starts">${['', ...engine.STARTS].map(card).join('')}</div>
+      <h3>${t('modeAsk')}</h3><div class="modes">${['full', 'vision', 'learn'].map((k) => `<button class="startcard" data-act="setMode" data-k="${k}" aria-pressed="${s.mode === k}"><b>${t('mode_' + k)}</b><span>${t(`mode_${k}_sub`)}</span></button>`).join('')}</div>
+      ${s.mode === 'learn' ? '' : `<h3>${t('levelAsk')}</h3><div class="switch levels">${Object.keys(LEVELS).map((k) => `<button data-act="level" data-k="${k}" aria-pressed="${k === app.level}">${t('level_' + k)}</button>`).join('')}</div><p class="small about-level">${t(`level_${app.level}_text`)} <b>${t('levelTested', { a: LEVELS[app.level].tested[0], b: LEVELS[app.level].tested[1] })}</b></p>`}
+      <details><summary>${t('moreWays')}</summary><label class="codeline">${t('codeText')} <input id="codebox" inputmode="numeric" maxlength="5" size="5" placeholder="${t('code')}"></label>${btn('battle', `${t('battle')}. ${t('battleSub')}`, 'pill')}</details><div class="stick">${btn('beginSet', t('beginGame'))}</div>`, true);
+    if (d && d.keep) $('sheet').scrollTop = y;
   },
+  setStart(d) { app.set.start = d.k; play('pick'); act.more({ keep: true }); $('sheet').querySelector(`[data-act=setStart][data-k="${d.k}"]`).focus({ preventScroll: true }); },
+  setMode(d) { app.set.mode = d.k; play('pick'); act.more({ keep: true }); $('sheet').querySelector(`[data-act=setMode][data-k="${d.k}"]`).focus({ preventScroll: true }); },
+  beginSet() { act.begin({ k: app.set.mode, start: app.set.start }); },
   battle(d) {
     const code = d && d.new ? 1 + Math.floor(Math.random() * 99999) : '';
     sheet(`<h2>${t('battle')}</h2><ol class="how">${['a', 'b', 'c'].map((k) => `<li>${t('battleHow_' + k)}</li>`).join('')}</ol><p class="small">${t('battleNames')}</p><label class="codeline">${t('battleCode')} <input id="codebox" inputmode="numeric" maxlength="5" size="5" value="${code}"></label><div class="pair">${btn('battle', t('battleNew'), 'pill', 'data-new="1"')}${btn('battleGo', t('play'), 'big')}</div><p class="small">${t('playNext', { mode: t('mode_full'), level: t('level_normal') })}</p>`);
@@ -303,24 +284,22 @@ const extraActs = {
     const m = app.mo, w = MOMENTS.calls[m.id].ways[d.k];
     give({ ...w, id: m.id, how: d.k }); app.game.calls = (app.game.calls || 0) + 1; note('calls', [m.id]);
     app.mo = { ...m, phase: 'done', how: d.k, slow: !!d.slow }; app.game.met = app.game.turn; go('moment', d.slow ? 'no' : d.k === 'c' ? 'all' : 'some');
-    if (d.k === 'c') fx.burst($('panel').querySelector('h2'), 40, 1.2);
   },
-  bet(d) { if (app.mo.left) return; give({ coins: -MOMENTS.stake }); app.game.bet = d.k; play('sign'); act.leave(); },
-  noBet() { act.leave(); },
-  unseal() { const won = MOMENTS.bets[app.game.bet].every((c) => engine.holds(app.game, c)); if (won) give({ coins: MOMENTS.win, think: MOMENTS.thinkWin }); app.game.met = app.game.turn; app.mo = { ...app.mo, phase: 'done', won }; go('moment', won ? 'goal' : 'same'); if (won) fx.burst($('panel').querySelector('h2'), 60, 1.4); },
   wishFor(d) {
     const m = app.mo, g = app.game, S = MOMENTS.seats[m.id], bad = Object.keys(S.scenes).filter((k) => !S.scenes[k].every((c) => engine.holds(g, c, m.at))), hit = bad.includes(d.k);
-    give({ mood: { [S.who]: hit ? MOMENTS.wish.needed : MOMENTS.wish.nice }, think: hit ? MOMENTS.wish.think : 0 });
+    give({ mood: { [S.who]: hit ? MOMENTS.wish.needed : MOMENTS.wish.nice } });
     app.game.met = app.game.turn; app.mo = { ...m, phase: 'done', how: d.k, hit, calm: !bad.length }; go('moment', hit ? 'right' : 'some');
   },
-  leave() { const g = app.game, m = app.mo; if (!m || m.left) return; m.left = true; if (m.kind === 'seat') g.sat = (g.sat || 0) + 1; g.met = g.turn; fx.wipe(() => { app.mo = null; begin2(); }); },
+  leave() { const g = app.game, m = app.mo; if (!m || m.left) return; m.left = true; if (m.kind === 'seat') g.sat = (g.sat || 0) + 1; g.met = g.turn; fx.wipe(() => { app.mo = null; openTurnNow(); }); },
   roomSay(d) {
     const m = app.mo, truth = m.truth[m.marks.length], yes = d.k === 'yes', mark = yes ? (truth ? 'right' : 'lie') : truth ? 'shy' : 'honest';
     m.marks.push(mark); play({ right: 'right', honest: 'some', lie: 'no', shy: 'drop' }[mark]); render(true);
   },
   leaveRoom() {
     const m = app.mo, R = MOMENTS.room, mood = {}; m.marks.forEach((x, i) => { const who = R.asks[m.asks[i]].who; mood[who] = (mood[who] || 0) + R[x]; });
-    give({ mood, think: m.marks.every((x) => x === 'right' || x === 'honest') ? R.think : 0 }); app.game.rooms = (app.game.rooms || 0) + 1; app.game.roomAt = app.game.turn; app.mo = null; act.build();
+    // Parliament has already voted: a worse mood can't take back a law or a budget that was passed.
+    const before = app.game; give({ mood }); if (!engine.project(answered(app.game), app.plan)) app.game = before;
+    app.game.rooms = (app.game.rooms || 0) + 1; app.game.roomAt = app.game.turn; app.mo = null; act.build();
   },
   // The end
   page(d) { app.page = d.k; play('open'); redraw(`[data-act=page][data-k=${d.k}]`); $('panel').querySelector('.in').scrollTop = 0; },
@@ -337,7 +316,7 @@ const extraActs = {
   replay() {
     const old = savedTurns(), el = $('years'); if (!old || !el.hidden) return;
     let i = 0, timer = 0; document.body.classList.add('racing'); el.hidden = false; play('ride');
-    if (world) { world.monument(null); world.inset(barTop(), 0); world.focus('all'); }
+    if (world) { world.inset(barTop(), 0); world.focus('all'); }
     const stop = () => { clearTimeout(timer); el.onclick = null; el.hidden = true; document.body.classList.remove('racing'); render(true); };
     const step = () => {
       if (i > engine.LAST) return stop();
@@ -351,7 +330,7 @@ const extraActs = {
   // Back to the start of one turn. The game goes on from there.
   rewind(d) {
     const old = savedTurns(), i = +d.k; if (!old) return;
-    const { mode, level } = app, x = JSON.parse(JSON.stringify(old[i])); if (world) world.monument(null);
+    const { mode, level } = app, x = JSON.parse(JSON.stringify(old[i]));
     app = { ...fresh(), mode, level, game: x.game, line: x.line, rewound: year(i).from }; play('ride'); fx.wipe(enter);
   },
   // The collection
@@ -368,6 +347,5 @@ const extraActs = {
   animal(d) {
     const first = note('animals', [d.k]); if (first && !$('sheet').open) redraw(); play(first ? 'found' : 'open');
     sheet(`<div class="head">${animalPic(d.k)}<div>${first ? `<p class="over">${t('animalFound')} ${foundCount()}/${findable()}</p>` : ''}<h2>${t('an_' + d.k)}</h2></div></div><p class="lead">${t(`an_${d.k}_t`)}</p>${sourceLine(d.k)}${SOURCES[d.k + '2'] ? ` ${sourceLine(d.k + '2')}` : ''}<p>${t('animalWhy')}</p>`);
-    if (first) fx.burst($('sheet').querySelector('.pic'), 40, 1.2);
   },
 };

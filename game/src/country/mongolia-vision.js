@@ -8,14 +8,13 @@ const VISION = {
   startCoins: 20,
   rise: 1.6, dearer: { from: 6, more: 1 }, // rule: plans for problems ask for more in a longer game, and from the seventh turn (2039) those that cost coins cost one more
   ore: 60, // rule: twelve turns instead of eight, so the same mine is dug in more steps
-  taxes: { base: 10, double: 3 }, // rule: the budget is bigger here, because there is much more to build
+  taxes: { base: 5, double: 2.8 }, // rule: the budget is bigger here, because there is much more to build
   // rule: four more turns than the short game, so each project moves the numbers a little less
   limits: { jobs: [73, 50], variety: [82, 110], skills: [90, 100], air: [100, 50], delivery: [100, 70] },
   drift: { growth: 3, jobs: -2.4, skills: -0.9, variety: 0.3, delivery: -2 },
   crews: [[0, 4], [50, 5], [70, 6], [85, 7]],
   maxLaws: 5,
   asks: { hours: 2, coins: 1, grow: { cost: 4, more: 1, strength: 1.6 } }, // rule: time for two people at the door each turn
-  promiseTurn: 6,        // rule: judged at the end of 2040
   slots: { west: 6, north: 7, center: 9, east: 6, south: 6 }, // rule: more room than in the short game
 
   // program: a national project. It needs no place on the map and can be done once. All rule.
@@ -61,7 +60,7 @@ const VISION = {
     economy: { rich: [['metric', 'income', 38359], ['max', 'debt', 2]], sectors: [['metric', 'variety', 65]], finance: [['built', 'exchange', 1]], trade: [['built', 'port', 1], ['share', 40]], brands: [['built', 'brand', 1]], fund: [['built', 'fund', 1]] },
     governance: { smart: [['promise']], structure: [['metric', 'delivery', 80]], digital: [['built', 'emongolia', 1]], service: [['built', 'civil', 1]], rights: [['law', 'voice']], honest: [['law', 'open'], ['built', 'office', 1]] },
     green: { nature: [['built', 'park', 1]], benefit: [['built', 'restore', 1]], water: [['built', 'reservoir', 1], ['lines', 'water', 1]], carbon: [['any', ['wind', 'solar'], 3], ['max', 'stoves', 3]] },
-    safety: { army: [['built', 'guard', 1]], border: [['built', 'guard', 2]], public: [['built', 'rescue', 2], ['ready', 5]], justice: [['built', 'justice', 1]], info: [['built', 'cyber', 1]] },
+    safety: { army: [['built', 'guard', 1]], border: [['built', 'guard', 2]], public: [['built', 'rescue', 2], ['ready', 2]], justice: [['built', 'justice', 1]], info: [['built', 'cyber', 1]] },
     regions: { infra: [['lines', 'rail', 2], ['lines', 'grid', 3]], travel: [['built', 'tourism', 2]], farming: [['built', 'pasture', 2], ['built', 'meat', 1]] },
     city: { citizens: [['kinds', ['culture', 'schools', 'hospital', 'sports'], 3]], nature2: [['metric', 'air', 65]], planning: [['built', 'buses', 1]], cityrule: [['law', 'coal']], towns: [['built', 'satellite', 1]] },
   },

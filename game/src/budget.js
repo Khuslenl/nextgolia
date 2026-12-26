@@ -32,14 +32,14 @@ function budgetPart() {
   const total = (tax) => REST[tax ? 'in' : 'out'] + rows.filter((x) => x.tax === tax).reduce((a, x) => a + (x.real || 0) + (tax ? x.coins : -x.coins), 0), into = total(true), out = total(false);
   const row = (x) => {
     const was = g.rule.dial[x.id] || 0, key = (k) => (k < 0 ? 'm' : k), changed = x.n !== was;
-    return `<li class="${changed ? 'changed' : ''}"><div class="linehead"><b>${t('line_' + x.id)}</b><span>${x.real ? t('whole', { n: oneDigit(x.share) }) : `<i>${t('noReal')}</i>`}${x.coins ? ` <em class="${x.coins > 0 ? 'yes' : 'no'}">${signed(x.coins, 1)}${coin}</em>` : ''}</span></div>
+    return `<li class="${changed ? 'changed' : ''}"><div class="linehead"><b>${t('line_' + x.id)}</b><span>${x.real ? t('whole', { n: oneDigit(x.share) }) : `<i>${t('noReal')}</i>`}${x.coins ? ` <em class="${x.coins > 0 ? 'yes' : 'no'}">${cash(x.coins, true)}</em>` : ''}</span></div>
       <div class="switch dial" role="group" aria-label="${t('line_' + x.id)}">${[-1, 0, 1].map((k) => `<button data-act="line" data-p="${x.id}" data-k="${k}" aria-pressed="${k === x.n}" ${plan ? '' : 'disabled'}>${t('dial_' + key(k))}</button>`).join('')}</div>${x.n ? `<p class="small">${t(`line_${x.id}_${key(x.n)}`)}</p>${lineEffect(x.id, x.n)}` : ''}</li>`;
   };
   const raised = rows.filter((x) => x.tax && x.n > 0).length, group = (post) => { const list = rows.filter((x) => x.post === post); return `<h3>${post === 'money' ? t('taxesTitle') : t('spendTitle', { post: t('post_' + post) })}</h3><ul class="lines">${list.map(row).join('')}</ul>${post === 'money' && raised ? `<p class="small">${t('collectNote', { n: Math.round(engine.collected(g) * 100) })}${raised > engine.gov.taxed.most ? ` <b class="no">${t('taxedNote')}</b>` : ''}</p>` : ''}${post !== 'money' && g.thin[post] > 1 ? `<p class="small no">${t('thinWarn', { n: g.thin[post] })}</p>` : ''}`; };
   let foot = '';
   if (plan && drafting()) {
     const v = engine.votesOn(g, 'budget', dealsFor('budget'), undefined, app.budget), ok = v.yes >= v.need, d = rows.reduce((a, x) => a + x.coins, 0) - engine.budgetOf(g).reduce((a, x) => a + x.coins, 0);
-    foot = `<div class="stick draft"><p><b>${t('draftIs')}</b> ${t('draftCoins', { n: signed(d, 1) })}${vote ? ` · <span class="${ok ? 'yes' : 'no'}">${t('draftVotes', { yes: v.yes })}</span>` : ''}</p><div class="pair">${btn('undraft', t('draftUndo'), 'pill')}${btn(vote ? 'billBudget' : 'passBudget', t(vote ? 'passIt' : 'passNow'), 'big')}</div></div>`;
+    foot = `<div class="stick draft"><p><b>${t('draftIs')}</b> ${t('draftCoins', { n: cash(d, true) })}${vote ? ` · <span class="${ok ? 'yes' : 'no'}">${t('draftVotes', { yes: v.yes })}</span>` : ''}</p><div class="pair">${btn('undraft', t('draftUndo'), 'pill')}${btn(vote ? 'billBudget' : 'passBudget', t(vote ? 'passIt' : 'passNow'), 'big')}</div></div>`;
   } else if (plan) foot = `<p class="small">${t('draftNone')}</p>`;
   else foot = `<p class="small">${t('budgetPlanOnly')}</p>`;
   const bar = (key, n, rest, cls) => `<div class="flow f-${cls}"><span>${t(key)}</span><u style="--w:${Math.min(100, n * 2)}%"></u><b>${oneDigit(n)}%</b></div>`;
@@ -107,11 +107,11 @@ function parlPart() {
 
 // ---------- Numbers and charts ----------
 // One line over the years, or two in the same unit. Tap it to read a year; the table below holds everything.
-const CHART = { w: 320, h: 118, l: 34, r: 12, t: 10, b: 20 };
-function lineChart(title, series, { from = null, to = null, digits = 0 } = {}) {
+const CHART = { w: 320, h: 118, l: 42, r: 12, t: 10, b: 20 };
+function lineChart(title, series, { from = null, to = null, digits = 0, dollars = false } = {}) {
   const C = CHART, all = series.flatMap((s) => s.values.map((v) => v[1])), low = from === null ? Math.min(0, ...all) : from, high = to === null ? Math.max(...all, low + 1) : to, xs = series[0].values.map((v) => v[0]), x0 = xs[0], x1 = Math.max(xs.at(-1), x0 + 1);
-  const X = (v) => C.l + (v - x0) / (x1 - x0) * (C.w - C.l - C.r), Y = (v) => C.h - C.b - (v - low) / (high - low) * (C.h - C.t - C.b), brief1 = (v) => (Math.abs(v) >= 10000 ? Math.round(v / 1000) + 'k' : Math.abs(v) >= 1000 ? (v / 1000).toFixed(1) + 'k' : String(Math.round(v)));
-  const ticks = [low, (low + high) / 2, high], fmt = (v) => Number(v.toFixed(digits)).toLocaleString('en-US');
+  const X = (v) => C.l + (v - x0) / (x1 - x0) * (C.w - C.l - C.r), Y = (v) => C.h - C.b - (v - low) / (high - low) * (C.h - C.t - C.b), brief1 = (v) => (dollars ? `$${+(v * 0.2).toFixed(1)}bn` : Math.abs(v) >= 10000 ? Math.round(v / 1000) + 'k' : Math.abs(v) >= 1000 ? (v / 1000).toFixed(1) + 'k' : String(Math.round(v)));
+  const ticks = [low, (low + high) / 2, high], fmt = (v) => dollars ? cash(v) : Number(v.toFixed(digits)).toLocaleString('en-US');
   const at = xs.includes(app.chartYear) ? app.chartYear : null, i = at === null ? xs.length - 1 : xs.indexOf(at);
   const now = series.map((s) => `<span>${series.length > 1 ? `<i style="--r:${s.color}"></i>${s.name} ` : ''}<b>${fmt(s.values[i][1])}</b></span>`).join('');
   return `<figure class="chart"><figcaption><b>${title}</b><span class="reads"><small>${xs[i]}</small>${now}</span></figcaption><svg viewBox="0 0 ${C.w} ${C.h}" data-act="chartAt" data-x0="${x0}" data-x1="${x1}" role="img" aria-label="${title}: ${xs[i]}, ${series.map((s) => `${s.name || ''} ${fmt(s.values[i][1])}`).join(', ')}">
@@ -124,8 +124,8 @@ function dataPart() {
   const m = (k) => [[y0, start[k]], ...H.map((h) => [end(h), h.after[k]])], b = (f) => H.map((h) => [end(h), f(h.book)]), one = (values, name) => [{ name, color: blue, values }];
   const metrics = engine.METRICS.filter((k) => k !== 'income' && knows(k)), nums = [['income', 0], ...metrics.map((k) => [k, 0])];
   const charts = (list) => `<div class="charts">${list.join('')}</div>`;
-  const table = `<div class="tablebox"><table><thead><tr><th>${t('yearWord')}</th>${nums.map(([k]) => `<th>${t(k)}</th>`).join('')}<th>${t('coinsWord')}</th><th>${t('debt')}</th>${engine.GROUPS.map((k) => `<th>${t('p_' + k)}</th>`).join('')}</tr></thead><tbody>${H.map((h) => `<tr><th>${end(h)}</th>${nums.map(([k]) => `<td>${Math.round(h.after[k]).toLocaleString('en-US')}</td>`).join('')}<td>${h.book.coins}</td><td>${h.book.debt}</td>${engine.GROUPS.map((k) => `<td>${h.book.mood[k]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-  return `<p class="small">${t('dataText')}</p><h3>${t('dataMoney')}</h3>${charts([lineChart(t('gr_income'), one(m('income')), { from: 0 }), lineChart(t('gr_money'), [{ name: t('coinsWord'), color: blue, values: b((x) => x.coins) }, { name: t('debt'), color: orange, values: b((x) => x.debt) }]), lineChart(t('gr_flow'), one(b((x) => x.change))), ...(g.short ? [] : [lineChart(t('gr_own'), one(b((x) => x.own)), { from: 0, to: 126 })])])}
+  const table = `<div class="tablebox"><table><thead><tr><th>${t('yearWord')}</th>${nums.map(([k]) => `<th>${t(k)}</th>`).join('')}<th>${t('coinsWord')}</th><th>${t('debt')}</th>${engine.GROUPS.map((k) => `<th>${t('p_' + k)}</th>`).join('')}</tr></thead><tbody>${H.map((h) => `<tr><th>${end(h)}</th>${nums.map(([k]) => `<td>${Math.round(h.after[k]).toLocaleString('en-US')}</td>`).join('')}<td>${cash(h.book.coins)}</td><td>${cash(h.book.debt)}</td>${engine.GROUPS.map((k) => `<td>${h.book.mood[k]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  return `<p class="small">${t('dataText')}</p><h3>${t('dataMoney')}</h3>${charts([lineChart(t('gr_income'), one(m('income')), { from: 0 }), lineChart(t('gr_money'), [{ name: t('coinsWord'), color: blue, values: b((x) => x.coins) }, { name: t('debt'), color: orange, values: b((x) => x.debt) }], { dollars: true }), lineChart(t('gr_flow'), one(b((x) => x.change)), { dollars: true }), ...(g.short ? [] : [lineChart(t('gr_own'), one(b((x) => x.own)), { from: 0, to: 126 })])])}
     <h3>${t('dataCountry')}</h3>${charts([...metrics.map((k) => lineChart(t(k), one(m(k)), { from: 0, to: 100 })), lineChart(t('gr_stoves'), one(b((x) => x.stoves)), { from: 0, digits: 1 })])}
     ${knows('people') ? `<h3>${t('dataMoods')}</h3>${charts(engine.GROUPS.map((k) => lineChart(t('p_' + k), one(b((x) => x.mood[k])), { from: 0, to: 100 })))}` : ''}<details><summary>${t('dataTable')}</summary>${table}</details>${realFacts()}`;
 }

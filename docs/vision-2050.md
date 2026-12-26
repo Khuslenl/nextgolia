@@ -95,7 +95,7 @@ The game's Vision 2050 mode uses every goal and every objective, with none merge
 | Green development | Low-carbon, efficient, inclusive green development | 3 of: Wind farms, Solar farms; 3 or fewer groups of homes burning coal |
 | Safe society | Armed forces | Border and rescue base |
 | Safe society | National border | Border and rescue base × 2 |
-| Safe society | Safety of people and society | Rescue center × 2; Stop all three dangers of 5 problems |
+| Safe society | Safety of people and society | Rescue center × 2; Stop all three dangers of 2 problems |
 | Safe society | Development of law enforcement | Police and court training |
 | Safe society | Information security | Cyber security center |
 | Regions | Infrastructure | 2 more railways; 3 more power lines |

@@ -84,6 +84,11 @@ const SOURCES = {
   camel: { kind: 'real', year: '2026', who: 'EDGE of Existence, ZSL', url: 'https://edgeofexistence.org/species/wild-camel' },
   bear: { kind: 'real', year: '2021', who: 'Ecosphere', url: 'https://doaj.org/article/31969ccb5d524875a54aa73bead44171' },
   bear2: { kind: 'real', year: '2025', who: 'The Star', url: 'https://thestar.com.my/news/world/2025/02/20/feature-guardians-of-gobi-bear----china039s-role-in-mazaalai-conservation-in-mongolia' },
+  // Mongolia today, next to the goals for 2050.
+  lifetime: { kind: 'real', year: '2024', who: 'World Bank', url: 'https://api.worldbank.org/v2/country/MNG/indicator/SP.DYN.LE00.IN?format=json&per_page=8' },
+  poverty: { kind: 'real', year: '2022', who: 'World Bank', url: 'https://api.worldbank.org/v2/country/MNG/indicator/SI.POV.NAHC?format=json&per_page=10' },
+  science: { kind: 'real', year: '2022', who: 'World Bank', url: 'https://api.worldbank.org/v2/country/MNG/indicator/GB.XPD.RSDV.GD.ZS?format=json&per_page=12' },
+  protect: { kind: 'real', year: '2025', who: 'World Bank', url: 'https://api.worldbank.org/v2/country/MNG/indicator/ER.LND.PTLD.ZS?format=json&per_page=8' },
   // The page of each of the nine goals.
   goal_values: { kind: 'goal', year: '2050', who: 'officialSite', url: 'https://vision2050.gov.mn/eng/vis1.html' },
   goal_people: { kind: 'goal', year: '2050', who: 'officialSite', url: 'https://vision2050.gov.mn/eng/vis2.html' },

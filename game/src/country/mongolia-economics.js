@@ -18,8 +18,9 @@ const ECONOMICS = {
   incomeGoal: 38359, // real: Vision 2050 target for 2050. A goal, not a prediction.
 
   // Money is counted in game coins. They are not real prices. (rule)
-  startCoins: 7,
+  startCoins: 6,
   ore: 40,               // rule: all the copper there is to dig. A made-up mine, not a real reserve.
+  oreValue: 1.6,         // rule: what one piece of copper sells for in a usual year
   // The player sets the speed of the mine every turn. One piece of copper sells for one coin,
   // more in a boom and less in a crash. (rule)
   mining: {
@@ -36,7 +37,7 @@ const ECONOMICS = {
   // Highest value, and how early the climb slows down. No country has everybody in work. (rule)
   limits: { jobs: [73, 28], variety: [82, 62], skills: [90, 55], air: [100, 50], delivery: [100, 55] },
   // Coins every turn: taxes that grow when income doubles, and upkeep for each open building. (rule)
-  taxes: { base: 2, double: 1.5 },
+  taxes: { base: 0, double: 1.5 },
   upkeep: 0.34,
   // The people at the door: how many you have time for each turn, how big their coins are (the short game is smaller),
   // and what it costs to put more money into a decision. (rule)
@@ -60,23 +61,16 @@ const ECONOMICS = {
   brainDrain: { jobsBelow: 55, skills: -3, growth: -1.5 }, // rule
   skillGrowth: 0.2,      // rule: extra growth points for each point of skills above the start
 
-  // Judged at the end of turn 5 (2041). A bold promise pays more and costs more. (rule)
-  promiseTurn: 4,
-  promise: {
-    safe: { reward: 3, extraCost: 1, goals: { air: 55, jobs: 62, variety: 46 } },
-    bold: { reward: 7, extraCost: 2, goals: { air: 70, jobs: 66, variety: 57 } },
-  },
-
   // The nine goals of Vision 2050, 100 points each. The goals are real. Only the income target
   // is an official number: the other finish lines are game rules.
   goals: {
-    values:  { safe: 45, bold: 70, culture: 15 },          // a kept promise, and each culture center (up to 2)
+    values:  { promise: 25, culture: 13 },                  // each date of the promise that was kept, and each culture center (up to 2)
     people:  { skills: [61, 88] },
     life:    { jobs: [57, 70] },
     economy: { income: 60, variety: [28, 75], varietyPoints: 40 },
     governance: { delivery: [42, 90] },
     green:   { grass: [45, 78] },
-    safety:  { ready: 10, rescue: 8, balance: 25, share: [40, 30] }, // each problem solved completely, each rescue center (up to 2), and no partner with too much of a say
+    safety:  { ready: 22, rescue: 8, balance: 25, share: [40, 30] }, // each problem solved completely, each rescue center (up to 2), and no partner with too much of a say
     regions: { busy: 10, home: 10 },                       // each region with 2 projects, each that kept its people
     city:    { air: [42, 82] },
   },

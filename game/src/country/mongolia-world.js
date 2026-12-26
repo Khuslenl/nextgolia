@@ -83,10 +83,9 @@ const WORLD = {
     fee:      { sign: { pact: { turns: 3, coins: -1.2 }, trust: 6 }, talk: { if: [['has', 'missions', 'port']], trust: 0 } },
   },
 
-  // What the world buys. Some years it wants more of something, some years less. You can see two turns
-  // ahead. swing: how much more or less a business earns. price: the same for copper.
+  // What the world buys. The prices themselves are in mongolia-campaign.js.
   // (rule, but copper really does move like this: 4,868 dollars a tonne in 2016, 9,947 in 2025. Source: copperprice)
-  markets: { swing: 0.35, price: 0.25, list: { metal: ['mine', 'copper', 'battery'], clothes: ['cashmere', 'brand'], food: ['meat', 'coldtrain', 'farm'], trips: ['tourism'] } },
+  markets: { list: { metal: ['mine', 'copper', 'battery'], clothes: ['cashmere', 'brand'], food: ['meat', 'coldtrain', 'farm'], trips: ['tourism'] } },
 
   // Four groups of people. Everybody starts at 50. hope: how much more they
   // expect every turn. m: how much a number matters to them.

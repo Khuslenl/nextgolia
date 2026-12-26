@@ -42,6 +42,8 @@ const HELP = {
   // mine: only while there is copper left. power, in a way: buys what the grid is short of this turn. good: a happy event. late: not in the
   // first turns. winter: no sun power. power, price, heavy: power units, copper price and speed of heavy goods.
   problems: {
+    // A turn without a problem.
+    calm: { look: 'gray', view: 'city', parts: [], ways: {}, clash: [] },
     dzud: { look: 'dzud', view: 'steppe', at: ['west', 'north', 'east'], winter: true, soft: ['grass', 55], late: 2, clash: [['train', 'move']],
       parts: [{ icon: 'food', miss: { growth: -4, jobs: -2, herd: -1.2 } }, { icon: 'transport', miss: { growth: -4, jobs: -1 } }, { icon: 'care', miss: { skills: -2, jobs: -1.5 } }],
       ways: {

@@ -7,10 +7,10 @@ import os from 'node:os';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 const read = (f) => fs.readFileSync(new URL('../src/' + f, import.meta.url), 'utf8');
 const load = new Function(read('country/mongolia-economics.js') + read('country/mongolia-factories.js') +
-  read('country/mongolia-vision.js') + read('country/mongolia-regions.js') + read('country/mongolia-problems.js') + read('country/mongolia-world.js') + read('country/mongolia-history.js') + read('country/mongolia-choices.js') + read('country/mongolia-government.js') + read('country/mongolia-stories.js') + read('engine.js') +
-  'return (vision, level) => { const [base, places] = vision ? visionRules(ECONOMICS, REGIONS) : [ECONOMICS, REGIONS], [eco, ties] = levelRules(base, WORLD, level); return makeEngine(eco, FACTORIES, places, WORLDS, HELP, ties, CHOICES, GOVERNMENT, STORIES); };')();
+  read('country/mongolia-vision.js') + read('country/mongolia-regions.js') + read('country/mongolia-problems.js') + read('country/mongolia-world.js') + read('country/mongolia-history.js') + read('country/mongolia-choices.js') + read('country/mongolia-government.js') + read('country/mongolia-stories.js') + read('country/mongolia-campaign.js') + read('engine.js') +
+  'return (mode, level) => makeEngine(...rulesOf(mode, level));')();
 const LEVEL = workerData?.level || ['easy', 'hard', 'real', 'impossible'].find((x) => process.argv.includes(x)) || 'normal';
-const G = load(false, LEVEL);
+const G = load('full', LEVEL);
 const GAMES = 300, THINKING = 40; // the thinking players are slow, so they play fewer
 const ALL = Object.keys(G.PROJECTS);
 
@@ -53,7 +53,6 @@ const shuffle = (list, rnd) => list.map((x) => [rnd(), x]).sort((a, b) => a[0] -
 function play(seed, plan) {
   const rnd = G.random(seed * 31 + 7), speeds = Object.keys(G.eco.mining);
   let s = G.newGame(seed);
-  s.promise = plan.random ? G.PROMISES[Math.floor(rnd() * G.PROMISES.length)] : { size: 'safe', metric: 'jobs' };
   while (s.turn < G.LAST) {
     const last = s.turn === G.LAST - 1;
     const t = plan.think ? think(s, plan.ahead) : plan.random
@@ -124,7 +123,7 @@ if (isMainThread && process.argv.includes('vision')) {
   const rows = await spread([1, 2, 3, 4].map((country) => ({ country })));
   console.log('Objectives finished by the best plan found, out of 47:'); console.table(rows);
 } else if (workerData && workerData.country) {
-  const V = load(true, LEVEL), look = V.searcher(workerData.country), start = Date.now(); let plans = 0;
+  const V = load("vision", LEVEL), look = V.searcher(workerData.country), start = Date.now(); let plans = 0;
   while (look.best < 47 && Date.now() - start < 55000) { look.step(100); plans += 100; }
   parentPort.postMessage({ country: workerData.country, finished: look.best, income: Math.round(look.state.m.income), 'plans tried': plans });
 } else if (isMainThread) {

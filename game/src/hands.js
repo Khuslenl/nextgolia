@@ -28,7 +28,7 @@ function pastCountry(i) {
 function lookAt(i) {
   const g = pastCountry(i); if (!g || i === peek) return; peek = i; play('tap');
   document.body.classList.add('peeking'); $('panel').querySelectorAll('.seam [data-i]').forEach((b) => b.classList.toggle('seen', +b.dataset.i === i));
-  $('then').innerHTML = `<b>${year(i).to}</b><span>${t('climb')} ${points(g)}/${outOf()}</span><em>${t('thenBack')}</em>`; $('then').hidden = false; meters(g.m);
+  $('then').innerHTML = `<b>${year(i).to}</b><span>${t('climb')} ${ofAll(points(g))}</span><em>${t('thenBack')}</em>`; $('then').hidden = false; meters(g.m);
   if (world) { world.focus(app.step === 'end' ? 'end' : 'all'); world.animals(animalsNow(g)); world.update(g, engine, null, g.turn); } else updateMap(g, engine);
 }
 // Back to now. quiet: the screen is about to be drawn again anyway.
@@ -55,7 +55,7 @@ const lookChanged = () => { if (world) document.body.classList.toggle('looked', 
 let showing = [];
 function showdown(stopped, end) {
   showing.forEach(clearTimeout); showing = []; if (prefs.still) return play(end);
-  stopped.forEach((ok, i) => showing.push(setTimeout(() => { if (app.step !== 'outcome') return; play(ok ? 'law' : 'no'); const el = $('panel').querySelectorAll('.face3 li')[i]; if (el && ok) fx.burst(el, 14, 0.8); }, 520 + i * 480)));
+  stopped.forEach((ok, i) => showing.push(setTimeout(() => { if (app.step !== 'outcome') return; play(ok ? 'law' : 'no'); }, 520 + i * 480)));
   showing.push(setTimeout(() => { if (app.step === 'outcome') play(end); }, 620 + stopped.length * 480));
 }
 

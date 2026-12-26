@@ -45,8 +45,6 @@ function portrait(kind, seed = 0) {
   return `<svg class="portrait" viewBox="0 0 80 80" aria-hidden="true"><path d="M0 0h80v80H0z" fill="${sky}"/><path d="M0 0l80 46V0z" fill="#fff" opacity=".16"/><path d="M0 80l34-46L80 80z" fill="#0b1030" opacity=".16"/>${inside}</svg>`;
 }
 const lookOf = (id) => portrait(engine.ASKS[id].who, seedOf(id) % 15);
-// The envoy of another country has no face, only an envelope with the color of nobody.
-const ENVOY = '<svg class="portrait" viewBox="0 0 80 80" aria-hidden="true"><path d="M0 0h80v80H0z" fill="#26309a"/><path d="M0 0l80 46V0z" fill="#fff" opacity=".14"/><circle cx="40" cy="40" r="25" fill="none" stroke="#ffc93d" stroke-width="3"/><path d="M15 40h50M40 15q-17 25 0 50M40 15q17 25 0 50M19 28h42M19 52h42" stroke="#ffc93d" stroke-width="2.200" fill="none"/></svg>';
 
 // ---------- The six kinds of country ----------
 const ROAD_COLOR = { nomad: '#ffc93d', maker: '#ff8a3c', care: '#ff7a9d', fair: '#51c8ff', open: '#b79bff', green: '#4bf2b8' };
@@ -72,27 +70,24 @@ const roadNeed = (x, extra = 0) => { const c = engine.goesWith(app.game, x)[0]; 
 const alsoNeeds = (conds) => engine.unmet(app.game, conds).map((c) => partLine({ kind: c[0], id: c[1], need: c[0] === 'share' ? c[1] : c[2] ?? c[1], have: 0, ok: false }, true)).join(', ');
 function answerCard(id, way) {
   const x = engine.ASKS[id].ways[way], on = app.pick === way, poor = app.game.coins + (x.now || 0) < 0, h = helpsOf(x), objs = engine.objectives ? engine.objectives(app.game) : {}, does = doesOf(x);
-  const cost = x.now ? `<span class="tagc">${signed(x.now)}${coin}</span>` : '', each = (x.coins || 0) <= -0.3 ? t(x.coins <= -0.9 ? 'costsMuch' : 'costsSome') : (x.coins || 0) >= 0.3 ? t('bringsCoins') : '';
+  const cost = x.now ? `<span class="tagc">${cash(x.now, true)}</span>` : '', each = (x.coins || 0) <= -0.3 ? t(x.coins <= -0.9 ? 'costsMuch' : 'costsSome') : (x.coins || 0) >= 0.3 ? t('bringsCoins') : '';
   return `<li><button class="way answer ${on ? 'on' : ''}" data-act="lean" data-k="${way}" aria-pressed="${on}" ${poor ? 'disabled' : ''}><b>${t(`q_${id}_${way}`)}</b><span class="what">${t(`q_${id}_${way}_t`)}</span>
     <span class="meta">${roadsOf(x).map(roadTag).join('')}${cost}${h.up.length ? `<span class="gives" title="${list(h.up.map((y) => t(y[0])))}">${h.up.map((y) => sign(y[1])).join('')}</span>` : ''}</span>${likesOf(x)}${each ? `<small class="each">${each}</small>` : ''}
     ${does.length ? `<small class="fins">${does.map((o) => { const need = [roadNeed(x, 1), alsoNeeds(x.does[o])].filter(Boolean).join(', '); return `<span class="${objs[o].done ? 'old' : ''}">${sign('goals')}<span><b>${t('ob_' + o)}</b>${need ? ` ${t('onlyWith', { need })}` : ''}</span></span>`; }).join('')}</small>` : ''}</button></li>`;
 }
 
 // ---------- Screens ----------
-const mustSee = (g) => { const o = !g.offer && knows('offers') && engine.offerOf(g); return !!(o && o.demand && engine.hoursLeft(g)); };
-const envoyWaits = (g) => !g.offer && knows('offers') && !!engine.offerOf(g);
 const SHOWN = () => (app.mode === 'learn' ? 3 : engine.choices.shown - 1);
+const onwardWord = () => ({ crisis: 'toProblem', summit: 'toSummit', review: 'toReview' })[engine.kindOf(app.game)] || 'toPlan';
 const doorScreens = {
   door() {
-    const g = app.game, left = engine.hoursLeft(g), line = engine.waiting(g), shown = app.crowd ? line : line.slice(0, SHOWN()), last = mustSee(g) && left <= 1, o = envoyWaits(g) && engine.offerOf(g);
+    const g = app.game, day = engine.kindOf(g) === 'people', left = engine.hoursLeft(g), line = engine.waiting(g), shown = app.crowd ? line : line.slice(0, SHOWN());
     const objs = app.mode === 'vision' ? engine.objectives(g) : null, helps = (id) => objs && Object.values(engine.ASKS[id].ways).some((x) => Object.keys(x.does || {}).some((k) => !objs[k].done));
-    const row = (id) => { const own = !!engine.ASKS[id].when; return `<li><button class="visitor ${own ? 'own' : ''}" data-act="guest" data-k="${id}" ${left && !last ? '' : 'disabled'}>${lookOf(id)}<span><small>${t(`q_${id}_who`)}${own ? ` <em>${t('becauseOfYou')}</em>` : ''}</small><b>${t('q_' + id)}</b></span>${helps(id) ? `<i class="flag" title="${t('canFinish')}">${sign('goals')}</i>` : ''}</button></li>`; };
-    const envoy = o ? `<li><button class="visitor envoy ${o.demand ? 'must' : ''}" data-act="envoy" ${left ? '' : 'disabled'}>${ENVOY}<span><small>${cap(t(TEXT[`o_${o.id}_from`] ? `o_${o.id}_from` : 'who_' + o.who))} <em>${t(o.demand ? 'wontLeave' : 'envoyHas')}</em></small><b>${t('o_' + o.id)}</b></span></button></li>` : '';
-    const n = engine.hours(g), dots = `<span class="hours" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i class="${i < left ? 'on' : ''}"></i>`).join('')}</span>`;
-    const top = deskItems(g, left && !last), many = g.desk && (g.desk.length || engine.gov), full = top.length > 0;
-    return say(t(g.visits.length ? (left ? (many ? 'deskMore' : 'doorMore') : 'deskDone') : many ? 'deskTitle' : 'doorTitle'), `${year(g.turn).from}${past() ? ` · ${t('likeYears', past())}` : ''}`, '', 'loud') + dock(`${coach()}<div class="doorhead"><p>${dots}<b>${t(left === 1 ? 'hoursLeft1' : 'hoursLeft', { n: left })}${g.desk && g.desk.length && !g.visits.some((v) => v.tale) ? ` <i>${t('storyFree')}</i>` : ''}</b></p></div>
-      ${full ? `<ul class="line first">${top.join('')}</ul><h3 class="between">${t('peopleWait')}</h3>` : ''}<ul class="line">${o && o.demand ? envoy : ''}${shown.map(row).join('')}${o && !o.demand ? envoy : ''}</ul>${line.length > shown.length ? btn('crowd', t('wholeLine', { n: line.length - shown.length }), 'pill others') : ''}${shown.length || o ? '' : `<p>${t('nobodyWaits')}</p>`}`, 'door-dock',
-      (mustSee(g) ? `<p>${t('mustSee')}</p>` : btn('onward', t(left ? 'dayDone' : 'toProblem'), left ? 'big alt' : 'big')));
+    const row = (id) => { const own = !!engine.ASKS[id].when; return `<li><button class="visitor ${own ? 'own' : ''}" data-act="guest" data-k="${id}" ${left ? '' : 'disabled'}>${lookOf(id)}<span><small>${t(`q_${id}_who`)}${own ? ` <em>${t('becauseOfYou')}</em>` : ''}</small><b>${t('q_' + id)}</b></span>${helps(id) ? `<i class="flag" title="${t('canFinish')}">${sign('goals')}</i>` : ''}</button></li>`; };
+    const n = engine.hours(g), dots = `<span class="hours" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i class="${i < left ? 'on' : ''}"></i>`).join('')}</span>`, top = deskItems(g, !!left);
+    return say(t(day ? (g.visits.length ? (left ? 'deskMore' : 'deskDone') : top.length ? 'deskTitle' : 'doorTitle') : 'deskOnly'), `${year(g.turn).from}${past() ? ` · ${t('likeYears', past())}` : ''}`, '', 'loud') + dock(`${coach()}${day ? `<div class="doorhead"><p>${dots}<b>${t(left === 1 ? 'hoursLeft1' : 'hoursLeft', { n: left })}${g.desk && g.desk.length && !g.visits.some((v) => v.tale) ? ` <i>${t('storyFree')}</i>` : ''}</b></p></div>` : ''}
+      ${top.length ? `<ul class="line first">${top.join('')}</ul>` : ''}${day ? `${top.length ? `<h3 class="between">${t('peopleWait')}</h3>` : ''}<ul class="line">${shown.map(row).join('')}</ul>${line.length > shown.length ? btn('crowd', t('wholeLine', { n: line.length - shown.length }), 'pill others') : ''}${shown.length ? '' : `<p>${t('nobodyWaits')}</p>`}` : ''}`, 'door-dock',
+      btn('onward', t(left ? 'dayDone' : onwardWord()), left ? 'big alt' : 'big'));
   },
   ask() {
     const id = app.guest, a = engine.ASKS[id], over = `${t(`q_${id}_who`)}, ${year(app.game.turn).from}`;
@@ -106,7 +101,7 @@ const doorScreens = {
     const waits = doesOf(x).filter((o) => !now.includes(o) && !engine.objectives(g)[o].done), turn = step.length ? step.map((k) => `<div class="became" style="--r:${ROAD_COLOR[k]}"><small>${t(roads[k] >= engine.choices.steps[1] ? 'becameMore' : 'became')}</small><h3>${t('road_' + k)}</h3><p>${t(`road_${k}_${roads[k] >= engine.choices.steps[1] ? 'b' : 'a'}`)}</p></div>`).join('') : '';
     return say(t(`q_${id}_${way}`), t('youSaid', { who: t(`q_${id}_who`) })) + dock(`<div class="stack"><div class="guest">${lookOf(id)}<p class="lead">${t(`q_${id}_${way}_r`)}</p></div>${likesOf(x, true)}${x.later ? `<p class="small">${t('comesBack')}</p>` : ''}</div>
       <div class="stack">${turn}${roadsOf(x).map((k) => roadBar(k, roads[k], 1)).join('')}${h.up.length || h.down.length ? `<ul class="facts">${h.up.map((y) => `<li class="yes">${t('helpsMore', { what: t(y[0]) })}</li>`).join('')}${h.down.map((y) => `<li class="no">${t('hurtsSome', { what: t(y[0]) })}</li>`).join('')}</ul>` : ''}
-        ${now.length ? `<h3>${t('finished')}</h3><ul class="facts won">${now.map((o) => `<li>${t('ob_' + o)}</li>`).join('')}</ul>` : ''}${waits.length ? `<p class="small">${t('stillNeeds')} ${waits.map((o) => `<b>${t('ob_' + o)}</b> (${[roadNeed(x), alsoNeeds(x.does[o])].filter(Boolean).join(', ')})`).join(', ')}</p>` : ''}</div>`, 'two', btn('next2see', t(engine.hoursLeft(g) && (engine.waiting(g).length || envoyWaits(g)) ? 'nextPerson' : 'toProblem')));
+        ${now.length ? `<h3>${t('finished')}</h3><ul class="facts won">${now.map((o) => `<li>${t('ob_' + o)}</li>`).join('')}</ul>` : ''}${waits.length ? `<p class="small">${t('stillNeeds')} ${waits.map((o) => `<b>${t('ob_' + o)}</b> (${[roadNeed(x), alsoNeeds(x.does[o])].filter(Boolean).join(', ')})`).join(', ')}</p>` : ''}</div>`, 'two', btn('next2see', t(anyoneLeft(g) ? 'nextPerson' : onwardWord())));
   },
 };
 
@@ -116,7 +111,7 @@ function decisionsSheet() {
   const roads = Object.keys(r).sort((a, b) => r[b] - r[a]).map((k) => `<li>${roadBar(k, r[k])}<p class="small">${r[k] >= steps[0] ? t(`road_${k}_a`) : t('roadNext', { n: steps[0] - r[k] })}${r[k] >= steps[1] ? ` ${t(`road_${k}_b`)}` : ''}</p></li>`).join('');
   const made = Object.keys(g.facts).sort((a, b) => g.facts[b].turn - g.facts[a].turn).map((id) => {
     const f = g.facts[id], on = plan && p.grow.includes(id), can = plan && engine.canGrow(g, id);
-    return `<li>${lookOf(id)}<div><small>${year(f.turn).from}, ${t(`q_${id}_who`)}</small><b>${t(`q_${id}_${f.way}`)}${f.up ? ' ★' : ''}</b><p class="small">${t(`q_${id}_${f.way}_r`)}</p>${can ? btn('grow', on ? t('growOff') : `${t('growIt')} ${cost}${coin}`, 'pill', `data-k="${id}" ${on ? 'aria-pressed="true"' : sum.left < cost ? 'disabled' : ''}`) : ''}</div></li>`;
+    return `<li>${lookOf(id)}<div><small>${year(f.turn).from}, ${t(`q_${id}_who`)}</small><b>${t(`q_${id}_${f.way}`)}${f.up ? ' ★' : ''}</b><p class="small">${t(`q_${id}_${f.way}_r`)}</p>${can ? btn('grow', on ? t('growOff') : `${t('growIt')} ${cash(cost)}`, 'pill', `data-k="${id}" ${on ? 'aria-pressed="true"' : sum.left < cost ? 'disabled' : ''}`) : ''}</div></li>`;
   }).join('');
   return sheet(`<h2>${t('myDecisions')}</h2><p class="small">${t('roadsText')}</p><ul class="roads">${roads}</ul><h3>${t('decided', { n: Object.keys(g.facts).length })}</h3>${plan && made ? `<p class="small">${t('growText')}</p>` : ''}<ul class="made">${made || `<li><p>${t('decidedNone')}</p></li>`}</ul>`, false, 'mine47');
 }
@@ -140,16 +135,15 @@ function heldBack() {
 
 const doorActs = {
   guest(d) { if (!engine.hoursLeft(app.game)) return; app.guest = d.k; app.pick = null; app.told = null; go('ask', 'open'); },
-  envoy() { app.pick = null; go('offer', 'offer'); },
   crowd() { app.crowd = true; redraw('.visitor'); },
   back2door() { app.guest = app.pick = null; go('door', 'close'); },
   decide() {
     if (!app.pick) return; const id = app.guest, way = app.pick, old = app.game, had = app.mode === 'vision' ? Object.values(engine.objectives(old)).filter((o) => o.done).map((o) => o.id) : [], before = engine.gains(old).roads;
     app.game = engine.decide(old, id, way); const after = engine.gains(app.game).roads, step = Object.keys(after).filter((k) => engine.choices.steps.some((n) => before[k] < n && after[k] >= n));
-    app.pick = null; app.told = { way, had, step }; go('ask', step.length ? 'goal' : 'sign'); if (step.length) { fx.burst($('panel').querySelector('.became'), 70, 1.6); if (world) world.arrow(1, 1.6, 0); }
+    app.pick = null; app.told = { way, had, step }; go('ask', step.length ? 'goal' : 'sign'); if (step.length && world) world.arrow(1, 1.6, 0);
   },
   next2see() { app.guest = app.told = null; const g = app.game; if (anyoneLeft(g)) go('door', 'open'); else act.onward(); },
-  onward() { if (mustSee(app.game)) return act.envoy(); app.crowd = false; app.guest = app.told = app.pick = null; if (engine.gov) app.game = engine.leaveDesk(app.game); go('news'); },
+  onward() { app.crowd = false; app.guest = app.told = app.pick = null; if (engine.gov) app.game = engine.leaveDesk(app.game); afterDoor(); },
   mine47: () => decisionsSheet(),
   grow(d) { const p = app.plan; if (p.grow.includes(d.k)) p.grow = p.grow.filter((x) => x !== d.k); else if (sums().left >= engine.growCost(app.game, p.grow.length)) p.grow.push(d.k); play('better'); const y = $('sheet').scrollTop; redraw(); decisionsSheet(); $('sheet').scrollTop = y; },
 };

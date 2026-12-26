@@ -3,16 +3,16 @@
 // The words are in text.js. A condition is written like the ones in mongolia-problems.js.
 const MOMENTS = {
   // Which moment comes before which turn (0 is the first turn). One at a time, so the game stays easy.
-  // seal: the envelope. open: the envelope again. phone: the red phone. seat: a day as somebody else.
+  // phone: an urgent call. seat: a day as somebody else. The guided game has none.
   when: {
-    learn: { 3: 'phone', 5: 'seat', 7: 'phone' },
-    full: { 0: 'seal', 2: 'phone', 3: 'seat', 5: 'open', 6: 'phone', 7: 'seat' },
-    vision: { 0: 'seal', 2: 'phone', 4: 'seat', 6: 'phone', 7: 'open', 9: 'seat', 10: 'phone' },
+    learn: {},
+    full: { 2: 'phone', 5: 'seat' },
+    vision: { 3: 'phone', 6: 'seat', 9: 'phone' },
   },
   seconds: 15,
 
   // words: another line for the same scene, when something about the country makes the usual one untrue.
-  // The red phone. a and b both cost something. c is only there if the country is ready for it: that is
+  // The urgent call. a and b both cost something. c is only there if the country is ready for it: that is
   // the reward for building ahead. later: [turns, what changes].
   calls: {
     storm:  { look: 'dzud', view: 'west', c: ['has', 'rescue'],
@@ -31,17 +31,10 @@ const MOMENTS = {
       ways: { a: { coins: -2, mood: { herders: 6 } }, b: { mood: { herders: -9 }, later: [1, { grazeSouth: 3 }] }, c: { mood: { herders: 8 } } } },
   },
 
-  // The envelope: in 2027 the player bets a coin on how the country will look in 2040. All conditions must hold.
-  stake: 1, win: 5, thinkWin: 10,
-  bets: {
-    sky: [['m', 'air', 58]], work: [['m', 'jobs', 63]], many: [['m', 'variety', 48]], mind: [['m', 'skills', 72]],
-    land: [['m', 'grass', 62]], free: [['debt', 1]], own: [['share', 'china', 36], ['share', 'russia', 36], ['share', 'third', 36], ['share', 'banks', 36]],
-  },
-
   // Convince the room: before a big project starts, three people ask a question. The honest answer is the
   // best one. truth: what is really so, from the project, its place, its deal and the engine.
   room: {
-    most: 2, right: 6, honest: 2, lie: -9, shy: -3, think: 10,
+    most: 1, right: 6, honest: 2, lie: -9, shy: -3,
     asks: {
       grass: { who: 'herders', truth: (p) => !(p.graze < 0 || p.herd > 0 || p.thirsty) },
       skills: { who: 'young', truth: (p) => (p.fx.skills || 0) >= 0.8 },
@@ -60,7 +53,7 @@ const MOMENTS = {
     worker: { who: 'families', view: 'city', scenes: { smoke: [['m', 'air', 50]], pay: [['m', 'jobs', 60]], home: [['has', 'heating', 'insulation', 'housing', 'greencity']] },
       words: { home: [[['nohas', 'heating', 'housing', 'greencity'], 'walls']] } },
   },
-  wish: { needed: 9, nice: 3, think: 5 },
+  wish: { needed: 9, nice: 3 },
 
   // Animals show up where the grass is better than at the start (every number is above the start). at: the spot on the map. if: when it shows up.
   animals: {
@@ -91,17 +84,5 @@ const MOMENTS = {
     empty:    (x) => x.left >= 3 && x.part < 0.4,
     steady:   (x) => x.part >= 0.33,
     unfinished: () => true,
-  },
-  // The statue the city puts up for the player.
-  statue: (x, ending) => (ending === 'goats' || ending === 'digging' || x.part < 0.2 ? 'goat' : x.part >= 0.6 ? 'gold' : x.part >= 0.33 ? 'stone' : 'half'),
-
-  // Jokes on the front page after each turn. The first one that fits and wasn't used yet. r: the report. g: the game after it.
-  jokes: {
-    ready: (r) => r.answer.solved, train: (r) => r.tale.some((x) => x.key === 'trains'), nopower: (r) => r.tale.some((x) => x.key === 'slow_power'),
-    kept: (r) => r.promise === true, broken: (r) => r.promise === false, abroad: (r) => r.tale.some((x) => x.key === 'abroad'), debt: (r) => r.tale.some((x) => x.key === 'debt'),
-    mountain: (r) => r.after.air >= 50 && r.after.air > r.before.air + 1, masks: (r) => r.after.air < 36, cow: (r) => r.after.grass > r.before.grass + 2, goat: (r) => r.after.grass < r.before.grass - 2,
-    village: (r) => r.after.skills > r.before.skills + 3, visitor: (r) => r.after.variety > r.before.variety + 5, job: (r) => r.after.jobs > r.before.jobs + 2, coffee: (r) => r.after.jobs < r.before.jobs - 2,
-    parking: (r) => r.after.income > 12000, hole: (r) => r.speed === 'fast', committee: (r) => !r.answer.stopped.some(Boolean), returned: (r) => r.tale.some((x) => x.key === 'returned'),
-    market: (r) => r.offer && r.offer.id, quiet: () => true, weather: () => true, dog: () => true, bridge: () => true,
   },
 };
