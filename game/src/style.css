@@ -821,3 +821,30 @@ body[data-step=plan] .say.quiet{position:absolute;width:1px;height:1px;overflow:
   .begin .play{min-height:52px}.begin .play b{font-size:20px}.begin .fine{bottom:6px;font-size:13px;line-height:1.25;max-width:calc(100vw - 60px)}
 }
 @media(min-width:900px),(min-width:640px) and (max-height:480px){.flat[data-step=start] #mapbox{inset:24% 2% auto 46%}}
+
+/* Real life: names, companies and prices from the news and from official papers. */
+.card .kind,.card .pick .kind{color:var(--gold);font-weight:600}
+.is{display:inline-block;padding:3px 9px;font:700 13px/1.25 var(--num);background:var(--panel3);color:#fff;white-space:nowrap}
+.is-now{background:var(--yesbg)}.is-build{background:#6b4312}.is-plan{background:#23407f}.is-idea{background:var(--panel3)}
+.inreal{display:grid;gap:8px;padding:12px 14px;background:#141b4b;border-left:3px solid var(--gold)}
+.inreal header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}.inreal h3{margin:0}
+.who{font-weight:700;color:var(--gold);font-size:14.5px;line-height:1.35}.usd b{font:800 21px/1.2 var(--num);margin-left:6px}.usd span{color:var(--soft);font-size:14px}
+.from small{display:inline;margin-right:4px}.from a{display:inline-block;padding:3px 0}
+.firms,.sites{display:grid;gap:8px;list-style:none;margin:0;padding:0}
+.firms li,.sites li{display:grid;gap:5px;align-content:start;padding:12px 14px;background:var(--panel2)}
+.firms h4{margin:0;font:750 17px/1.25 var(--num)}.big1{font-size:14.5px;line-height:1.35}.big1 b{display:block;font:800 23px/1.2 var(--num);letter-spacing:-.02em}
+.sites li>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px 10px}.sites li>div>b{font:750 16px/1.25 var(--num)}
+.bar{display:flex;align-items:center;gap:8px}.bar u{flex:0 0 calc(var(--w)*.6);height:12px;background:var(--gold);text-decoration:none}.bar b{font:800 16px/1 var(--num);white-space:nowrap}
+.figures.many{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
+@media(min-width:760px){.firms{grid-template-columns:repeat(2,minmax(0,1fr))}#sheet.wide .firms{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.thumb .kind{padding:3px 8px 0;font:600 13px/1.2 var(--num);color:var(--soft)}.card .kind{font-style:normal}
+.tag .site{display:none}
+@media(min-width:900px){.tag .site{display:block;max-width:150px;font:650 13px/1.15 var(--num);text-align:center;color:inherit}}
+@media(min-width:1240px) and (min-height:600px){.realplan .pill{margin-top:10px;width:100%}}
+@media(max-width:639px){.pagemenu:has(>:nth-child(9):last-child){grid-template-columns:repeat(5,minmax(0,1fr))}.pagemenu:has(>:nth-child(9):last-child) button{font-size:11.5px;padding-inline:1px}}
+@media(max-width:379px){
+  .pagemenu:has(>:nth-child(9):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}.pagemenu:has(>:nth-child(9):last-child) button{min-height:44px;font-size:12.5px;gap:2px;padding-block:4px}
+  .plan50 th,.plan50 td{white-space:normal;padding:5px 5px}.head{grid-template-columns:64px minmax(0,1fr)}.head .pic{height:62px}
+}
+@media(min-width:640px) and (max-width:899px) and (max-height:480px){.pagemenu.pagemenu:has(>:nth-child(9):last-child){grid-template-columns:repeat(9,minmax(0,1fr))}.pagemenu button{font-size:11.5px}}
+@media(min-width:900px){.news50 h3{font-size:clamp(22px,2vw,36px)}}

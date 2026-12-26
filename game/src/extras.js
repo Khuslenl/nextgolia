@@ -237,7 +237,7 @@ const extraScreens = {
       ${dock(`${p ? '' : `<p class="lead">${t('introShort')}</p>`}${p ? btn('resume', t('goOn', { year: rulesFor(p.mode, p.level).eco.turns[Math.min(p.game.turn, rulesFor(p.mode, p.level).LAST - 1)].from }), 'big') : ''}
       <button class="big play ${p ? 'second' : ''}" data-act="${last ? 'more' : 'play'}"><b>${t(last ? 'playAnew' : 'play')}</b><small>${t(last ? 'playNewSub' : 'playFirst')}</small></button>
       <div class="links">${last ? '' : btn('more', t('skipGuide'), 'pill')}${btn('daily', best === undefined ? t('daily') : `${t('daily')}: ${best}%`, 'pill')}${last ? btn('book', t('bookButton'), 'pill') : ''}</div>
-      <p class="small fine">${t('modelNote')} ${t('version')}.</p>`, 'begin')}<section class="realplan"><h2>${t('realTitle')}</h2><ul>${plan}</ul></section>`;
+      <p class="small fine">${t('modelNote')} ${t('version')}.</p>`, 'begin')}<section class="realplan"><h2>${t('realTitle')}</h2><ul>${plan}</ul>${btn('realPage', t('realPage'), 'pill')}</section>`;
   },
   moment: () => momentScreens[app.mo.kind](),
   end() {
@@ -322,7 +322,7 @@ const extraActs = {
     const stop = () => { clearTimeout(timer); el.onclick = null; el.hidden = true; document.body.classList.remove('racing'); render(true); };
     const step = () => {
       if (i > engine.LAST) return stop();
-      const g = old[i].game, did = i ? old[i].game.history[i - 1].plan.builds.filter((b) => !b.up && !b.swap && !b.buyout) : [], names = [...new Set(did.map((b) => t(b.id)))];
+      const g = old[i].game, did = i ? old[i].game.history[i - 1].plan.builds.filter((b) => !b.up && !b.swap && !b.buyout) : [], names = [...new Set(did.map((b) => nameAt(b.id, b.at)))];
       el.innerHTML = `<b>${i < engine.LAST ? year(i).from : 2050}</b><em>${names.join(' · ')}</em><span>${t('skip')}</span>`;
       if (world) { world.update(g, engine, null, Math.min(g.turn, engine.LAST - 1), null, null); world.animals(animalsNow(g)); } else updateMap(g, engine);
       meters(g.m); if (i && names.length) play('build'); i++; timer = setTimeout(step, i > engine.LAST ? 2600 : 1700);

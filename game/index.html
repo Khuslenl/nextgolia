@@ -835,6 +835,33 @@ body[data-step=plan] .say.quiet{position:absolute;width:1px;height:1px;overflow:
   .begin .play{min-height:52px}.begin .play b{font-size:20px}.begin .fine{bottom:6px;font-size:13px;line-height:1.25;max-width:calc(100vw - 60px)}
 }
 @media(min-width:900px),(min-width:640px) and (max-height:480px){.flat[data-step=start] #mapbox{inset:24% 2% auto 46%}}
+
+/* Real life: names, companies and prices from the news and from official papers. */
+.card .kind,.card .pick .kind{color:var(--gold);font-weight:600}
+.is{display:inline-block;padding:3px 9px;font:700 13px/1.25 var(--num);background:var(--panel3);color:#fff;white-space:nowrap}
+.is-now{background:var(--yesbg)}.is-build{background:#6b4312}.is-plan{background:#23407f}.is-idea{background:var(--panel3)}
+.inreal{display:grid;gap:8px;padding:12px 14px;background:#141b4b;border-left:3px solid var(--gold)}
+.inreal header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}.inreal h3{margin:0}
+.who{font-weight:700;color:var(--gold);font-size:14.5px;line-height:1.35}.usd b{font:800 21px/1.2 var(--num);margin-left:6px}.usd span{color:var(--soft);font-size:14px}
+.from small{display:inline;margin-right:4px}.from a{display:inline-block;padding:3px 0}
+.firms,.sites{display:grid;gap:8px;list-style:none;margin:0;padding:0}
+.firms li,.sites li{display:grid;gap:5px;align-content:start;padding:12px 14px;background:var(--panel2)}
+.firms h4{margin:0;font:750 17px/1.25 var(--num)}.big1{font-size:14.5px;line-height:1.35}.big1 b{display:block;font:800 23px/1.2 var(--num);letter-spacing:-.02em}
+.sites li>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px 10px}.sites li>div>b{font:750 16px/1.25 var(--num)}
+.bar{display:flex;align-items:center;gap:8px}.bar u{flex:0 0 calc(var(--w)*.6);height:12px;background:var(--gold);text-decoration:none}.bar b{font:800 16px/1 var(--num);white-space:nowrap}
+.figures.many{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
+@media(min-width:760px){.firms{grid-template-columns:repeat(2,minmax(0,1fr))}#sheet.wide .firms{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.thumb .kind{padding:3px 8px 0;font:600 13px/1.2 var(--num);color:var(--soft)}.card .kind{font-style:normal}
+.tag .site{display:none}
+@media(min-width:900px){.tag .site{display:block;max-width:150px;font:650 13px/1.15 var(--num);text-align:center;color:inherit}}
+@media(min-width:1240px) and (min-height:600px){.realplan .pill{margin-top:10px;width:100%}}
+@media(max-width:639px){.pagemenu:has(>:nth-child(9):last-child){grid-template-columns:repeat(5,minmax(0,1fr))}.pagemenu:has(>:nth-child(9):last-child) button{font-size:11.5px;padding-inline:1px}}
+@media(max-width:379px){
+  .pagemenu:has(>:nth-child(9):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}.pagemenu:has(>:nth-child(9):last-child) button{min-height:44px;font-size:12.5px;gap:2px;padding-block:4px}
+  .plan50 th,.plan50 td{white-space:normal;padding:5px 5px}.head{grid-template-columns:64px minmax(0,1fr)}.head .pic{height:62px}
+}
+@media(min-width:640px) and (max-width:899px) and (max-height:480px){.pagemenu.pagemenu:has(>:nth-child(9):last-child){grid-template-columns:repeat(9,minmax(0,1fr))}.pagemenu button{font-size:11.5px}}
+@media(min-width:900px){.news50 h3{font-size:clamp(22px,2vw,36px)}}
 </style>
 </head>
 <body>
@@ -5461,6 +5488,134 @@ const SOURCES = {
   goal_city: { kind: 'goal', year: '2050', who: 'officialSite', url: 'https://vision2050.gov.mn/eng/vis9.html' },
 };
 
+// MONGOLIA: the real projects and companies behind the things you can build.
+// Everything here is a published fact, checked in December 2026. The words are in text-real.js:
+// rp_<project>_<region> is the name, _w who is behind it, _n what is known about it. A project
+// without a region in its name has the same words everywhere.
+// is: "now" = it works today, "build" = being built, "plan" = planned or offered to builders,
+// "idea" = we found no real project like it there, so the game's is made up and says so.
+// usd: the published price in millions of US dollars. For an "idea" it is the price of a real one elsewhere.
+// Never write anything about a real company here that its source doesn't say.
+const REAL_SITES = {
+  grid:     { west: { is: 'plan', usd: 78, src: ['r_wbgrid'] }, south: { is: 'plan', src: ['r_choir', 'r_zesoyu'] }, east: { is: 'idea', src: ['r_plants'] } },
+  water:    { south: { is: 'plan', src: ['r_kherlen', 'r_orkhon'] } },
+  rail:     { west: { is: 'plan', usd: 5500, src: ['r_rail'] }, east: { is: 'plan', usd: 1900, src: ['r_rail'] } },
+  cashmere: { west: { is: 'idea', src: ['r_gobi', 'r_khanbogd'] }, north: { is: 'idea', src: ['r_gobi', 'r_khanbogd'] }, south: { is: 'idea', src: ['r_gobi', 'r_khanbogd'] } },
+  copper:   { north: { is: 'plan', usd: 772, src: ['r_smelter'] }, south: { is: 'idea', usd: 772, src: ['r_ot', 'r_smelter'] } },
+  meat:     { west: { is: 'now', src: ['r_meatplants', 'r_makh'] }, north: { is: 'now', src: ['r_meatplants', 'r_makh'] }, east: { is: 'now', src: ['r_meatplants', 'r_makh'] } },
+  wind:     { south: { is: 'plan', usd: 295, src: ['r_bilgekh', 'r_bilgekh2'] }, east: { is: 'idea', usd: 122, src: ['r_salkhit'] } },
+  solar:    { south: { is: 'now', usd: 47.5, src: ['r_gobisolar'] }, west: { is: 'plan', src: ['r_solartender', 'r_altai', 'r_uliastai'] }, east: { is: 'plan', src: ['r_solartender'] } },
+  heating:  { center: { is: 'build', src: ['r_gas', 'r_gasplan'] } },
+  insulation: { center: { is: 'now', src: ['r_unicef'] } },
+  pasture:  { all: { is: 'now', src: ['r_greengold'] } },
+  rescue:   { all: { is: 'now', src: ['r_nema'] } },
+  refinery: { south: { is: 'build', usd: 1700, src: ['r_refinery', 'r_refinery2'] }, east: { is: 'idea', usd: 1700, src: ['r_oil', 'r_refinery'] } },
+  battery:  { all: { is: 'idea', src: ['r_catl', 'r_songino'] } },
+  greencity: { center: { is: 'build', src: ['r_selbe', 'r_selbe2'] } },
+  park:     { north: { is: 'now', src: ['r_parks', 'r_eternal'] }, west: { is: 'now', src: ['r_parks', 'r_eternal'] } },
+  schools:  { center: { is: 'now', src: ['r_must'] }, north: { is: 'now', src: ['r_must'] }, west: { is: 'now', src: ['r_khovd'] }, south: { is: 'now', src: ['r_dalan'] }, east: { is: 'now', src: ['r_dornod'] } },
+  tourism:  { south: { is: 'now', src: ['r_camel', 'r_camps'] }, west: { is: 'now', src: ['r_camps'] }, north: { is: 'now', src: ['r_camps'] } },
+  office:   { center: { is: 'now', src: ['r_emongolia', 'r_unrank'] } },
+  missions: { all: { is: 'now', src: ['r_deals'] } },
+  culture:  { center: { is: 'now', src: ['r_museum'] }, all: { is: 'idea', src: ['r_kharakhorum'] } },
+  techpark: { center: { is: 'plan', src: ['r_virtual', 'r_and'] }, north: { is: 'plan', src: ['r_darkhan'] } },
+  brand:    { all: { is: 'idea', src: ['r_gobi2', 'r_khanbogd'] } },
+  coldtrain: { east: { is: 'idea', src: ['r_meatout'] } },
+};
+
+// Real companies. of: the kind of work. on: the thing in the game that is most like it.
+// The words are co_<id> (name), co_<id>_o (whose it is), co_<id>_b (what the number counts), co_<id>_n (one more fact).
+const FIRMS = {
+  ot:       { of: 'mining', on: ['mine'], big: '345,199 t', src: 'r_ot' },
+  erdenet:  { of: 'mining', on: ['mine', 'copper'], big: '574,000 t', src: 'r_erdenet' },
+  ett:      { of: 'mining', on: [], big: '28.7m t', src: 'r_ett' },
+  mmc:      { of: 'mining', on: [], big: '$823.4m', src: 'r_mmc' },
+  mak:      { of: 'mining', on: [], big: '1m t', src: 'r_mak' },
+  oilref:   { of: 'energy', on: ['refinery'], big: '1.5m t', src: 'r_refinery' },
+  clean:    { of: 'energy', on: ['wind'], big: '49.6 MW', src: 'r_salkhit' },
+  nze:      { of: 'energy', on: ['wind'], big: '150 MW', src: 'r_bilgekh' },
+  gobi:     { of: 'goods', on: ['cashmere', 'brand'], big: '1,200 t', src: 'r_gobi' },
+  khanbogd: { of: 'goods', on: ['cashmere', 'brand'], big: '1,500 t', src: 'r_khanbogd' },
+  makh:     { of: 'goods', on: ['meat'], big: '1946', src: 'r_makh' },
+  suu:      { of: 'goods', on: [], big: '31.2m l', src: 'r_suu' },
+  teso:     { of: 'goods', on: [], big: '2,500+', src: 'r_teso' },
+  ubtz:     { of: 'services', on: ['rail'], big: '14,046', src: 'r_ubtz' },
+  khan:     { of: 'services', on: [], big: '29.5%', src: 'r_khan' },
+  andg:     { of: 'services', on: ['techpark'], big: '$21.4m', src: 'r_and' },
+};
+
+// Mongolia in numbers. The words are nb_<id>.
+const NUMBERS = [
+  ['coal', '78.4m t', 'r_oil'], ['conc', '2.28m t', 'exports'], ['oil', '3.76m', 'r_oil'], ['meat', '85,400 t', 'r_meatout'], ['freight', '49.9m t', 'r_freight'],
+  ['import', '21.4%', 'power'], ['clean', '8.3%', 'power'], ['animals', '58.1m', 'herd'], ['guests', '847,170', 'tourists'], ['top100', '73%', 'r_top100'],
+];
+
+// Where these facts come from. "plan" = a published plan, which can still change.
+Object.assign(SOURCES, {
+  r_wbgrid: { kind: 'plan', year: '2025', who: 'World Bank', url: 'https://www.worldbank.org/en/news/press-release/2025/10/22/world-bank-supports-improved-reliability-and-security-of-electricity-services-in-mongolia-with-new-transmission-project' },
+  r_choir: { kind: 'plan', year: '2026', who: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Choir%E2%80%93Sainshand_Transmission_Line' },
+  r_zesoyu: { kind: 'real', year: '2026', who: 'iKon.mn', url: 'https://ikon.mn/n/3pcz' },
+  r_plants: { kind: 'real', year: '2026', who: 'Wikiwand', url: 'https://wikiwand.com/en/articles/List_of_power_stations_in_Mongolia' },
+  r_kherlen: { kind: 'plan', year: '2026', who: 'IntechOpen', url: 'https://www.intechopen.com/online-first/1242230' },
+  r_orkhon: { kind: 'real', year: '2020', who: 'Dialogue Earth', url: 'https://dialogue.earth/en/water/mongolia-plans-river-diversion-as-mining-boom-runs-gobi-dry/' },
+  r_rail: { kind: 'plan', year: '2026', who: 'CAREC', url: 'https://carecprogram.org/uploads/Session-2-Mongolia-Railway.pdf' },
+  r_gobi: { kind: 'real', year: '2025', who: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Gobi_Cashmere' },
+  r_gobi2: { kind: 'real', year: '2026', who: 'Mongolian Stock Exchange', url: 'https://issuers.mse.mn/uploads/activityreport/354_20260723140952report.pdf' },
+  r_khanbogd: { kind: 'real', year: '2025', who: 'iKon.mn', url: 'https://ikon.mn/n/3kdq' },
+  r_smelter: { kind: 'plan', year: '2026', who: 'Shanghai Metals Market', url: 'https://news.metal.com/newscontent/104162182-mongolia-sets-november-deadline-for-erdenet-smelter-talks-planned-cathode-capacity-at-124000-tonnes-a-year' },
+  r_ot: { kind: 'real', year: '2025', who: 'Oyu Tolgoi', url: 'https://admin.ot.mn/wp-content/uploads/Oyu-Tolgoi-Year-in-review-2025.pdf' },
+  r_erdenet: { kind: 'real', year: '2025', who: 'Mongolian Mining Journal', url: 'https://www.mongolianminingjournal.com/a/74826' },
+  r_ett: { kind: 'real', year: '2025', who: 'Mongolian Mining Journal', url: 'https://www.mongolianminingjournal.com/a/74878' },
+  r_mmc: { kind: 'real', year: '2025', who: 'Mongolian Mining Corporation', url: 'https://finance.yahoo.com/news/mongolian-mining-corporation-announces-2025-085100088.html' },
+  r_mak: { kind: 'real', year: '2025', who: 'iKon.mn', url: 'https://ikon.mn/n/3kgl' },
+  r_meatplants: { kind: 'real', year: '2026', who: 'investOffice', url: 'https://www.inspiration.mn/invest/wp-content/uploads/2026/04/branch-meat.pdf' },
+  r_makh: { kind: 'real', year: '2025', who: 'iKon.mn', url: 'https://ikon.mn/n/3f7y' },
+  r_meatout: { kind: 'real', year: '2025', who: 'News.az', url: 'https://news.az/news/mongolia-exports-over-85-000-tonnes-of-meat-meat-products-in-2025' },
+  r_bilgekh: { kind: 'plan', year: '2026', who: 'IFC, World Bank Group', url: 'https://disclosures.ifc.org/project-detail/SII/50842/mongolia-nze-re' },
+  r_bilgekh2: { kind: 'plan', year: '2026', who: 'Allens', url: 'https://www.allens.com.au/insights-news/news/2026/08/allens-advises-oyu-tolgoi-on-bilgekh-wind-farm-power-purchase-agreement/' },
+  r_salkhit: { kind: 'real', year: '2013', who: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Salkhit_Wind_Farm' },
+  r_gobisolar: { kind: 'real', year: '2019', who: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Gobi_Solar_Power_Plant' },
+  r_solartender: { kind: 'plan', year: '2026', who: 'TaiyangNews', url: 'https://taiyangnews.info/tenders/mongolia-launches-110-mw-solar-188-mwh-bess-auction' },
+  r_altai: { kind: 'real', year: '2023', who: 'Asian Development Bank', url: 'https://www.adb.org/mn/news/adb-launches-grid-connected-solar-photovoltaic-power-plant-altai-city-mongolia' },
+  r_uliastai: { kind: 'real', year: '2022', who: 'Asian Development Bank', url: 'https://www.adb.org/mn/news/adb-launches-grid-connected-solar-and-battery-energy-system-uliastai-mongolia' },
+  r_gas: { kind: 'real', year: '2026', who: 'Asia News Network', url: 'https://asianews.network/5000-households-in-ulaanbaatar-switch-to-gas-heating/' },
+  r_gasplan: { kind: 'plan', year: '2026', who: 'Asia News Network', url: 'https://asianews.network/?p=257336' },
+  r_unicef: { kind: 'real', year: '2025', who: 'UNICEF', url: 'https://www.unicef.org/mongolia/press-releases/unicef-and-bayangol-district-partner-improve-air-quality-and-warmth-ger-families' },
+  r_greengold: { kind: 'real', year: '2020', who: 'Swiss foreign ministry', url: 'https://www.fdfa.admin.ch/dam/countries/countries-content/mongolia/en/GG_AH_factsheet_EN.pdf' },
+  r_nema: { kind: 'real', year: '2026', who: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/National_Emergency_Management_Agency_(Mongolia)' },
+  r_refinery: { kind: 'plan', year: '2026', who: 'Interfax', url: 'https://interfax.com/newsroom/top-stories/118989/' },
+  r_refinery2: { kind: 'plan', year: '2026', who: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Mongol_Refinery' },
+  r_oil: { kind: 'real', year: '2025', who: 'Mineral Resources and Petroleum Authority', url: 'https://invest.mrpam.gov.mn/public/pages/715/2025.12.stat.report.eng.pdf' },
+  r_catl: { kind: 'real', year: '2026', who: 'Government of Mongolia', url: 'https://cabinet.gov.mn/en/?p=11040' },
+  r_songino: { kind: 'real', year: '2023', who: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Songino_Battery_Storage_Power_Station' },
+  r_selbe: { kind: 'real', year: '2026', who: 'iKon.mn', url: 'https://ikon.mn/n/3s2t' },
+  r_selbe2: { kind: 'plan', year: '2026', who: 'News.mn', url: 'https://news.mn/en/801666/' },
+  r_parks: { kind: 'real', year: '2026', who: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/List_of_national_parks_of_Mongolia' },
+  r_eternal: { kind: 'plan', year: '2024', who: 'The Nature Conservancy', url: 'https://www.nature.org/en-us/newsroom/eternal-mongolia-pfp-announcement/' },
+  r_must: { kind: 'real', year: '2021', who: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Mongolian_University_of_Science_and_Technology' },
+  r_khovd: { kind: 'real', year: '2026', who: 'EduRank', url: 'https://edurank.org/uni/khovd-university/' },
+  r_dalan: { kind: 'real', year: 'noDate', who: 'Oyu Tolgoi', url: 'https://admin.ot.mn/en/dalanzadgad-polytechnical-college-extension-commissioned' },
+  r_dornod: { kind: 'real', year: '2026', who: 'EduRank', url: 'https://edurank.org/geo/choibalsan/' },
+  r_camel: { kind: 'real', year: '2026', who: 'Nomadic Expeditions', url: 'https://www.nomadicexpeditions.com/three-camel-lodge/' },
+  r_camps: { kind: 'real', year: '2024', who: 'Inside Mongolia', url: 'https://insidemongolia.mn/post/vhYx29UwMAq' },
+  r_emongolia: { kind: 'real', year: '2024', who: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/E-Mongolia' },
+  r_unrank: { kind: 'real', year: '2025', who: 'Government of Mongolia', url: 'https://cabinet.gov.mn/en/10835.html' },
+  r_deals: { kind: 'real', year: '2026', who: 'Invest Mongolia', url: 'https://investmongolia.gov.mn/markets/' },
+  r_museum: { kind: 'real', year: '2022', who: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Chinggis_Khaan_National_Museum' },
+  r_kharakhorum: { kind: 'real', year: '2011', who: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Kharakhorum_Museum' },
+  r_virtual: { kind: 'real', year: '2026', who: 'PwC Mongolia', url: 'https://www.pwc.com/mn/en/tax_alerts/legal_alert_03_2026.html' },
+  r_and: { kind: 'real', year: '2025', who: 'FF News', url: 'https://ffnews.com/news/and-global-raises-21-4-million-to-power-financial-inclusion' },
+  r_darkhan: { kind: 'plan', year: '2026', who: 'Mongolia360', url: 'https://mongolia360.vercel.app/news/darkhan-tech-park' },
+  r_suu: { kind: 'real', year: '2025', who: 'iKon.mn', url: 'https://ikon.mn/n/3mcr' },
+  r_teso: { kind: 'real', year: '2026', who: 'iKon.mn', url: 'https://ikon.mn/n/3nz2' },
+  r_ubtz: { kind: 'real', year: '2026', who: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Ulaanbaatar_Railway' },
+  r_khan: { kind: 'real', year: '2025', who: 'Mongolian Stock Exchange', url: 'https://members.mse.mn/en/news/13701' },
+  r_hydro: { kind: 'real', year: '2026', who: 'iKon.mn', url: 'https://ikon.mn/n/3q9q' },
+  r_coalrail: { kind: 'real', year: '2026', who: 'The Star', url: 'https://www.thestar.com.my/aseanplus/aseanplus-news/2026/12/08/track-laying-completed-on-second-china-mongolia-cross-border-railway' },
+  r_freight: { kind: 'real', year: '2025', who: 'CAREC', url: 'https://carecprogram.org/uploads/Session-2-Mongolia-Railway.pdf' },
+  r_top100: { kind: 'real', year: '2025', who: 'National Chamber of Commerce', url: 'https://www.mongolchamber.mn/a/2684' },
+});
+
 // MONGOLIA: the short moments between turns, the endings and the animals. Looked after by both owners.
 // Everything here is a game rule and made up, except the animal facts (sources in mongolia-sources.js).
 // The words are in text.js. A condition is written like the ones in mongolia-problems.js.
@@ -7599,7 +7754,7 @@ const TEXT = {
   o_coalrail_talk_t: ['A little less money and no loan, but you may sell to anyone.', 'Мөнгө нь арай бага, зээлгүй. Харин хүссэн хүндээ зарна.'],
   o_coalrail_s: ['The first train crossed at night. The loan contract is thicker than the railway plan.', 'Анхны галт тэрэг шөнөөр хил давлаа. Зээлийн гэрээ нь төмөр замын зургаас зузаан юм.'],
   o_coalrail_k: ['They signed after a very long lunch. Your coal can still go to other buyers.', 'Удаан үргэлжилсэн өдрийн хоолны дараа гарын үсэг зурлаа. Нүүрсээ өөр хүнд ч зарж болно.'],
-  o_coalrail_fact: ['A 19.5 km railway to China is being built. It should add 30 million tonnes of coal a year, and the coal is promised to one buyer for years.', 'Хятад руу 19.5 км төмөр зам барьж байна. Жилд 30 сая тонн нүүрс нэмж гаргах тооцоотой. Нүүрсээ нэг худалдан авагчид олон жилээр амласан.'],
+  o_coalrail_fact: ['On the Gashuunsukhait–Gantsmod railway to China the tracks were laid in December 2026, and trains should run in 2027. It can carry 30 million tonnes of coal a year, and the coal is promised to one buyer for years.', 'Хятад руу гарах Гашуунсухайт–Ганцмодын төмөр замын төмрийг 2026 оны 12 дугаар сард тавьж дууссан. 2027 онд нээгдэх төлөвтэй. Жилд 30 сая тонн нүүрс тээх хүчин чадалтай. Нүүрсээ нэг худалдан авагчид олон жилээр амласан.'],
   o_hydro: ['A dam in the west', 'Баруун аймагт усан цахилгаан станц'],
   o_hydro_t: ['A river, a cheap loan, and a builder who is ready to start. The valley behind it goes under water.', 'Гол бий, хөнгөлөлттэй зээл бий, барих компани нь ч бэлэн. Харин хөндий нь усанд автана.'],
   o_hydro_get: ['{$3} now, and 4 power from two turns later. It works in winter too.', 'Одоо {$3} доллар, хоёр ээлжийн дараагаас 4 цахилгаан. Өвөл ч ажиллана.'],
@@ -7609,7 +7764,7 @@ const TEXT = {
   o_hydro_s: ['The papers are signed. The herders in the valley read about it in the news.', 'Гэрээнд гарын үсэг зурлаа. Хөндийн малчид үүнийг мэдээнээс олж мэджээ.'],
   o_hydro_k: ['With power of your own, you could afford to ask for less.', 'Өөрийн цахилгаантай болохоор жижгийг сонгох боломж байлаа.'],
   o_hydro_l: ['The water rose behind the dam and covered the winter pasture.', 'Далангийн цаана ус дүүрч, өвөлжөөнүүд усан дор орлоо.'],
-  o_hydro_fact: ['A 90 MW dam planned in western Mongolia is paid for with a Chinese loan. Herders and farmers there have to move.', 'Монголын баруунд 90 МВт-ын усан цахилгаан станцыг Хятадын зээлээр барихаар төлөвлөсөн. Тэндхийн малчид, тариаланчид нүүх болно.'],
+  o_hydro_fact: ['PowerChina is building the 90 MW Erdeneburen dam in Khovd with a Chinese loan. In September 2026 it was about 40% finished, and it should open in 2030. Herders and farmers there have to move.', 'PowerChina компани Ховдод 90 МВт-ын Эрдэнэбүрэнгийн усан цахилгаан станцыг Хятадын зээлээр барьж байна. 2026 оны 9 дүгээр сард 40% орчим нь бэлэн болсон, 2030 онд нээгдэх ёстой. Тэндхийн малчид, тариаланчид нүүх болно.'],
   o_autotrucks: ['Trucks without drivers', 'Жолоочгүй ачааны машин'],
   o_autotrucks_t: ['Robots would carry the load across the border, day and night, in any storm.', 'Роботууд өдөр шөнөгүй, шуурга шуурсан ч ачааг хил давуулна.'],
   o_autotrucks_get: ['{$1.2} every turn, and a closed border hardly slows you.', 'Ээлж бүр {$1.2} доллар. Хил хаагдсан ч бараг саадгүй.'],
@@ -7684,7 +7839,7 @@ const TEXT = {
   o_uranium_s: ['A white fence went up in the desert. Nobody told the herders what is behind it.', 'Говьд цагаан хашаа боссон байна. Цаана нь юу байгааг малчдад хэн ч хэлсэнгүй.'],
   o_uranium_k: ['When everyone can read a contract, it gets better.', 'Бүгд уншиж чаддаг болохоор гэрээ ч сайжирдаг.'],
   o_uranium_l: ['Trucks cut new tracks across the Gobi pasture.', 'Ачааны машинууд говийн бэлчээрээр шинэ зам гаргачихжээ.'],
-  o_uranium_fact: ['In January 2025 Mongolia signed a uranium agreement with a French company, worth about 1.6 billion dollars over the life of the mine.', '2025 оны 1 дүгээр сард Монгол Улс Францын компанитай ураны гэрээ байгуулсан. Уурхайн бүх хугацаанд 1.6 тэрбум орчим ам.долларын үнэтэй.'],
+  o_uranium_fact: ['In January 2025 Mongolia signed the Zuuvch Ovoo agreement with France’s Orano. About 500 million dollars go in before production starts, and 1.6 billion more over the life of the mine. It should produce about 2,500 tonnes of uranium a year.', '2025 оны 1 дүгээр сард Монгол Улс Францын Orano компанитай Зөөвч-Овоогийн гэрээг байгуулсан. Үйлдвэрлэл эхлэхээс өмнө 500 сая орчим, уурхайн бүх хугацаанд дахин 1.6 тэрбум ам.долларын хөрөнгө оруулна. Жилд 2,500 орчим тонн уран олборлох төлөвлөгөөтэй.'],
   o_clothes: ['Europe opens its shops', 'Европын зах зээл нээгдлээ'],
   o_clothes_t: ['Mongolian clothes could enter Europe without duty. In return they check how you treat people and contracts.', 'Монгол хувцас Европт гаалийн татваргүй орно. Харин хүний эрх, гэрээгээ хэр сахидгийг тань шалгана.'],
   o_clothes_get: ['{$1.5} every turn, growth and more kinds of exports, for four turns.', 'Дөрвөн ээлжийн турш ээлж бүр {$1.5} доллар, өсөлт, олон төрлийн экспорт.'],
@@ -9225,7 +9380,7 @@ Object.assign(TEXT, {
 // key: ['English', 'Mongolian'],   {$n} is money: the game writes it as dollars.
 // A row here wins over a row with the same name in the other text files.
 Object.assign(TEXT, {
-  version: ['Test version 15.1', 'Туршилтын хувилбар 15.1'],
+  version: ['Test version 16', 'Туршилтын хувилбар 16'],
 
   // ---------- First screens ----------
   question: ['Mongolia has a plan for 2050. Can you make it work?', 'Монголд 2050 он хүртэлх төлөвлөгөө бий. Та хэрэгжүүлж чадах уу?'],
@@ -9354,6 +9509,154 @@ Object.assign(TEXT, {
   word_prices: ['Market price', 'Зах зээлийн үнэ'], gloss_prices: ['What the world pays. 100 is a usual year. It moves slowly up and down.', 'Дэлхий хэдээр авахыг заана. 100 бол ердийн жил. Аажуухан өсөж буурна.'],
   word_inflation: ['Inflation', 'Инфляц'], gloss_inflation: ['How much dearer life gets in a year. Spending too much at once pushes it up.', 'Амьдрал нэг жилд хэр үнэтэй болохыг заана. Нэг дор их зарцуулбал өснө.'],
   word_calendar: ['The years at the top', 'Дээд талын жилүүд'], gloss_calendar: ['One part for each turn. The sign shows what the turn is about, and a green dot means you are ready for its problem.', 'Нэг хэсэг нь нэг ээлж. Тэмдэг нь юуны тухай болохыг заана. Ногоон цэг бол бэлэн гэсэн үг.'],
+});
+
+// WORDS for the real projects and companies behind the game. The facts and their sources are in
+// country/mongolia-projects.js.
+// key: ['English', 'Mongolian'],
+Object.assign(TEXT, {
+  // ---------- Around the facts ----------
+  inReal: ['In real life', 'Бодит байдал дээр'],
+  is_now: ['Works today', 'Ажиллаж байна'], is_build: ['Being built', 'Баригдаж байна'], is_plan: ['Planned', 'Төлөвлөсөн'], is_idea: ['The game’s idea', 'Тоглоомын санаа'],
+  behind: ['Who is behind it', 'Хэн хийж байна'], realPrice: ['Real price', 'Бодит өртөг'], likePrice: ['What a real one costs', 'Бодит жишээний өртөг'],
+  priceMany: ['Your {a} would pay for about {n} of these (our estimate).', 'Таны {a} ийм {n} орчим төсөлд хүрнэ (бидний тооцоо).'],
+  priceNear: ['You pay {a}, close to the real price.', 'Та {a} төлнө. Бодит өртөгтэй ойролцоо.'],
+  pricePart: ['You pay {a}, about {n}% of the real price. The rest is a game rule.', 'Та {a} төлнө. Бодит өртгийн {n}% орчим. Зөрүү нь тоглоомын дүрэм.'],
+  kindPlaces: ['{kind}, {n} places', '{kind}, {n} газар'],
+  gameNote: ['What happens to it in the game is made up. It says nothing about the real project or company.', 'Тоглоомд болох үйл явдал зохиомол. Бодит төсөл, компанийн талаар юу ч хэлэхгүй.'],
+  plan: ['published plan', 'нийтэлсэн төлөвлөгөө'], noDate: ['no date given', 'огноогүй'],
+  investOffice: ['Investment and Trade Office', 'Хөрөнгө оруулалт, худалдааны газар'],
+  leverMine: ['The copper mines', 'Зэсийн уурхайнууд'], mineTag: ['Copper mines', 'Зэсийн уурхай'], mineTagShort: ['Mines', 'Уурхай'],
+  mineReal: ['Oyu Tolgoi and Erdenet are Mongolia’s two big copper mines. In 2025 Oyu Tolgoi dug out 345,199 tonnes of copper, and Erdenet made 574,000 tonnes of copper concentrate. How fast the copper runs out in the game is a game rule.', 'Оюу толгой, Эрдэнэт бол Монголын зэсийн хоёр том уурхай. 2025 онд Оюу толгой 345,199 тонн зэс, Эрдэнэт 574,000 тонн зэсийн баяжмал үйлдвэрлэсэн. Тоглоомд зэс хэр хурдан дуусах нь тоглоомын дүрэм.'],
+
+  // ---------- The page about the real country ----------
+  realPage: ['Real Mongolia', 'Бодит Монгол'], realPageText: ['The companies, projects and numbers behind the game. Checked in December 2026. We are not connected to any of them.', 'Тоглоомын цаадах компани, төсөл, тоонууд. 2026 оны 12 дугаар сард шалгасан. Бид эдгээр компанитай ямар ч холбоогүй.'],
+  tab_firms: ['Companies', 'Компаниуд'], tab_sites: ['Projects', 'Төслүүд'], tab_numbers: ['Numbers', 'Тоонууд'],
+  of_mining: ['Mining', 'Уул уурхай'], of_energy: ['Energy', 'Эрчим хүч'], of_goods: ['Clothes and food', 'Хувцас, хүнс'], of_services: ['Railway, bank, technology', 'Төмөр зам, банк, технологи'],
+  inGame: ['In the game:', 'Тоглоомд:'],
+  sitesText: ['Real projects you can build in the game, the most expensive first. The bar shows the published price.', 'Тоглоомд барьж болох бодит төслүүд. Хамгийн үнэтэй нь эхэнд. Зураас нь нийтэлсэн өртгийг харуулна.'],
+  noPrice: ['No price in dollars found', 'Долларын өртөг олдсонгүй'], sitesIdeas: ['No real project found', 'Бодит төсөл олдоогүй'],
+  sitesIdeasText: ['You can build these too, but they are the game’s own idea.', 'Эдгээрийг бас барьж болно. Гэхдээ тоглоомын санаа.'],
+  numbersText: ['How Mongolia really stands, next to the official goals for 2050.', 'Монгол өнөөдөр хаана явна вэ, 2050 оны албан ёсны зорилт юу вэ.'],
+  factsMore: ['Sources for projects and companies', 'Төсөл, компанийн эх сурвалж'],
+  nb_coal: ['coal exported in 2025', '2025 онд экспортолсон нүүрс'], nb_conc: ['copper concentrate exported in 2025', '2025 онд экспортолсон зэсийн баяжмал'], nb_oil: ['barrels of crude oil produced in 2025', '2025 онд олборлосон газрын тос, баррель'],
+  nb_meat: ['meat exported in 2025', '2025 онд экспортолсон мах'], nb_freight: ['carried by rail in 2025', '2025 онд төмөр замаар тээсэн ачаа'], nb_import: ['of electricity bought from abroad in 2025', 'цахилгааныг 2025 онд гаднаас авсан'],
+  nb_clean: ['of the electricity made here came from wind and sun in 2025', 'дотоодын цахилгааныг 2025 онд нар, салхиар гаргасан'], nb_animals: ['animals in the herds at the end of 2025', 'мал 2025 оны эцэст тоологдсон'], nb_guests: ['foreign visitors in 2025', 'гадаад жуулчин 2025 онд ирсэн'],
+  nb_top100: ['of GDP: the sales of the 100 biggest companies in 2025', 'ДНБ-д 2025 оны ТОП-100 компанийн орлогын эзлэх хэмжээ'],
+
+  // ---------- Projects ----------
+  rp_grid_west: ['Mandal–Uvurkhangai power line', 'Мандал–Өвөрхангайн шугам'], rp_grid_west_w: ['World Bank', 'Дэлхийн банк'],
+  rp_grid_west_n: ['A 220 kV line from Mandal to Uvurkhangai, with 110 kV links for the central and western regions. The World Bank approved it in October 2025.', 'Мандалаас Өвөрхангай хүртэл 220 кВ-ын шугам, төв ба баруун бүсэд 110 кВ-ын холболтууд. Дэлхийн банк 2025 оны 10 дугаар сард баталсан.'],
+  rp_grid_south: ['Choir–Sainshand power line', 'Чойр–Сайншандын шугам'], rp_grid_south_w: ['EBRD and the European Union', 'ЕСБХБ, Европын холбоо'],
+  rp_grid_south_n: ['220 km at 220 kV for 79.7 million euros, expected to be ready in 2027. In August 2026 a new substation, Zes-Oyu, also opened with Oyu Tolgoi’s money. It can carry up to 80 MW more.', '220 км урт, 220 кВ, 79.7 сая еврогийн өртөгтэй. 2027 онд дуусах төлөвтэй. 2026 оны 8 дугаар сард Оюу толгойн хөрөнгөөр «Зэс-Оюу» дэд станц нээгдсэн. 80 МВт хүртэл нэмж дамжуулна.'],
+  rp_grid_east: ['Eastern grid link', 'Зүүн бүсийн холболт'], rp_grid_east_w: ['No builder yet', 'Барих компани алга'],
+  rp_grid_east_n: ['We found no signed project that links the east to the national grid. Choibalsan has a 36 MW coal power plant of its own.', 'Зүүн бүсийг улсын сүлжээнд холбох гэрээтэй төсөл олсонгүй. Чойбалсан 36 МВт-ын нүүрсний станцтай.'],
+
+  rp_water_south: ['Kherlen–Toono pipeline', 'Хэрлэн-Тооно төсөл'], rp_water_south_w: ['Government plan', 'Засгийн газрын төлөвлөгөө'],
+  rp_water_south_n: ['About 809 km of pipe from a new reservoir on the Kherlen River to Dornogovi and Umnugovi. An older plan for the Orkhon River would have cost 550 to 600 million dollars. The World Bank withdrew from it.', 'Хэрлэн голын шинэ усан сангаас Дорноговь, Өмнөговь хүртэл 809 км орчим хоолой. Орхон голын өмнөх төсөл 550–600 сая ам.долларын өртөгтэй байсан. Дэлхийн банк уг төслөөс гарсан.'],
+
+  rp_rail_west: ['Shiveekhuren–Artssuuri railway', 'Шивээхүрэн–Арцсуурийн төмөр зам'], rp_rail_west_w: ['Government plan', 'Засгийн газрын төлөвлөгөө'],
+  rp_rail_west_n: ['1,305 km across the west, from the Chinese border to the Russian one. It is planned to carry 30 million tonnes a year.', 'Хятадын хилээс Оросын хил хүртэл баруун нутгаар 1,305 км. Жилд 30 сая тонн ачаа тээх төлөвлөгөөтэй.'],
+  rp_rail_east: ['Choibalsan–Bichigt railway', 'Чойбалсан–Бичигтийн төмөр зам'], rp_rail_east_w: ['Government plan', 'Засгийн газрын төлөвлөгөө'],
+  rp_rail_east_n: ['415 km from Choibalsan to the Chinese border at Bichigt. It is planned to carry 12 to 15 million tonnes a year.', 'Чойбалсангаас Бичигтийн боомт хүртэл 415 км. Жилд 12–15 сая тонн ачаа тээх төлөвлөгөөтэй.'],
+
+  rp_cashmere_west: ['Western cashmere factory', 'Баруун бүсийн ноолуурын үйлдвэр'], rp_cashmere_north: ['Northern cashmere factory', 'Хойд бүсийн ноолуурын үйлдвэр'], rp_cashmere_south: ['Umnugovi cashmere factory', 'Өмнөговийн ноолуурын үйлдвэр'],
+  rp_cashmere_w: ['Like Gobi and Khanbogd', '«Говь», «Ханбогд» шиг'],
+  rp_cashmere_n: ['Gobi started in 1981 and can process about 1,200 tonnes of raw cashmere a year. Khanbogd can process more than 1,500 tonnes and has about 700 workers. We found no factory of that size outside Ulaanbaatar.', '«Говь» 1981 онд байгуулагдсан, жилд 1,200 орчим тонн түүхий ноолуур боловсруулах хүчин чадалтай. «Ханбогд» 1,500 гаруй тонныг боловсруулж чадна, 700 орчим ажилтантай. Улаанбаатараас гадна ийм том үйлдвэр олсонгүй.'],
+
+  rp_copper_north: ['Erdenet copper smelter', 'Эрдэнэтийн зэс хайлуулах үйлдвэр'], rp_copper_north_w: ['Erdenet Mining and China’s NFC', '«Эрдэнэт үйлдвэр», Хятадын NFC'],
+  rp_copper_north_n: ['It would turn 560,000 tonnes of concentrate into 124,000 tonnes of pure copper a year. NFC was chosen as the investor. In October 2026 the talks were due to end in November.', 'Жилд 560,000 тонн баяжмалаар 124,000 тонн цэвэр зэс хийнэ. NFC-г хөрөнгө оруулагчаар сонгосон. Хэлэлцээг 2026 оны 11 дүгээр сард дуусгахаар товлосон байв.'],
+  rp_copper_south: ['Gobi copper smelter', 'Говийн зэс хайлуулах үйлдвэр'], rp_copper_south_w: ['Next to Oyu Tolgoi', 'Оюу толгойн хажууд'],
+  rp_copper_south_n: ['Oyu Tolgoi sold no finished copper in 2025: its 345,199 tonnes were inside concentrate. We found no signed smelter in the Gobi. The price is that of the one planned in Erdenet.', '2025 онд Оюу толгойн 345,199 тонн зэс баяжмал хэлбэртэй байсан. Говьд хайлуулах үйлдвэр барих гэрээ олсонгүй. Өртөг нь Эрдэнэтэд төлөвлөсөн үйлдвэрийнх.'],
+
+  rp_meat_west: ['Khovd meat plants', 'Ховдын махны үйлдвэр'], rp_meat_north: ['Darkhan and Erdenet meat plants', 'Дархан, Эрдэнэтийн махны үйлдвэр'], rp_meat_east: ['Khentii meat plants', 'Хэнтийн махны үйлдвэр'],
+  rp_meat_w: ['Local plants, and names like Makh Impex', 'Орон нутгийн үйлдвэрүүд, «Мах импэкс» зэрэг'],
+  rp_meat_west_n: ['Khovd has 2 of the 17 meat plants that opened lately. Mongolia’s 118 slaughter plants could handle 343,000 tonnes a year, but use less than 10% of that.', 'Сүүлийн үед нээгдсэн махны 17 үйлдвэрийн 2 нь Ховдод бий. Монголын 118 нядалгааны үйлдвэр жилд 343,000 тонн мах бэлтгэж чадах ч хүчин чадлынхаа 10 хүрэхгүй хувийг ашигладаг.'],
+  rp_meat_north_n: ['Darkhan-Uul has 2 of the 17 meat plants that opened lately, Orkhon 2 and Bulgan 2. Mongolia’s slaughter plants use less than 10% of what they could handle.', 'Сүүлийн үед нээгдсэн махны 17 үйлдвэрийн 2 нь Дархан-Уулд, 2 нь Орхонд, 2 нь Булганд бий. Манай нядалгааны үйлдвэрүүд хүчин чадлынхаа 10 хүрэхгүй хувийг ашигладаг.'],
+  rp_meat_east_n: ['Khentii has 3 of the 17 meat plants that opened lately. Mongolia’s slaughter plants use less than 10% of what they could handle.', 'Сүүлийн үед нээгдсэн махны 17 үйлдвэрийн 3 нь Хэнтийд бий. Манай нядалгааны үйлдвэрүүд хүчин чадлынхаа 10 хүрэхгүй хувийг ашигладаг.'],
+
+  rp_wind_south: ['Bilgekh wind farm', '«Билгэх» салхин цахилгаан станц'], rp_wind_south_w: ['Net Zero Energy (MCS 90%, Ureca 10%)', '«Нэт Зеро Энержи» (MCS 90%, Ureca 10%)'],
+  rp_wind_south_n: ['150 MW of wind with a 50 MW battery near Tsogttsetsii. From 2029 it should sell its power to the Oyu Tolgoi mine.', 'Цогтцэцийд 150 МВт-ын салхин станц, 50 МВт-ын батерейн хамт. 2029 оноос цахилгаанаа Оюу толгойд нийлүүлэх төлөвлөгөөтэй.'],
+  rp_wind_east: ['Eastern wind farm', 'Зүүн бүсийн салхин станц'], rp_wind_east_w: ['Like Salkhit by Clean Energy', '«Клин Энержи»-ийн «Салхит» шиг'],
+  rp_wind_east_n: ['We found no large wind farm planned in the east. Salkhit in Tuv was Mongolia’s first, in 2013: 31 turbines and 49.6 MW.', 'Зүүн бүсэд том салхин станц барих төсөл олсонгүй. Төв аймгийн «Салхит» бол Монголын анхных: 2013 он, 31 турбин, 49.6 МВт.'],
+
+  rp_solar_south: ['Gobi Solar, Sainshand', '«Говь» нарны станц, Сайншанд'], rp_solar_south_w: ['Gobi Solar, a 30 MW plant', '30 МВт-ын «Говь» нарны станц'],
+  rp_solar_south_n: ['The first plant has worked since February 2019. In the game you add more next to it.', 'Анхны станц нь 2019 оны 2 дугаар сараас ажиллаж байна. Тоглоомд та хажууд нь нэмж барина.'],
+  rp_solar_west: ['Uvs and Bayan-Ulgii solar farms', 'Увс, Баян-Өлгийн нарны станц'], rp_solar_west_w: ['Government tender, 2026', 'Засгийн газрын тендер, 2026 он'],
+  rp_solar_west_n: ['The state is looking for builders for 40 MW in Uvs and 20 MW in Bayan-Ulgii. Two smaller ones already work, with help from the Asian Development Bank: 10 MW in Altai and 5 MW in Uliastai.', 'Төр Увсад 40 МВт, Баян-Өлгийд 20 МВт-ын станц барих компани хайж байна. Азийн хөгжлийн банкны дэмжлэгтэй хоёр жижиг станц аль хэдийн ажиллаж байгаа: Алтайд 10 МВт, Улиастайд 5 МВт.'],
+  rp_solar_east: ['Dornod solar farm and battery', 'Дорнодын нарны станц, батерей'], rp_solar_east_w: ['Government tender, 2026', 'Засгийн газрын тендер, 2026 он'],
+  rp_solar_east_n: ['The state is looking for builders for 30 MW with a 40 MWh battery in Dornod, and 10 MW in Baruun-Urt.', 'Төр Дорнодод 40 МВт.ц батерейтай 30 МВт, Баруун-Уртад 10 МВт-ын станц барих компани хайж байна.'],
+
+  rp_heating_center: ['Ger district heating switch', 'Гэр хорооллын халаалтын шинэчлэл'], rp_heating_center_w: ['City of Ulaanbaatar', 'Нийслэл'],
+  rp_heating_center_n: ['In 2026 about 5,000 homes in Chingeltei and Bayangol changed from coal to gas, and 50,000 more were planned for the next year. The game uses electric heat instead.', '2026 онд Чингэлтэй, Баянголын 5,000 орчим айл нүүрснээс хийд шилжсэн. Дараа жил нь 50,000 айлыг төлөвлөсөн. Тоглоомд цахилгаан халаалт ашиглана.'],
+  rp_insulation_center: ['Ger insulation, Bayangol', 'Баянголын гэрийн дулаалга'], rp_insulation_center_w: ['UNICEF and Bayangol District', 'НҮБ-ын Хүүхдийн сан, Баянгол дүүрэг'],
+  rp_insulation_center_n: ['360 ger homes got insulation in a project that began in August 2025. In the game you do it for whole districts.', '2025 оны 8 дугаар сард эхэлсэн төслөөр 360 айл гэрээ дулаална. Тоглоомд та бүтэн хорооллоор нь хийнэ.'],
+  rp_pasture: ['Pasture user groups', 'Бэлчээр ашиглагчдын хэсэг'], rp_pasture_w: ['Green Gold, a Swiss project', 'Швейцарын «Ногоон алт» төсөл'],
+  rp_pasture_n: ['Herders agree together where and when to graze. Green Gold worked with 1,300 such groups and had 7 million Swiss francs for 2017 to 2020.', 'Малчид хаана, хэзээ бэлчээхээ хамтдаа тохирно. «Ногоон алт» ийм 1,300 хэсэгтэй ажилласан. 2017–2020 оны төсөв нь 7 сая франк.'],
+  rp_rescue: ['Emergency agency base', 'Онцгой байдлын салбар'], rp_rescue_w: ['National Emergency Management Agency', 'Онцгой байдлын ерөнхий газар'],
+  rp_rescue_n: ['The agency was founded in 2004 and has a department in each of the 21 provinces.', 'Тус газар 2004 онд байгуулагдсан, 21 аймаг бүрд салбартай.'],
+
+  rp_refinery_south: ['Mongol Refinery, Altanshiree', '«Монгол Нефть Боловсруулах Үйлдвэр», Алтанширээ'], rp_refinery_south_w: ['State company, with a loan from India', 'Төрийн компани, Энэтхэгийн зээл'],
+  rp_refinery_south_n: ['1.5 million tonnes of oil a year. In August 2026 it was about 60% finished, and the state expects to open it in 2028. The game waits until 2029.', 'Жилд 1.5 сая тонн газрын тос боловсруулна. 2026 оны 8 дугаар сард 60% орчим нь бэлэн болсон, 2028 онд нээх төлөвлөгөөтэй. Тоглоомд 2029 оноос ажиллана.'],
+  rp_refinery_east: ['Eastern refinery', 'Зүүн бүсийн нефтийн үйлдвэр'], rp_refinery_east_w: ['Near the Tamsag oil field', 'Тамсагийн ордын ойролцоо'],
+  rp_refinery_east_n: ['The oil is in the east, but the real refinery is in Dornogovi, at the end of a planned 530 km pipeline. In 2025 Mongolia produced 3.76 million barrels of crude and exported 3.53 million.', 'Тос нь зүүн бүсэд, харин бодит үйлдвэр нь Дорноговьд, 530 км хоолойн үзүүрт баригдаж байна. 2025 онд Монгол 3.76 сая баррель тос олборлож, 3.53 саяыг нь экспортолсон.'],
+  rp_battery: ['Battery materials factory', 'Батерейны материалын үйлдвэр'], rp_battery_w: ['Talks with China’s CATL', 'Хятадын CATL-тай ярилцсан'],
+  rp_battery_n: ['In June 2026 the prime minister and the head of CATL talked about making batteries and their materials in Mongolia. We found nothing signed. Mongolia does store power already: 80 MW at Songino, for 81 million dollars.', '2026 оны 6 дугаар сард Ерөнхий сайд CATL-ийн удирдлагатай Монголд батерей, түүний материал үйлдвэрлэх талаар ярилцсан. Гарын үсэг зурсан гэрээ олсонгүй. Харин Сонгинод 80 МВт-ын цахилгаан хуримтлуур ажиллаж байгаа, өртөг нь 81 сая ам.доллар.'],
+  rp_greencity_center: ['Selbe 20-minute city', '«Сэлбэ 20 минутын хот»'], rp_greencity_center_w: ['City of Ulaanbaatar', 'Нийслэл'],
+  rp_greencity_center_n: ['8,575 apartments on 158 hectares, for 1.6 trillion tugriks. In December 2026, 95 of the 113 blocks stood. It should be ready in April 2027. In the game you build the next one.', '158 га газарт 8,575 айлын орон сууц, 1.6 их наяд төгрөг. 2026 оны 12 дугаар сард 113 блокийн 95 нь боссон. 2027 оны 4 дүгээр сард дуусах ёстой. Тоглоомд та дараагийнхыг нь барина.'],
+  rp_park_north: ['Lake Khuvsgul National Park', 'Хөвсгөл нуурын байгалийн цогцолборт газар'], rp_park_west: ['Altai Tavan Bogd National Park', 'Алтай Таван Богдын байгалийн цогцолборт газар'],
+  rp_park_w: ['State park, Eternal Mongolia', 'Улсын хамгаалалт, «Мөнхийн Монгол»'],
+  rp_park_north_n: ['8,381 square kilometres, protected since 1992. The Eternal Mongolia program has 198 million dollars over 15 years to protect much more land like it.', '8,381 хавтгай дөрвөлжин км, 1992 оноос хамгаалалттай. «Мөнхийн Монгол» хөтөлбөр ийм газрыг олшруулахад 15 жилд 198 сая ам.доллар зарцуулна.'],
+  rp_park_west_n: ['6,362 square kilometres, protected since 1996. The Eternal Mongolia program has 198 million dollars over 15 years to protect much more land like it.', '6,362 хавтгай дөрвөлжин км, 1996 оноос хамгаалалттай. «Мөнхийн Монгол» хөтөлбөр ийм газрыг олшруулахад 15 жилд 198 сая ам.доллар зарцуулна.'],
+
+  rp_schools_center: ['University of Science and Technology', 'ШУТИС'], rp_schools_center_w: ['State university, since 1959', 'Төрийн их сургууль, 1959 оноос'],
+  rp_schools_center_n: ['It had 18,344 undergraduates in 2021. In the game you open new engineering programs there.', '2021 онд бакалаврын 18,344 оюутантай байсан. Тоглоомд та инженерийн шинэ хөтөлбөр нээнэ.'],
+  rp_schools_north: ['Darkhan and Erdenet technical schools', 'ШУТИС-ийн Дархан, Эрдэнэтийн салбар'], rp_schools_north_w: ['University of Science and Technology', 'ШУТИС'],
+  rp_schools_north_n: ['The University of Science and Technology has branches in both cities. In the game you make them bigger.', 'ШУТИС хоёр хотод хоёуланд нь салбартай. Тоглоомд та тэднийг өргөжүүлнэ.'],
+  rp_schools_west: ['Khovd University', 'Ховд их сургууль'], rp_schools_west_w: ['State university, since 1979', 'Төрийн их сургууль, 1979 оноос'],
+  rp_schools_west_n: ['It has about 3,000 students. In the game you open an engineering school there.', '3,000 орчим оюутантай. Тоглоомд та инженерийн сургууль нээнэ.'],
+  rp_schools_south: ['Dalanzadgad Polytechnic College', 'Даланзадгадын Политехник коллеж'], rp_schools_south_w: ['New building paid for by Oyu Tolgoi', 'Шинэ байрыг Оюу толгой санхүүжүүлсэн'],
+  rp_schools_south_n: ['When the new building opened it had 180 students, and a dormitory for 108. In the game you make it bigger.', 'Шинэ байр нээгдэхэд 180 суралцагчтай, 108 хүний дотуур байртай байв. Тоглоомд та өргөжүүлнэ.'],
+  rp_schools_east: ['Dornod University, Choibalsan', 'Дорнод их сургууль, Чойбалсан'], rp_schools_east_w: ['The university of the east', 'Зүүн бүсийн их сургууль'],
+  rp_schools_east_n: ['It is the best-ranked university in Choibalsan. We found no reliable number of students. In the game you open an engineering school there.', 'Чойбалсангийн хамгийн өндөр зэрэглэлтэй их сургууль. Оюутны найдвартай тоо олсонгүй. Тоглоомд та инженерийн сургууль нээнэ.'],
+  rp_tourism_south: ['Gobi tourist camps', 'Говийн жуулчны бааз'], rp_tourism_south_w: ['Like Three Camel Lodge', '«Three Camel Lodge» шиг'],
+  rp_tourism_south_n: ['Three Camel Lodge opened in 2002 and has 40 gers. Mongolia has 922 tourist camps and 492 hotels.', '«Three Camel Lodge» 2002 онд нээгдсэн, 40 гэртэй. Монголд 922 жуулчны бааз, 492 зочид буудал бий.'],
+  rp_tourism_west: ['Altai tourist camps', 'Алтайн жуулчны бааз'], rp_tourism_north: ['Khuvsgul tourist camps', 'Хөвсгөлийн жуулчны бааз'], rp_tourism_w: ['922 camps in the country', 'Улсын хэмжээнд 922 бааз'],
+  rp_tourism_n: ['Mongolia has 922 tourist camps and 492 hotels. Together, places to stay earned 320.9 billion tugriks in 2024.', 'Монголд 922 жуулчны бааз, 492 зочид буудал бий. 2024 онд байрлах газрууд нийт 320.9 тэрбум төгрөгийн орлого олсон.'],
+  rp_office_center: ['E-Mongolia', 'E-Mongolia'], rp_office_center_w: ['Government of Mongolia', 'Засгийн газар'],
+  rp_office_center_n: ['The app opened in 2020. By May 2024 it had 1,200 services and 1.8 million users. The UN puts Mongolia 46th of 193 countries for online government. In the game you add every contract.', '2020 онд нээгдсэн. 2024 оны 5 дугаар сард 1,200 үйлчилгээ, 1.8 сая хэрэглэгчтэй болсон. НҮБ-ын цахим засаглалын жагсаалтад Монгол 193 орноос 46 дугаарт. Тоглоомд та гэрээ бүрийг нэмж нээнэ.'],
+  rp_missions: ['Trade offices abroad', 'Гадаад дахь худалдааны төлөөлөгч'], rp_missions_w: ['Government of Mongolia', 'Засгийн газар'],
+  rp_missions_n: ['Mongolia trades with more than 160 countries. It has had a free trade deal with Japan since 2016, and lower duties in Europe.', 'Монгол 160 гаруй оронтой худалдаа хийдэг. Японтой 2016 оноос эдийн засгийн түншлэлийн хэлэлцээртэй, Европт гаалийн хөнгөлөлттэй.'],
+  rp_culture_center: ['Chinggis Khaan National Museum', '«Чингис хаан» үндэсний музей'], rp_culture_center_w: ['State museum, since 2022', 'Улсын музей, 2022 оноос'],
+  rp_culture_center_n: ['Nine floors and more than 10,000 objects. In the game you add music, language and wrestling next to it.', 'Есөн давхар, 10,000 гаруй үзмэртэй. Тоглоомд та хажууд нь хөгжим, хэл, бөхийн төв нэмнэ.'],
+  rp_culture_west: ['Western culture center', 'Баруун бүсийн соёлын төв'], rp_culture_north: ['Northern culture center', 'Хойд бүсийн соёлын төв'], rp_culture_east: ['Eastern culture center', 'Зүүн бүсийн соёлын төв'], rp_culture_south: ['Gobi culture center', 'Говийн бүсийн соёлын төв'],
+  rp_culture_w: ['Like the Kharakhorum Museum', 'Хархорум музей шиг'], rp_culture_n: ['The Kharakhorum Museum in Uvurkhangai opened in 2011 with money from Japan. We found no single plan for a center in every region.', 'Өвөрхангайн Хархорум музей 2011 онд Японы хөрөнгөөр нээгдсэн. Бүс бүрд төв байгуулах нэгдсэн төлөвлөгөө олсонгүй.'],
+  rp_techpark_center: ['Virtual Zone, Ulaanbaatar', '«Виртуал бүс», Улаанбаатар'], rp_techpark_center_w: ['For companies like AND Global', '«AND Global» шиг компаниудад'],
+  rp_techpark_center_n: ['Parliament passed the Virtual Zone law in June 2024 to bring in technology companies. AND Global from Ulaanbaatar raised 21.4 million dollars in August 2025.', 'Технологийн компаниудыг татах Виртуал бүсийн хуулийг 2024 оны 6 дугаар сард баталсан. Улаанбаатарын «AND Global» 2025 оны 8 дугаар сард 21.4 сая ам.долларын хөрөнгө босгосон.'],
+  rp_techpark_north: ['Darkhan-Uul IT park', 'Дархан-Уулын IT парк'], rp_techpark_north_w: ['Darkhan-Uul province', 'Дархан-Уул аймаг'],
+  rp_techpark_north_n: ['The province has shown its plan for an IT park. We found no price or opening date.', 'Аймаг IT паркийн төлөвлөгөөгөө танилцуулсан. Өртөг, нээх хугацааг нь олсонгүй.'],
+  rp_brand: ['Mongolian cashmere fashion house', 'Монгол ноолуурын загварын төв'], rp_brand_w: ['Like Gobi and Khanbogd', '«Говь», «Ханбогд» шиг'],
+  rp_brand_n: ['Gobi sold goods for 84.1 billion tugriks in the first half of 2026, but only 13.9% of that abroad. Khanbogd sells in more than 20 countries.', '«Говь» 2026 оны эхний хагаст 84.1 тэрбум төгрөгийн борлуулалт хийсэн ч гадаадад зарсан нь ердөө 13.9%. «Ханбогд» 20 гаруй оронд бараагаа гаргадаг.'],
+  rp_coldtrain_east: ['Refrigerated trains to Bichigt', 'Бичигт рүү хөргүүртэй галт тэрэг'], rp_coldtrain_east_w: ['No operator yet', 'Эрхлэх компани алга'],
+  rp_coldtrain_east_n: ['We found no plan for cold trains in the east. The meat is real: 85,400 tonnes went abroad in 2025, for 343.9 million dollars, to China, the Gulf and Central Asia.', 'Зүүн бүсэд хөргүүртэй галт тэрэгний төлөвлөгөө олсонгүй. Харин мах нь бодит: 2025 онд Хятад, Персийн булан, Төв Ази руу 85,400 тонныг 343.9 сая ам.доллараар гаргасан.'],
+
+  // ---------- Companies ----------
+  co_ot: ['Oyu Tolgoi', 'Оюу толгой'], co_ot_o: ['Rio Tinto 66%, Mongolia 34%', 'Рио Тинто 66%, Монгол Улс 34%'], co_ot_b: ['of copper in 2025', 'зэс, 2025 он'], co_ot_n: ['4,719 workers, almost 98% of them Mongolian. It paid 660 million dollars in taxes and fees in 2025.', '4,719 ажилтны 98 шахам хувь нь монгол хүн. 2025 онд 660 сая ам.долларын татвар, хураамж төлсөн.'],
+  co_erdenet: ['Erdenet Mining Corporation', '«Эрдэнэт үйлдвэр»'], co_erdenet_o: ['State company, since 1978', 'Төрийн өмч, 1978 оноос'], co_erdenet_b: ['of copper concentrate in 2025', 'зэсийн баяжмал, 2025 он'], co_erdenet_n: ['It sold goods for 4.6 trillion tugriks and paid 2.2 trillion in taxes and fees.', '4.6 их наяд төгрөгийн борлуулалт хийж, 2.2 их наядыг татвар, хураамжид төлсөн.'],
+  co_ett: ['Erdenes Tavan Tolgoi', '«Эрдэнэс Таван Толгой»'], co_ett_o: ['State company, Umnugovi', 'Төрийн компани, Өмнөговь'], co_ett_b: ['of coal exported in 2025', 'нүүрс экспортолсон, 2025 он'], co_ett_n: ['That is more than a third of all the coal Mongolia exported that year (our estimate).', 'Тэр жилийн нийт нүүрсний экспортын гуравны нэгээс илүү (бидний тооцоо).'],
+  co_mmc: ['Mongolian Mining Corporation', 'Mongolian Mining Corporation'], co_mmc_o: ['Owner of Energy Resources', '«Энержи Ресурс»-ийн толгой компани'], co_mmc_b: ['of sales in 2025', 'борлуулалт, 2025 он'], co_mmc_n: ['It mines coking coal in the Gobi, and in 2025 it also produced 7,434 ounces of gold.', 'Говьд коксжих нүүрс олборлодог. 2025 онд 7,434 унц алт ч үйлдвэрлэсэн.'],
+  co_mak: ['MAK (Mongolyn Alt)', 'МАК («Монголын Алт»)'], co_mak_o: ['Private Mongolian company', 'Монголын хувийн компани'], co_mak_b: ['of cement in 2025', 'цемент, 2025 он'], co_mak_n: ['It digs coal and makes cement. It came second on the list of Mongolia’s 100 biggest companies of 2025.', 'Нүүрс олборлож, цемент үйлдвэрлэдэг. 2025 оны ТОП-100 жагсаалтад хоёрдугаарт орсон.'],
+  co_oilref: ['Mongol Refinery', '«Монгол Нефть Боловсруулах Үйлдвэр»'], co_oilref_o: ['State company, Dornogovi', 'Төрийн компани, Дорноговь'], co_oilref_b: ['of oil a year, once it opens', 'тос жилд, нээгдсэний дараа'], co_oilref_n: ['Being built with a 1.7 billion dollar loan from India.', 'Энэтхэгийн 1.7 тэрбум ам.долларын зээлээр баригдаж байна.'],
+  co_clean: ['Clean Energy', '«Клин Энержи»'], co_clean_o: ['Owner of the Salkhit wind farm', '«Салхит» станцын эзэн'], co_clean_b: ['of wind power in Tuv', 'салхин станц, Төв аймаг'], co_clean_n: ['Salkhit opened in 2013 and was Mongolia’s first wind farm.', '«Салхит» 2013 онд нээгдсэн, Монголын анхны салхин станц.'],
+  co_nze: ['Net Zero Energy', '«Нэт Зеро Энержи»'], co_nze_o: ['MCS 90%, Ureca 10%', 'MCS 90%, Ureca 10%'], co_nze_b: ['of wind power planned', 'салхин станц төлөвлөсөн'], co_nze_n: ['The Bilgekh wind farm should sell power to Oyu Tolgoi from 2029.', '«Билгэх» станц 2029 оноос Оюу толгойд цахилгаан нийлүүлэх төлөвлөгөөтэй.'],
+  co_gobi: ['Gobi', '«Говь»'], co_gobi_o: ['On the stock exchange, since 1981', 'Хөрөнгийн биржид бүртгэлтэй, 1981 оноос'], co_gobi_b: ['of raw cashmere a year at full speed', 'түүхий ноолуур жилд, бүрэн хүчин чадлаараа'], co_gobi_n: ['In the first half of 2026 it had 1,242 workers.', '2026 оны эхний хагаст 1,242 ажилтантай байсан.'],
+  co_khanbogd: ['Khanbogd Cashmere', '«Ханбогд кашемир»'], co_khanbogd_o: ['Private company, since 1998', 'Хувийн компани, 1998 оноос'], co_khanbogd_b: ['or more of cashmere a year at full speed', 'гаруй ноолуур жилд, бүрэн хүчин чадлаараа'], co_khanbogd_n: ['About 700 workers. It sells in more than 20 countries.', '700 орчим ажилтантай. 20 гаруй оронд бараагаа гаргадаг.'],
+  co_makh: ['Makh Impex', '«Мах импэкс»'], co_makh_o: ['Meat company', 'Махны компани'], co_makh_b: ['the year it began', 'онд байгуулагдсан'], co_makh_n: ['It says it has more than 60% of the meat market at home, and it exports halal meat.', 'Дотоодын махны зах зээлийн 60 гаруй хувийг хангадаг гэдэг. Халал мах экспортолдог.'],
+  co_suu: ['Suu', '«Сүү»'], co_suu_o: ['Dairy company, Ulaanbaatar', 'Сүүний компани, Улаанбаатар'], co_suu_b: ['of milk bought in 2025', 'сүү худалдаж авсан, 2025 он'], co_suu_n: ['It buys from more than 2,500 herders and farmers.', '2,500 гаруй малчин, фермерээс сүү авдаг.'],
+  co_teso: ['TESO Group', '«Тэсо» групп'], co_teso_o: ['Private food group', 'Хүнсний хувийн групп'], co_teso_b: ['workers', 'ажилтан'], co_teso_n: ['Its food park in Ulaanbaatar makes ice cream and dairy, and it exports to about 10 countries.', 'Улаанбаатар дахь паркт нь зайрмаг, цагаан идээ хийдэг. 10 орчим оронд экспортолдог.'],
+  co_ubtz: ['Ulaanbaatar Railway', '«Улаанбаатар төмөр зам»'], co_ubtz_o: ['Mongolia 50%, Russia 50%', 'Монгол 50%, Орос 50%'], co_ubtz_b: ['workers', 'ажилтан'], co_ubtz_n: ['It has run the main line across the country since 1949.', '1949 оноос улсын гол төмөр замыг ажиллуулж байна.'],
+  co_khan: ['Khan Bank', '«Хаан банк»'], co_khan_o: ['On the stock exchange', 'Хөрөнгийн биржид бүртгэлтэй'], co_khan_b: ['of all bank assets, mid-2025', 'банкны салбарын хөрөнгөд, 2025 оны дунд үе'], co_khan_n: ['It had 21.4 trillion tugriks of assets. It came third on the list of the 100 biggest companies of 2025.', '21.4 их наяд төгрөгийн хөрөнгөтэй. 2025 оны ТОП-100 жагсаалтад гуравдугаарт орсон.'],
+  co_andg: ['AND Global', 'AND Global'], co_andg_o: ['Financial technology company', 'Санхүүгийн технологийн компани'], co_andg_b: ['raised from investors in August 2025', 'хөрөнгө босгосон, 2025 оны 8 дугаар сар'], co_andg_n: ['The World Bank’s IFC and Japan’s AEON led the round.', 'Дэлхийн банкны IFC, Японы AEON тэргүүлж оролцсон.'],
 });
 
 // THE GAME ENGINE. No text and no Mongolia facts live here, so another country can
@@ -10669,6 +10972,7 @@ const art = (id, size = 60) => `<svg class="art" viewBox="0 0 60 60" width="${si
 
 // Small signs for what a helper can do and what a problem needs.
 const SIGNS = {
+  factory: '<path d="M3 20V10l6 4v-4l6 4V4h5v16zM7 17h2M12 17h2"/>',
   country: '<path d="M4 20v-8l8-7 8 7v8zM4 12h16M10 20v-5h4v5M12 5V2"/>', capital: '<path d="M3 9l9-6 9 6zM5.500 9v9M10 9v9M14 9v9M18.500 9v9M3 21h18"/>', fork: '<path d="M12 22v-9L5 6M12 13l7-7M5 11V6h5M19 11V6h-5"/>', menu: '<path d="M3 6h18M3 12h18M3 18h18"/>',
   sound: '<path d="M4 9h4l5-5v16l-5-5H4z"/><path d="M16.5 9q2 3 0 6M19.500 6.500q4 5.500 0 11"/>', mute: '<path d="M4 9h4l5-5v16l-5-5H4z"/><path d="M17 9.500l5 5M22 9.500l-5 5"/>',
   food: '<path d="M3 11h18q0 8-6 9H9q-6-1-6-9z"/><path d="M8 8q-2-2 0-4M12 8q-2-2 0-4M16 8q-2-2 0-4"/>',
@@ -11808,7 +12112,7 @@ const spentNow = () => { const p = app.plan, g = app.game, s = sums(); return Ma
 function economyDesk() {
   const g = app.game, p = app.plan, see = outlook(), next = see.plan && see.plan[0], spent = spentNow(), room = engine.roomIn(g), rows = [], debt = g.debt + g.soft + p.borrow;
   if (knows('mine')) rows.push(`<section class="lever"><header><h3>${t('leverMine')}</h3><span>${t('priceNow')} <b>${priceNow('metal')}</b> ${trend('metal')}</span></header>${priceChart('metal')}<p class="small">${t(engine.eco.past ? 'priceBlind' : 'priceHint')}</p>
-    <div class="switch">${Object.keys(engine.eco.mining).map((k) => `<button data-act="speed" data-k="${k}" aria-pressed="${p.speed === k}">${t(k)}<b>${cash(engine.mine(g, k).coins, true)}</b></button>`).join('')}</div>${gauge(g.ore, engine.eco.ore, t('oreYears', { n: Math.round(g.ore / engine.eco.ore * 100), year: Math.min(2050, year(Math.min(g.turn, engine.LAST - 1)).from + Math.round(g.ore / engine.eco.mining[p.speed].dig * engine.YEARS)) }))}</section>`);
+    <div class="switch">${Object.keys(engine.eco.mining).map((k) => `<button data-act="speed" data-k="${k}" aria-pressed="${p.speed === k}">${t(k)}<b>${cash(engine.mine(g, k).coins, true)}</b></button>`).join('')}</div>${gauge(g.ore, engine.eco.ore, t('oreYears', { n: Math.round(g.ore / engine.eco.ore * 100), year: Math.min(2050, year(Math.min(g.turn, engine.LAST - 1)).from + Math.round(g.ore / engine.eco.mining[p.speed].dig * engine.YEARS)) }))}<details><summary>${t('inReal')}</summary><p class="small from">${t('mineReal')} ${sourceLine('r_ot')} ${sourceLine('r_erdenet')}</p></details></section>`);
   if (knows('inflation')) rows.push(`<section class="lever"><header><h3>${t('leverPrices')}</h3><span>${t('inflation')} <b>${g.inflation.toFixed(1)}%</b> ${next ? `<em class="${next.inflation > g.inflation + 0.3 ? 'no' : next.inflation < g.inflation - 0.3 ? 'yes' : ''}">${t('thenWill', { n: next.inflation.toFixed(1) })}</em>` : ''}</span></header>
     ${gauge(spent, Math.max(room * 1.6, spent), t('spendRoom', { a: cash(spent), b: cash(room) }), spent > room ? 'over' : '')}<p class="small">${t('inflationText', { dear: engine.C.inflation.dear, angry: engine.C.inflation.angry })}</p>
     <h4>${t('interestRate')}</h4><div class="switch">${Object.keys(engine.C.inflation.bank).map((k) => `<button data-act="bank" data-k="${k}" aria-pressed="${(p.bank || g.bank) === k}">${t('bank_' + k)}</button>`).join('')}</div><p class="small">${t(`bank_${p.bank || g.bank}_t`)}</p></section>`);
@@ -11916,6 +12220,50 @@ const numberActs = {
     const rows = see.none.map((s, i) => `<tr><th>${yearAfter(app.game.turn + i)}</th><td>${inWords(k, valueOf(s, k))}</td><td>${see.plan ? inWords(k, valueOf(see.plan[i], k)) : '?'}</td></tr>`).join('');
     sheet(`<h2>${t('aheadTitle')}</h2><div class="tabs2" role="group">${list.map((x) => `<button data-act="ahead" data-k="${x}" aria-pressed="${x === k}">${name(x)}</button>`).join('')}</div>${see.plan ? '' : `<p class="stop">${t('overBudget')}</p>`}${aheadChart(k)}${key3(k === 'income', flagsOf(k).length)}${promiseLine()}
       <p class="small">${t('aheadText')}</p><details><summary>${t('dataTable')}</summary><div class="tablebox"><table><thead><tr><th>${t('yearWord')}</th><th>${t('nothingMore')}</th><th>${t('withPlan')}</th></tr></thead><tbody>${rows}</tbody></table></div></details>`, true);
+  },
+};
+
+// REAL LIFE behind the game: the true name of each project, who is behind it, its published price,
+// and the page about the real country. The facts are in country/mongolia-projects.js and text-real.js.
+
+// ---------- One project in one region ----------
+const siteOf = (id, at) => { const s = REAL_SITES[id]; return s ? s[at] || s.all || Object.values(s)[0] : null; };
+// The words for one place, or the words that fit everywhere.
+const siteText = (id, at, end = '') => { const k = [`rp_${id}_${at}${end}`, `rp_${id}${end}`].find((x) => TEXT[x]); return k ? t(k) : ''; };
+const nameAt = (id, at) => siteText(id, at) || t(id);
+// Before a place is chosen: the real project comes first, and a line says how many places there are.
+const firstSite = (id) => { const all = placesFor(id), can = all.filter((at) => !cannot(id, at)), from = can.length ? can : all; return from.find((at) => (siteOf(id, at) || {}).is !== 'idea') || from[0]; };
+const kindLine = (id) => { const n = engine.PROJECTS[id].program ? 1 : placesFor(id).length; return n > 1 ? t('kindPlaces', { kind: t(id), n }) : t(id); };
+const dollars = (millions) => `$${millions >= 1000 ? millions / 1000 : millions}${prefs.lang === 'mn' ? (millions >= 1000 ? ' тэрбум' : ' сая') : millions >= 1000 ? 'bn' : 'm'}`;
+const stateTag = (is) => `<span class="is is-${is}">${t('is_' + is)}</span>`;
+// The game's price next to the real one.
+function priceLine(id, usd) {
+  const cost = engine.costOf(app.game, id), n = cost * engine.C.unit / usd, a = cash(cost);
+  return n >= 1.3 ? t('priceMany', { a, n: n < 5 ? +n.toFixed(1) : Math.round(n) }) : n >= 0.77 ? t('priceNear', { a }) : t('pricePart', { a, n: Math.round(n * 100) });
+}
+function realBlock(id, at) {
+  const s = siteOf(id, at); if (!s) return '';
+  return `<section class="inreal"><header><h3>${t('inReal')}</h3>${stateTag(s.is)}</header><p>${siteText(id, at, '_n')}</p>
+    ${s.usd ? `<p class="usd"><span>${t(s.is === 'idea' ? 'likePrice' : 'realPrice')}</span> <b>${dollars(s.usd)}</b></p><p class="small">${priceLine(id, s.usd)}</p>` : ''}<p class="small from">${s.src.map(sourceLine).join(' ')}</p><p class="small">${t('gameNote')}</p></section>`;
+}
+
+// ---------- The page about the real country ----------
+const bigNumber = (x) => (prefs.lang === 'mn' ? x.replace(/^(\$?[\d.,]+)m\b/, '$1 сая').replace(/ t$/, ' т').replace(/ l$/, ' л').replace('MW', 'МВт') : x.replace(/ t$/, ' tonnes').replace(/ l$/, ' liters').replace(/^(\$?[\d.,]+)m\b/, '$1 million'));
+const realTabs = {
+  firms: () => [...new Set(Object.values(FIRMS).map((x) => x.of))].map((of) => `<h3>${t('of_' + of)}</h3><ul class="firms">${Object.entries(FIRMS).filter(([, x]) => x.of === of).map(([k, x]) => `<li><h4>${t('co_' + k)}</h4><p class="who">${t(`co_${k}_o`)}</p><p class="big1"><b>${bigNumber(x.big)}</b> ${t(`co_${k}_b`)}</p><p class="small">${t(`co_${k}_n`)}</p>${x.on.length ? `<p class="small">${t('inGame')} ${x.on.map((id) => t(id === 'mine' ? 'leverMine' : id)).join(', ')}</p>` : ''}<p class="small from">${sourceLine(x.src)}</p></li>`).join('')}</ul>`).join(''),
+  sites() {
+    const all = Object.entries(REAL_SITES).flatMap(([id, by]) => Object.entries(by).map(([at, s]) => ({ id, at, ...s }))), found = all.filter((s) => s.is !== 'idea').sort((a, b) => (b.usd || 0) - (a.usd || 0)), most = found[0].usd;
+    const place = (s) => (s.at === 'all' || engine.PROJECTS[s.id].program ? t(s.id) : `${t(s.id)}, ${t(s.at)}`);
+    const row = (s) => `<li><div><b>${nameAt(s.id, s.at)}</b>${s.is === 'idea' ? '' : stateTag(s.is)}</div><small>${place(s)}. ${siteText(s.id, s.at, '_w')}</small>${s.usd && s.is !== 'idea' ? `<p class="bar"><u style="--w:${Math.max(0.6, s.usd / most * 100)}%"></u><b>${dollars(s.usd)}</b></p>` : ''}<details><summary>${t('more')}</summary><p class="small">${siteText(s.id, s.at, '_n')} ${s.src.map(sourceLine).join(' ')}</p></details></li>`;
+    const priced = found.filter((s) => s.usd), rest = found.filter((s) => !s.usd);
+    return `<p>${t('sitesText')}</p><ul class="sites">${priced.map(row).join('')}</ul><h3>${t('noPrice')}</h3><ul class="sites">${rest.map(row).join('')}</ul><h3>${t('sitesIdeas')}</h3><p class="small">${t('sitesIdeasText')}</p><ul class="sites">${all.filter((s) => s.is === 'idea').map(row).join('')}</ul>`;
+  },
+  numbers: () => `<p>${t('numbersText')}</p>${realTable()}<ul class="figures many">${NUMBERS.map(([k, n, src]) => `<li><b>${bigNumber(n)}</b><span>${t('nb_' + k)}</span><small>${sourceLine(src)}</small></li>`).join('')}</ul>`,
+};
+const realActs = {
+  realPage(d) {
+    const k = realTabs[d.k] ? d.k : 'firms', start = app.step === 'start';
+    sheet(`<h2>${t('realPage')}</h2><p class="small">${t('realPageText')}</p><div class="tabs2" role="group">${Object.keys(realTabs).map((x) => `<button data-act="realPage" data-k="${x}" aria-pressed="${x === k}">${t('tab_' + x)}</button>`).join('')}</div>${realTabs[k]()}`, false, start ? undefined : 'realPage');
   },
 };
 
@@ -12158,7 +12506,7 @@ const extraScreens = {
       ${dock(`${p ? '' : `<p class="lead">${t('introShort')}</p>`}${p ? btn('resume', t('goOn', { year: rulesFor(p.mode, p.level).eco.turns[Math.min(p.game.turn, rulesFor(p.mode, p.level).LAST - 1)].from }), 'big') : ''}
       <button class="big play ${p ? 'second' : ''}" data-act="${last ? 'more' : 'play'}"><b>${t(last ? 'playAnew' : 'play')}</b><small>${t(last ? 'playNewSub' : 'playFirst')}</small></button>
       <div class="links">${last ? '' : btn('more', t('skipGuide'), 'pill')}${btn('daily', best === undefined ? t('daily') : `${t('daily')}: ${best}%`, 'pill')}${last ? btn('book', t('bookButton'), 'pill') : ''}</div>
-      <p class="small fine">${t('modelNote')} ${t('version')}.</p>`, 'begin')}<section class="realplan"><h2>${t('realTitle')}</h2><ul>${plan}</ul></section>`;
+      <p class="small fine">${t('modelNote')} ${t('version')}.</p>`, 'begin')}<section class="realplan"><h2>${t('realTitle')}</h2><ul>${plan}</ul>${btn('realPage', t('realPage'), 'pill')}</section>`;
   },
   moment: () => momentScreens[app.mo.kind](),
   end() {
@@ -12243,7 +12591,7 @@ const extraActs = {
     const stop = () => { clearTimeout(timer); el.onclick = null; el.hidden = true; document.body.classList.remove('racing'); render(true); };
     const step = () => {
       if (i > engine.LAST) return stop();
-      const g = old[i].game, did = i ? old[i].game.history[i - 1].plan.builds.filter((b) => !b.up && !b.swap && !b.buyout) : [], names = [...new Set(did.map((b) => t(b.id)))];
+      const g = old[i].game, did = i ? old[i].game.history[i - 1].plan.builds.filter((b) => !b.up && !b.swap && !b.buyout) : [], names = [...new Set(did.map((b) => nameAt(b.id, b.at)))];
       el.innerHTML = `<b>${i < engine.LAST ? year(i).from : 2050}</b><em>${names.join(' · ')}</em><span>${t('skip')}</span>`;
       if (world) { world.update(g, engine, null, Math.min(g.turn, engine.LAST - 1), null, null); world.animals(animalsNow(g)); } else updateMap(g, engine);
       meters(g.m); if (i && names.length) play('build'); i++; timer = setTimeout(step, i > engine.LAST ? 2600 : 1700);
@@ -12985,9 +13333,9 @@ function cannot(id, at, sum = sums()) {
 }
 const sourceLine = (id) => {
   const s = SOURCES[id];
-  return `<small>${cap(t(s.kind))}, ${s.year}. <a href="${s.url}" target="_blank" rel="noopener">${t(s.who)}</a></small>`;
+  return `<small>${cap(t(s.kind))}, ${t(s.year)}. <a href="${s.url}" target="_blank" rel="noopener">${t(s.who)}</a></small>`;
 };
-const FACTS = { o_coalrail: 'coalrail', o_hydro: 'hydro', o_cheapfuel: 'refinery', o_powerlink: 'power', o_eaeu: 'eaeu', o_gas: 'gas', o_engineers: 'kosen', o_uranium: 'uranium', o_clothes: 'gsp', o_cleanwater: 'say', o_reformloan: 'publicdebt', refinery: 'refinery', cashmere: 'cashmere', copper: 'exports', meat: 'herd', wind: 'power', heating: 'smoke', solar: 'solar', insulation: 'package', pasture: 'pasture', schools: 'engineers', rail: 'railgoal', tourism: 'tourists', grid: 'power', office: 'bti', culture: 'goal', rescue: 'dzud', dzud: 'dzud', crash: 'exports', boom: 'exports', blackout: 'power', video: 'tourists', drought: 'pasture', border: 'exports', trend: 'cashmere', flood: 'flood', dust: 'dust', fuel: 'fuel', thaw: 'thaw', fire: 'fire', dino: 'dino', prices: 'prices', fmd: 'fmd', youth: 'youth' };
+const FACTS = { o_coalrail: ['coalrail', 'r_coalrail'], o_hydro: ['hydro', 'r_hydro'], o_cheapfuel: 'refinery', o_powerlink: 'power', o_eaeu: 'eaeu', o_gas: 'gas', o_engineers: 'kosen', o_uranium: 'uranium', o_clothes: 'gsp', o_cleanwater: 'say', o_reformloan: 'publicdebt', refinery: 'refinery', cashmere: 'cashmere', copper: 'exports', meat: 'herd', wind: 'power', heating: 'smoke', solar: 'solar', insulation: 'package', pasture: 'pasture', schools: 'engineers', rail: 'railgoal', tourism: 'tourists', grid: 'power', office: 'bti', culture: 'goal', rescue: 'dzud', dzud: 'dzud', crash: 'exports', boom: 'exports', blackout: 'power', video: 'tourists', drought: 'pasture', border: 'exports', trend: 'cashmere', flood: 'flood', dust: 'dust', fuel: 'fuel', thaw: 'thaw', fire: 'fire', dino: 'dino', prices: 'prices', fmd: 'fmd', youth: 'youth' };
 const nomin = (line, age) => `<div class="story">${nominArt(age)}<div><h3>${t('nominAge', { age })}</h3><p>${t(line)}</p></div></div>`;
 // A headline in the sky, and the choices underground.
 const words = (s) => s.split(' ').map((w, i) => `<span class="w"><span style="--i:${i}">${w}</span></span>`).join(' ');
@@ -13047,7 +13395,7 @@ const screens = {
   // After it: what came of it. The say of every partner is always in view.
   offer() {
     const g = app.game, done = app.told === 'offer' && g.offer, o = done ? { ...(engine.ties.offers[done.id] || engine.ties.demands[done.id]), id: done.id, who: done.who, demand: done.demand } : engine.offerOf(g, app.offer), k = 'o_' + o.id, who = t(TEXT[k + '_from'] ? k + '_from' : 'who_' + o.who), from = year(g.turn).from;
-    const over = t(o.demand ? 'demandOver' : 'offerOver', { who, year: from }), fact = TEXT[k + '_fact'] ? `<p class="fact"><b>${t('realFact')}.</b> ${t(k + '_fact')} ${sourceLine(FACTS[k])}</p>` : '';
+    const over = t(o.demand ? 'demandOver' : 'offerOver', { who, year: from }), fact = TEXT[k + '_fact'] ? `<p class="fact"><b>${t('realFact')}.</b> ${t(k + '_fact')} ${[].concat(FACTS[k]).map(sourceLine).join(' ')}</p>` : '';
     if (done) {
       const how = done.how, text = !done.ok ? `${t(o.demand ? 'demandFail_t' : 'offerFail_t', { need: need(done.why) })} ${haveNow(done.why, g)}` : o.demand ? t(how === 'no' ? 'demand_n' : k + (how === 'sign' ? '_s' : '_k')) : how === 'no' ? t('offerRefused_t') : t(k + (how === 'sign' ? '_s' : '_k'));
       const keep = how !== 'no' && done.ok && (done.gets.pact || {}).keep;
@@ -13069,8 +13417,8 @@ const screens = {
       <button class="hire ${sum.crews ? '' : 'spent'}" data-act="hire" aria-label="${t('hireCrew')}"><b class="crews">${Array.from({ length: sum.allCrews }, (_, i) => crew.replace('"crew"', `"crew ${i < sum.crews ? '' : 'used'}"`)).join('')}<i>+</i></b><span>${t('crews')}</span></button>
       ${knows('power') ? `<p class="${sum.power < 0 ? 'warn' : ''}"><b>${sum.power < 0 ? '−' + -sum.power : sum.power}</b><span>${t('power')}</span></p>` : ''}</div>`;
     if (app.at) return regionScreen(app.at, sum, purse);
-    if (app.arm) return `<div class="say quiet"><h2 tabindex="-1" class="plain">${t('whereTo')}</h2></div>` + dock(`<div class="arm">${pic(app.arm)}<div><h3>${t(app.arm)} <span class="cost">${cash(engine.costOf(sum.trial, app.arm))}</span></h3><p>${t('whereHint')}</p></div></div>`, 'build', btn('disarm', t('cancel'), 'big alt'));
-    const queue = p.builds.map((b, i) => `<button class="chip" data-act="drop" data-i="${i}" aria-label="${t('remove')}: ${t(b.id)}">${b.up ? '★ ' : b.swap || b.buyout ? '⇄ ' : ''}${t(b.id)} ${engine.PROJECTS[b.id].program ? '' : `<small>${t(b.at)}</small>`} ×</button>`).join('');
+    if (app.arm) return `<div class="say quiet"><h2 tabindex="-1" class="plain">${t('whereTo')}</h2></div>` + dock(`<div class="arm">${pic(app.arm)}<div><h3>${nameAt(app.arm, firstSite(app.arm))} <span class="cost">${cash(engine.costOf(sum.trial, app.arm))}</span></h3><p class="kind">${kindLine(app.arm)}</p><p>${t('whereHint')}</p></div></div>`, 'build', btn('disarm', t('cancel'), 'big alt'));
+    const queue = p.builds.map((b, i) => `<button class="chip" data-act="drop" data-i="${i}" aria-label="${t('remove')}: ${nameAt(b.id, b.at)}">${b.up ? '★ ' : b.swap || b.buyout ? '⇄ ' : ''}${nameAt(b.id, b.at)} ${engine.PROJECTS[b.id].program ? '' : `<small>${t(b.at)}</small>`} ×</button>`).join('');
     const grown = p.grow.map((id) => `<button class="chip" data-act="grow" data-k="${id}" aria-label="${t('remove')}: ${t(`q_${id}_${g.facts[id].way}`)}">★ ${t(`q_${id}_${g.facts[id].way}`)} ×</button>`).join('');
     const halves = knows('mine') ? `<div class="halves" role="group">${['build', 'eco'].map((k) => `<button data-act="desk2" data-k="${k}" aria-pressed="${app.desk2 === k}">${t('half_' + k)}</button>`).join('')}</div>` : '', eco = halves && app.desk2 === 'eco';
     return `<div class="say quiet"><h2 tabindex="-1" class="plain">${t('planTitle', y)}</h2></div>` + dock(`${coach()}${outlookBar()}${purse}${halves}
@@ -13164,7 +13512,7 @@ function shelf(ids, sum) {
   const list = ids.map((id) => { const why = placesFor(id).map((at) => cannot(id, at, sum)), open = why.some((x) => !x), planned = app.plan.builds.some((b) => b.id === id); return { id, open, planned, why: open ? '' : why[0] }; });
   // In the first years of the guided game, the project that helps most comes first.
   const best = (id) => (app.mode === 'learn' && !app.game.turn && bestCase(id) || [0, { share: 0 }])[1].share, rank = (x) => (isNew(x.id) ? -1 : 0) + (x.open ? 0 : 200) - best(x.id);
-  return `<ul class="shelf">${list.sort((a, b) => rank(a) - rank(b)).map(({ id, open, planned, why }) => `<li><button class="thumb ${open ? '' : 'off'} ${planned ? 'picked' : ''}" data-act="arm" data-k="${id}">${pic(id)}<span class="price">${cash(engine.costOf(sum.trial, id))}</span>${isNew(id) ? `<i class="fresh">${t('chainFound')}</i>` : ''}<b>${t(id)}</b>${open ? `<span class="caseline" data-case="${id}"></span>` : `<small>${why}</small>`}</button></li>`).join('')}</ul>`;
+  return `<ul class="shelf">${list.sort((a, b) => rank(a) - rank(b)).map(({ id, open, planned, why }) => `<li><button class="thumb ${open ? '' : 'off'} ${planned ? 'picked' : ''}" data-act="arm" data-k="${id}">${pic(id)}<span class="price">${cash(engine.costOf(sum.trial, id))}</span>${isNew(id) ? `<i class="fresh">${t('chainFound')}</i>` : ''}<b>${nameAt(id, firstSite(id))}</b><em class="kind">${kindLine(id)}</em>${open ? `<span class="caseline" data-case="${id}"></span>` : `<small>${why}</small>`}</button></li>`).join('')}</ul>`;
 }
 // The Vision 2050 mode: nine goals, and the objectives of the one you picked.
 function board(sum) {
@@ -13240,7 +13588,7 @@ function regionScreen(at, sum, purse) {
   const state = planned(), here = state.built.filter((b) => b.at === at);
   const ids = Object.keys(engine.PROJECTS).filter((id) => known(id) && !engine.PROJECTS[id].program && engine.fits(id, at)).map((id) => ({ id, on: here.some((b) => b.id === id && b.isNew), done: here.some((b) => b.id === id && !b.isNew), no: cannot(id, at, sum) }));
   const rank = (x) => (x.on ? 0 : x.done ? 3 : x.no ? 2 : 1);
-  const cards = ids.sort((a, b) => rank(a) - rank(b)).map(({ id, on, done, no }, n) => `<li style="--n:${Math.min(n, 9)}" class="card ${on ? 'picked' : ''} ${done || (no && !on) ? 'off' : ''}"><button class="pick" data-act="info" data-k="${id}" data-at="${at}">${pic(id)}${done ? '' : `<span class="price">${on ? '✓' : cash(engine.costOf(sum.trial, id))}</span>`}${engine.PROJECTS[id].big ? `<span class="big-tag">${t('big')}</span>` : ''}<h3>${t(id)}</h3><p>${done ? t('no_built') : on || !no ? t(id + '_text') : no}</p></button></li>`).join('');
+  const cards = ids.sort((a, b) => rank(a) - rank(b)).map(({ id, on, done, no }, n) => `<li style="--n:${Math.min(n, 9)}" class="card ${on ? 'picked' : ''} ${done || (no && !on) ? 'off' : ''}"><button class="pick" data-act="info" data-k="${id}" data-at="${at}">${pic(id)}${done ? '' : `<span class="price">${on ? '✓' : cash(engine.costOf(sum.trial, id))}</span>`}${engine.PROJECTS[id].big ? `<span class="big-tag">${t('big')}</span>` : ''}<h3>${nameAt(id, at)}</h3><p class="kind">${t(id)}. ${siteText(id, at, '_w')}</p><p>${done ? t('no_built') : on || !no ? t(id + '_text') : no}</p></button></li>`).join('');
   return `<div class="say quiet"><h2 tabindex="-1" class="plain">${t(at)}</h2><p class="under">${t(at + '_text')}</p></div>` + dock(`${purse}${regionFacts(at)}${engine.leaving(state) === at ? `<p class="leave">${t('mayLeave')}</p>` : ''}<ul class="cards">${cards}</ul>`, 'build', btn('back', t('back')));
 }
 // The labels on the map. The whole country: one for each region and the mine, or how well a
@@ -13252,14 +13600,14 @@ function tags() {
   const g = planned(), away = engine.leaving(g), sum = sums();
   if (app.at) {
     const at = app.at, here = g.built.filter((b) => b.at === at && !engine.free(b.id)), run = engine.running(g, g.built, true);
-    const spots = Array.from({ length: engine.regions[at].slots }, (_, i) => { const b = here[i]; if (!b) return `<button class="spot" data-act="spot" data-pin="${at}-${i}" aria-label="${t('freeSpot')}">+</button>`; const slow = run.some((x) => x.id === b.id && x.at === at && x.v < 0.9); return `<button class="spot full ${b.isNew ? 'plan' : slow ? 'slow' : 'good'}" data-act="info" data-k="${b.id}" data-at="${at}" data-pin="${at}-${i}" aria-label="${t(b.id)}">${b.isNew ? '…' : slow ? '!' : b.up ? '★' : '✓'}</button>`; });
-    const lines = ['rail', 'grid', 'water'].filter((id) => known(id) && engine.fits(id, at)).map((id) => { const b = g.built.find((x) => x.id === id && x.at === at); return `<button class="tag line ${b ? 'good' : 'bare'}" data-act="info" data-k="${id}" data-at="${at}" data-pin="${id}-${at}"><b>${b ? '✓' : '+'} ${t(id)}</b></button>`; });
+    const spots = Array.from({ length: engine.regions[at].slots }, (_, i) => { const b = here[i]; if (!b) return `<button class="spot" data-act="spot" data-pin="${at}-${i}" aria-label="${t('freeSpot')}">+</button>`; const slow = run.some((x) => x.id === b.id && x.at === at && x.v < 0.9); return `<button class="spot full ${b.isNew ? 'plan' : slow ? 'slow' : 'good'}" data-act="info" data-k="${b.id}" data-at="${at}" data-pin="${at}-${i}" aria-label="${nameAt(b.id, at)}">${b.isNew ? '…' : slow ? '!' : b.up ? '★' : '✓'}</button>`; });
+    const lines = ['rail', 'grid', 'water'].filter((id) => known(id) && engine.fits(id, at)).map((id) => { const b = g.built.find((x) => x.id === id && x.at === at); return `<button class="tag line ${b ? 'good' : 'bare'}" data-act="info" data-k="${id}" data-at="${at}" data-pin="${id}-${at}"><b>${b ? '✓' : '+'} ${innerWidth < 900 ? t(id) : nameAt(id, at)}</b></button>`; });
     box.innerHTML = spots.concat(lines).join('');
     return;
   }
-  const arm = app.arm, mine = !arm && knows('mine') ? `<button class="tag minetag" data-act="mineHelp" data-pin="mine"><b>${t('mineTag')}</b><span>${t(app.plan.speed)} ${cash(engine.mine(g, app.plan.speed).coins, true)}</span></button>` : '';
+  const arm = app.arm, mine = !arm && knows('mine') ? `<button class="tag minetag" data-act="mineHelp" data-pin="mine"><b>${t(innerWidth < 900 ? 'mineTagShort' : 'mineTag')}</b><span>${t(app.plan.speed)} ${cash(engine.mine(g, app.plan.speed).coins, true)}</span></button>` : '';
   box.innerHTML = engine.PLACES.map((at) => {
-    if (arm) { const f = fit(arm, at, sum); return `<button class="tag fit-${f.is}" data-act="region" data-k="${at}" data-pin="${at}"><b>${t(at)}</b><small>${f.is === 'no' ? f.no : placeCase(arm, at) || t('fit_' + f.is)}</small></button>`; }
+    if (arm) { const f = fit(arm, at, sum); return `<button class="tag fit-${f.is}" data-act="region" data-k="${at}" data-pin="${at}"><b>${t(at)}</b>${f.is === 'no' ? '' : `<span class="site">${nameAt(arm, at)}</span>`}<small>${f.is === 'no' ? f.no : placeCase(arm, at) || t('fit_' + f.is)}</small></button>`; }
     const n = engine.slotsUsed(g, at), fresh = app.plan.builds.filter((b) => b.at === at && !engine.free(b.id)).length;
     return `<button class="tag ${at === engine.CITY ? '' : grassWord(g.land[at].grass)}" data-act="region" data-k="${at}" data-pin="${at}"><b>${t(at)}</b>${app.mode === 'vision' ? `<span class="count">${n}/${engine.regions[at].slots}</span>` : `<span class="dots">${Array.from({ length: engine.regions[at].slots }, (_, i) => `<i class="${i < n - fresh ? 'full' : i < n ? 'new' : ''}"></i>`).join('')}</span>`}${away === at ? `<small class="gone">${t('leavingTag')}</small>` : ''}</button>`;
   }).join('') + mine;
@@ -13370,7 +13718,7 @@ function pointTour() {
 
 // ---------- The country menu ----------
 // Seven pages about the whole country, always in the same place: at the left on wide screens, behind one button on phones.
-const COUNTRY = { ahead: ['goals', 'forecastWord'], country: ['country', 'pageNow'], gov: ['capital', 'govButton'], laws: ['laws', 'lawsButton'], world: ['world', 'worldButton'], people: ['people', 'peopleButton'], mine47: ['fork', 'myDecisions'], money: ['money', 'moneyButton'] };
+const COUNTRY = { ahead: ['goals', 'forecastWord'], country: ['country', 'pageNow'], gov: ['capital', 'govButton'], laws: ['laws', 'lawsButton'], world: ['world', 'worldButton'], people: ['people', 'peopleButton'], mine47: ['fork', 'myDecisions'], money: ['money', 'moneyButton'], realPage: ['factory', 'realPage'] };
 const countryPages = () => Object.keys(COUNTRY).filter((k) => ({ ahead: app.game.turn > 0 || app.mode !== 'learn', gov: knows('gov') && engine.gov, laws: knows('laws'), world: knows('world'), people: knows('people'), mine47: knows('asks') })[k] ?? true);
 const menuOpen = () => !['start', 'brief', 'moment', 'end'].includes(app.step) && app.game.turn < engine.LAST;
 const pageCount = (k) => (k === 'laws' ? `${planNow().laws.length}/${engine.eco.maxLaws}` : k === 'mine47' ? Object.keys(app.game.facts).length || '' : '');
@@ -13444,7 +13792,7 @@ function sheet(html, stay, page) {
   const head = $('sheet').querySelector('h2'); head.tabIndex = -1; head.focus({ preventScroll: true });
   $('sheet').scrollTop = 0;
 }
-const menuSheet = () => sheet(`<h2>${t('menu')}</h2>${btn('sound', `${t('sound')}: ${t(prefs.mute ? 'off' : 'on')}`, 'pill')}${btn('still', `${t('motion')}: ${t(prefs.still ? 'on' : 'off')}`, 'pill')}${btn('about', t('numbers'), 'pill')}${btn('book', t('bookButton'), 'pill')}${app.step === 'start' ? '' : btn('again', t('toStart'), 'pill')}`);
+const menuSheet = () => sheet(`<h2>${t('menu')}</h2>${btn('sound', `${t('sound')}: ${t(prefs.mute ? 'off' : 'on')}`, 'pill')}${btn('still', `${t('motion')}: ${t(prefs.still ? 'on' : 'off')}`, 'pill')}${btn('realPage', t('realPage'), 'pill')}${btn('about', t('numbers'), 'pill')}${btn('book', t('bookButton'), 'pill')}${app.step === 'start' ? '' : btn('again', t('toStart'), 'pill')}`);
 
 // ---------- What the buttons do ----------
 const act = {
@@ -13475,7 +13823,7 @@ const act = {
   },
   about() {
     sheet(`<h2>${t('numbers')}</h2><p>${t('aboutText')}</p><p>${t('aboutRules')}</p><p>${t('aboutMining')}</p><h3>${t('realNumbers')}</h3>
-      <ul class="sources">${Object.keys(SOURCES).filter((id) => TEXT['src_' + id]).map((id) => `<li>${t('src_' + id)}<br>${sourceLine(id)}</li>`).join('')}</ul>`);
+      <ul class="sources">${Object.keys(SOURCES).filter((id) => TEXT['src_' + id]).map((id) => `<li>${t('src_' + id)}<br>${sourceLine(id)}</li>`).join('')}</ul><details><summary>${t('factsMore')}</summary><p class="small from">${Object.keys(SOURCES).filter((id) => id.startsWith('r_')).map(sourceLine).join(' ')}</p></details>`);
   },
   begin(d, b) {
     play('start');
@@ -13514,7 +13862,7 @@ const act = {
   plan() { app.plan = { ...emptyPlan(app.game), focus: app.focus }; app.budget = app.asks = null; app.at = null; app.desk2 = 'build'; go('plan'); },
   // Everything that is true today, in one place. It doesn't say which ways will work.
   country() {
-    const g = app.game, at = ['news', 'outcome'].includes(app.step) && engine.placeOf(g), run = engine.live(g), here = run.filter((b) => b.at === at), names = (list) => [...new Set(list.map((b) => b.id))].map((id) => `<li>${t(id)}</li>`).join('') || `<li>${t('nothingBuilt')}</li>`;
+    const g = app.game, at = ['news', 'outcome'].includes(app.step) && engine.placeOf(g), run = engine.live(g), here = run.filter((b) => b.at === at), names = (list) => [...new Set(list.map((b) => nameAt(b.id, b.at)))].map((x) => `<li>${x}</li>`).join('') || `<li>${t('nothingBuilt')}</li>`;
     const line = (at2) => ['rail', 'grid', 'water'].map((x) => { const ok = engine.has(g, x, at2); return `<li class="${ok ? 'yes' : 'no'}">${t((ok ? 'yes_' : 'no_') + x)}</li>`; }).join('') + (at2 === engine.CITY ? '' : `<li class="${grassWord(g.land[at2].grass) === 'good' ? 'yes' : 'no'}">${t('grass_' + grassWord(g.land[at2].grass))}</li>`);
     sheet(`<h2>${t('countryNow')}</h2><p>${t('countryText')}</p>${at ? `<h3>${t('herePlace', { place: t(at) })}</h3><ul class="facts">${line(at)}${here.length ? names(here) : ''}</ul>` : ''}
       <h3>${t(at ? 'elsewhere' : 'everyRegion')}</h3>${engine.PLACES.filter((x) => x !== at).map((x) => `<div class="spotline"><b>${t(x)}</b><ul class="facts">${line(x)}${run.some((b) => b.at === x) ? names(run.filter((b) => b.at === x && !['rail', 'grid', 'water'].includes(b.id))).replace(`<li>${t('nothingBuilt')}</li>`, '') : ''}</ul></div>`).join('')}
@@ -13600,11 +13948,12 @@ const act = {
     const canUp = old && app.step === 'plan' && !engine.free(id) && !old.up && old.from <= g.turn, upCost = canUp && engine.upCost(g, id), sum = sums();
     const nums = Object.entries({ ...p.fx, coins: p.coins }).filter(([, v]) => v).map(([k, v]) => `<li>${k === 'coins' ? t('coinsWord') : k === 'growth' ? t('growthPoints') : name(k)} <b>${k === 'coins' ? cash(v, true) : `${v > 0 ? '+' : '−'}${Math.abs(v)}`}</b></li>`).join('');
     const own = app.step === 'plan' && !old && !on && !no ? caseOf(id, at) : null;
-    sheet(`<div class="head">${pic(id)}<div><h2>${t(id)}</h2><p>${t(id + '_text')}</p></div></div>
+    sheet(`<div class="head">${pic(id)}<div><h2>${nameAt(id, at)}</h2><p class="who">${siteText(id, at, '_w')}</p><p>${t(id)}. ${t(id + '_text')}</p></div></div>
       ${own ? caseTable(own, engine.costOf(sum.trial, id)) : ''}
       ${state ? `<h3>${old || p.program ? t(p.program ? 'program' : at) : `${t('ifHere')}: ${t(at)}`}</h3><ul class="here">${state}</ul>` : ''}
       ${old && old.who ? dealLine(old, sum) : ''}
       <ul class="pros">${up.length ? `<li class="yes"><b>${t('helpsWith')}</b> ${list(up)}</li>` : ''}${down.length ? `<li class="no"><b>${t('hurtsWith')}</b> ${list(down)}</li>` : ''}${serves.length ? `<li class="aim"><b>${t('countsFor')}</b> ${list(serves.map((o) => t('ob_' + o.id)))}</li>` : ''}</ul>
+      ${realBlock(id, at)}
       <details><summary>${t('more')}</summary>${mates.length ? `<p class="small"><b>${t('goodNeighbors')}:</b> ${list(mates)}</p>` : ''}<ol class="chain">${t(id + '_chain').split(' | ').map((x) => `<li>${x}</li>`).join('')}</ol>${nums ? `<p class="small">${t('perTurn')}</p><ul class="nums">${nums}</ul>` : ''}${FACTS[id] && TEXT[id + '_fact'] ? `<p class="fact"><b>${t('realFact')}</b> ${t(id + '_fact')} ${sourceLine(FACTS[id])}</p>` : ''}</details>
       ${canUp ? `<div class="stick"><p class="small">${better ? t('upgradePlanned') : t('upgradeText')}</p>${better ? btn('undo', t('remove'), 'big', here) : btn('better', `★ ${t('upgrade')} ${cash(upCost)}`, 'big', here + (sum.left >= upCost && sum.crews ? '' : ' disabled'))}</div>` : old ? '' : `<div class="stick">${on ? btn('undo', t('remove'), 'big', here) : no ? `<p class="stop">${no}</p>` : btn('add', `${t(p.program ? 'startProgram' : 'buildHere')} ${engine.rows(id).length ? '…' : cash(engine.costOf(sum.trial, id))}`, 'big', here)}</div>`}`);
   },
@@ -13621,7 +13970,7 @@ const act = {
     const option = (r, k) => { const no = engine.dealStop({ ...sum.trial, laws: app.plan.laws }, id, at, r, k), c = !no && who[r] !== k && caseOf(id, at, { ...who, [r]: k }, fix); return `<button class="pickone" data-act="choose" data-row="${r}" data-k="${k}" aria-pressed="${who[r] === k}" ${no ? 'disabled' : ''}><b>${name(r, k)}</b><span>${t(`${r}_${k}_t`)}</span>${c && mine ? `<span class="nums2">${versus(c, mine)}</span>` : ''}${no ? `<em>${t('needsIt')} ${need(no, at)}</em>` : ''}</button>`; };
     const row = (r) => `<div class="deal"><button class="dealrow" data-act="openRow" data-k="${r}" aria-expanded="${open === r}"><span>${t('row_' + r)}</span><b>${name(r, who[r])}</b><i>${t(open === r ? 'close' : 'change')}</i></button>${open === r ? Object.keys(engine.ties.deals[r]).map((k) => option(r, k)).join('') : ''}</div>`;
     const see = engine.preview(g, id, at, app.plan, who), k = engine.MARKET[id], price = k && priceNow(k), loan = who.pay === 'loan' ? engine.costOf(sum.trial, id) - cost : 0;
-    sheet(`<div class="head">${pic(id)}<div><h2>${t(id)}</h2><p>${t(at)}. ${t('dealText')}</p></div></div>${mine ? caseTable(mine, cost) : ''}${loan ? `<p class="small">${t('sumLoan')}: ${cash(loan)}</p>` : ''}<p class="small">${t('sumOpen')}: <b>${late ? t('no_late') : year(from).from}</b></p>${see.lines.filter((y) => y.good === false).map((y) => `<p class="stop">${t(y.key, { name: t(y.big || y.id || '') })}</p>`).join('')}
+    sheet(`<div class="head">${pic(id)}<div><h2>${nameAt(id, at)}</h2><p>${t(at)}. ${t('dealText')}</p></div></div>${mine ? caseTable(mine, cost) : ''}${loan ? `<p class="small">${t('sumLoan')}: ${cash(loan)}</p>` : ''}<p class="small">${t('sumOpen')}: <b>${late ? t('no_late') : year(from).from}</b></p>${see.lines.filter((y) => y.good === false).map((y) => `<p class="stop">${t(y.key, { name: t(y.big || y.id || '') })}</p>`).join('')}
       ${rows.map(row).join('')}${k && knows('prices') ? `<div class="deal"><p class="small"><b>${t('priceAsk')}</b> ${t('market_' + k)}: ${price} ${trend(k)}</p><div class="switch">${[false, true].map((x) => `<button data-act="fixPrice" data-k="${+x}" aria-pressed="${fix === x}">${t(x ? 'priceFixed' : 'priceMarket')}<b>${x ? Math.round(price * engine.C.prices.fixed) : price}</b></button>`).join('')}</div><p class="small">${t(fix ? 'priceFixed_t' : 'priceMarket_t')}</p></div>` : ''}
       <div class="stick">${btn('sign', `${t('signBuild')} ${cash(cost)}`, 'big', cost <= sum.left && !late ? '' : 'disabled')}</div>`, true);
   },
@@ -13659,7 +14008,7 @@ const act = {
   next() { fx.wipe(enter); },
   end() { finish(); fx.wipe(() => go('end', engine.score(app.game).total >= outOf() * 0.45 ? 'end_high' : 'end_low')); },
 };
-Object.assign(act, extraActs, handActs, doorActs, stateActs, budgetActs, numberActs);
+Object.assign(act, extraActs, handActs, doorActs, stateActs, budgetActs, numberActs, realActs);
 // The deal page again after a small change, without losing the place.
 function again2(selector) { const y = $('sheet').scrollTop; act.deal(); $('sheet').scrollTop = y; const el = $('sheet').querySelector(selector); if (el) el.focus({ preventScroll: true }); }
 // The first suggestion for a deal: the plainest choice that is possible here.
@@ -13689,7 +14038,7 @@ function howItWent() {
 // It works in small pieces, so the page never freezes.
 let looking = 0;
 function lookBack() {
-  const id = ++looking, g = app.game; looked = { of: g, html: '', keep: '', change: '' }; const name = (b) => t('inPlace', { name: t(b.id), place: t(b.at) }), when = (i) => year(i).from;
+  const id = ++looking, g = app.game; looked = { of: g, html: '', keep: '', change: '' }; const name = (b) => t('inPlace', { name: nameAt(b.id, b.at), place: t(b.at) }), when = (i) => year(i).from;
   const show = (html) => { if (id !== looking) return; looked.html = html; if ($('back')) { $('back').innerHTML = html; measure(); } };
   // Both searches work for a few thousandths of a second, then let the page draw.
   const inPieces = (one, then) => { const more = () => { if (id !== looking || app.step !== 'end') return; for (const stop = performance.now() + 6; performance.now() < stop;) if (one()) return then(); setTimeout(more, 10); }; more(); };

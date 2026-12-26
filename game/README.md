@@ -1,4 +1,4 @@
-# The game: version 15.1
+# The game: version 16
 
 Open `index.html` in a browser to play. It is one file and works offline. It is built from the files in `src/`, so change those, never `index.html` itself.
 
@@ -21,6 +21,8 @@ Open `index.html` in a browser to play. It is one file and works offline. It is 
 | Difficulty levels, and the real years that Real life replays | `src/country/mongolia-history.js` | Both |
 | The moments between turns: red phone, a day as somebody else, questions from the room. Also the animals and the 15 endings | `src/country/mongolia-moments.js` | Both |
 | Sources for real numbers | `src/country/mongolia-sources.js` | Both |
+| Real projects and companies: status, price, source | `src/country/mongolia-projects.js` | Both |
+| Their names and facts in words | `src/text-real.js` | Both |
 | Any other words, English or Mongolian | `src/text.js` | Both |
 | Nomin's story | `src/story.js` | Both |
 | How a turn is worked out | `src/engine.js` | Both |
@@ -31,6 +33,7 @@ Open `index.html` in a browser to play. It is one file and works offline. It is 
 | The door screens, the faces, the list of decisions, every way to finish an objective | `src/door.js` | Both |
 | The desk, story scenes, ministers, votes in parliament, elections, "How it all happened" | `src/state.js` | Both |
 | Forecast, business case, price charts, Economy half, review and summit screens | `src/numbers.js` | Both |
+| “In real life” blocks and the Real Mongolia page | `src/real.js` | Both |
 | The government page: budget, ministers, members, charts | `src/budget.js` | Both |
 | 3D map, pictures, the other screens, colors | `src/scene.js`, `src/art.js`, `src/ui.js`, `src/style.css` | Both |
 
