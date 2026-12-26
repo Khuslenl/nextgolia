@@ -47,6 +47,7 @@ const art = (id, size = 60) => `<svg class="art" viewBox="0 0 60 60" width="${si
 
 // Small signs for what a helper can do and what a problem needs.
 const SIGNS = {
+  country: '<path d="M4 20v-8l8-7 8 7v8zM4 12h16M10 20v-5h4v5M12 5V2"/>', capital: '<path d="M3 9l9-6 9 6zM5.500 9v9M10 9v9M14 9v9M18.500 9v9M3 21h18"/>', fork: '<path d="M12 22v-9L5 6M12 13l7-7M5 11V6h5M19 11V6h-5"/>', menu: '<path d="M3 6h18M3 12h18M3 18h18"/>',
   sound: '<path d="M4 9h4l5-5v16l-5-5H4z"/><path d="M16.5 9q2 3 0 6M19.500 6.500q4 5.500 0 11"/>', mute: '<path d="M4 9h4l5-5v16l-5-5H4z"/><path d="M17 9.500l5 5M22 9.500l-5 5"/>',
   food: '<path d="M3 11h18q0 8-6 9H9q-6-1-6-9z"/><path d="M8 8q-2-2 0-4M12 8q-2-2 0-4M16 8q-2-2 0-4"/>',
   shelter: '<path d="M4 20v-8l8-6 8 6v8z"/><path d="M10 20v-5h4v5"/>',

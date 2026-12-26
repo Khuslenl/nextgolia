@@ -90,9 +90,9 @@ const doorScreens = {
     const envoy = o ? `<li><button class="visitor envoy ${o.demand ? 'must' : ''}" data-act="envoy" ${left ? '' : 'disabled'}>${ENVOY}<span><small>${cap(t(TEXT[`o_${o.id}_from`] ? `o_${o.id}_from` : 'who_' + o.who))} <em>${t(o.demand ? 'wontLeave' : 'envoyHas')}</em></small><b>${t('o_' + o.id)}</b></span></button></li>` : '';
     const n = engine.hours(g), dots = `<span class="hours" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i class="${i < left ? 'on' : ''}"></i>`).join('')}</span>`;
     const top = deskItems(g, left && !last), many = g.desk && (g.desk.length || engine.gov), full = top.length > 0;
-    return say(t(g.visits.length ? (left ? (many ? 'deskMore' : 'doorMore') : 'deskDone') : many ? 'deskTitle' : 'doorTitle'), `${year(g.turn).from}${past() ? ` · ${t('likeYears', past())}` : ''}`, '', 'loud') + dock(`${coach()}<div class="doorhead"><p>${dots}<b>${t(left === 1 ? 'hoursLeft1' : 'hoursLeft', { n: left })}${g.desk && g.desk.length && !g.visits.some((v) => v.tale) ? ` <i>${t('storyFree')}</i>` : ''}</b></p>${last ? `<p class="stop">${t('mustSee')}</p>` : ''}</div>
+    return say(t(g.visits.length ? (left ? (many ? 'deskMore' : 'doorMore') : 'deskDone') : many ? 'deskTitle' : 'doorTitle'), `${year(g.turn).from}${past() ? ` · ${t('likeYears', past())}` : ''}`, '', 'loud') + dock(`${coach()}<div class="doorhead"><p>${dots}<b>${t(left === 1 ? 'hoursLeft1' : 'hoursLeft', { n: left })}${g.desk && g.desk.length && !g.visits.some((v) => v.tale) ? ` <i>${t('storyFree')}</i>` : ''}</b></p></div>
       ${full ? `<ul class="line first">${top.join('')}</ul><h3 class="between">${t('peopleWait')}</h3>` : ''}<ul class="line">${o && o.demand ? envoy : ''}${shown.map(row).join('')}${o && !o.demand ? envoy : ''}</ul>${line.length > shown.length ? btn('crowd', t('wholeLine', { n: line.length - shown.length }), 'pill others') : ''}${shown.length || o ? '' : `<p>${t('nobodyWaits')}</p>`}`, 'door-dock',
-      (knows('gov') ? btn('gov', t('govButton'), 'pill') : '') + btn('mine47', `${t('myDecisions')} ${Object.keys(g.facts).length}`, 'pill') + (mustSee(g) ? '' : btn('onward', t(left ? 'dayDone' : 'toProblem'), left ? 'big alt' : 'big')));
+      (mustSee(g) ? `<p>${t('mustSee')}</p>` : btn('onward', t(left ? 'dayDone' : 'toProblem'), left ? 'big alt' : 'big')));
   },
   ask() {
     const id = app.guest, a = engine.ASKS[id], over = `${t(`q_${id}_who`)}, ${year(app.game.turn).from}`;
@@ -118,7 +118,7 @@ function decisionsSheet() {
     const f = g.facts[id], on = plan && p.grow.includes(id), can = plan && engine.canGrow(g, id);
     return `<li>${lookOf(id)}<div><small>${year(f.turn).from}, ${t(`q_${id}_who`)}</small><b>${t(`q_${id}_${f.way}`)}${f.up ? ' ★' : ''}</b><p class="small">${t(`q_${id}_${f.way}_r`)}</p>${can ? btn('grow', on ? t('growOff') : `${t('growIt')} ${cost}${coin}`, 'pill', `data-k="${id}" ${on ? 'aria-pressed="true"' : sum.left < cost ? 'disabled' : ''}`) : ''}</div></li>`;
   }).join('');
-  return sheet(`<h2>${t('myDecisions')}</h2><p class="small">${t('roadsText')}</p><ul class="roads">${roads}</ul><h3>${t('decided', { n: Object.keys(g.facts).length })}</h3>${plan && made ? `<p class="small">${t('growText')}</p>` : ''}<ul class="made">${made || `<li><p>${t('decidedNone')}</p></li>`}</ul>`);
+  return sheet(`<h2>${t('myDecisions')}</h2><p class="small">${t('roadsText')}</p><ul class="roads">${roads}</ul><h3>${t('decided', { n: Object.keys(g.facts).length })}</h3>${plan && made ? `<p class="small">${t('growText')}</p>` : ''}<ul class="made">${made || `<li><p>${t('decidedNone')}</p></li>`}</ul>`, false, 'mine47');
 }
 
 // Every way to finish an objective: by building, by an answer, or by the kind of country it becomes.

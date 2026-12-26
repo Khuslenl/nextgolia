@@ -650,7 +650,9 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
   }
   const pictures = photos(); gl.autoClear = false;
   addEventListener('resize', resize); resize();
-  return { update, focus, pictures, pick, thingAt, poke, float, turn, zoom, moved,
+  // The page gave the map more or less room.
+  const fit = () => { if (canvas.clientWidth && (canvas.clientWidth !== W || canvas.clientHeight !== H)) resize(); };
+  return { fit, update, focus, pictures, pick, thingAt, poke, float, turn, zoom, moved,
     home() { focus(viewName); }, visit(at) { focus(at, false, true); }, ripple: (at) => ripple(...(REGION_AT[at] || MINE), 70),
     // The mouse makes the country lean a little. It never asks for more pictures by itself.
     lean(x, y) { leanTo.x = still ? 0 : x; leanTo.y = still ? 0 : y; },

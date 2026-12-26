@@ -27,7 +27,7 @@ const savedTurns = () => { const s = turns.get(); return s.seed === app.game.see
 const points = (g = app.game) => engine.score(g).total, outOf = () => (app.mode === 'vision' ? 47 : 1000);
 // Always in view: how close the country is to Vision 2050. While the player predicts, it shows the old score.
 function climb() {
-  if (['start', 'end'].includes(app.step) || app.at || app.arm) return '';
+  if (['start', 'end'].includes(app.step)) return '';
   const n = app.step === 'think' ? app.was : points(), d = app.step === 'results' && app.was !== null ? n - app.was : 0;
   return `<button class="climb" data-act="goals" aria-label="${t('climbTitle')}: ${n}/${outOf()}" style="--w:${Math.min(100, n / outOf() * 100)}%"><span>${t('climb')}</span><b>${n}</b><small>/${outOf()}</small>${d ? `<i class="${d > 0 ? 'good' : 'poor'}">${signed(d)}</i>` : ''}<u></u></button>`;
 }
@@ -258,7 +258,7 @@ const seedOf = (text) => { let h = 2166136261; for (const c of text) h = Math.im
 const extraScreens = {
   start() {
     const b = book.get(), last = b.last, best = b.daily[today()], p = app.parked;
-    return `<div class="say first"><div class="hero">${logo('h')}</div><h1 tabindex="-1">${words(t('question'))}</h1></div>
+    return `<div class="say free first"><div class="hero">${logo('h')}</div><h1 tabindex="-1">${words(t('question'))}</h1></div>
       ${dock(`<p class="lead">${t('introShort')}</p>${p ? btn('resume', t('goOn', { year: rulesFor(p.mode, p.level).eco.turns[Math.min(p.game.turn, rulesFor(p.mode, p.level).LAST - 1)].from }), 'big') : ''}
       <button class="big play ${p ? 'second' : ''}" data-act="play"><b>${t(p ? 'playAnew' : 'play')}</b><small>${last ? t('playNext', { mode: t('mode_' + last.mode), level: t('level_' + last.level) }) : t('playFirst')}</small></button>
       <div class="trio">${door('daily', '', t('daily'), best === undefined ? t('dailySub') : t('dailyDone', { n: best }), false, sign('any'))}${door('more', '', t('moreWays'), t('moreWaysSub'), false, sign('goals'))}${door('book', '', t('bookButton'), t('bookSub', { n: foundCount(), all: findable() }), false, PAW)}</div>
@@ -268,7 +268,7 @@ const extraScreens = {
   end() {
     if (!app.fin) finish();
     const vision = app.mode === 'vision', s = engine.score(app.game), page = app.page || 'paper';
-    return `<div class="say final"><p class="over">${t('endTitle')}</p><h2 tabindex="-1"><span class="total">${s.total}</span> <small>${vision ? t('ofObjectives', { all: s.of }) : t('points')}</small></h2></div>` + dock(`<div class="tabs pages">${PAGES.map((k) => `<button data-act="page" data-k="${k}" aria-pressed="${k === page}">${t('tab_' + k)}</button>`).join('')}</div><div class="page p-${page}">${endPages[page]()}</div><p class="small">${t('modelNote')}</p>`, 'last',
+    return `<div class="say free final"><p class="over">${t('endTitle')}</p><h2 tabindex="-1"><span class="total">${s.total}</span> <small>${vision ? t('ofObjectives', { all: s.of }) : t('points')}</small></h2></div>` + dock(`<div class="tabs pages">${PAGES.map((k) => `<button data-act="page" data-k="${k}" aria-pressed="${k === page}">${t('tab_' + k)}</button>`).join('')}</div><div class="page p-${page}">${endPages[page]()}</div><p class="small">${t('modelNote')}</p>`, 'last',
       `${btn('again', t('again'), 'pill')}${btn('same', t('sameAgain'))}`);
   },
 };
@@ -337,7 +337,7 @@ const extraActs = {
   replay() {
     const old = savedTurns(), el = $('years'); if (!old || !el.hidden) return;
     let i = 0, timer = 0; document.body.classList.add('racing'); el.hidden = false; play('ride');
-    if (world) { world.monument(null); world.inset($('top').offsetHeight, 0); world.focus('all'); }
+    if (world) { world.monument(null); world.inset(barTop(), 0); world.focus('all'); }
     const stop = () => { clearTimeout(timer); el.onclick = null; el.hidden = true; document.body.classList.remove('racing'); render(true); };
     const step = () => {
       if (i > engine.LAST) return stop();

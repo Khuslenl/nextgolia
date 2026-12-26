@@ -1,4 +1,4 @@
-# The game: version 13
+# The game: version 14
 
 Open `index.html` in a browser to play. It is one file and works offline. It is built from the files in `src/`, so change those, never `index.html` itself.
 
@@ -32,6 +32,17 @@ Open `index.html` in a browser to play. It is one file and works offline. It is 
 | 3D map, pictures, the other screens, colors | `src/scene.js`, `src/art.js`, `src/ui.js`, `src/style.css` | Both |
 
 After a change, Claude runs `node game/build.mjs` to rebuild the page and `node game/tools/balance.mjs` to check the balance.
+
+## How the screen is built (new in version 14)
+
+Only the look and the order of things changed. No rule, cost or score changed.
+
+- **Top bar:** the score, then the country's numbers. Always there.
+- **Country menu:** Now, Government, Laws, World, People, Decisions, Money. On a laptop it stays at the left. On a phone it is behind the Country button next to the main button. The pages open at every step of a turn. Plans, laws and the budget can only be changed while planning, and the page says so.
+- **Panel:** one place for the current step, at the right on a laptop and at the bottom on a phone. The strip on top shows the step: Visitors, Problem, Plan, Results. There is one big button, and it always goes on.
+- **Timeline:** under the map, with what is coming and what is over.
+- **Look:** flat colors and straight edges. Only the most important thing on a screen has a cut corner, and only the button that goes on has the bright triangles. The wide logo letters are only for the headline on the start and end screens and the newspaper.
+- Colors and sizes are at the top of `src/style.css`. The layouts for laptops, sideways phones and small phones are near its end.
 
 ## Things to touch
 
@@ -68,7 +79,7 @@ Each turn now starts at a desk. What can't wait is on top, and the people at the
 - **How it all happened:** a list of everything the player decided, what others decided without them, and what came of it.
 - Learn as you play has fewer of these: stories from the third turn, budgets and laws from the fourth, no elections.
 
-## Budget, report cards and members (new in version 13)
+## Budget, report cards and members
 
 - **The state budget has 11 lines:** four taxes (income tax with social insurance, VAT, company tax, and the tax on vodka, tobacco and fuel) and seven kinds of spending. Each can go down, stay or go up. Where a real size is known, it is shown as a share of the economy, with its source: IMF for 2025, World Bank for schools (2025) and hospitals (2023). What a change does is a game rule.
 - **A changed budget needs 64 of 126 votes**, like a law. Each group looks at what the changes do to its people, and a "no" can be turned with coins or a promise.

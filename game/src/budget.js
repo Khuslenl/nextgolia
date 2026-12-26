@@ -18,7 +18,7 @@ const govTabs = () => ['budget', 'team', ...(app.game.short ? [] : ['parl']), 'd
 function govSheet(part) {
   const tabs = govTabs(); if (part) app.govTab = part; if (!tabs.includes(app.govTab)) app.govTab = app.step === 'door' ? 'team' : 'budget';
   const now = app.govTab, body = { budget: budgetPart, team: teamPart, parl: parlPart, data: dataPart }[now]();
-  sheet(`<h2>${t('govTitle')}</h2><div class="switch govtabs" role="group" aria-label="${t('govTitle')}">${tabs.map((k) => `<button data-act="govTab" data-k="${k}" aria-pressed="${k === now}">${t('tab_' + k)}</button>`).join('')}</div>${body}`, true);
+  sheet(`<h2>${t('govTitle')}</h2><div class="switch govtabs" role="group" aria-label="${t('govTitle')}">${tabs.map((k) => `<button data-act="govTab" data-k="${k}" aria-pressed="${k === now}">${t('tab_' + k)}</button>`).join('')}</div>${body}`, true, 'gov');
 }
 
 // ---------- The budget ----------
