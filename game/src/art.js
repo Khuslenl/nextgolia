@@ -59,6 +59,7 @@ const SIGNS = {
   buyers: '<path d="M4 8h16l-1 13H5z"/><path d="M8 11V7q0-4 4-4t4 4v4"/>',
   advice: '<path d="M12 3a6 6 0 0 0-3 11v3h6v-3a6 6 0 0 0-3-11zM10 21h4"/>', goals: '<path d="M5 21V4h13l-3 4 3 4H5"/>', laws: '<path d="M12 4v16M6 20h12M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z"/>',
   world: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3q-5 9 0 18M12 3q5 9 0 18"/>', people: '<circle cx="9" cy="8" r="4"/><path d="M2 20q0-7 7-7t7 7M16 5q4 1 3 6M18 14q4 1 4 6"/>', money: '<circle cx="12" cy="12" r="9"/><path d="M12 3l9 9H12zM12 21l-9-9h9z"/>',
+  grass: '<path d="M4 21q1-8-2-12M9 21q0-10 1-16M14 21q-1-8 3-13M19 21q-1-5 3-8M2 21h20"/>', air: '<path d="M3 9h11q4 0 4-3t-3-3M3 14h15q3 0 3 3t-3 3M3 19h8"/>', help: '<path d="M8 9q0-5 4-5t4 4q0 3-4 5v2M12 19v1"/>',
   any: '<path d="M12 3l2.500 6.500L21 12l-6.500 2.500L12 21l-2.500-6.500L3 12l6.500-2.500z"/>',
 };
 const sign = (id) => `<svg class="sign s-${id}" viewBox="0 0 24 24" aria-hidden="true">${SIGNS[id]}</svg>`;

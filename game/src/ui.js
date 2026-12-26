@@ -1,9 +1,14 @@
 // THE SCREENS. This connects the engine, the text and the map.
-// Two sets of rules: the normal game, and the long Vision 2050 mode.
-const ENGINES = { normal: makeEngine(ECONOMICS, FACTORIES, REGIONS, WORLDS, HELP, WORLD), vision: (([eco, places]) => makeEngine(eco, FACTORIES, places, WORLDS, HELP, WORLD))(visionRules(ECONOMICS, REGIONS)) };
-let engine = ENGINES.normal;
-const useMode = (mode) => { engine = ENGINES[mode === 'vision' ? 'vision' : 'normal']; };
-const SAVE = 'nextgolia-v7'; // change this when the rules change, so old saved games don't break
+// Two sets of rules, the normal game and the long Vision 2050 mode, and four levels of each.
+const ENGINES = {};
+function rulesFor(mode, level) {
+  const key = (mode === 'vision' ? 'vision' : 'normal') + '_' + level;
+  if (!ENGINES[key]) { const [base, places] = mode === 'vision' ? visionRules(ECONOMICS, REGIONS) : [ECONOMICS, REGIONS], [eco, ties] = levelRules(base, WORLD, level); ENGINES[key] = makeEngine(eco, FACTORIES, places, WORLDS, HELP, ties); }
+  return ENGINES[key];
+}
+let engine = rulesFor('full', 'normal');
+const useMode = (mode, level) => { engine = rulesFor(mode, level); };
+const SAVE = 'nextgolia-v8'; // change this when the rules change, so old saved games don't break
 const $ = (id) => document.getElementById(id);
 
 // Saving on this device. If the browser says no, the game carries on without it.
@@ -13,12 +18,13 @@ const store = {
 };
 const wantsStill = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 // mode: learn (one new thing each turn), full (everything open) or vision (47 objectives).
+// level: easy, normal, hard or real. tour: the step of the guided first turn, or null.
 // draft: the ways the player picked for this turn's problem. pick: the answer to an offer, before it is final. deal: a project being set up. arm: a project waiting for a place on the map. saw: what the player has already opened.
-const fresh = () => ({ mode: 'full', draft: [], pick: null, deal: null, arm: null, tab: null, saw: {}, hush: -1, step: 'start', game: engine.newGame(1), plan: null, at: null, bold: false, report: null, before: null, answer: null, kase: null, ask: null });
+const fresh = () => ({ mode: 'full', level: 'normal', tour: null, draft: [], pick: null, deal: null, arm: null, tab: null, saw: {}, hush: -1, step: 'start', game: engine.newGame(1), plan: null, at: null, bold: false, report: null, before: null, answer: null, kase: null, ask: null });
 const saved = store.get();
 let app = fresh();
 if (saved && saved.app && saved.app.game && saved.app.game.m) app = { ...app, ...saved.app };
-useMode(app.mode);
+useMode(app.mode, app.level);
 const prefs = { lang: (navigator.language || '').startsWith('mn') ? 'mn' : 'en', sound: false, still: wantsStill(), ...(saved && saved.prefs) };
 
 function t(key, vars = {}) {
@@ -59,7 +65,10 @@ const turnNow = () => (['think', 'results'].includes(app.step) && app.report ? a
 const knows = (x) => app.mode !== 'learn' || turnNow() >= (OPENS[x] || 0);
 const known = (id) => app.mode !== 'learn' || turnNow() >= (id in PROJECT_OPENS ? PROJECT_OPENS[id] : 4);
 const isNew = (id) => app.mode === 'learn' && turnNow() > 0 && turnNow() < 5 && (id in PROJECT_OPENS ? PROJECT_OPENS[id] : 4) === turnNow();
+const hints = () => app.mode === 'learn' || engine.level.hints;
+const past = (turn = turnNow()) => engine.eco.past && engine.eco.past[turn]; // the real years this turn follows, in the Real life level
 function coach() {
+  if (app.tour !== null) return '';
   if (app.step === 'news') return app.game.turn || app.hush === 'news' || app.mode === 'full' ? '' : `<div class="coach"><p>${t('lnews')}</p><button data-act="learned" aria-label="${t('hide')}">×</button></div>`;
   if (app.step === 'offer') return app.game.heard.length || app.hush === 'offer' || app.mode === 'full' ? '' : `<div class="coach"><p>${t('loffer')}</p><button data-act="learned" aria-label="${t('hide')}">×</button></div>`;
   const n = app.game.turn, vision = app.mode === 'vision', key = vision ? 'lv' : 'l' + n;
@@ -69,11 +78,14 @@ function coach() {
 }
 
 // ---------- Pieces ----------
+const METER_SIGN = { income: 'money', jobs: 'work', air: 'air', skills: 'knowhow', grass: 'grass', variety: 'buyers', delivery: 'goals' };
 function meters(shown) {
   // While the player is predicting, the numbers still show the past.
   const now = shown || (app.step === 'think' ? app.before : app.game.m);
   const old = shown ? null : app.step === 'results' ? app.report.before : app.step === 'end' ? { ...engine.eco.start, ...engine.fac.start } : null;
-  const list = engine.METRICS.filter(knows);
+  // In the learning game, a number also appears when a plan on the screen needs it.
+  const E = ['news', 'outcome'].includes(app.step) && engine.EVENTS[engine.eventOf(app.game)], asked = E ? [...Object.values(E.ways).flatMap((w) => w.if || []).filter((c) => c[0] === 'm').map((c) => c[1]), ...(E.soft || [])] : [];
+  const list = engine.METRICS.filter((k) => knows(k) || asked.includes(k));
   $('meters').style.setProperty('--n', list.length - 1);
   $('meters').innerHTML = list.map((k) => {
     const v = now[k], w = k === 'income' ? Math.min(100, v / engine.eco.incomeGoal * 100) : v, vow = app.game.promise, pledge = vow && vow.metric === k && app.game.promiseKept === null, target = pledge && engine.eco.promise[vow.size].goals[k];
@@ -82,7 +94,7 @@ function meters(shown) {
       const income = k === 'income', diff = income ? speedOf(old[k], v, engine.YEARS * (app.step === 'end' ? engine.LAST : 1)) : Math.round(v) - Math.round(old[k]);
       if (Math.abs(diff) >= 0.05) d = `<i class="${diff > 0 ? 'good' : 'poor'}">${signed(diff, income ? 1 : 0)}${income ? t('perYear') : ''}</i>`;
     }
-    return `<button class="meter ${k !== 'income' && v < 35 ? 'low' : ''}" data-act="metric" data-k="${k}"><b>${brief(k, v)}</b>${d}<span>${t(k)}</span><u style="--w:${w}%">${pledge ? `<s style="left:${target}%"></s>` : ''}</u></button>`;
+    return `<button class="meter ${k !== 'income' && v < 35 ? 'low' : ''}" data-act="metric" data-k="${k}"><b>${brief(k, v)}</b>${d}<span>${sign(METER_SIGN[k])}${t(k)}</span><u style="--w:${w}%">${pledge ? `<s style="left:${target}%"></s>` : ''}</u></button>`;
   }).join('');
 }
 const LOGO = `/*LOGO*/`, logo = (id) => LOGO.replace(/(["#])ar([")])/g, `$1ar${id}$2`); // each copy needs its own color name
@@ -126,8 +138,8 @@ const say = (title, over = '', under = '', cls = '') => `<div class="say ${cls}"
 // The calendar: one part for each turn, dug out of the copper as the years go by. It shows
 // every event from the start, and whether you are ready for it.
 const seam = () => {
-  const g = app.game, at = app.step === 'end' ? engine.LAST : app.step === 'think' || app.step === 'results' ? app.report.turn : g.turn, show = !['start', 'end'].includes(app.step) && knows('calendar');
-  return `<button class="seam" data-act="calendar" aria-label="${t('calendar')}. ${t('turnOf', { n: Math.min(engine.LAST, at + 1), all: engine.LAST })}" style="--n:${engine.LAST}">${engine.eco.turns.map((y, i) => `<span style="--c:${FX_COLORS[1 + Math.floor(i * 8 / engine.LAST)]}" class="${i < at ? 'dug' : i === at ? 'now' : ''}"><b><em>20</em>${y.to - 2000}</b>${show && i >= at ? `${art(g.order[i], 26)}<i class="${engine.isReady(g, i) ? 'yes' : 'no'}"></i>` : ''}</span>`).join('')}</button>`;
+  const g = app.game, hidden = !!engine.eco.past, at = app.step === 'end' ? engine.LAST : app.step === 'think' || app.step === 'results' ? app.report.turn : g.turn, show = !['start', 'end'].includes(app.step) && knows('calendar');
+  return `<button class="seam" data-act="calendar" aria-label="${t('calendar')}. ${t('turnOf', { n: Math.min(engine.LAST, at + 1), all: engine.LAST })}" style="--n:${engine.LAST}">${engine.eco.turns.map((y, i) => `<span style="--c:${FX_COLORS[1 + Math.floor(i * 8 / engine.LAST)]}" class="${i < at ? 'dug' : i === at ? 'now' : ''}"><b><em>20</em>${y.to - 2000}</b>${show && hidden && i > at ? '<em class="q">?</em>' : show && i >= at ? `${art(g.order[i], 26)}<i class="${engine.isReady(g, i) ? 'yes' : 'no'}"></i>` : ''}</span>`).join('')}</button>`;
 };
 const dock = (html, cls = '', foot = '') => `<div class="dock ${cls}">${seam()}<div class="in">${html}</div>${foot ? `<div class="foot">${foot}</div>` : ''}</div>`;
 const door = (act, attrs, title, sub = '', off = false, icon = '') => `<button class="door" data-act="${act}" ${attrs} ${off ? 'disabled' : ''}>${icon}<b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</button>`;
@@ -149,12 +161,12 @@ function mainCause(r, k) {
 // ---------- Screens ----------
 const screens = {
   start: () => `<div class="say first"><div class="hero">${logo('h')}</div><h1 tabindex="-1">${words(t('question'))}</h1></div>
-    ${dock(`<p class="lead">${t('intro')}</p><div class="stack"><h3>${t('modeAsk')}</h3><div class="doors modes">${['learn', 'full', 'vision'].map((k) => door('begin', `data-k="${k}"`, t('mode_' + k), t(`mode_${k}_sub`))).join('')}</div></div>
+    ${dock(`<p class="lead">${t('intro')}</p><div class="stack"><h3>${t('levelAsk')}</h3><div class="switch levels">${Object.keys(LEVELS).map((k) => `<button data-act="level" data-k="${k}" aria-pressed="${k === app.level}">${t('level_' + k)}</button>`).join('')}</div><p class="small about-level">${t(`level_${app.level}_text`)} <b>${t('levelTested', { a: LEVELS[app.level].tested[0], b: LEVELS[app.level].tested[1] })}</b></p><h3>${t('modeAsk')}</h3><div class="doors modes">${['learn', 'full', 'vision'].map((k) => door('begin', `data-k="${k}"`, t('mode_' + k), t(`mode_${k}_sub`))).join('')}</div></div>
       <div class="story">${nominArt(10)}<p>${t('nominMeet')}</p></div><div><label class="codeline">${t('codeText')} <input id="codebox" inputmode="numeric" maxlength="5" size="5" placeholder="${t('code')}"></label><p class="small">${t('modelNote')} ${t('version')}.</p></div>`, 'begin')}`,
 
   promise() {
     const g = app.game, size = app.bold ? 'bold' : 'safe', year = engine.eco.turns[engine.eco.promiseTurn].to;
-    return say(t('promiseTitle')) + dock(`<div class="stack"><div class="conditions"><h3>${t('conditions')}</h3><p class="yes">${t('w_' + g.world[0])}</p><p class="no">${t('w_' + g.world[1])}</p></div>
+    return say(t('promiseTitle')) + dock(`<div class="stack"><div class="conditions"><h3>${t('conditions')}</h3><p class="yes">${t('w_' + g.world[0])}</p><p class="no">${t('w_' + g.world[1])}</p></div>${engine.eco.past ? `<div class="paper"><h3>${t('level_real')}</h3><ul class="dots-list">${['a', 'b', 'c', 'd'].map((k) => `<li>${t('real_rule_' + k, { n: engine.level.vote })}</li>`).join('')}</ul><p class="small">${t('real_note')} ${sourceLine('late')}</p></div>` : ''}${clue(g.turn)}
       <p>${t('promiseText', { year })} ${t('boldText')}</p><div class="switch">${['safe', 'bold'].map((x) => `<button data-act="size" data-k="${x}" aria-pressed="${x === size}">${t(x)}</button>`).join('')}</div></div>
       <div class="doors">${Object.entries(engine.eco.promise[size].goals).map(([k, to]) => door('promise', `data-k="${k}"`, t('promise_' + k, { year }), t('promiseNeed', { metric: t(k), from: Math.round(g.m[k]), to }))).join('')}</div>`, 'two');
   },
@@ -166,8 +178,8 @@ const screens = {
     const parts = E.parts.map((p, i) => `<li class="${E.good ? 'nice' : ''} ${aim.has(i) ? 'aimed' : ''}"><i class="num">${i + 1}</i><div><b>${t(`ev_${e}_${'abc'[i]}`)}</b><small>${t(`ev_${e}_${'abc'[i]}_if`)}</small></div>${sign(p.icon)}</li>`).join('');
     const full = app.draft.length >= engine.help.picks, cards = Object.keys(E.ways).map((id) => { const on = app.draft.includes(id), poor = !on && now.cost + E.ways[id].cost > g.coins; return `<li>${wayCard(e, id, at, on, poor || (full && !on))}</li>`; }).join('');
     const soft = E.soft ? `<p class="small">${t(engine.softened(g) ? 'softOn' : 'softOff', { metric: t(E.soft[0]), n: E.soft[1], now: Math.round(g.m[E.soft[0]]) })}</p>` : '';
-    return say(t('ev_' + e), `${t(E.good ? 'chance' : 'problem')}, ${year(g.turn).from}${at ? ` · ${t(at)}` : ''}`, '', 'loud') + dock(`<div class="lead1">${coach()}<p class="lead">${t(`ev_${e}_text`)}</p><h3>${t(E.good ? 'chances' : 'dangers')}</h3><ul class="parts">${parts}</ul>${soft}</div>
-      <div class="solve"><div class="who"><h3>${t('pickTwo')}</h3><span class="left"><b>${g.coins - now.cost}</b>${coin}</span></div><p class="small">${t('pickNote')}</p><ul class="ways">${cards}</ul></div>`, 'two news',
+    return say(t('ev_' + e), `${t(E.good ? 'chance' : 'problem')}, ${year(g.turn).from}${at ? ` · ${t(at)}` : ''}${past() ? ` · ${t('likeYears', past())}` : ''}`, '', 'loud') + dock(`<div class="lead1">${coach()}<p class="lead">${t(`ev_${e}_text`)}</p><h3>${t(E.good ? 'chances' : 'dangers')}</h3><ul class="parts">${parts}</ul>${soft}</div>
+      <div class="solve"><div class="who"><h3>${t('pickTwo')}</h3><span class="left"><b>${g.coins - now.cost}</b>${coin}</span></div><p class="small">${t(hints() ? 'pickNoteEasy' : 'pickNote')}</p><ul class="ways">${cards}</ul></div>`, 'two news',
       btn('country', t('checkCountry'), 'pill') + btn('solve', t('doWays' + app.draft.length), app.draft.length ? 'big' : 'big alt'));
   },
 
@@ -177,7 +189,7 @@ const screens = {
     const story = a.ways.map((w, i) => `<li style="--n:${i * 3}" class="result ${w.ok ? 'good' : 'poor'}"><h3>${t(`w_${e}_${w.id}`)}</h3><p class="mark">${t(w.ok ? 'worked' : 'failed')}</p><p>${w.ok ? t(`w_${e}_${w.id}_ok`) : w.why === 'clash' ? t(`w_${e}_clash`) : `${t('failedNeed', { need: need(w.why, at) })} ${haveNow(w.why, g)}`}</p></li>`).join('') || `<li style="--n:0" class="result poor"><h3>${t('didNothing')}</h3></li>`;
     const left = E.parts.map((p, i) => i).filter((i) => !a.stopped[i]).map((i, k) => `<li style="--n:${k + 7}" class="poor"><b>${t(`ev_${e}_${'abc'[i]}`)}.</b> <span>${E.good ? '' : t(`ev_${e}_${'abc'[i]}_if`)}</span></li>`).join('');
     return say(n === 3 ? t(E.good ? 'allTaken' : 'allStopped') : t((E.good ? ['noneTaken', 'someTaken'] : ['noneStopped', 'someStopped'])[+!!n], { n }), t('ev_' + e)) + dock(`<ul class="results">${story}</ul>
-      <div class="stack">${left ? `<h3>${t(E.good ? 'notTaken' : 'notStopped')}</h3><ol class="tale">${left}</ol>${!E.good && engine.softened(g) ? `<p>${t('softened', { metric: t(E.soft[0]) })}</p>` : ''}` : ''}<p class="fact">${TEXT['fact_' + e] ? `<b>${t('realFact')}.</b> ${t('fact_' + e)} ${sourceLine(FACTS[e])}` : t('fact_none')}</p></div>`, 'two', btn('table', t('toPlan')));
+      <div class="stack">${left ? `<h3>${t(E.good ? 'notTaken' : 'notStopped')}</h3><ol class="tale">${left}</ol>${!E.good && engine.softened(g) ? `<p>${t('softened', { metric: t(E.soft[0]) })}</p>` : ''}` : ''}<p class="fact">${past() && past().key ? pastFact(past()) : TEXT['fact_' + e] ? `<b>${t('realFact')}.</b> ${t('fact_' + e)} ${sourceLine(FACTS[e])}` : t('fact_none')}</p></div>`, 'two', btn('table', t('toPlan')));
   },
 
   // Another country at the table. Before the answer: what they offer and three ways to answer.
@@ -193,7 +205,7 @@ const screens = {
     }
     const now = engine.influence(g), pick = app.pick, then = pick ? engine.influence(engine.answerOffer(g, pick)) : null;
     const card = (how, name, text, extra = '') => { const x = engine.talks(g, how, o), poor = x.ok && g.coins + (x.gets.coins || 0) < 0; return `<li><button class="way ${pick === how ? 'on' : ''}" data-act="lean" data-k="${how}" aria-pressed="${pick === how}" ${poor ? 'disabled' : ''}><b>${name}</b><span class="what">${text}</span>${extra}</button></li>`; };
-    const cond = o.talk.if.map((c) => `<span class="only"><em>${t('talkNeeds')}</em> ${need(c)}. ${t('talkRisk')}</span>`).join('');
+    const cond = o.talk.if.map((c) => (hints() ? marked(c) : `<span class="only"><em>${t('talkNeeds')}</em> ${need(c)}. ${t('talkRisk')}</span>`)).join('');
     return say(t(k), over, '', 'loud') + dock(`<div class="lead1">${coach()}<p class="lead">${t(k + '_t', { who })}</p>${o.demand ? `<p>${t('demandWhy', { who: t('who_' + o.who) })}</p>` : `<dl class="terms"><dt class="yes">${t('offerGet')}</dt><dd>${t(k + '_get')}</dd><dt class="no">${t('offerOwe')}</dt><dd>${t(k + '_owe')}</dd></dl>`}</div>
       <div class="solve"><ul class="ways three">${card('sign', t(o.demand ? k + '_sign' : 'offerSign'), t(o.demand ? k + '_sign_t' : 'offerSign_t'))}${card('talk', t(k + '_talk'), t(k + '_talk_t'), cond)}${card('no', t(o.demand ? 'demandNo' : 'offerNo'), t(o.demand ? 'demandNo_t' : 'offerNo_t'))}</ul></div><div class="after">${sayBar(then || now, now)}</div>`, 'two news',
       btn('country', t('checkCountry'), 'pill') + btn('answer', pick ? t(pick === 'sign' ? (o.demand ? k + '_sign' : 'offerSign') : pick === 'no' ? (o.demand ? 'demandNo' : 'offerNo') : k + '_talk') : t('pickAnswer'), 'big', pick ? '' : 'disabled'));
@@ -210,7 +222,7 @@ const screens = {
     const queue = p.builds.map((b, i) => `<button class="chip" data-act="drop" data-i="${i}" aria-label="${t('remove')}: ${t(b.id)}">${b.up ? '★ ' : b.swap || b.buyout ? '⇄ ' : ''}${t(b.id)} ${engine.PROJECTS[b.id].program ? '' : `<small>${t(b.at)}</small>`} ×</button>`).join('');
     const page = (id, extra = '') => btn(id, `${sign(id)}<span>${t(id + 'Button')}${extra}</span>`, 'pill');
     const pills = [page('advice'), page('goals'), knows('laws') ? page('laws', ` ${p.laws.length}/${engine.eco.maxLaws}`) : '', knows('world') ? page('world') : '', knows('people') ? page('people') : '', page('money')].filter(Boolean);
-    return `<div class="say quiet"><h2 tabindex="-1" class="plain">${t('planTitle', y)}</h2></div>` + dock(`${coach()}<div class="desk">${purse}<div class="row" style="--n:${pills.length}">${pills.join('')}</div></div>
+    return `<div class="say quiet"><h2 tabindex="-1" class="plain">${t('planTitle', y)}</h2></div>` + dock(`${coach() || tipLine()}${voteLine()}<div class="desk">${purse}<div class="row" style="--n:${pills.length}">${pills.join('')}</div></div>
       ${queue ? `<div class="queue">${queue}</div>` : ''}${app.mode === 'vision' ? board(sum) : shelf(Object.keys(engine.PROJECTS).filter(known), sum)}`, 'build', btn('build', t('goLabel', { year: g.turn + 1 < engine.LAST ? year(g.turn + 1).from : 2050 })));
   },
 
@@ -238,7 +250,7 @@ const screens = {
     const rank = (x) => (/later|offer_|pact_|squeezed/.test(x.key) ? -2 : 0) + (r.newLinks.includes(x.key) ? 0 : 2) + (x.good ? 1 : 0), best = r.tale.map((x, i) => [rank(x), i]).sort((p, q) => p[0] - q[0] || p[1] - q[1]).slice(0, 7).map((x) => x[1]);
     const tale = r.tale.filter((_, i) => best.includes(i)).map((x, n) => `<li style="--n:${n + 1}" class="${x.good ? 'good' : 'poor'}">${x.at ? `<b>${t(x.at)}</b>` : ''}${r.newLinks.includes(x.key) ? `<i>${t('chainFound')}</i>` : ''}<span>${x.key === 'later' ? `<em>${t('ch_later', { event: t('ev_' + x.id.split('_')[0]) })}</em> ${t(`w_${x.id}_l`)}` : x.key.startsWith('offer_') ? `<em>${t('ch_later', { event: t('o_' + x.id) })}</em> ${t(`o_${x.id}_${x.key === 'offer_lost' ? 'lost' : x.how === 'talk' && TEXT[`o_${x.id}_kl`] ? 'kl' : 'l'}`)}` : x.key.startsWith('pair_') ? `${pairName(x.key.slice(5))}: ${t(x.key)}` : t('ch_' + x.key + (r.turn % 2 && TEXT[`ch_${x.key}_b`] ? '_b' : ''), { name: x.id ? t(x.key.startsWith('pact_') ? 'o_' + x.id : x.key === 'squeezed' ? 'who_' + x.id : x.id) : '' })}</span></li>`).join('');
     return say(t('happened', y), '', verdict) + dock(`<div class="stack"><h3>${t('ev_' + r.event)}</h3><p class="lead"><b class="${done === 3 ? 'yes' : done ? '' : 'no'}">${done === 3 ? t(E.good ? 'allTaken' : 'allStopped') : t((E.good ? ['noneTaken', 'someTaken'] : ['noneStopped', 'someStopped'])[+!!done], { n: done })}</b></p>
-      ${r.promise === null ? '' : `<p class="verdict ${r.promise ? '' : 'no'}">${t(r.promise ? 'promiseKept' : 'promiseBroken')}</p>`}${r.forced ? `<p><b>${t('forced', { n: r.forced })}</b></p>` : ''}${app.line ? nomin(app.line, y.age) : ''}</div>
+      ${r.promise === null ? '' : `<p class="verdict ${r.promise ? '' : 'no'}">${t(r.promise ? 'promiseKept' : 'promiseBroken')}</p>`}${r.vote ? `<p class="verdict ${r.vote.won ? '' : 'no'}">${t(r.vote.won ? 'voteWon' : r.vote.law ? 'voteLostLaw' : 'voteLost', { n: r.vote.mood, need: engine.level.vote, law: r.vote.law ? t('law_' + r.vote.law) : '' })}</p>` : ''}${r.forced ? `<p><b>${t('forced', { n: r.forced })}</b></p>` : ''}${app.line ? nomin(app.line, y.age) : ''}${clue(r.turn + 1)}</div>
       <div class="stack">${app.mode === 'vision' ? progress() : ''}<ol class="tale">${tale}</ol><p class="small">${t('chainsCount', { n: g.links.length, all: Object.keys(TEXT).filter((k) => /^(ch_|pair_)/.test(k)).length })}</p></div>`, 'two',
       `${btn('rows', t('numbersFor'), 'pill')}${g.turn < engine.LAST ? btn('next', t('nextTurn', { year: year(g.turn).from })) : btn('end', t('toEnd'))}`);
   },
@@ -249,10 +261,20 @@ const screens = {
     return `<div class="say final"><p class="over">${t('endTitle')}</p><h2 tabindex="-1"><span class="total">${s.total}</span> <small>${vision ? t('ofObjectives', { all: s.of }) : t('points')}</small></h2></div>` + dock(`<div class="stack"><p class="lead">${t(band)}</p>${nomin(app.line, 33)}${vision ? '' : `<p>${t(s.debt ? 'score3debt' : 'score3', { think: s.think, debt: s.debt })}</p>`}
       <h3>${t('goalTitle')}</h3><div><p>${t('goalText', { goal: money(goal), you: money(g.m.income), start: money(first.income) })}</p>${sourceLine('goal')}<p>${t('goalSpeed', { you: speedOf(first.income, g.m.income, 24).toFixed(1), need: speedOf(first.income, goal, 24).toFixed(1) })}</p>${sourceLine('growth')}</div></div>
       <div class="stack"><h3>${t('goalsTitle')}</h3>${goalBars(g)}${vision ? btn('goals', t('objectivesTitle'), 'pill') : ''}</div>
-      <div class="stack"><h3>${t('lookBack')}</h3><div id="back" class="stack"><p class="small">${t('computerWait')}</p></div><p>${t('code')}: <b class="code">${g.seed}</b></p><p class="small">${t('modelNote')}</p></div>`, 'three',
+      <div class="stack"><h3>${t('lookBack')}</h3><div id="back" class="stack"><p class="small">${t('computerWait')}</p></div><p>${t('code')}: <b class="code">${g.seed}</b> · ${t('level_' + app.level)}</p><p class="small">${t('modelNote')}</p></div>`, 'three',
       `${btn('about', t('numbers'), 'pill')}${btn('again', t('again'), 'pill')}${btn('same', t('sameAgain'))}`);
   },
 };
+
+// ---------- The Real life level: the real years behind each turn ----------
+const PAST_SOURCES = { zud2001: ['zud2001'], boom2004: ['pastcopper'], crash2008: ['pastcopper', 'pastgrowth'], zud2010: ['zud2010'], dino2013: ['dino'], measles2016: ['measles2016'], border2020: ['border2020', 'pastgrowth'], dust2021: ['dust'], prices2022: ['prices'], flood2023: ['flood'] };
+const pastFact = (p) => `<b>${t('pastTitle', p)}</b> ${t('past_' + p.key)} ${PAST_SOURCES[p.key].map(sourceLine).join(' ')}`;
+// A made-up old headline that hints at the next turn.
+const clue = (turn) => { const p = past(turn); return p && p.key ? `<div class="paper news-clip"><small>${t('clipTitle', p)}</small><p>${t('clip_' + p.key)}</p></div>` : ''; };
+// On the easy level, the best piece of advice is always in view.
+const tipLine = () => { if (!hints() || app.hush === app.game.turn || app.tour !== null) return ''; const tip = advice()[0]; return tip ? `<div class="coach"><p><b>${t('tip')}</b> ${tip[0]}</p><button data-act="learned" aria-label="${t('hide')}">×</button></div>` : ''; };
+const moodNow = () => engine.moodOf(engine.feelings(engine.withPlan(app.game, app.plan || emptyPlan(app.game))));
+const voteLine = () => { const y = engine.voteIn(app.game.turn), mood = y && moodNow(); return y ? `<button class="vote ${mood >= engine.level.vote ? 'ok' : ''}" data-act="people">${sign('people')}<span>${t('voteSoon', { year: y, n: mood, need: engine.level.vote })}</span></button>` : ''; };
 
 const goalBars = (g, help = false) => { const list = engine.goals(g); return `<ul class="goals">${Object.keys(list).map((k) => `<li><span>${t('g_' + k)}</span><b>${list[k]}</b><u style="--w:${list[k]}%"></u>${help ? `<small>${t(`g_${k}_text`)}</small>` : ''}</li>`).join('')}</ul>`; };
 const grassWord = (v) => (v >= engine.fac.healthy ? 'good' : v >= engine.fac.bareBelow + 5 ? 'thin' : 'bare');
@@ -289,9 +311,11 @@ const face = (n) => { const y = 34 + (50 - n) * 0.14, c = 34 + (n - 50) * 0.2; r
 const WHO = { china: '#ff5a4d', russia: '#6f7dff', third: '#35d6b4', banks: '#ffc93d', home: '#f4f2ff' };
 const sayBar = (now, old) => `<div class="saybar"><h3>${t('shareNow')}</h3><div class="bar" aria-hidden="true">${Object.keys(WHO).map((k) => `<i style="--w:${now[k]}%;--c:${WHO[k]}"></i>`).join('')}</div><ul>${Object.keys(WHO).map((k) => { const d = old ? Math.round(now[k]) - Math.round(old[k]) : 0; return `<li class="${k !== 'home' && now[k] >= engine.ties.heavy ? 'heavy' : ''}"><i style="--c:${WHO[k]}"></i>${t('who_' + k)} <b>${Math.round(now[k])}%</b>${d ? ` <em>${signed(d)}</em>` : ''}</li>`; }).join('')}</ul></div>`;
 const priceTag = (w) => `${w.cost ? `<span class="tagc">${w.cost < 0 ? '+' + -w.cost : w.cost}${coin}</span>` : `<span class="tagc">${t('free')}</span>`}${w.crew ? `<span class="tagc">${crew}${t('oneCrew')}</span>` : ''}`;
+// On the easy level, a condition says whether the country has it today.
+const marked = (c, at) => { const ok = engine.holds(app.game, c, at); return `<span class="only ${ok ? 'has' : 'lacks'}"><em>${ok ? '✓' : '✗'} ${t(ok ? 'haveIt' : 'lackIt')}</em> ${need(c, at)}</span>`; };
 function wayCard(e, id, at, on, off, still) {
   const w = engine.EVENTS[e].ways[id], good = engine.EVENTS[e].good, tag = still ? 'div' : 'button';
-  return `<${tag} class="way ${on ? 'on' : ''}" ${still ? '' : `data-act="way" data-k="${id}" aria-pressed="${on}" ${off ? 'disabled' : ''}`}><b>${t(`w_${e}_${id}`)}</b><span class="what">${t(`w_${e}_${id}_t`)}</span>${(w.if || []).map((c) => `<span class="only"><em>${t('needsIt')}</em> ${need(c, at)}</span>`).join('')}<span class="meta">${priceTag(w)}${w.stops.length ? `<span class="stops">${t(good ? 'winsIt' : 'stopsIt')} ${w.stops.map((i) => `<i class="num">${i + 1}</i>`).join('')}</span>` : ''}</span></${tag}>`;
+  return `<${tag} class="way ${on ? 'on' : ''}" ${still ? '' : `data-act="way" data-k="${id}" aria-pressed="${on}" ${off ? 'disabled' : ''}`}><b>${t(`w_${e}_${id}`)}</b><span class="what">${t(`w_${e}_${id}_t`)}</span>${(w.if || []).map((c) => (hints() ? marked(c, at) : `<span class="only"><em>${t('needsIt')}</em> ${need(c, at)}</span>`)).join('')}<span class="meta">${priceTag(w)}${w.stops.length ? `<span class="stops">${t(good ? 'winsIt' : 'stopsIt')} ${w.stops.map((i) => `<i class="num">${i + 1}</i>`).join('')}</span>` : ''}</span></${tag}>`;
 }
 // The deal of a building that already stands, and what can still be changed.
 function dealLine(b, sum) {
@@ -361,7 +385,7 @@ function advice() {
   if (knows('world')) { const share = engine.influence(s), big = engine.PARTNERS.slice().sort((a, b) => share[b] - share[a])[0]; if (share[big] >= engine.ties.heavy - 2) tips.push([t('adv_share', { who: t('who_' + big), n: Math.round(share[big]), max: engine.ties.heavy }), ['missions']]); }
   if (knows('people')) { const felt = engine.feelings(s), sad = engine.GROUPS.slice().sort((a, b) => felt[a].mood - felt[b].mood)[0]; if (felt[sad].mood < engine.ties.people.low + 3) tips.push([t('adv_mood', { who: t('p_' + sad), n: felt[sad].mood }), Object.entries(engine.ties.people.groups[sad].has).filter((x) => x[1] > 0 && engine.PROJECTS[x[0]]).map((x) => x[0])]); }
   if (knows('power') && engine.powerOf(s).pool < 0) tips.push([t('adv_power'), ['wind', 'solar', 'insulation']]);
-  if (knows('calendar')) for (let i = g.turn + 1; i < Math.min(engine.LAST, g.turn + 3); i++) { const n = engine.ready(s, i); if (n < 3) { tips.push([t('adv_event', { event: t('ev_' + g.order[i]), year: year(i).from, n }), [...new Set(Object.values(engine.EVENTS[g.order[i]].ways).flatMap((w) => (w.if || []).filter((c) => !engine.holds(s, c, g.where[i], i))).flatMap(([kind, ...x]) => (['has', 'here'].includes(kind) ? x : kind === 'line' ? [x[0]] : kind === 'power' ? ['wind', 'solar'] : [])))].filter((id) => engine.PROJECTS[id])]); break; } }
+  if (knows('calendar') && !engine.eco.past) for (let i = g.turn + 1; i < Math.min(engine.LAST, g.turn + 3); i++) { const n = engine.ready(s, i); if (n < 3) { tips.push([t('adv_event', { event: t('ev_' + g.order[i]), year: year(i).from, n }), [...new Set(Object.values(engine.EVENTS[g.order[i]].ways).flatMap((w) => (w.if || []).filter((c) => !engine.holds(s, c, g.where[i], i))).flatMap(([kind, ...x]) => (['has', 'here'].includes(kind) ? x : kind === 'line' ? [x[0]] : kind === 'power' ? ['wind', 'solar'] : [])))].filter((id) => engine.PROJECTS[id])]); break; } }
   const slow = engine.running(s, built, true).find((b) => b.bad.length && b.v < 0.9);
   if (slow) tips.push([`${t('adv_slow', { name: t(slow.id), place: t(slow.at) })} ${t('bad_' + slow.bad[0])}`, { rail: ['rail'], grid: ['grid'], water: ['water', 'reservoir'], power: ['wind', 'solar'], ugly: ['pasture'] }[slow.bad[0]] || []]);
   const away = engine.leaving(s); if (away) tips.push([t('adv_leave', { place: t(away) }), ['schools', 'culture', 'tourism', 'pasture'].filter((id) => engine.fits(id, away))]);
@@ -398,7 +422,7 @@ function tags() {
   box.innerHTML = engine.PLACES.map((at) => {
     if (arm) { const f = fit(arm, at, sum); return `<button class="tag fit-${f.is}" data-act="region" data-k="${at}" data-pin="${at}"><b>${t(at)}</b><small>${f.is === 'no' ? f.no : t('fit_' + f.is)}</small></button>`; }
     const n = engine.slotsUsed(g, at), fresh = app.plan.builds.filter((b) => b.at === at && !engine.free(b.id)).length;
-    return `<button class="tag ${at === engine.CITY ? '' : grassWord(g.land[at].grass)}" data-act="region" data-k="${at}" data-pin="${at}"><b>${t(at)}</b>${app.mode === 'vision' ? `<span class="count">${n}/${engine.regions[at].slots}</span>` : `<span class="dots">${Array.from({ length: engine.regions[at].slots }, (_, i) => `<i class="${i < n - fresh ? 'full' : i < n ? 'new' : ''}"></i>`).join('')}</span>`}${away === at ? `<small>${t('leavingTag')}</small>` : ''}</button>`;
+    return `<button class="tag ${at === engine.CITY ? '' : grassWord(g.land[at].grass)}" data-act="region" data-k="${at}" data-pin="${at}"><b>${t(at)}</b>${app.mode === 'vision' ? `<span class="count">${n}/${engine.regions[at].slots}</span>` : `<span class="dots">${Array.from({ length: engine.regions[at].slots }, (_, i) => `<i class="${i < n - fresh ? 'full' : i < n ? 'new' : ''}"></i>`).join('')}</span>`}${away === at ? `<small class="gone">${t('leavingTag')}</small>` : ''}</button>`;
   }).join('') + mine;
 }
 
@@ -439,6 +463,52 @@ function playYears(done) {
   el.onclick = finish; race = requestAnimationFrame(step);
 }
 
+// Where you are in the turn: problem, offer, plan, results.
+function turnSteps() {
+  const now = { news: 'news', outcome: 'news', offer: 'offer', plan: 'plan', think: 'results', results: 'results' }[app.step]; if (!now || app.at || app.arm) return '';
+  const list = ['news', ...(knows('offers') ? ['offer'] : []), 'plan', 'results'];
+  return `<ol class="steps" aria-label="${t('turnOf', { n: turnNow() + 1, all: engine.LAST })}">${list.map((k, i) => `<li class="${k === now ? 'now' : i < list.indexOf(now) ? 'past' : ''}">${t('step_' + k)}</li>`).join('')}</ol>`;
+}
+
+// ---------- The guided first turn ----------
+// Each step points at one thing. until: the player does it. Without until, there is a Next button.
+const TOUR = [
+  { step: 'news', at: '.news .parts', key: 'a' },
+  { step: 'news', at: '.news .ways', key: 'b', until: () => app.draft.length > 0 },
+  { step: 'news', at: '[data-act=solve]', key: 'c', until: () => app.step !== 'news' },
+  { step: 'outcome', at: '.results', key: 'd' },
+  { step: 'plan', at: '.purse', key: 'e' },
+  { step: 'plan', at: '.shelf', key: 'f', until: () => !!app.arm || app.plan.builds.length > 0 },
+  { step: 'plan', at: '.tag.fit-ok', key: 'g', until: () => app.plan.builds.length > 0 },
+  { step: 'plan', at: '[data-act=build]', key: 'h', until: () => app.step !== 'plan' },
+  { step: 'results', at: '#meters', key: 'i' },
+  { step: 'results', at: '.tale', key: 'j' },
+];
+let tourSpot = 0;
+function showTour() {
+  clearInterval(tourSpot);
+  if (app.tour === null) { $('tour').hidden = true; return; }
+  if (app.game.turn > 1 || ['start', 'end', 'promise'].includes(app.step)) { app.tour = null; $('tour').hidden = true; return; }
+  while (TOUR[app.tour] && (TOUR[app.tour].until ? TOUR[app.tour].until() : false)) app.tour++;
+  // The player may be ahead of the tour: go on from the screen they are on.
+  const next = TOUR.findIndex((x, i) => i >= app.tour && x.step === app.step); if (next < 0) { $('tour').hidden = true; if (app.step === 'results') { app.tour = null; } return; }
+  app.tour = next;
+  const x = TOUR[app.tour];
+  $('bubble').innerHTML = `<small>${app.tour + 1}/${TOUR.length}</small><p>${t('tour_' + x.key)}</p><div>${x.until ? '' : btn('tourNext', t(TOUR[app.tour + 1] ? 'next' : 'gotIt'), 'big')}${TOUR[app.tour + 1] ? btn('tourSkip', t('skipTour'), 'skip') : ''}</div>`;
+  $('tour').hidden = false; pointTour(); tourSpot = setInterval(pointTour, 200);
+}
+function pointTour() {
+  const x = TOUR[app.tour], list = x && !$('sheet').open && !document.body.classList.contains('racing') ? [...document.querySelectorAll(x.at)].filter((e) => e.offsetParent || e.id === 'meters') : [];
+  $('tour').style.visibility = list.length ? '' : 'hidden'; if (!list.length) return;
+  const area = document.querySelector('.in'), box = list.map((e) => e.getBoundingClientRect()), pad = 7, frame = area && area.contains(list[0]) ? area.getBoundingClientRect() : { top: 0, bottom: innerHeight };
+  const left = Math.max(4, Math.min(...box.map((b) => b.left)) - pad), right = Math.min(innerWidth - 4, Math.max(...box.map((b) => b.right)) + pad), top = Math.max(4, frame.top, Math.min(...box.map((b) => b.top)) - pad), bottom = Math.min(innerHeight - 4, frame.bottom, Math.max(...box.map((b) => b.bottom)) + pad);
+  Object.assign($('ring').style, { left: left + 'px', top: top + 'px', width: right - left + 'px', height: Math.max(0, bottom - top) + 'px' });
+  const b = $('bubble'), w = b.offsetWidth, h = b.offsetHeight, above = top - h - 12, below = bottom + 12, side = right + 12 + w < innerWidth ? right + 12 : left - 12 - w;
+  let y = below + h < innerHeight ? below : above > 0 ? above : null, X = Math.max(8, Math.min(innerWidth - w - 8, (left + right) / 2 - w / 2));
+  if (y === null) { y = Math.max(8, Math.min(innerHeight - h - 8, (top + bottom) / 2 - h / 2)); X = side > 0 ? side : X; if (side <= 0) y = 8; }
+  b.style.transform = `translate(${Math.round(X)}px,${Math.round(y)}px)`;
+}
+
 function render(focus) {
   const g = app.game, turn = Math.min(g.turn, engine.LAST - 1);
   document.documentElement.lang = prefs.lang;
@@ -446,12 +516,13 @@ function render(focus) {
   document.body.dataset.step = app.step; document.body.dataset.mode = app.mode; document.body.classList.toggle('arming', !!app.arm && app.step === 'plan' && !app.at);
   $('lang').textContent = prefs.lang === 'en' ? 'Монгол' : 'English';
   $('lang').lang = prefs.lang === 'en' ? 'mn' : 'en';
-  $('menu').textContent = t('menu');
+  $('menu').textContent = t('menu'); $('help').textContent = t('helpButton');
+  document.body.dataset.level = app.level;
   const at = app.step === 'think' || app.step === 'results' ? app.report.turn : turn;
   $('when').textContent = `${year(0).from}–${year(engine.eco.turns.length - 1).to}`; // always the whole game, 2027–2050
   $('when').title = t('turnOf', { n: at + 1, all: engine.LAST });
   ($('land') || $('map')).setAttribute('aria-label', t('mapLabel'));
-  $('panel').innerHTML = screens[app.step]();
+  $('panel').innerHTML = turnSteps() + screens[app.step]();
   meters();
   tags();
   paintCountry(focus ? (['news', 'outcome'].includes(app.step) ? viewOf(g) : app.step === 'offer' ? OFFER_VIEW[(g.offer || engine.offerOf(g)).id] || 'border' : app.step === 'plan' ? app.at || 'plan' : app.step === 'end' ? 'end' : app.step === 'start' ? 'start' : 'all') : null);
@@ -463,6 +534,7 @@ function render(focus) {
   if (app.step === 'end') lookBack();
   if (focus) moment();
   store.set({ app, prefs });
+  showTour();
 }
 // Redraw after a small change, without losing the player's place on the screen.
 function redraw(selector) {
@@ -496,6 +568,16 @@ const menuSheet = () => sheet(`<h2>${t('menu')}</h2>${btn('sound', `${t('sound')
 
 // ---------- What the buttons do ----------
 const act = {
+  tourNext() { app.tour += 1; beep([523]); store.set({ app, prefs }); showTour(); },
+  tourSkip() { app.tour = null; redraw(); },
+  level(d) { app.level = d.k; beep([523]); redraw(`[data-act=level][data-k=${d.k}]`); },
+  // What to do on this screen, and what the words mean. Always one tap away.
+  help() {
+    const step = { outcome: 'news', think: 'results' }[app.step] || app.step, words = [['coins', 'money'], ['crews', 'work'], ['power', 'power'], ['say', 'world'], ['trust', 'trust'], ['debt', 'laws'], ['calendar', 'any']];
+    sheet(`<h2>${t('helpTitle')}</h2><ol class="how">${['a', 'b', 'c'].filter((k) => TEXT[`how_${step}_${k}`]).map((k) => `<li>${t(`how_${step}_${k}`)}</li>`).join('')}</ol>
+      <h3>${t('numbersTop')}</h3><ul class="gloss">${engine.METRICS.map((k) => `<li>${sign(METER_SIGN[k])}<div><b>${t(k)}</b><p>${t('gloss_' + k)}</p></div></li>`).join('')}</ul>
+      <h3>${t('otherWords')}</h3><ul class="gloss">${words.map(([k, icon]) => `<li>${sign(icon)}<div><b>${t('word_' + k)}</b><p>${t('gloss_' + k)}</p></div></li>`).join('')}</ul>`);
+  },
   lang() { prefs.lang = prefs.lang === 'en' ? 'mn' : 'en'; redraw(); },
   menu: menuSheet,
   close() { $('sheet').close(); },
@@ -503,7 +585,8 @@ const act = {
   still() { prefs.still = !prefs.still; redraw(); menuSheet(); if (world) world.still(prefs.still); else moveTrains(); },
   metric(d) {
     const g = app.game, r = app.report, left = 2050 - (g.turn < engine.LAST ? year(g.turn).from - 1 : 2050);
-    sheet(`<h2>${t(d.k)}</h2><p>${t(d.k + 'Help')}</p>${d.k !== 'income' ? '' : `${r && left ? `<p><b>${t('incomeSpeed', { n: r.rate.toFixed(1), goal: money(engine.eco.incomeGoal), need: Math.max(0, speedOf(g.m.income, engine.eco.incomeGoal, left)).toFixed(1) })}</b></p>` : ''}<p>${t('incomeReal')} ${sourceLine('growth')}</p><p class="small">${t('incomeRule')}</p>`}`);
+    const up = raises(d.k), v = g.m[d.k];
+    sheet(`<h2>${t(d.k)}</h2>${d.k === 'income' ? '' : `<div class="oreline"><span>${t(v >= 65 ? 'grade_good' : v >= 45 ? 'grade_ok' : 'grade_low')}</span><b>${Math.round(v)} / 100</b><u style="--w:${v}%"></u></div>`}<p>${t(d.k + 'Help')}</p>${up.length ? `<h3>${t('raisedBy')}</h3>${app.step === 'plan' && !app.at ? suggest(up) : `<ul class="facts">${up.slice(0, 8).map((id) => `<li>${t(id)}</li>`).join('')}</ul>`}` : ''}${d.k !== 'income' ? '' : `${r && left ? `<p><b>${t('incomeSpeed', { n: r.rate.toFixed(1), goal: money(engine.eco.incomeGoal), need: Math.max(0, speedOf(g.m.income, engine.eco.incomeGoal, left)).toFixed(1) })}</b></p>` : ''}<p>${t('incomeReal')} ${sourceLine('growth')}</p><p class="small">${t('incomeRule')}</p>`}`);
   },
   about() {
     sheet(`<h2>${t('numbers')}</h2><p>${t('aboutText')}</p><p>${t('aboutRules')}</p><p>${t('aboutMining')}</p><h3>${t('realNumbers')}</h3>
@@ -512,10 +595,11 @@ const act = {
   begin(d, b) {
     if (b) fx.burst(b, 40, 1.2);
     const typed = parseInt(($('codebox') || {}).value, 10);
-    startGame(typed > 0 ? typed % 100000 : newSeed(d.k), d.k);
+    const level = d.k === 'learn' ? 'easy' : app.level; useMode(d.k, level);
+    startGame(typed > 0 ? typed % 100000 : newSeed(d.k), d.k, level);
   },
-  again() { $('sheet').close(); fx.wipe(() => { app = fresh(); useMode(app.mode); go('start'); }); },
-  same() { startGame(app.game.seed, app.mode); },
+  again() { $('sheet').close(); fx.wipe(() => { app = fresh(); useMode(app.mode, app.level); go('start'); }); },
+  same() { startGame(app.game.seed, app.mode, app.level); },
   size(d) { app.bold = d.k === 'bold'; redraw(`[data-act=size][data-k=${d.k}]`); },
   promise(d) { app.game.promise = { metric: d.k, size: app.bold ? 'bold' : 'safe' }; fx.wipe(() => go('news')); },
   // Answering the problem of this turn. Once it is done, it is done.
@@ -535,7 +619,7 @@ const act = {
     const pacts = app.game.pacts.filter((p) => p.until > turn).map((p) => { const task = p.task && [Math.max(0, engine.countOf(app.game, p.task.ids) - (p.goal - p.task.more)), p.task.more]; return `<li><b>${t('o_' + p.id)}</b> <small>${t('who_' + p.who)}, ${p.from > turn ? t('pactFrom', { year: year(p.from).from }) : p.until > engine.LAST ? t('pactForever') : t('pactLeft', { n: p.until - turn })}${task ? `, ${t('pactTask', { a: Math.min(...task), b: task[1] })}` : ''}</small>${(p.keep || []).map((c) => `<span class="only"><em>${t('pactKeep')}:</em> ${need(c)}</span>`).join('')}</li>`; }).join('');
     sheet(`<h2>${t('worldTitle')}</h2>${sayBar(engine.influence({ ...g, turn }))}<p class="small">${t('shareText', { n: engine.ties.heavy })} ${t('thirdText')}</p><ul class="facts">${engine.PARTNERS.map((k) => `<li class="${g.trust[k] >= engine.ties.trust.friend ? 'yes' : g.trust[k] < engine.ties.trust.closed ? 'no' : ''}">${t('who_' + k)}. ${t('trustOf', { n: Math.round(g.trust[k]) })}</li>`).join('')}</ul>
       <h3>${t('pactsTitle')}</h3><ul class="pacts">${pacts || `<li>${t('pactsNone')}</li>`}</ul>
-      <h3>${t('marketTitle')}</h3><div class="waves"><span></span>${[0, 1, 2].map((i) => `<b>${turn + i < engine.LAST ? year(turn + i).from : ''}</b>`).join('')}${Object.keys(wave).map((k) => `<span>${t('market_' + k)}</span>${[0, 1, 2].map((i) => { const n = app.game.waves[k][turn + i]; return turn + i < engine.LAST ? `<i class="w${n}">${word(n)}</i>` : '<i></i>'; }).join('')}`).join('')}</div><p class="small">${t('marketText')} ${t('market_fact')} ${sourceLine('copperprice')}</p>`);
+      <h3>${t('marketTitle')}</h3><div class="waves"><span></span>${[0, 1, 2].map((i) => `<b>${turn + i < engine.LAST ? year(turn + i).from : ''}</b>`).join('')}${Object.keys(wave).map((k) => `<span>${t('market_' + k)}</span>${[0, 1, 2].map((i) => { const n = engine.eco.past && i ? null : app.game.waves[k][turn + i]; return turn + i < engine.LAST ? n === null ? '<i>?</i>' : `<i class="w${n}">${word(n)}</i>` : '<i></i>'; }).join('')}`).join('')}</div><p class="small">${t('marketText')} ${t('market_fact')} ${sourceLine('copperprice')}</p>`);
   },
   people() {
     if (!app.saw.people) { app.saw.people = true; if (app.step === 'plan') redraw(); }
@@ -610,6 +694,7 @@ const act = {
   calendar() {
     const g = app.game;
     if (app.step === 'start' || !knows('calendar')) return;
+    if (engine.eco.past) return sheet(`<h2>${t('calendar')}</h2><p>${t('calendarReal')}</p><ul class="spans">${engine.eco.past.map((p, i) => `<li class="${i < turnNow() ? 'gone' : ''}"><b>${year(i).from}–${year(i).to}</b><span>${t('likeYears', p)}</span>${i <= turnNow() ? `<small>${t('ev_' + g.order[i])}</small>` : engine.voteIn(i) ? `<small>${t('voteYear', { year: engine.voteIn(i) })}</small>` : ''}</li>`).join('')}</ul><p class="small">${t('pastNumbers')} ${sourceLine('pastcopper')} ${sourceLine('pastgrowth')}</p>`);
     if (!app.saw.calendar) { app.saw.calendar = true; if (app.step === 'plan') redraw(); }
     const from = Math.min(engine.LAST, app.step === 'results' ? g.turn : Math.min(g.turn, engine.LAST));
     sheet(`<h2>${t('calendar')}</h2><p class="small">${t('calendarText')}</p><ul class="calendar">${g.order.slice(from).map((e, i) => { const turn = from + i, n = engine.ready(g, turn), y = year(turn), at = g.where[turn], E = engine.EVENTS[e];
@@ -633,7 +718,7 @@ const act = {
     if (old) { const b = engine.running(g, g.built, true).find((x) => x.id === id && x.at === at); state = old.from > g.turn ? `<li>${t('notYet')}</li>` : b.bad.length ? b.bad.map((x) => `<li class="no">${t('bad_' + x)}</li>`).join('') : `<li class="yes">${t('runsWell')}</li>`; if (old.up) state += `<li class="yes">★ ${t('upgraded')}</li>`; }
     else if (!p.program || p.power) {
       const see = engine.preview(g, id, at, app.plan), bad = see.lines.filter((x) => x.good === false), good = see.lines.filter((x) => x.good && !x.key.startsWith('ok_')).slice(0, 3);
-      state = bad.concat(good).map((x) => `<li class="${x.good ? 'yes' : 'no'}">${x.pair ? t('pairLine', { name: t(x.id), text: t('pair_' + x.pair) }) : t(x.key, { name: t(x.big || x.id || '') })}</li>`).join('') + (bad.length ? '' : `<li class="yes">${t('noProblem')}</li>`) + (p.delay ? `<li>${t('takesTurn')}</li>` : '');
+      state = bad.concat(good).map((x) => `<li class="${x.good ? 'yes' : 'no'}">${x.pair ? t('pairLine', { name: t(x.id), text: t('pair_' + x.pair) }) : t(x.key, { name: t(x.big || x.id || '') })}</li>`).join('') + (bad.length ? '' : `<li class="yes">${t('noProblem')}</li>`) + (engine.waits(id) ? `<li>${t(engine.waits(id) > 1 ? 'takesTurns' : 'takesTurn', { n: engine.waits(id) })}</li>` : '');
     }
     const serves = app.mode === 'vision' ? Object.values(engine.objectives(g)).filter((o) => o.parts.some((x) => x.id === id || (Array.isArray(x.id) && x.id.includes(id)))) : [];
     const mates = engine.help.pairs.filter((x) => (x.a === id || x.b === id) && known(x.a) && known(x.b)).map((x) => t(x.a === id ? x.b : x.a)).filter((_, i, all) => all.length < 5 || i < 4);
@@ -715,10 +800,10 @@ function newSeed(mode) {
   // The learning game starts with a problem that the first helpers can mostly solve.
   const hardStart = (g) => g.debt > 0 || !easy.includes(g.order[0]);
   let seed = any();
-  if (mode === 'learn') for (let i = 0; i < 400 && hardStart(ENGINES.normal.newGame(seed)); i++) seed = any();
+  if (mode === 'learn') for (let i = 0; i < 400 && hardStart(engine.newGame(seed)); i++) seed = any();
   return seed;
 }
-function startGame(seed, mode) { app = fresh(); app.mode = mode || 'full'; useMode(app.mode); app.game = engine.newGame(seed); fx.wipe(() => go(app.mode === 'learn' ? 'news' : 'promise')); }
+function startGame(seed, mode, level) { app = fresh(); app.mode = mode || 'full'; app.level = level || 'normal'; app.tour = app.mode === 'learn' ? 0 : null; useMode(app.mode, app.level); app.game = engine.newGame(seed); fx.wipe(() => go(app.mode === 'learn' ? 'news' : 'promise')); }
 function answer(ok) { app.answer = { ok }; if (ok) app.game.think = Math.min(100, app.game.think + 20); showYears(ok ? [523, 659, 784] : [330, 294]); }
 function showYears(notes) { app.step = 'results'; store.set({ app, prefs }); $('panel').innerHTML = ''; tags(); paintCountry('all'); beep(notes); playYears(() => render(true)); }
 
@@ -778,7 +863,7 @@ const canvas = $('land'), world = makeWorld(canvas, Math.max(0, (prefs.look || 0
 if (world) { world.still(prefs.still); $('mapbox').remove(); } else { canvas.remove(); $('mapbox').innerHTML = mapSvg(); moveTrains(); }
 render(true);
 measure(true);
-addEventListener('resize', () => measure());
+addEventListener('resize', () => { measure(); if (app.tour !== null) pointTour(); });
 if (document.fonts) document.fonts.ready.then(() => measure());
 // Tap a region on the map. The labels follow the map as it moves.
 const openRegion = (at) => { if (app.step !== 'plan' || $('sheet').open) return; if (app.arm && !at) return; if (at && at !== app.at) act.region({ k: at }); else if (app.at) act.back(); };

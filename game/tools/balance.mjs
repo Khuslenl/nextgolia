@@ -1,14 +1,16 @@
 // BALANCE TEST. Plays thousands of games with different strategies and prints a table.
 // Run it with:  node game/tools/balance.mjs         (add "quick" to leave out the search for best plans)
 //               node game/tools/balance.mjs vision  (can all 47 objectives be finished?)
+// Add easy, hard or real to test another difficulty level.
 import fs from 'node:fs';
 import os from 'node:os';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 const read = (f) => fs.readFileSync(new URL('../src/' + f, import.meta.url), 'utf8');
 const load = new Function(read('country/mongolia-economics.js') + read('country/mongolia-factories.js') +
-  read('country/mongolia-vision.js') + read('country/mongolia-regions.js') + read('country/mongolia-problems.js') + read('country/mongolia-world.js') + read('engine.js') +
-  'return (vision) => { const [eco, places] = vision ? visionRules(ECONOMICS, REGIONS) : [ECONOMICS, REGIONS]; return makeEngine(eco, FACTORIES, places, WORLDS, HELP, WORLD); };')();
-const G = load();
+  read('country/mongolia-vision.js') + read('country/mongolia-regions.js') + read('country/mongolia-problems.js') + read('country/mongolia-world.js') + read('country/mongolia-history.js') + read('engine.js') +
+  'return (vision, level) => { const [base, places] = vision ? visionRules(ECONOMICS, REGIONS) : [ECONOMICS, REGIONS], [eco, ties] = levelRules(base, WORLD, level); return makeEngine(eco, FACTORIES, places, WORLDS, HELP, ties); };')();
+const LEVEL = workerData?.level || ['easy', 'hard', 'real'].find((x) => process.argv.includes(x)) || 'normal';
+const G = load(false, LEVEL);
 const GAMES = 300, THINKING = 40; // the thinking players are slow, so they play fewer
 const ALL = Object.keys(G.PROJECTS);
 
@@ -110,7 +112,7 @@ async function searchAll() {
   console.table(use);
 }
 
-const work = (workerData) => new Promise((ok, bad) => new Worker(new URL(import.meta.url), { workerData }).on('message', ok).on('error', bad));
+const work = (workerData) => new Promise((ok, bad) => new Worker(new URL(import.meta.url), { workerData: { ...workerData, level: LEVEL } }).on('message', ok).on('error', bad));
 // Runs jobs on all of the computer's cores.
 async function spread(jobs) {
   const out = []; let next = 0;
@@ -122,7 +124,7 @@ if (isMainThread && process.argv.includes('vision')) {
   const rows = await spread([1, 2, 3, 4].map((country) => ({ country })));
   console.log('Objectives finished by the best plan found, out of 47:'); console.table(rows);
 } else if (workerData && workerData.country) {
-  const V = load(true), look = V.searcher(workerData.country), start = Date.now(); let plans = 0;
+  const V = load(true, LEVEL), look = V.searcher(workerData.country), start = Date.now(); let plans = 0;
   while (look.best < 47 && Date.now() - start < 55000) { look.step(100); plans += 100; }
   parentPort.postMessage({ country: workerData.country, finished: look.best, income: Math.round(look.state.m.income), 'plans tried': plans });
 } else if (isMainThread) {

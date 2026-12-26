@@ -76,13 +76,13 @@ The game's Vision 2050 mode uses every goal and every objective, with none merge
 | Quality of life | Healthy and active lifestyle | Sports ground |
 | Quality of life | Land relations | Law: clear land rights |
 | Economy | Affluent Mongolia | Income $38,359 (**policy number**); Debt 2 or less |
-| Economy | Priority economic sectors | Variety 65 or more |
+| Economy | Priority economic sectors | Industries 65 or more |
 | Economy | Smart financial market | Modern stock market |
 | Economy | Regional cooperation | Dry port, and no partner has more than 40% of the say |
 | Economy | Competitive brand products | Mongolian fashion house |
 | Economy | National wealth fund | National wealth fund |
 | Governance | Smart governance | Keep your promise for 2040 |
-| Governance | Smart structure | Delivery 80 or more |
+| Governance | Smart structure | Government 80 or more |
 | Governance | E-Mongolia | E-Mongolia |
 | Governance | Competent and ethical civil service | Civil service school |
 | Governance | Society that upholds human rights | Law: people have a say |

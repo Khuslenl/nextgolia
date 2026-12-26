@@ -10,6 +10,7 @@ function makeEngine(eco, fac, regions, worlds, help, ties) {
   const PROJECTS = { ...fac.projects, ...eco.projects }, PARTNERS = Object.keys(ties.partners).filter((p) => p !== 'home');
   const EVENTS = help.problems;
   const PLACES = Object.keys(regions), LANDS = PLACES.filter((r) => !regions[r].city), CITY = PLACES.find((r) => regions[r].city);
+  const level = eco.level || {}; // what the difficulty changes
   const LAST = eco.turns.length, YEARS = eco.turns[0].to - eco.turns[0].from + 1;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const sum = (list) => list.reduce((a, x) => a + x, 0);
@@ -31,7 +32,8 @@ function makeEngine(eco, fac, regions, worlds, help, ties) {
     const order = [], where = [], suits = (x, i) => !order.includes(x) && (EVENTS[x].late || 0) <= i && (!i || EVENTS[x].look !== EVENTS[order[i - 1]].look);
     const happy = [1, 4, 7, 10].map((i) => i + Math.floor(r() * 2));
     for (let i = 0; i < LAST; i++) {
-      const id = pick(Object.keys(EVENTS).filter((x) => suits(x, i) && !!EVENTS[x].good === happy.includes(i)));
+      // When the game follows the real past, some turns already have their problem.
+      const id = (eco.past && eco.past[i].event) || pick(Object.keys(EVENTS).filter((x) => suits(x, i) && !!EVENTS[x].good === happy.includes(i) && !(eco.past && eco.past.some((y) => y.event === x))));
       order.push(id); where.push(EVENTS[id].at ? pick(EVENTS[id].at) : null);
     }
     const world = [pick(Object.keys(worlds.good)), pick(Object.keys(worlds.hard))], hard = worlds.hard[world[1]], land = {};
@@ -46,7 +48,7 @@ function makeEngine(eco, fac, regions, worlds, help, ties) {
       trust: Object.fromEntries(PARTNERS.map((p) => [p, ties.trust.start])), lean: {}, soft: 0,
       // Offers: the order they may come in, the ones already heard, the answer of this turn, and what was signed.
       deck: shuffle(Object.keys(ties.offers), r), heard: [], offer: null, pacts: [], squeeze: null, demanded: -9, asked: 0,
-      waves: Object.fromEntries(Object.keys(ties.markets.list).map((k) => [k, wave(r)])), mood: {},
+      waves: Object.fromEntries(Object.keys(ties.markets.list).map((k) => [k, k === 'mine' && eco.past ? eco.past.map((y) => (y.price > 1.1 ? 1 : y.price < 0.97 ? -1 : 0)) : wave(r)])), mood: {},
     };
   }
   const shuffle = (list, r) => { const out = list.slice(); for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; } return out; };
@@ -74,7 +76,7 @@ function makeEngine(eco, fac, regions, worlds, help, ties) {
   // Railway, power line or water at a place: there from the start, or built since.
   const has = (s, line, at, list = live(s)) => regions[at][line] || list.some((b) => b.id === line && b.at === at);
   const missing = (s, id) => (PROJECTS[id].needs || []).map((n) => [].concat(n)).filter((n) => !n.some((x) => live(s).some((b) => b.id === x)));
-  const inTime = (s, id) => s.turn + PROJECTS[id].delay < LAST;
+  const inTime = (s, id) => s.turn + waits(id) < LAST;
   const fits = (id, at) => (PROJECTS[id].program ? at === (PROJECTS[id].at || CITY) : PROJECTS[id].line ? !regions[at][id] : PROJECTS[id].where.includes(at));
   // Why something can't be built: null means it can.
   function blocked(s, id, at) {
@@ -85,7 +87,7 @@ function makeEngine(eco, fac, regions, worlds, help, ties) {
     if (!free(id) && slotsUsed(s, at) >= regions[at].slots) return 'full';
     return null;
   }
-  const costOf = (s, id) => Math.max(1, PROJECTS[id].cost + (free(id) ? 0 : total(s, id)) + extra(s, 'cost', id) + (s.promiseKept === false ? eco.promise[s.promise.size].extraCost : 0));
+  const costOf = (s, id) => Math.max(1, PROJECTS[id].cost + (free(id) ? 0 : total(s, id)) + (PROJECTS[id].deal ? level.bigCost || 0 : 0) + extra(s, 'cost', id) + (s.promiseKept === false ? eco.promise[s.promise.size].extraCost : 0));
   // A building can be made better once: half as strong again, and its team never needs to rest.
   const upCost = (s, id) => PROJECTS[id].cost + eco.upgrade.cost;
   const canUp = (s, id, at) => { const b = live(s).find((x) => x.id === id && x.at === at); return !!b && !free(id) && !b.up; };
@@ -97,7 +99,7 @@ function makeEngine(eco, fac, regions, worlds, help, ties) {
   // What the mine pays at each speed this turn.
   function mine(s, speed) {
     const dig = Math.min(s.ore, eco.mining[speed].dig);
-    const world = 1 + ties.markets.price * demand(s, 'mine'), wait = s.squeeze === ties.mineBuyer ? ties.demand.wait : 1;
+    const world = eco.past ? eco.past[Math.min(s.turn, LAST - 1)].price : 1 + ties.markets.price * demand(s, 'mine'), wait = s.squeeze === ties.mineBuyer ? ties.demand.wait : 1;
     return { dig, coins: Math.round(dig * (pactsOn(s).some((p) => p.fixed) ? 1 : now(s).price * world) * wait * live(s).reduce((a, b) => Math.max(a, PROJECTS[b.id].orePrice || 1), 1)) + (dig ? law(s, 'mineCoins') : 0) };
   }
 
@@ -195,7 +197,7 @@ function makeEngine(eco, fac, regions, worlds, help, ties) {
     const cost = costOf(s, id), d = DEALS.pay[(who && who.pay) || 'own'];
     return d.now !== undefined ? Math.ceil(cost * d.now) : Math.max(1, cost - (d.less || 0));
   };
-  const waits = (id, who) => PROJECTS[id].delay + ((who && DEALS.pay[who.pay] && DEALS.pay[who.pay].wait) || 0);
+  const waits = (id, who) => PROJECTS[id].delay + (PROJECTS[id].deal ? level.bigWait || 0 : 0) + ((who && DEALS.pay[who.pay] && DEALS.pay[who.pay].wait) || 0);
   // Puts one line of a plan into a list of buildings. isNew: only planned, not built yet.
   function put(s, built, b, isNew) {
     const change = (edit) => built.map((x) => (x.id === b.id && x.at === b.at ? { ...x, ...edit(x) } : x));
@@ -278,12 +280,15 @@ function makeEngine(eco, fac, regions, worlds, help, ties) {
       for (const k in x.m) why.push([k, (s.m[k] - (k in eco.start ? eco.start[k] : k === 'grass' ? START_GRASS : fac.start[k])) * x.m[k]]);
       for (const l in x.laws) if (s.laws.includes(l) && !(l === 'coal' && run.some((b) => PROJECTS[b.id].covers))) why.push(['law_' + l, x.laws[l]]);
       for (const id in x.has) { const n = run.filter((b) => b.id === id && b.v >= 0.9).length; if (n) why.push([id, Math.min(2, n) * x.has[id]]); }
-      why.push(['hope', -x.hope * s.turn]); // people get used to what they have
+      why.push(['hope', -x.hope * s.turn * (level.hope || 1)]); // people get used to what they have
       if (s.mood[g]) why.push(['before', s.mood[g]]);
       out[g] = { mood: Math.round(clamp(50 + sum(why.map((w) => w[1])), 0, 100)), why: why.sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])) };
     }
     return out;
   }
+  const moodOf = (felt) => Math.round(sum(GROUPS.map((g) => felt[g].mood)) / GROUPS.length);
+  // The year people vote in during a turn, or null. Mongolia votes every four years: 2024, 2028 and so on.
+  const voteIn = (turn) => { const y = eco.turns[turn]; if (!level.vote || !y) return null; for (let i = y.from; i <= y.to; i++) if (i % 4 === 0) return i; return null; };
   const START_GRASS = sum(LANDS.map((r) => regions[r].grass)) / LANDS.length;
 
   // ---------- Who has a say: every partner's share of the influence, in percent ----------
@@ -378,7 +383,7 @@ function makeEngine(eco, fac, regions, worlds, help, ties) {
     if (at !== CITY && (p.crew || p.stay) && !p.line) say('stay', true);
     if (id === 'schools' && s.m.jobs < eco.brainDrain.jobsBelow) say('drain', false);
     if (id === 'heating' && powerOf(next, list, true).pool < 0) say('cold', false);
-    if (p.weakInWinter && next.order.slice(s.turn).some((e) => EVENTS[e].winter)) say('dark', false);
+    if (p.weakInWinter && !eco.past && next.order.slice(s.turn).some((e) => EVENTS[e].winter)) say('dark', false);
     for (const big in PROJECTS) if ((PROJECTS[big].needs || []).some((n) => [].concat(n).includes(id)) && !total(s, big)) out.push({ key: 'opens', big, good: true });
     if (p.line) for (const b of running(s, s.built, true)) if (b.at === at && b.bad.includes(id)) out.push({ key: 'helps', id: b.id, good: true });
     for (const x of help.pairs) if ([x.a, x.b].includes(id)) { const other = x.a === id ? x.b : x.a; if (list.some((b) => b.id === other && b.at === at)) out.unshift({ key: 'pair', pair: x.a + '_' + x.b, id: other, good: true }); }
@@ -438,6 +443,7 @@ function makeEngine(eco, fac, regions, worlds, help, ties) {
     for (const k in eco.mining[speed].fx) add(k, eco.mining[speed].fx[k] * pace, 'mining');
     if (s.ore === 0 && s0.ore > 0) tell('oregone');
     for (const k in eco.drift) add(k, eco.drift[k] + extra(s, 'drift', k), 'drift');
+    if (eco.past) add('growth', eco.past[s.turn].growth, 'worldnews');
     // Taxes grow with the country, and buildings cost money to keep open.
     pay('taxes', eco.taxes.base + eco.taxes.double * Math.log2(s.m.income / eco.start.income));
     pay('upkeep', -Math.floor(run.filter((b) => !PROJECTS[b.id].line).length * eco.upkeep));
@@ -497,7 +503,7 @@ function makeEngine(eco, fac, regions, worlds, help, ties) {
     // The problem. Parts taken care of pay off or do no harm, the others hurt.
     flags.ready = answer.solved;
     if (answer.solved) { s.ready += 1; for (const k in help.solved) add(k, help.solved[k], 'solved'); }
-    const f = softened(s0) ? 0.5 : 1; flags.soft = f < 1;
+    const f = (softened(s0) ? 0.5 : 1) * (ev.good ? 1 : level.damage || 1); flags.soft = softened(s0);
     // Carries out a list of changes, whatever they are, in the region they belong to.
     const other = LANDS.filter((r) => r !== spot).sort((a, b) => s.land[b].grass - s.land[a].grass)[0];
     const change = (fx, cause, at, k0 = 1) => {
@@ -595,6 +601,14 @@ function makeEngine(eco, fac, regions, worlds, help, ties) {
       if (promise) pay('promise', deal.reward);
       s.m.delivery = clamp(s.m.delivery + (promise ? 5 : -10), 0, 100);
     }
+    // The vote, every four years: people look at how they feel. A new government starts over.
+    let vote = null;
+    if (voteIn(s.turn)) {
+      const mood = moodOf(felt), won = mood >= level.vote, law = won ? null : s.laws.at(-1) || null;
+      vote = { mood, won, law };
+      s.m.delivery = clamp(s.m.delivery + (won ? 3 : -7), 0, 100);
+      if (!won) { s.laws = s.laws.slice(0, -1); for (const g of GROUPS) s.mood[g] = (s.mood[g] || 0) + 8; for (const k in s.trust) trust(k, -4); }
+    }
     // Money that can't be paid becomes more debt, so a bad year is never a dead end.
     const coins = Math.round(sum(bill.map((x) => x[1])));
     s.coins += coins;
@@ -606,7 +620,7 @@ function makeEngine(eco, fac, regions, worlds, help, ties) {
     s.level = {};
     for (const b of list) s.level[b.id] = (s.level[b.id] || 0) + 1;
     const report = { turn: s.turn, event: evId, spot, answer, offer: s.offer, felt, builds, speed, dug, opened: opened.map((b) => b.id), why, tale, newLinks, flags,
-      before, after: { ...s.m }, landBefore, rate, coins, bill, forced, promise };
+      before, after: { ...s.m }, landBefore, rate, coins, bill, forced, promise, vote };
     s.history.push({ turn: s.turn, choice: s.eventChoice, offer: s.offer && s.offer.how, offerId: s.offer && s.offer.id, plan: { speed, borrow, extra: more, builds, laws }, before, after: { ...s.m } });
     s.turn += 1;
     s.eventChoice = s.answer = s.offer = s.squeeze = null;
@@ -808,6 +822,6 @@ function makeEngine(eco, fac, regions, worlds, help, ties) {
   }
 
   return { METRICS, PROJECTS, EVENTS, PLACES, LANDS, CITY, LAST, YEARS, PROMISES, OPTIONS, UPS, eco, fac, regions, help, random, newGame, conditions, eventOf, total, live, has, fits, blocked,
-    missing, inTime, slotsUsed, costOf, upCost, canUp, priceOf, hireCost, crews, mine, placeOf, holds, spare, solve, autoAnswer, softened, chooseEvent, withPlan, put, stop, rows, usual, dealStop, company, waits, terms, influence, PARTNERS, ties, offerOf, talks, answerOffer, pactsOn, countOf, demand, feelings, GROUPS, powerOf, running, pairsIn, reasons, leaving, ready, isReady, preview, resolve, free, objectives,
+    missing, inTime, slotsUsed, costOf, upCost, canUp, priceOf, hireCost, crews, mine, placeOf, holds, spare, solve, autoAnswer, softened, chooseEvent, withPlan, put, stop, rows, usual, dealStop, company, waits, terms, influence, PARTNERS, ties, offerOf, talks, answerOffer, pactsOn, countOf, demand, feelings, moodOf, voteIn, level, GROUPS, powerOf, running, pairsIn, reasons, leaving, ready, isReady, preview, resolve, free, objectives,
     direction, question, detective, goals, score, wish, replay, lookBack, searcher };
 }

@@ -1,4 +1,4 @@
-# The game: version 5
+# The game: version 6
 
 Open `index.html` in a browser to play. It is one file and works offline. It is built from the files in `src/`, so change those, never `index.html` itself.
 
@@ -9,6 +9,7 @@ Open `index.html` in a browser to play. It is one file and works offline. It is 
 | The 24 problems, five ways to answer each, neighbors that help each other | `src/country/mongolia-problems.js` | Both |
 | The world: offers, factory deals, influence, demand, the four groups of people | `src/country/mongolia-world.js` | Both |
 | Vision 2050 mode: extra projects, laws and the 47 objectives | `src/country/mongolia-vision.js` | Both |
+| Difficulty levels, and the real years that Real life replays | `src/country/mongolia-history.js` | Both |
 | Sources for real numbers | `src/country/mongolia-sources.js` | Both |
 | Any words, English or Mongolian | `src/text.js` | Both |
 | Nomin's story | `src/story.js` | Both |
@@ -20,11 +21,42 @@ After a change, Claude runs `node game/build.mjs` to rebuild the page and `node 
 
 ## Three ways to play
 
-- **Learn as you play:** the normal game, but only a few things are open at first and each turn adds one more. Everything is open from turn 6. The start never has debt, and the hardest problems come later.
+- **Learn as you play:** the normal game on Easy, with a guided first turn. Only a few things are open at first and each turn adds one more. Everything is open from turn 6. The start never has debt, and the hardest problems come later.
 - **Free game:** the normal game with everything open.
 - **Vision 2050:** 12 turns of two years, 46 projects, eight laws (five at a time), more room and more crews. The goal is to finish all 47 real objectives. The full list, and what each one needs, is in `docs/vision-2050.md`.
 
 In all three, the player picks a project and then taps or drags it to a place on the map, which shows where it fits and why it doesn't.
+
+## Four difficulty levels
+
+The levels change numbers only. All of them are game rules, except the real years listed below.
+
+| Level | What is different | A careful simulated player: points of 900 | Same player: objectives of 47 |
+|---|---|---|---|
+| Easy | Marks what the country has, gives tips, more money, problems hurt 40% less | 465 | 40 |
+| Normal | The player checks for themselves | 343 | 30 |
+| Hard | Less money, problems hurt 40% more, people expect more, partners make demands sooner | 289 | 22 |
+| Real life | Replays 2001 to 2024, see below | 298 | 23 |
+
+A computer search finished all 47 objectives on every level, after thousands of tries.
+
+### Real life
+
+Each turn from 2027 to 2050 copies the same number of real years from 2001 to 2024.
+
+- **Real data:** the copper price each year (IMF, through FRED), the growth of the economy each year (World Bank, through StatisticsTimes), and which big events happened: the killing winters of 1999 to 2002 and 2009 to 2010, the 2008 crash, measles in 2016, the 2020 border closure, the 2021 dust storm, the 2022 prices and the 2023 flood. Each has a source on screen.
+- **Game rules:** how strongly those numbers move the game, 20% fewer coins at the start, 25% less tax, problems that hurt 50% more, and a vote every four years. If people feel below 44, the player loses 7 points of Government and the newest law.
+- **Big projects take a turn longer and cost a coin more.** The amounts are game rules. The idea is real: nine out of ten very big projects cost more than planned (Flyvbjerg, 2014).
+- The player can't see what is coming. The results screen shows a headline from the next real years as a clue. The headlines are made up, and the game says so.
+- It is not a forecast. Nobody knows what 2027 to 2050 will bring.
+
+## Help for new players
+
+- The first turn of Learn as you play is guided in ten short steps (`TOUR` in `src/ui.js`). It can be skipped.
+- The Help button explains the screen the player is on, and every word the game uses.
+- A strip at the top shows where the player is in the turn: problem, offer, plan, results.
+- Tapping a number on top shows how good it is and what raises it.
+- "Delivery" is now called **Government** and "Variety" is called **Industries**. In the code they are still `delivery` and `variety`.
 
 ## The rules in short
 
@@ -33,9 +65,9 @@ This is the normal game.
 These are test choices, not final decisions. All of them are game rules unless the game shows a source.
 
 - **8 turns of about 3 years**, 2027 to 2050. The score is the nine goals of Vision 2050, 100 points each, plus up to 100 for predictions and detective work. Each coin of debt takes away 8, and each coin of a cheap loan 4.
-- **No random offers.** All 24 projects are open from the start in the free game. Every problem is on the calendar from the first turn, with what you need to be ready for it. Only the starting conditions and which problems come, when and where change between games, and a game code repeats them.
+- **No random offers.** All 24 projects are open from the start in the free game. Every problem is on the calendar from the first turn, with what you need to be ready for it. Real life hides it. Only the starting conditions and which problems come, when and where change between games, and a game code repeats them.
 - **Five regions** with their own people, animals, grass, railway, power and water. The same project works differently in each place.
-- **Limited work crews**, so you can't do everything. Better delivery gives you more.
+- **Limited work crews**, so you can't do everything. A better Government number gives you more.
 - **Other actions:** five laws (two at a time), mine speed, borrowing and paying back.
 - **Big projects** need two smaller ones first.
 - **Results are told as chains** ("no good grass, so families moved, so more coal stoves"). The numbers are one tap away.
@@ -44,11 +76,11 @@ These are test choices, not final decisions. All of them are game rules unless t
 
 Each turn brings one of 24 problems (some are good news) with three dangers and five plans. The player has time for two plans, and pays for them even if they fail.
 
-- **Nothing is a lucky guess.** Each plan says what it needs, for example a railway in that region, 4 spare power, or Delivery at 54. If the country has it, the plan works. The screen never says whether it will work. The player has to check.
+- **Nothing is a lucky guess.** Each plan says what it needs, for example a railway in that region, 4 spare power, or Government at 54. If the country has it, the plan works. On Easy the screen marks this. On the other levels the player has to check.
 - Some plans ruin each other, and the text gives a hint of why.
 - Some plans have results a few turns later, good or bad.
 - A country that is already strong in the right thing takes half the damage.
-- The calendar shows every problem years ahead, with its plans, so the player can build what they will need.
+- The calendar shows every problem years ahead (not in Real life), with its plans, so the player can build what they will need.
 
 ### Factory deals
 
@@ -83,7 +115,7 @@ Every open building costs a little each turn. Coins can go to projects, upgrades
 
 ## Balance test
 
-Scored out of 900, thinking points left out. 300 games for each strategy, 40 for the two that think.
+On Normal. Add a level's name (`easy`, `hard`, `real`) to test another one. Scored out of 900, thinking points left out. 300 games for each strategy, 40 for the two that think.
 
 | Strategy | Average | Income in 2050 |
 |---|---|---|
@@ -105,14 +137,14 @@ Scored out of 900, thinking points left out. 300 games for each strategy, 40 for
 
 - **Planning wins:** the planner beat every other strategy in all 40 games.
 - **Guessing doesn't pay:** a player who guesses at problems does a little worse than one who leaves them alone.
-- **Not measured for version 5:** how different the best plans are from each other, and which projects are rarely worth it. In version 4 the copper plant, battery factory, cashmere factories, fashion house and cold trains were weak.
+- **Not measured since version 4:** how different the best plans are from each other, and which projects are rarely worth it. In version 4 the copper plant, battery factory, cashmere factories, fashion house and cold trains were weak.
 
 ## Vision 2050 mode test
 
 `node game/tools/balance.mjs vision`
 
 - **All 47 are possible.** A computer search finished all 47 in 3 of the 4 countries it tried, with income between $38,400 and $39,000, after 4,600 to 15,200 tries. In the fourth it reached 46 before its time ran out.
-- **It is hard.** A careful simulated player who follows the list finishes about 27. A random one finishes about 16.
+- **It is hard.** On Normal, a careful simulated player who follows the list finishes about 30. A random one finishes about 18.
 
 The 3D country is based on the factories owner's work in pull request 5. Its colors, shapes and effects come from the logo (`src/logo.svg`, `src/fx.js`): night blue, bright triangles and the rising arrow.
 

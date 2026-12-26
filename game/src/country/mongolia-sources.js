@@ -43,6 +43,15 @@ const SOURCES = {
   fmd: { kind: 'real', year: '2026', who: 'World Organisation for Animal Health', url: 'https://rr-asia.woah.org/app/uploads/2026/08/2.5-Mongolia_FMD_situation__response.pdf' },
   youth: { kind: 'real', year: '2020', who: '2020 census, in a UN report', url: 'https://www.un.org/sites/un2.un.org/files/imrf-mongolia.pdf' },
   growth: { kind: 'estimate', year: '2015–2025', who: 'World Bank', url: 'https://api.worldbank.org/v2/country/MNG/indicator/NY.GDP.PCAP.CD?format=json&per_page=15' },
+  // The real years behind the Real life level.
+  pastcopper: { kind: 'real', year: '2001–2024', who: 'IMF, via FRED', url: 'https://fred.stlouisfed.org/data/PCOPPUSDA' },
+  pastgrowth: { kind: 'real', year: '2001–2024', who: 'World Bank, via StatisticsTimes', url: 'https://statisticstimes.com/economy/country/mongolia-gdp-growth.php' },
+  zud2001: { kind: 'real', year: '1999–2002', who: 'Asian Development Bank, via Wikipedia', url: 'https://en.wikipedia.org/wiki/Zud' },
+  zud2010: { kind: 'real', year: '2009–10', who: 'World Bank', url: 'https://www.worldbank.org/en/news/feature/2012/11/06/lessons-from-dzud' },
+  measles2016: { kind: 'real', year: '2015–16', who: 'BMC Public Health', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6377723' },
+  border2020: { kind: 'real', year: '2020', who: 'East Asia Forum', url: 'https://eastasiaforum.org/2021/01/14/mongolia-weathers-the-storms-of-2020/' },
+  votes: { kind: 'real', year: '2000–2024', who: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Politics_of_Mongolia' },
+  late: { kind: 'real', year: '2014', who: 'Bent Flyvbjerg, University of Oxford', url: 'https://arxiv.org/pdf/1409.0003' },
   // The page of each of the nine goals.
   goal_values: { kind: 'goal', year: '2050', who: 'Vision 2050, official site', url: 'https://vision2050.gov.mn/eng/vis1.html' },
   goal_people: { kind: 'goal', year: '2050', who: 'Vision 2050, official site', url: 'https://vision2050.gov.mn/eng/vis2.html' },
