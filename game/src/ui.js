@@ -30,7 +30,24 @@ const prefs = { lang: (navigator.language || '').startsWith('mn') ? 'mn' : 'en',
 function t(key, vars = {}) {
   const row = TEXT[key];
   if (!row) return key;
-  return row[prefs.lang === 'mn' ? 1 : 0].replace(/\s*\[CHECK MN\]/g, '').replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
+  const mn = prefs.lang === 'mn';
+  const text = row[mn ? 1 : 0].replace(/\s*\[CHECK MN\]/g, '').replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
+  return mn ? numberEndings(text) : text;
+}
+// In Mongolian the ending after a number follows how the number is read out loud: 3-аас but 4-өөс. Text rows can use any form (-аас, -ийг, -ийн, -д, -аар) and this picks the right one.
+const ENDINGS = { // last word of the number: from, object, of, at, by
+  0: 'ээс ийг ийн д ээр', 1: 'ээс ийг ийн д ээр', 2: 'оос ыг ын т оор', 3: 'аас ыг ын т аар', 4: 'өөс ийг ийн т өөр', 5: 'аас ыг ын д аар', 6: 'аас г гийн д аар', 7: 'оос г гийн д оор', 8: 'аас ыг ын д аар', 9: 'өөс ийг ийн д өөр',
+  10: 'аас ыг ын т аар', 20: 'иос ийг ийн д иор', 30: 'аас ийг ийн д аар', 40: 'өөс ийг ийн д өөр', 50: 'иас ийг ийн д иар', 60: 'аас ыг ын д аар', 70: 'аас ыг ын д аар', 80: 'аас г гийн д аар', 90: 'ээс ийг ийн д ээр',
+  100: 'аас г гийн д аар', 1000: 'аас ыг ы д аар', dollar: 'аас ыг ын т аар',
+};
+function numberEndings(text) {
+  return text.replace(/(\$?)(\d[\d,.]*)-(с|[аэоө]{2}с|и[ао]с|ийг|ыг|ийн|ын|гийн|г|[дт]|[аэоө]{2}р|и[ао]р)(?![а-яөүё])/g, (m, dollar, n, end) => {
+    const digits = n.replace(/\D/g, '');
+    const zeros = n.includes('.') ? 0 : digits.match(/0*$/)[0].length;
+    const last = dollar ? 'dollar' : +digits === 0 ? 0 : zeros >= 3 ? 1000 : zeros === 2 ? 100 : zeros === 1 ? +digits.slice(-2) : +digits.slice(-1);
+    const which = /с$/.test(end) ? 0 : /г$/.test(end) ? 1 : /н$/.test(end) ? 2 : /[дт]$/.test(end) ? 3 : 4;
+    return dollar + n + '-' + ENDINGS[last].split(' ')[which];
+  });
 }
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const money = (n) => '$' + Math.round(n).toString().replace(/\B(?=(\d{3})+$)/g, ',');
@@ -128,7 +145,7 @@ function cannot(id, at, sum = sums()) {
 }
 const sourceLine = (id) => {
   const s = SOURCES[id];
-  return `<small>${cap(t(s.kind))}, ${s.year}. <a href="${s.url}" target="_blank" rel="noopener">${s.who}</a></small>`;
+  return `<small>${cap(t(s.kind))}, ${s.year}. <a href="${s.url}" target="_blank" rel="noopener">${t(s.who)}</a></small>`;
 };
 const FACTS = { o_coalrail: 'coalrail', o_hydro: 'hydro', o_cheapfuel: 'refinery', o_powerlink: 'power', o_eaeu: 'eaeu', o_gas: 'gas', o_engineers: 'kosen', o_uranium: 'uranium', o_clothes: 'gsp', o_cleanwater: 'say', o_reformloan: 'publicdebt', refinery: 'refinery', cashmere: 'cashmere', copper: 'exports', meat: 'herd', wind: 'power', heating: 'smoke', solar: 'solar', insulation: 'package', pasture: 'pasture', schools: 'engineers', rail: 'railgoal', tourism: 'tourists', grid: 'power', office: 'bti', culture: 'goal', rescue: 'dzud', dzud: 'dzud', crash: 'exports', boom: 'exports', blackout: 'power', video: 'tourists', drought: 'pasture', border: 'exports', trend: 'cashmere', flood: 'flood', dust: 'dust', fuel: 'fuel', thaw: 'thaw', fire: 'fire', dino: 'dino', prices: 'prices', fmd: 'fmd', youth: 'youth' };
 const nomin = (line, age) => `<div class="story">${nominArt(age)}<div><h3>${t('nominAge', { age })}</h3><p>${t(line)}</p></div></div>`;

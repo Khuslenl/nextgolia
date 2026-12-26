@@ -19,6 +19,14 @@ Open `index.html` in a browser to play. It is one file and works offline. It is 
 
 After a change, Claude runs `node game/build.mjs` to rebuild the page and `node game/tools/balance.mjs` to check the balance.
 
+## Writing the Mongolian text
+
+- Write from the meaning, not word by word from the English. Keep sentences short, and leave out та, таны, байна and нь where the sentence works without them.
+- Buttons end in -х (Хаах, Барих). Instructions end in -аарай, -ээрэй. Results end in -лаа, -жээ or -сан.
+- Use one word for each game idea: ээлж (turn), зоос (coins), бригад (work crew), арга (plan for a problem), аюул and боломж (danger, chance), бүс (region), зорилго (goal), зорилт (objective), амлалт (promise), гэрээ (deal), санал (offer), сонгууль (vote), нөлөө (say), цахилгааны нөөц (spare power), хүчин чадал (running strength), өргөтгөх (make better).
+- Names of the goals and objectives are copied from the official Vision 2050 site. Don't reword them.
+- After a number in braces, write any ending, such as `{n}-аас`. The game picks the right one (3-аас, 4-өөс).
+
 ## Three ways to play
 
 - **Learn as you play:** the normal game on Easy, with a guided first turn. Only a few things are open at first and each turn adds one more. Everything is open from turn 6. The start never has debt, and the hardest problems come later.
