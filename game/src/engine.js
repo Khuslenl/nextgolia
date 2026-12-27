@@ -246,12 +246,30 @@ function makeEngine(eco, fac, regions, help, ties, choices = { asks: {}, roads: 
   const changedLines = (s, dial) => (dial ? LINES.filter((l) => l in dial && dial[l] !== (s.rule.dial[l] || 0)) : []);
   const likeOf = (l, n, g) => (n ? (gov.lines[l][n].like || {})[g] || 0 : 0);
   const budgetView = (s, dial, g) => { const v = sum(changedLines(s, dial).map((l) => likeOf(l, dial[l], g) - likeOf(l, s.rule.dial[l] || 0, g))); return v >= gov.budgetVote.sure ? 1 : v <= -gov.budgetVote.sure ? -1 : 0; };
+  // ---------- Projects: which ministry runs them, and which ones parliament votes on ----------
+  const DESK = gov ? Object.fromEntries(POSTS.flatMap((p) => gov.leads[p].map((id) => [id, p]))) : {}, NOBODY = { post: null, who: null, why: [], price: 0, power: 0, turn: 0 };
+  // What the ministry in charge changes for a project, with every reason. An experienced minister only speeds up what they know.
+  function ministry(s, id) {
+    const post = DESK[id]; if (!post || eco.quiet || !s.rule) return NOBODY; const y = s.rule.team[post];
+    const why = [], n = post === 'money' ? 0 : stance(s.rule, post), // the lines of the finance ministry are taxes, not a budget of its own
+       knows = !!y && (gov.knows[y.id] || []).includes(id), last = y && s.grades[post].filter((x) => x.who === y.id && x.turn >= y.from).at(-1);
+    if (!y) why.push('vacant'); if (knows) why.push('knows'); if (knows && y.old) why.push('old');
+    if (last && last.score >= gov.grade.good) why.push('good'); if (last && last.score < gov.grade.weak) why.push('weak');
+    if (n) why.push(n > 0 ? 'more' : 'less');
+    const all = (k) => sum(why.map((w) => gov.work[w][k] || 0)); return { post, who: y ? y.id : null, why, price: all('price'), power: all('power'), turn: all('turn') };
+  }
+  const needsBill = (id) => !!gov && !eco.quiet && !!gov.bills[id];
+  // The projects of a plan that parliament has to vote on first, each one once.
+  const billsIn = (builds) => [...new Set(builds.filter((b) => !b.up && !b.swap && !b.buyout && needsBill(b.id)).map((b) => b.id))];
+
   // Parliament: how every group votes on a law, or on a budget (law: 'budget', with dial). deals: what was agreed with a group first.
   function votesOn(s, law, deals = [], felt = feelings(s), dial = null) {
     const calmly = dial ? gov.budgetVote.content : gov.vote.content;
-    const parts = BLOCS.map((g) => { const view = dial ? budgetView(s, dial, g) : (gov.views[law] || {})[g] || 0, mood = felt[g].mood, deal = deals.find((d) => d.bloc === g && d.law === law), yes = !!deal || (view > 0 ? mood >= gov.vote.angry : view < 0 ? false : mood >= calmly); return { bloc: g, seats: s.seats[g], yes, deal: deal ? deal.how : null, why: deal ? 'deal' : view > 0 ? (yes ? 'likes' : 'angry') : view < 0 ? 'against' : yes ? 'content' : 'unhappy' }; });
+    const parts = BLOCS.map((g) => { const view = dial ? budgetView(s, dial, g) : (gov.views[law] || gov.bills[law] || {})[g] || 0, mood = felt[g].mood, deal = deals.find((d) => d.bloc === g && d.law === law), yes = !!deal || (view > 0 ? mood >= gov.vote.angry : view < 0 ? false : mood >= calmly); return { bloc: g, seats: s.seats[g], yes, deal: deal ? deal.how : null, why: deal ? 'deal' : view > 0 ? (yes ? 'likes' : 'angry') : view < 0 ? 'against' : yes ? 'content' : 'unhappy' }; });
     return { parts, yes: s.seats.own + sum(parts.filter((x) => x.yes).map((x) => x.seats)), need: gov.seats.need };
   }
+  // Groups that lose from a project and get nothing for it. It can still pass, but they remember it.
+  const overruled = (v) => v.parts.filter((x) => x.why === 'against').map((x) => x.bloc);
   const passes = (s, law, deals, dial) => { const v = votesOn(s, law, deals, undefined, dial); return v.yes >= v.need; };
   const dealCost = (s, bloc) => Math.max(1, Math.ceil(s.seats[bloc] / gov.deal.seats)), dealsCost = (s, deals) => sum(deals.filter((d) => d.how === 'coins').map((d) => dealCost(s, d.bloc)));
   // The first thing on a group's list that isn't true yet and wasn't promised already.
@@ -262,10 +280,10 @@ function makeEngine(eco, fac, regions, help, ties, choices = { asks: {}, roads: 
     return yes >= v.need ? out : null;
   }
   // Everything parliament votes on this turn. ballots: how it went, for the record.
-  function checkLaws(s, laws, deals, dial) {
-    const fresh = laws.filter((l) => !s.laws.includes(l)), budget = changedLines(s, dial).length > 0, felt = fresh.length || budget ? feelings(s) : null, ballots = [];
-    for (const l of [...fresh, ...(budget ? ['budget'] : [])]) { const v = votesOn(s, l, deals, felt, l === 'budget' ? dial : null); if (v.yes < v.need) throw new Error('Not allowed: votes ' + l); ballots.push({ turn: s.turn, law: l, yes: v.parts.filter((x) => x.yes).map((x) => x.bloc), n: v.yes }); }
-    return { cost: dealsCost(s, deals.filter((d) => fresh.includes(d.law) || (budget && d.law === 'budget'))), ballots };
+  function checkLaws(s, laws, deals, dial, bills = []) {
+    const fresh = laws.filter((l) => !s.laws.includes(l)), budget = changedLines(s, dial).length > 0, felt = fresh.length || budget || bills.length ? feelings(s) : null, ballots = [];
+    for (const l of [...fresh, ...bills, ...(budget ? ['budget'] : [])]) { const v = votesOn(s, l, deals, felt, l === 'budget' ? dial : null); if (v.yes < v.need) throw new Error('Not allowed: votes ' + l); ballots.push({ turn: s.turn, law: l, yes: v.parts.filter((x) => x.yes).map((x) => x.bloc), n: v.yes, ...(bills.includes(l) && { over: overruled(v) }) }); }
+    return { cost: dealsCost(s, deals.filter((d) => fresh.includes(d.law) || bills.includes(d.law) || (budget && d.law === 'budget'))), ballots };
   }
 
   // ---------- Report cards and suggestions ----------
@@ -375,7 +393,7 @@ function makeEngine(eco, fac, regions, help, ties, choices = { asks: {}, roads: 
   // Railway, power line or water at a place: there from the start, or built since.
   const has = (s, line, at, list = live(s)) => regions[at][line] || list.some((b) => b.id === line && b.at === at);
   const missing = (s, id) => (PROJECTS[id].needs || []).map((n) => [].concat(n)).filter((n) => !n.some((x) => live(s).some((b) => b.id === x)));
-  const inTime = (s, id) => s.turn + waits(id, null, s.turn) < LAST;
+  const inTime = (s, id) => s.turn + opensIn(s, id, null) < LAST;
   const fits = (id, at) => (PROJECTS[id].program ? at === (PROJECTS[id].at || CITY) : PROJECTS[id].line ? !regions[at][id] : PROJECTS[id].where.includes(at));
   // Why something can't be built: null means it can.
   function blocked(s, id, at) {
@@ -389,9 +407,9 @@ function makeEngine(eco, fac, regions, help, ties, choices = { asks: {}, roads: 
   // Inflation makes everything dearer, and the focus of the decade makes its own projects cheaper.
   const dearer = (s) => 1 + Math.max(0, s.inflation - C.inflation.dear) * C.inflation.more, focused = (s, id) => (s.focus && C.focus[s.focus.id].projects.includes(id) ? 1 - C.focus[s.focus.id].less : 1);
   const listCost = (s, id) => Math.max(1, PROJECTS[id].cost + (free(id) ? 0 : total(s, id)) + (PROJECTS[id].deal ? level.bigCost || 0 : 0) + extra(s, 'cost', id) - gotIn(s, 'cheap', id));
-  const costOf = (s, id) => r1(listCost(s, id) * dearer(s) * focused(s, id));
+  const costOf = (s, id) => r1(listCost(s, id) * dearer(s) * focused(s, id) * (1 + ministry(s, id).price));
   // A building can be made better once: half as strong again, and its team never needs to rest.
-  const upCost = (s, id) => r1((PROJECTS[id].cost + eco.upgrade.cost) * dearer(s) * focused(s, id));
+  const upCost = (s, id) => r1((PROJECTS[id].cost + eco.upgrade.cost) * dearer(s) * focused(s, id) * (1 + ministry(s, id).price));
   const canUp = (s, id, at) => { const b = live(s).find((x) => x.id === id && x.at === at); return !!b && !free(id) && !b.up; };
   // What one line of a plan costs now: a better building, a new buyer, buying a company out, or a new project.
   const priceOf = (s, b) => (b.up ? upCost(s, b.id) : b.swap ? 1 : b.buyout ? PROJECTS[b.id].cost : payNow(s, b.id, b.who));
@@ -540,6 +558,8 @@ function makeEngine(eco, fac, regions, help, ties, choices = { asks: {}, roads: 
   };
   // How many turns until a project works. Some can't open before a certain year.
   const waits = (id, who, turn = 0) => Math.max(PROJECTS[id].delay + (PROJECTS[id].deal ? level.bigWait || 0 : 0) + ((who && DEALS.pay[who.pay] && DEALS.pay[who.pay].wait) || 0), PROJECTS[id].opens ? eco.turns.findIndex((y) => y.from >= PROJECTS[id].opens) - turn : 0);
+  // The same in this country: a ministry without a minister takes longer, an experienced one is sooner. Nothing opens before its year.
+  const opensIn = (s, id, who) => Math.max(0, PROJECTS[id].opens ? waits(id, null, s.turn) : 0, waits(id, who, s.turn) + ministry(s, id).turn);
   // Puts one line of a plan into a list of buildings. isNew: only planned, not built yet.
   function put(s, built, b, isNew) {
     const change = (edit) => built.map((x) => (x.id === b.id && x.at === b.at ? { ...x, ...edit(x) } : x));
@@ -548,7 +568,7 @@ function makeEngine(eco, fac, regions, help, ties, choices = { asks: {}, roads: 
     if (b.buyout) return change((x) => ({ who: { ...x.who, pay: 'own' }, left: false }));
     const who = rows(b.id).length ? { ...usual(b.id), ...b.who } : undefined;
     if (who && who.pay === 'investor') [who.from, who.land] = company(s, b.id, b.at);
-    return [...built, { id: b.id, at: b.at, from: s.turn + waits(b.id, who, s.turn), ...(b.fix && MARKET[b.id] && { fix: Math.round(priceOfGoods(s, b.id) * C.prices.fixed) }), ...(who && { who }), ...(isNew && { isNew }) }];
+    return [...built, { id: b.id, at: b.at, from: s.turn + opensIn(s, b.id, who), ...(b.fix && MARKET[b.id] && { fix: Math.round(priceOfGoods(s, b.id) * C.prices.fixed) }), ...(who && { who }), ...(isNew && { isNew }) }];
   }
   // How a deal changes what a building brings: coins and growth are shared, some things are added.
   function terms(b, first) {
@@ -704,7 +724,7 @@ function makeEngine(eco, fac, regions, help, ties, choices = { asks: {}, roads: 
       if (b.left) slow('left', fac.noWorkersSpeed);
       if (!calm && s.squeeze && b.who && b.who.buy === s.squeeze) slow('squeezed', ties.demand.wait);
       if (!calm && b.who && b.who.work === 'local' && b.from === s.turn) slow('new', DEALS.work.local.slowStart);
-      return { ...b, v: v * boost(s, b.id), strong: v * boost(s, b.id) * (b.up ? eco.upgrade.strength : 1), sells: calm ? 1 : market(s, b), bad };
+      return { ...b, v: v * boost(s, b.id), strong: v * boost(s, b.id) * (b.up ? eco.upgrade.strength : 1) * (1 + ministry(s, b.id).power), sells: calm ? 1 : market(s, b), bad };
     });
   }
   // Neighbors that help each other: both run well in the same region.
@@ -756,7 +776,7 @@ function makeEngine(eco, fac, regions, help, ties, choices = { asks: {}, roads: 
     if (b.swap) return old && old.who && old.who.buy && old.who.buy !== b.swap && !dealStop(s, b.id, b.at, 'buy', b.swap) ? null : 'swap';
     if (b.buyout) return old && old.who && old.who.pay === 'investor' ? null : 'buyout';
     if (missing(s, b.id).length) return 'needs';
-    if (s.turn + waits(b.id, b.who, s.turn) >= LAST) return 'late';
+    if (s.turn + opensIn(s, b.id, b.who) >= LAST) return 'late';
     return blocked(s, b.id, b.at) || (rows(b.id).some((r) => dealStop(s, b.id, b.at, r, (b.who || usual(b.id))[r])) ? 'deal' : null);
   }
   function resolve(s0, plan) {
@@ -771,7 +791,7 @@ function makeEngine(eco, fac, regions, help, ties, choices = { asks: {}, roads: 
       trial.built = put(s0, trial.built, b, true);
     }
     grow.forEach((id, i) => { if (!canGrow(s0, id) || grow.indexOf(id) !== i) throw new Error('Not allowed: grow ' + id); spent += growCost(s0, i); });
-    const voted = gov ? checkLaws(s0, laws, deals, dial) : null; if (gov) spent += voted.cost;
+    const bills = plan.loose ? [] : billsIn(builds), voted = gov ? checkLaws(s0, laws, deals, dial, bills) : null; if (gov) spent += voted.cost; // loose: only a forecast, before the vote
     if (focus && kindOf(s0) !== 'review') throw new Error('Not allowed: focus');
     const s = withPlan(s0, { builds, laws, grow, dial, focus }), before = { ...s.m }, landBefore = copyLand(s0.land);
     const dug = mine(s0, speed);
@@ -988,7 +1008,7 @@ function makeEngine(eco, fac, regions, help, ties, choices = { asks: {}, roads: 
     s.coins = r1(s.coins + coins);
     let forced = 0;
     if (s.coins < 0) { forced = Math.ceil(-s.coins); s.debt += forced; s.coins = r1(s.coins + forced); }
-    if (gov) { s.ballots = [...s.ballots, ...voted.ballots]; state.ballots = voted.ballots; state.grades = gradeAll(s, before, { coins, debt: s.debt + s.soft, running: run.length ? run.filter((b) => b.v >= 0.9).length / run.length : 1 }); state.tips = checkTips(s); }
+    if (gov) { for (const b of voted.ballots) for (const g of b.over || []) s.mood[g] = (s.mood[g] || 0) + gov.overruled; s.ballots = [...s.ballots, ...voted.ballots]; state.ballots = voted.ballots; state.grades = gradeAll(s, before, { coins, debt: s.debt + s.soft, running: run.length ? run.filter((b) => b.v >= 0.9).length / run.length : 1 }); state.tips = checkTips(s); }
 
     const newLinks = [...new Set(tale.map((x) => x.key))].filter((k) => !s.links.includes(k));
     s.links.push(...newLinks);
@@ -1138,6 +1158,10 @@ function makeEngine(eco, fac, regions, help, ties, choices = { asks: {}, roads: 
       if (!teams && more < Math.min(t.extra || 0, eco.hire.most) && left > hireCost(more + 1) - hireCost(more)) { left -= hireCost(more + 1) - hireCost(more); more++; teams++; }
       if (!teams) break;
       if (stop({ ...trial, laws }, b) || priceOf(trial, b) > left) continue;
+      if (billsIn([b]).length && !builds.some((x) => x.id === b.id)) { // parliament first, with the deals it takes
+        const list = (t.deals || []).filter((d) => d.law === b.id && (d.how !== 'promise' || askOf(s, d.bloc))), now = passes(s, b.id, list) ? list : autoDeals(s, b.id), cost = now && dealsCost(s, now);
+        if (!now || cost + priceOf(trial, b) > left) continue; left -= cost; deals.push(...now);
+      }
       left -= priceOf(trial, b); teams--; builds.push(b);
       trial.built = put(s, trial.built, b, true);
     }
@@ -1235,6 +1259,6 @@ function makeEngine(eco, fac, regions, help, ties, choices = { asks: {}, roads: 
 
   return { C, STARTS, project, businessCase, loosely, average, worthOf, startOf, kindOf, priceOfGoods, priceSeen, marginAt, MARKET, offersOf, demandOf, listCost, dearer, focusOf, heatOf, roomIn, promiseAt, METRICS, PROJECTS, EVENTS, PLACES, LANDS, CITY, LAST, YEARS, OPTIONS, UPS, eco, fac, regions, help, random, newGame, conditions, eventOf, total, live, has, fits, blocked,
     goesWith, unmet, missing, inTime, slotsUsed, costOf, upCost, canUp, priceOf, hireCost, crews, mine, placeOf, holds, spare, solve, autoAnswer, softened, asks, wayCost, chooseEvent, withPlan, put, stop, rows, usual, dealStop, company, waits, terms, influence, PARTNERS, ties, offerOf, talks, answerOffer, pactsOn, countOf, feelings, moodOf, level, GROUPS, powerOf, running, pairsIn, reasons, leaving, ready, isReady, preview, resolve, gift, free, objectives, ASKS, choices, gains, hours, hoursLeft, canSettle, isOpen, waiting, decide, visit, visitBy, doors, span, canGrow, growCost, growValue,
-    gov, stories, POSTS, BLOCS, settle, leaveDesk, hire, campaign, advice, without, sceneOf, ministerOf, postOf, canPick, allowedWay, mayPick, mayRun, votesOn, dealCost, dealsCost, askOf, autoDeals, electionIn, forecast, saddest, riskyPost, LINES, minded, isFree, swear, changedLines, budgetView, budgetOf, collected, stance, ideas, firstVote, claimOf,
+    gov, stories, POSTS, BLOCS, settle, leaveDesk, hire, campaign, advice, without, sceneOf, ministerOf, postOf, canPick, allowedWay, mayPick, mayRun, votesOn, ministry, needsBill, billsIn, overruled, opensIn, dealCost, dealsCost, askOf, autoDeals, electionIn, forecast, saddest, riskyPost, LINES, minded, isFree, swear, changedLines, budgetView, budgetOf, collected, stance, ideas, firstVote, claimOf,
     goals, score, wish, replay, lookBack, searcher };
 }

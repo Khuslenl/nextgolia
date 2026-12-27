@@ -862,6 +862,17 @@ body[data-step=plan] .say.quiet{position:absolute;width:1px;height:1px;overflow:
 }
 @media(min-width:640px) and (max-width:899px) and (max-height:480px){.pagemenu.pagemenu:has(>:nth-child(9):last-child){grid-template-columns:repeat(9,minmax(0,1fr))}.pagemenu button{font-size:11.5px}}
 @media(min-width:900px){.news50 h3{font-size:clamp(22px,2vw,36px)}}
+
+/* The government behind a project (bills.js) */
+.office{display:grid;gap:8px;padding:12px 14px;background:#141b4b;border-left:3px solid #51c8ff}
+.office h3{margin:0}.office .oneface span{font-weight:700}
+.terms{display:flex;flex-wrap:wrap;gap:6px}.terms b{padding:4px 9px;font-size:14px;line-height:1.25;font-variant-numeric:tabular-nums}.terms .yes{background:var(--yesbg);color:#b9ffe6}.terms .no{background:var(--nobg);color:#ffd3df}
+.hall{font-size:15px;line-height:1.4}.hall.yes b{color:var(--mint)}.hall.no b{color:#ffb7c4}
+.knows{display:block;font-size:13.5px;line-height:1.4;color:var(--soft)}.knows b{color:#fff}
+.allgrades ul{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}.allgrades li{grid-template-columns:auto minmax(0,1fr) auto;justify-items:start;align-items:center;gap:9px;font-size:13.5px;line-height:1.25;text-align:left}
+@media(max-height:480px) and (orientation:landscape){.purse{flex-wrap:wrap}[data-act=page]{font-size:12.5px;letter-spacing:-.04em;padding-inline:4px}}
+@media(max-width:339px){.meter b{font-size:13px;letter-spacing:-.05em}.meter i{font-size:9.5px;letter-spacing:-.06em;padding:2px}}
+.purse{flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -5512,7 +5523,7 @@ const REAL_SITES = {
   refinery: { south: { is: 'build', usd: 1700, src: ['r_refinery', 'r_refinery2'] }, east: { is: 'idea', usd: 1700, src: ['r_oil', 'r_refinery'] } },
   battery:  { all: { is: 'idea', src: ['r_catl', 'r_songino'] } },
   greencity: { center: { is: 'build', src: ['r_selbe', 'r_selbe2'] } },
-  park:     { north: { is: 'now', src: ['r_parks', 'r_eternal'] }, west: { is: 'now', src: ['r_parks', 'r_eternal'] } },
+  park:     { north: { is: 'now', src: ['r_parks', 'r_eternal'] }, west: { is: 'now', src: ['r_parks2', 'r_eternal'] } },
   schools:  { center: { is: 'now', src: ['r_must'] }, north: { is: 'now', src: ['r_must'] }, west: { is: 'now', src: ['r_khovd'] }, south: { is: 'now', src: ['r_dalan'] }, east: { is: 'now', src: ['r_dornod'] } },
   tourism:  { south: { is: 'now', src: ['r_camel', 'r_camps'] }, west: { is: 'now', src: ['r_camps'] }, north: { is: 'now', src: ['r_camps'] } },
   office:   { center: { is: 'now', src: ['r_emongolia', 'r_unrank'] } },
@@ -5532,14 +5543,14 @@ const FIRMS = {
   mmc:      { of: 'mining', on: [], big: '$823.4m', src: 'r_mmc' },
   mak:      { of: 'mining', on: [], big: '1m t', src: 'r_mak' },
   oilref:   { of: 'energy', on: ['refinery'], big: '1.5m t', src: 'r_refinery' },
-  clean:    { of: 'energy', on: ['wind'], big: '49.6 MW', src: 'r_salkhit' },
+  clean:    { of: 'energy', on: ['wind'], big: '50 MW', src: 'r_salkhit' },
   nze:      { of: 'energy', on: ['wind'], big: '150 MW', src: 'r_bilgekh' },
   gobi:     { of: 'goods', on: ['cashmere', 'brand'], big: '1,200 t', src: 'r_gobi' },
   khanbogd: { of: 'goods', on: ['cashmere', 'brand'], big: '1,500 t', src: 'r_khanbogd' },
   makh:     { of: 'goods', on: ['meat'], big: '1946', src: 'r_makh' },
   suu:      { of: 'goods', on: [], big: '31.2m l', src: 'r_suu' },
   teso:     { of: 'goods', on: [], big: '2,500+', src: 'r_teso' },
-  ubtz:     { of: 'services', on: ['rail'], big: '14,046', src: 'r_ubtz' },
+  ubtz:     { of: 'services', on: ['rail'], big: '16,000', src: 'r_ubtz' },
   khan:     { of: 'services', on: [], big: '29.5%', src: 'r_khan' },
   andg:     { of: 'services', on: ['techpark'], big: '$21.4m', src: 'r_and' },
 };
@@ -5553,13 +5564,13 @@ const NUMBERS = [
 // Where these facts come from. "plan" = a published plan, which can still change.
 Object.assign(SOURCES, {
   r_wbgrid: { kind: 'plan', year: '2025', who: 'World Bank', url: 'https://www.worldbank.org/en/news/press-release/2025/10/22/world-bank-supports-improved-reliability-and-security-of-electricity-services-in-mongolia-with-new-transmission-project' },
-  r_choir: { kind: 'plan', year: '2026', who: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Choir%E2%80%93Sainshand_Transmission_Line' },
+  r_choir: { kind: 'plan', year: '2024', who: 'T&D World', url: 'https://www.tdworld.com/overhead-transmission/news/55236318/companies-sign-additional-grant-agreement-of-872-million-for-choir-sainshand-transmission-line-project' },
   r_zesoyu: { kind: 'real', year: '2026', who: 'iKon.mn', url: 'https://ikon.mn/n/3pcz' },
   r_plants: { kind: 'real', year: '2026', who: 'Wikiwand', url: 'https://wikiwand.com/en/articles/List_of_power_stations_in_Mongolia' },
   r_kherlen: { kind: 'plan', year: '2026', who: 'IntechOpen', url: 'https://www.intechopen.com/online-first/1242230' },
   r_orkhon: { kind: 'real', year: '2020', who: 'Dialogue Earth', url: 'https://dialogue.earth/en/water/mongolia-plans-river-diversion-as-mining-boom-runs-gobi-dry/' },
   r_rail: { kind: 'plan', year: '2026', who: 'CAREC', url: 'https://carecprogram.org/uploads/Session-2-Mongolia-Railway.pdf' },
-  r_gobi: { kind: 'real', year: '2025', who: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Gobi_Cashmere' },
+  r_gobi: { kind: 'real', year: '2025', who: 'Mongolian Stock Exchange', url: 'https://www.mse.mn/issuers/activityreport/354_20250818084123report.pdf' },
   r_gobi2: { kind: 'real', year: '2026', who: 'Mongolian Stock Exchange', url: 'https://issuers.mse.mn/uploads/activityreport/354_20260723140952report.pdf' },
   r_khanbogd: { kind: 'real', year: '2025', who: 'iKon.mn', url: 'https://ikon.mn/n/3kdq' },
   r_smelter: { kind: 'plan', year: '2026', who: 'Shanghai Metals Market', url: 'https://news.metal.com/newscontent/104162182-mongolia-sets-november-deadline-for-erdenet-smelter-talks-planned-cathode-capacity-at-124000-tonnes-a-year' },
@@ -5573,7 +5584,7 @@ Object.assign(SOURCES, {
   r_meatout: { kind: 'real', year: '2025', who: 'News.az', url: 'https://news.az/news/mongolia-exports-over-85-000-tonnes-of-meat-meat-products-in-2025' },
   r_bilgekh: { kind: 'plan', year: '2026', who: 'IFC, World Bank Group', url: 'https://disclosures.ifc.org/project-detail/SII/50842/mongolia-nze-re' },
   r_bilgekh2: { kind: 'plan', year: '2026', who: 'Allens', url: 'https://www.allens.com.au/insights-news/news/2026/08/allens-advises-oyu-tolgoi-on-bilgekh-wind-farm-power-purchase-agreement/' },
-  r_salkhit: { kind: 'real', year: '2013', who: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Salkhit_Wind_Farm' },
+  r_salkhit: { kind: 'real', year: '2013', who: 'Eco-Business', url: 'https://www.eco-business.com/ms/news/mongolia-opens-122-million-wind-farm-cut-pollution/' },
   r_gobisolar: { kind: 'real', year: '2019', who: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Gobi_Solar_Power_Plant' },
   r_solartender: { kind: 'plan', year: '2026', who: 'TaiyangNews', url: 'https://taiyangnews.info/tenders/mongolia-launches-110-mw-solar-188-mwh-bess-auction' },
   r_altai: { kind: 'real', year: '2023', who: 'Asian Development Bank', url: 'https://www.adb.org/mn/news/adb-launches-grid-connected-solar-photovoltaic-power-plant-altai-city-mongolia' },
@@ -5582,33 +5593,37 @@ Object.assign(SOURCES, {
   r_gasplan: { kind: 'plan', year: '2026', who: 'Asia News Network', url: 'https://asianews.network/?p=257336' },
   r_unicef: { kind: 'real', year: '2025', who: 'UNICEF', url: 'https://www.unicef.org/mongolia/press-releases/unicef-and-bayangol-district-partner-improve-air-quality-and-warmth-ger-families' },
   r_greengold: { kind: 'real', year: '2020', who: 'Swiss foreign ministry', url: 'https://www.fdfa.admin.ch/dam/countries/countries-content/mongolia/en/GG_AH_factsheet_EN.pdf' },
-  r_nema: { kind: 'real', year: '2026', who: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/National_Emergency_Management_Agency_(Mongolia)' },
+  r_nema: { kind: 'real', year: '2010', who: 'Asian Disaster Reduction Center', url: 'https://www.adrc.asia/countryreport/MNG/2010/MONGOLIA_CR2010B.pdf' },
   r_refinery: { kind: 'plan', year: '2026', who: 'Interfax', url: 'https://interfax.com/newsroom/top-stories/118989/' },
-  r_refinery2: { kind: 'plan', year: '2026', who: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Mongol_Refinery' },
+  r_refinery2: { kind: 'plan', year: '2025', who: 'Government of Mongolia', url: 'https://cabinet.gov.mn/en/10860.html' },
   r_oil: { kind: 'real', year: '2025', who: 'Mineral Resources and Petroleum Authority', url: 'https://invest.mrpam.gov.mn/public/pages/715/2025.12.stat.report.eng.pdf' },
   r_catl: { kind: 'real', year: '2026', who: 'Government of Mongolia', url: 'https://cabinet.gov.mn/en/?p=11040' },
-  r_songino: { kind: 'real', year: '2023', who: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Songino_Battery_Storage_Power_Station' },
+  r_songino: { kind: 'real', year: '2023', who: 'Mongolian Mining Journal', url: 'https://www.mongolianminingjournal.com/a/73573' },
   r_selbe: { kind: 'real', year: '2026', who: 'iKon.mn', url: 'https://ikon.mn/n/3s2t' },
   r_selbe2: { kind: 'plan', year: '2026', who: 'News.mn', url: 'https://news.mn/en/801666/' },
-  r_parks: { kind: 'real', year: '2026', who: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/List_of_national_parks_of_Mongolia' },
+  r_parks: { kind: 'real', year: '2026', who: 'Protected Planet (UN)', url: 'https://protectedplanet.net/93579' },
   r_eternal: { kind: 'plan', year: '2024', who: 'The Nature Conservancy', url: 'https://www.nature.org/en-us/newsroom/eternal-mongolia-pfp-announcement/' },
-  r_must: { kind: 'real', year: '2021', who: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Mongolian_University_of_Science_and_Technology' },
+  r_parks2: { kind: 'real', year: '2026', who: 'Protected Planet (UN)', url: 'https://protectedplanet.net/99844' },
+  r_must: { kind: 'real', year: '2026', who: 'MUST', url: 'https://must.edu.mn/en/page/948' },
   r_khovd: { kind: 'real', year: '2026', who: 'EduRank', url: 'https://edurank.org/uni/khovd-university/' },
   r_dalan: { kind: 'real', year: 'noDate', who: 'Oyu Tolgoi', url: 'https://admin.ot.mn/en/dalanzadgad-polytechnical-college-extension-commissioned' },
   r_dornod: { kind: 'real', year: '2026', who: 'EduRank', url: 'https://edurank.org/geo/choibalsan/' },
   r_camel: { kind: 'real', year: '2026', who: 'Nomadic Expeditions', url: 'https://www.nomadicexpeditions.com/three-camel-lodge/' },
   r_camps: { kind: 'real', year: '2024', who: 'Inside Mongolia', url: 'https://insidemongolia.mn/post/vhYx29UwMAq' },
-  r_emongolia: { kind: 'real', year: '2024', who: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/E-Mongolia' },
+  r_emongolia: { kind: 'real', year: '2025', who: 'E-Mongolia Academy', url: 'https://ema.gov.mn/eng/archives/6303' },
   r_unrank: { kind: 'real', year: '2025', who: 'Government of Mongolia', url: 'https://cabinet.gov.mn/en/10835.html' },
   r_deals: { kind: 'real', year: '2026', who: 'Invest Mongolia', url: 'https://investmongolia.gov.mn/markets/' },
-  r_museum: { kind: 'real', year: '2022', who: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Chinggis_Khaan_National_Museum' },
-  r_kharakhorum: { kind: 'real', year: '2011', who: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Kharakhorum_Museum' },
+  r_museum: { kind: 'real', year: '2022', who: 'Chinggis Khaan National Museum', url: 'https://chinggismuseum.com/en/about/history' },
+  r_kharakhorum: { kind: 'real', year: '2011', who: 'News.mn', url: 'https://news.mn/en/?p=70171' },
   r_virtual: { kind: 'real', year: '2026', who: 'PwC Mongolia', url: 'https://www.pwc.com/mn/en/tax_alerts/legal_alert_03_2026.html' },
   r_and: { kind: 'real', year: '2025', who: 'FF News', url: 'https://ffnews.com/news/and-global-raises-21-4-million-to-power-financial-inclusion' },
   r_darkhan: { kind: 'plan', year: '2026', who: 'Mongolia360', url: 'https://mongolia360.vercel.app/news/darkhan-tech-park' },
   r_suu: { kind: 'real', year: '2025', who: 'iKon.mn', url: 'https://ikon.mn/n/3mcr' },
   r_teso: { kind: 'real', year: '2026', who: 'iKon.mn', url: 'https://ikon.mn/n/3nz2' },
-  r_ubtz: { kind: 'real', year: '2026', who: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Ulaanbaatar_Railway' },
+  r_ubtz: { kind: 'real', year: '2026', who: 'iKon.mn', url: 'https://ikon.mn/n/3sdy' },
+  // How parliament really decides (shown above the vote on a project and on the budget).
+  billrule: { kind: 'real', year: '2025', who: 'iKon.mn', url: 'https://ikon.mn/n/3dfb' },
+  budgetvote: { kind: 'real', year: '2025', who: 'Mongolia Weekly', url: 'https://www.mongoliaweekly.org/post/mongolian-parliament-passes-the-2026-budget-amid-promises-of-restraint' },
   r_khan: { kind: 'real', year: '2025', who: 'Mongolian Stock Exchange', url: 'https://members.mse.mn/en/news/13701' },
   r_hydro: { kind: 'real', year: '2026', who: 'iKon.mn', url: 'https://ikon.mn/n/3q9q' },
   r_coalrail: { kind: 'real', year: '2026', who: 'The Star', url: 'https://www.thestar.com.my/aseanplus/aseanplus-news/2026/12/08/track-laying-completed-on-second-china-mongolia-cross-border-railway' },
@@ -6074,6 +6089,34 @@ const GOVERNMENT = {
     business: [['count', 1, 'rail', 'grid', 'office', 'loans', 'exchange'], ['count', 3, 'rail', 'grid', 'office', 'loans', 'exchange', 'missions'], ['m', 'delivery', 62], ['m', 'delivery', 70]],
   },
 
+  // Who carries out what. Every project is run by one ministry (leads), and the minister in office knows some kinds of project well
+  // (knows). work: what a good or a bad ministry changes: price is what the project costs, power how much good it does,
+  // and a turn is how much sooner or later it opens. Today's real ministers change nothing: the game doesn't judge them. All rule.
+  leads: {
+    money: ['cashmere', 'meat', 'tourism', 'missions', 'brand', 'coldtrain', 'loans', 'startup', 'exchange', 'fund', 'diaspora', 'farm', 'port'],
+    people: ['schools', 'culture', 'hospital', 'kinder', 'sports', 'research', 'script', 'justice', 'civil', 'rescue'],
+    works: ['grid', 'water', 'rail', 'copper', 'refinery', 'battery', 'wind', 'solar', 'heating', 'greencity', 'techpark', 'office', 'housing', 'buses', 'satellite', 'reservoir', 'cyber', 'emongolia'],
+    land: ['pasture', 'park', 'insulation', 'restore', 'guard'],
+  },
+  knows: {
+    accountant: ['missions', 'fund', 'exchange', 'port', 'farm'], banker: ['brand', 'diaspora', 'tourism'], trader: ['cashmere', 'meat', 'loans', 'startup', 'coldtrain'],
+    teacher: ['schools', 'kinder', 'script', 'research'], doctor: ['rescue', 'hospital', 'kinder', 'civil'], champion: ['sports', 'culture', 'justice'],
+    engineer: ['rail', 'grid', 'water', 'housing', 'reservoir'], boss: ['copper', 'refinery', 'battery'], inventor: ['wind', 'solar', 'techpark', 'emongolia', 'cyber', 'satellite'],
+    elder: ['pasture'], scientist: ['insulation', 'restore', 'park'], ranger: ['pasture', 'park', 'guard'],
+  },
+  work: {
+    knows: { price: -0.15, power: 0.15 }, vacant: { price: 0.15, turn: 1 },
+    good: { power: 0.05 }, weak: { price: 0.1, power: -0.1 }, old: { turn: -1 }, // good, weak: the last report card. old: experienced, and knows this kind of project
+    more: { power: 0.1 }, less: { power: -0.1 },                                  // the budget of the whole ministry
+  },
+  // Projects that change a whole region go to parliament before they are built. The groups vote by what it means for them.
+  // overruled: a group that loses from a project and gets no deal remembers it, even when the project passes.
+  overruled: -6,
+  bills: {
+    rail: { herders: -1, business: 1 }, copper: { herders: -1, business: 1 }, refinery: { herders: -1, business: 1, families: 1 }, battery: { families: -1, business: 1, young: 1 },
+    port: { families: -1, business: 1 }, park: { herders: -1, business: -1, young: 1 }, reservoir: { herders: -1, families: 1 }, greencity: { business: -1, families: 1, young: 1 },
+  },
+
   // Elections. Your seats: base plus what people feel, plus the campaign. The other seats go to the groups that feel worst.
   election: {
     base: 54, feel: 1.1, least: 18, most: 84, quiet: -7, first: -4, // quiet: no time for a campaign. first: the 2028 election, before anybody knows you
@@ -6426,6 +6469,7 @@ const CAMPAIGN = {
 const LEARN = {
   turns: Array.from({ length: 6 }, (_, i) => ({ from: 2027 + i * 4, to: 2030 + i * 4, age: 13 + i * 4 })),
   startCoins: 10, taxes: { base: 1, double: 2 }, crews: [[0, 3], [50, 4], [70, 5], [88, 6]],
+  quiet: true, // no votes on projects and no ministries behind them: that comes in the full game
 };
 // The rules of a mode, from the usual ones.
 const campaignRules = (eco, mode) => ({ ...eco, ...(mode === 'learn' ? LEARN : {}), campaign: { ...CAMPAIGN, kinds: CAMPAIGN.kinds[mode], hours: mode === 'learn' ? { ...CAMPAIGN.hours, people: 2, summit: 1 } : CAMPAIGN.hours, room: CAMPAIGN.inflation.room[mode] } });
@@ -9380,7 +9424,7 @@ Object.assign(TEXT, {
 // key: ['English', 'Mongolian'],   {$n} is money: the game writes it as dollars.
 // A row here wins over a row with the same name in the other text files.
 Object.assign(TEXT, {
-  version: ['Test version 16', 'Туршилтын хувилбар 16'],
+  version: ['Test version 17', 'Туршилтын хувилбар 17'],
 
   // ---------- First screens ----------
   question: ['Mongolia has a plan for 2050. Can you make it work?', 'Монголд 2050 он хүртэлх төлөвлөгөө бий. Та хэрэгжүүлж чадах уу?'],
@@ -9521,7 +9565,7 @@ Object.assign(TEXT, {
   behind: ['Who is behind it', 'Хэн хийж байна'], realPrice: ['Real price', 'Бодит өртөг'], likePrice: ['What a real one costs', 'Бодит жишээний өртөг'],
   priceMany: ['Your {a} would pay for about {n} of these (our estimate).', 'Таны {a} ийм {n} орчим төсөлд хүрнэ (бидний тооцоо).'],
   priceNear: ['You pay {a}, close to the real price.', 'Та {a} төлнө. Бодит өртөгтэй ойролцоо.'],
-  pricePart: ['You pay {a}, about {n}% of the real price. The rest is a game rule.', 'Та {a} төлнө. Бодит өртгийн {n}% орчим. Зөрүү нь тоглоомын дүрэм.'],
+  pricePart: ['You pay {a}, about {n}% of the real price. In the game, partners pay the rest (game rule).', 'Та {a} төлнө. Бодит өртгийн {n}% орчим. Тоглоомд үлдсэнийг нь түншүүд гаргана (тоглоомын дүрэм).'],
   kindPlaces: ['{kind}, {n} places', '{kind}, {n} газар'],
   gameNote: ['What happens to it in the game is made up. It says nothing about the real project or company.', 'Тоглоомд болох үйл явдал зохиомол. Бодит төсөл, компанийн талаар юу ч хэлэхгүй.'],
   plan: ['published plan', 'нийтэлсэн төлөвлөгөө'], noDate: ['no date given', 'огноогүй'],
@@ -9548,7 +9592,7 @@ Object.assign(TEXT, {
   rp_grid_west: ['Mandal–Uvurkhangai power line', 'Мандал–Өвөрхангайн шугам'], rp_grid_west_w: ['World Bank', 'Дэлхийн банк'],
   rp_grid_west_n: ['A 220 kV line from Mandal to Uvurkhangai, with 110 kV links for the central and western regions. The World Bank approved it in October 2025.', 'Мандалаас Өвөрхангай хүртэл 220 кВ-ын шугам, төв ба баруун бүсэд 110 кВ-ын холболтууд. Дэлхийн банк 2025 оны 10 дугаар сард баталсан.'],
   rp_grid_south: ['Choir–Sainshand power line', 'Чойр–Сайншандын шугам'], rp_grid_south_w: ['EBRD and the European Union', 'ЕСБХБ, Европын холбоо'],
-  rp_grid_south_n: ['220 km at 220 kV for 79.7 million euros, expected to be ready in 2027. In August 2026 a new substation, Zes-Oyu, also opened with Oyu Tolgoi’s money. It can carry up to 80 MW more.', '220 км урт, 220 кВ, 79.7 сая еврогийн өртөгтэй. 2027 онд дуусах төлөвтэй. 2026 оны 8 дугаар сард Оюу толгойн хөрөнгөөр «Зэс-Оюу» дэд станц нээгдсэн. 80 МВт хүртэл нэмж дамжуулна.'],
+  rp_grid_south_n: ['220 km at 220 kV, with 86.9 million dollars from the EBRD and the EU, planned for the end of 2027. In August 2026 a new substation, Zes-Oyu, also opened with Oyu Tolgoi’s money. It can carry up to 80 MW more.', '220 км урт, 220 кВ. ЕСБХБ, Европын Холбоо 86.9 сая ам.доллар гаргана, 2027 оны сүүлд дуусах төлөвтэй. 2026 оны 8 дугаар сард Оюу толгойн хөрөнгөөр «Зэс-Оюу» дэд станц нээгдсэн. 80 МВт хүртэл нэмж дамжуулна.'],
   rp_grid_east: ['Eastern grid link', 'Зүүн бүсийн холболт'], rp_grid_east_w: ['No builder yet', 'Барих компани алга'],
   rp_grid_east_n: ['We found no signed project that links the east to the national grid. Choibalsan has a 36 MW coal power plant of its own.', 'Зүүн бүсийг улсын сүлжээнд холбох гэрээтэй төсөл олсонгүй. Чойбалсан 36 МВт-ын нүүрсний станцтай.'],
 
@@ -9578,7 +9622,7 @@ Object.assign(TEXT, {
   rp_wind_south: ['Bilgekh wind farm', '«Билгэх» салхин цахилгаан станц'], rp_wind_south_w: ['Net Zero Energy (MCS 90%, Ureca 10%)', '«Нэт Зеро Энержи» (MCS 90%, Ureca 10%)'],
   rp_wind_south_n: ['150 MW of wind with a 50 MW battery near Tsogttsetsii. From 2029 it should sell its power to the Oyu Tolgoi mine.', 'Цогтцэцийд 150 МВт-ын салхин станц, 50 МВт-ын батерейн хамт. 2029 оноос цахилгаанаа Оюу толгойд нийлүүлэх төлөвлөгөөтэй.'],
   rp_wind_east: ['Eastern wind farm', 'Зүүн бүсийн салхин станц'], rp_wind_east_w: ['Like Salkhit by Clean Energy', '«Клин Энержи»-ийн «Салхит» шиг'],
-  rp_wind_east_n: ['We found no large wind farm planned in the east. Salkhit in Tuv was Mongolia’s first, in 2013: 31 turbines and 49.6 MW.', 'Зүүн бүсэд том салхин станц барих төсөл олсонгүй. Төв аймгийн «Салхит» бол Монголын анхных: 2013 он, 31 турбин, 49.6 МВт.'],
+  rp_wind_east_n: ['We found no large wind farm planned in the east. Salkhit in Tuv was Mongolia’s first, in 2013: 31 turbines and 50 MW.', 'Зүүн бүсэд том салхин станц барих төсөл олсонгүй. Төв аймгийн «Салхит» бол Монголын анхных: 2013 он, 31 турбин, 50 МВт.'],
 
   rp_solar_south: ['Gobi Solar, Sainshand', '«Говь» нарны станц, Сайншанд'], rp_solar_south_w: ['Gobi Solar, a 30 MW plant', '30 МВт-ын «Говь» нарны станц'],
   rp_solar_south_n: ['The first plant has worked since February 2019. In the game you add more next to it.', 'Анхны станц нь 2019 оны 2 дугаар сараас ажиллаж байна. Тоглоомд та хажууд нь нэмж барина.'],
@@ -9594,7 +9638,7 @@ Object.assign(TEXT, {
   rp_pasture: ['Pasture user groups', 'Бэлчээр ашиглагчдын хэсэг'], rp_pasture_w: ['Green Gold, a Swiss project', 'Швейцарын «Ногоон алт» төсөл'],
   rp_pasture_n: ['Herders agree together where and when to graze. Green Gold worked with 1,300 such groups and had 7 million Swiss francs for 2017 to 2020.', 'Малчид хаана, хэзээ бэлчээхээ хамтдаа тохирно. «Ногоон алт» ийм 1,300 хэсэгтэй ажилласан. 2017–2020 оны төсөв нь 7 сая франк.'],
   rp_rescue: ['Emergency agency base', 'Онцгой байдлын салбар'], rp_rescue_w: ['National Emergency Management Agency', 'Онцгой байдлын ерөнхий газар'],
-  rp_rescue_n: ['The agency was founded in 2004 and has a department in each of the 21 provinces.', 'Тус газар 2004 онд байгуулагдсан, 21 аймаг бүрд салбартай.'],
+  rp_rescue_n: ['The agency works in the capital and has a department in each of the 21 provinces.', 'Тус газар нийслэл болон 21 аймаг бүрд салбартай.'],
 
   rp_refinery_south: ['Mongol Refinery, Altanshiree', '«Монгол Нефть Боловсруулах Үйлдвэр», Алтанширээ'], rp_refinery_south_w: ['State company, with a loan from India', 'Төрийн компани, Энэтхэгийн зээл'],
   rp_refinery_south_n: ['1.5 million tonnes of oil a year. In August 2026 it was about 60% finished, and the state expects to open it in 2028. The game waits until 2029.', 'Жилд 1.5 сая тонн газрын тос боловсруулна. 2026 оны 8 дугаар сард 60% орчим нь бэлэн болсон, 2028 онд нээх төлөвлөгөөтэй. Тоглоомд 2029 оноос ажиллана.'],
@@ -9606,11 +9650,11 @@ Object.assign(TEXT, {
   rp_greencity_center_n: ['8,575 apartments on 158 hectares, for 1.6 trillion tugriks. In December 2026, 95 of the 113 blocks stood. It should be ready in April 2027. In the game you build the next one.', '158 га газарт 8,575 айлын орон сууц, 1.6 их наяд төгрөг. 2026 оны 12 дугаар сард 113 блокийн 95 нь боссон. 2027 оны 4 дүгээр сард дуусах ёстой. Тоглоомд та дараагийнхыг нь барина.'],
   rp_park_north: ['Lake Khuvsgul National Park', 'Хөвсгөл нуурын байгалийн цогцолборт газар'], rp_park_west: ['Altai Tavan Bogd National Park', 'Алтай Таван Богдын байгалийн цогцолборт газар'],
   rp_park_w: ['State park, Eternal Mongolia', 'Улсын хамгаалалт, «Мөнхийн Монгол»'],
-  rp_park_north_n: ['8,381 square kilometres, protected since 1992. The Eternal Mongolia program has 198 million dollars over 15 years to protect much more land like it.', '8,381 хавтгай дөрвөлжин км, 1992 оноос хамгаалалттай. «Мөнхийн Монгол» хөтөлбөр ийм газрыг олшруулахад 15 жилд 198 сая ам.доллар зарцуулна.'],
-  rp_park_west_n: ['6,362 square kilometres, protected since 1996. The Eternal Mongolia program has 198 million dollars over 15 years to protect much more land like it.', '6,362 хавтгай дөрвөлжин км, 1996 оноос хамгаалалттай. «Мөнхийн Монгол» хөтөлбөр ийм газрыг олшруулахад 15 жилд 198 сая ам.доллар зарцуулна.'],
+  rp_park_north_n: ['11,756 square kilometres are protected here. The Eternal Mongolia program has 198 million dollars over 15 years to protect much more land like it.', 'Энд 11,756 хавтгай дөрвөлжин км газар хамгаалалттай. «Мөнхийн Монгол» хөтөлбөр ийм газрыг олшруулахад 15 жилд 198 сая ам.доллар зарцуулна.'],
+  rp_park_west_n: ['6,561 square kilometres are protected here. The Eternal Mongolia program has 198 million dollars over 15 years to protect much more land like it.', 'Энд 6,561 хавтгай дөрвөлжин км газар хамгаалалттай. «Мөнхийн Монгол» хөтөлбөр ийм газрыг олшруулахад 15 жилд 198 сая ам.доллар зарцуулна.'],
 
   rp_schools_center: ['University of Science and Technology', 'ШУТИС'], rp_schools_center_w: ['State university, since 1959', 'Төрийн их сургууль, 1959 оноос'],
-  rp_schools_center_n: ['It had 18,344 undergraduates in 2021. In the game you open new engineering programs there.', '2021 онд бакалаврын 18,344 оюутантай байсан. Тоглоомд та инженерийн шинэ хөтөлбөр нээнэ.'],
+  rp_schools_center_n: ['It has 20,080 students. In the game you open new engineering programs there.', '20,080 оюутантай. Тоглоомд та инженерийн шинэ хөтөлбөр нээнэ.'],
   rp_schools_north: ['Darkhan and Erdenet technical schools', 'ШУТИС-ийн Дархан, Эрдэнэтийн салбар'], rp_schools_north_w: ['University of Science and Technology', 'ШУТИС'],
   rp_schools_north_n: ['The University of Science and Technology has branches in both cities. In the game you make them bigger.', 'ШУТИС хоёр хотод хоёуланд нь салбартай. Тоглоомд та тэднийг өргөжүүлнэ.'],
   rp_schools_west: ['Khovd University', 'Ховд их сургууль'], rp_schools_west_w: ['State university, since 1979', 'Төрийн их сургууль, 1979 оноос'],
@@ -9624,13 +9668,13 @@ Object.assign(TEXT, {
   rp_tourism_west: ['Altai tourist camps', 'Алтайн жуулчны бааз'], rp_tourism_north: ['Khuvsgul tourist camps', 'Хөвсгөлийн жуулчны бааз'], rp_tourism_w: ['922 camps in the country', 'Улсын хэмжээнд 922 бааз'],
   rp_tourism_n: ['Mongolia has 922 tourist camps and 492 hotels. Together, places to stay earned 320.9 billion tugriks in 2024.', 'Монголд 922 жуулчны бааз, 492 зочид буудал бий. 2024 онд байрлах газрууд нийт 320.9 тэрбум төгрөгийн орлого олсон.'],
   rp_office_center: ['E-Mongolia', 'E-Mongolia'], rp_office_center_w: ['Government of Mongolia', 'Засгийн газар'],
-  rp_office_center_n: ['The app opened in 2020. By May 2024 it had 1,200 services and 1.8 million users. The UN puts Mongolia 46th of 193 countries for online government. In the game you add every contract.', '2020 онд нээгдсэн. 2024 оны 5 дугаар сард 1,200 үйлчилгээ, 1.8 сая хэрэглэгчтэй болсон. НҮБ-ын цахим засаглалын жагсаалтад Монгол 193 орноос 46 дугаарт. Тоглоомд та гэрээ бүрийг нэмж нээнэ.'],
+  rp_office_center_n: ['The app opened in 2020. By April 2025 it had 1,264 services and 2 million users. The UN puts Mongolia 46th of 193 countries for online government. In the game you add every contract.', '2020 онд нээгдсэн. 2025 оны 4 дүгээр сард 1,264 үйлчилгээ, 2 сая хэрэглэгчтэй болсон. НҮБ-ын цахим засаглалын жагсаалтад Монгол 193 орноос 46 дугаарт. Тоглоомд та гэрээ бүрийг нэмж нээнэ.'],
   rp_missions: ['Trade offices abroad', 'Гадаад дахь худалдааны төлөөлөгч'], rp_missions_w: ['Government of Mongolia', 'Засгийн газар'],
   rp_missions_n: ['Mongolia trades with more than 160 countries. It has had a free trade deal with Japan since 2016, and lower duties in Europe.', 'Монгол 160 гаруй оронтой худалдаа хийдэг. Японтой 2016 оноос эдийн засгийн түншлэлийн хэлэлцээртэй, Европт гаалийн хөнгөлөлттэй.'],
   rp_culture_center: ['Chinggis Khaan National Museum', '«Чингис хаан» үндэсний музей'], rp_culture_center_w: ['State museum, since 2022', 'Улсын музей, 2022 оноос'],
-  rp_culture_center_n: ['Nine floors and more than 10,000 objects. In the game you add music, language and wrestling next to it.', 'Есөн давхар, 10,000 гаруй үзмэртэй. Тоглоомд та хажууд нь хөгжим, хэл, бөхийн төв нэмнэ.'],
+  rp_culture_center_n: ['Open since 2022, with seven floors of exhibitions. In the game you add music, language and wrestling next to it.', '2022 оноос үзэсгэлэнгийн долоон давхартай ажиллаж байна. Тоглоомд та хажууд нь хөгжим, хэл, бөхийн төв нэмнэ.'],
   rp_culture_west: ['Western culture center', 'Баруун бүсийн соёлын төв'], rp_culture_north: ['Northern culture center', 'Хойд бүсийн соёлын төв'], rp_culture_east: ['Eastern culture center', 'Зүүн бүсийн соёлын төв'], rp_culture_south: ['Gobi culture center', 'Говийн бүсийн соёлын төв'],
-  rp_culture_w: ['Like the Kharakhorum Museum', 'Хархорум музей шиг'], rp_culture_n: ['The Kharakhorum Museum in Uvurkhangai opened in 2011 with money from Japan. We found no single plan for a center in every region.', 'Өвөрхангайн Хархорум музей 2011 онд Японы хөрөнгөөр нээгдсэн. Бүс бүрд төв байгуулах нэгдсэн төлөвлөгөө олсонгүй.'],
+  rp_culture_w: ['Like the Kharakhorum Museum', 'Хархорум музей шиг'], rp_culture_n: ['The Kharakhorum Museum in Uvurkhangai opened in 2011, built together with Japan. We found no single plan for a center in every region.', 'Өвөрхангайн Хархорум музейг 2011 онд Японтой хамтран байгуулж нээсэн. Бүс бүрд төв байгуулах нэгдсэн төлөвлөгөө олсонгүй.'],
   rp_techpark_center: ['Virtual Zone, Ulaanbaatar', '«Виртуал бүс», Улаанбаатар'], rp_techpark_center_w: ['For companies like AND Global', '«AND Global» шиг компаниудад'],
   rp_techpark_center_n: ['Parliament passed the Virtual Zone law in June 2024 to bring in technology companies. AND Global from Ulaanbaatar raised 21.4 million dollars in August 2025.', 'Технологийн компаниудыг татах Виртуал бүсийн хуулийг 2024 оны 6 дугаар сард баталсан. Улаанбаатарын «AND Global» 2025 оны 8 дугаар сард 21.4 сая ам.долларын хөрөнгө босгосон.'],
   rp_techpark_north: ['Darkhan-Uul IT park', 'Дархан-Уулын IT парк'], rp_techpark_north_w: ['Darkhan-Uul province', 'Дархан-Уул аймаг'],
@@ -9654,9 +9698,72 @@ Object.assign(TEXT, {
   co_makh: ['Makh Impex', '«Мах импэкс»'], co_makh_o: ['Meat company', 'Махны компани'], co_makh_b: ['the year it began', 'онд байгуулагдсан'], co_makh_n: ['It says it has more than 60% of the meat market at home, and it exports halal meat.', 'Дотоодын махны зах зээлийн 60 гаруй хувийг хангадаг гэдэг. Халал мах экспортолдог.'],
   co_suu: ['Suu', '«Сүү»'], co_suu_o: ['Dairy company, Ulaanbaatar', 'Сүүний компани, Улаанбаатар'], co_suu_b: ['of milk bought in 2025', 'сүү худалдаж авсан, 2025 он'], co_suu_n: ['It buys from more than 2,500 herders and farmers.', '2,500 гаруй малчин, фермерээс сүү авдаг.'],
   co_teso: ['TESO Group', '«Тэсо» групп'], co_teso_o: ['Private food group', 'Хүнсний хувийн групп'], co_teso_b: ['workers', 'ажилтан'], co_teso_n: ['Its food park in Ulaanbaatar makes ice cream and dairy, and it exports to about 10 countries.', 'Улаанбаатар дахь паркт нь зайрмаг, цагаан идээ хийдэг. 10 орчим оронд экспортолдог.'],
-  co_ubtz: ['Ulaanbaatar Railway', '«Улаанбаатар төмөр зам»'], co_ubtz_o: ['Mongolia 50%, Russia 50%', 'Монгол 50%, Орос 50%'], co_ubtz_b: ['workers', 'ажилтан'], co_ubtz_n: ['It has run the main line across the country since 1949.', '1949 оноос улсын гол төмөр замыг ажиллуулж байна.'],
+  co_ubtz: ['Ulaanbaatar Railway', '«Улаанбаатар төмөр зам»'], co_ubtz_o: ['Mongolia 50%, Russia 50%', 'Монгол 50%, Орос 50%'], co_ubtz_b: ['workers', 'ажилтан'], co_ubtz_n: ['The largest employer in the country.', 'Улсын хамгийн том ажил олгогч.'],
   co_khan: ['Khan Bank', '«Хаан банк»'], co_khan_o: ['On the stock exchange', 'Хөрөнгийн биржид бүртгэлтэй'], co_khan_b: ['of all bank assets, mid-2025', 'банкны салбарын хөрөнгөд, 2025 оны дунд үе'], co_khan_n: ['It had 21.4 trillion tugriks of assets. It came third on the list of the 100 biggest companies of 2025.', '21.4 их наяд төгрөгийн хөрөнгөтэй. 2025 оны ТОП-100 жагсаалтад гуравдугаарт орсон.'],
   co_andg: ['AND Global', 'AND Global'], co_andg_o: ['Financial technology company', 'Санхүүгийн технологийн компани'], co_andg_b: ['raised from investors in August 2025', 'хөрөнгө босгосон, 2025 оны 8 дугаар сар'], co_andg_n: ['The World Bank’s IFC and Japan’s AEON led the round.', 'Дэлхийн банкны IFC, Японы AEON тэргүүлж оролцсон.'],
+});
+
+// THE WORDS FOR PROJECTS AND THE GOVERNMENT: ministries, votes on projects. [English, Mongolian].
+Object.assign(TEXT, {
+  post_money: ['Finance and trade', 'Санхүү, худалдаа'], post_people: ['Education and health', 'Боловсрол, эрүүл мэнд'], post_works: ['Infrastructure and energy', 'Дэд бүтэц, эрчим хүч'], post_land: ['Environment and herding', 'Байгаль орчин, мал аж ахуй'],
+  post_money_t: ['taxes, debt, companies', 'татвар, өр, аж ахуйн нэгж'], post_people_t: ['schools, hospitals, courts', 'сургууль, эмнэлэг, шүүх'], post_works_t: ['power, railways, mines, housing', 'цахилгаан, төмөр зам, уурхай, орон сууц'], post_land_t: ['pasture, parks, clean heating', 'бэлчээр, дархан газар, дулаалга'],
+
+  // Ministers as people with a career.
+  min_accountant: ['The auditor', 'Аудитор'], min_accountant_t: ['Spent 20 years checking state accounts. Finds savings, and won’t accept heavy debt.', '20 жил төрийн санхүүг шалгасан. Хэмнэлт олж чаддаг, их өрийг зөвшөөрдөггүй.'],
+  min_banker: ['The banker', 'Банкир'], min_banker_t: ['Ran a bank. Pushes for growth and low taxes. Without a law on open contracts, work goes to people they know.', 'Банк удирдаж байсан. Өсөлт, бага татварыг дэмжинэ. Гэрээг ил болгох хуульгүй бол ажлыг танилдаа өгдөг.'],
+  min_trader: ['The business owner', 'Бизнес эрхлэгч'], min_trader_t: ['Built a trading company from one shop. Speaks for small firms and against higher taxes.', 'Нэг дэлгүүрээс худалдааны компани босгосон. Жижиг бизнесийг дэмжиж, татвар нэмэхийг эсэргүүцдэг.'],
+  min_teacher: ['The school director', 'Сургуулийн захирал'], min_teacher_t: ['Led a provincial school for 15 years. Leaves if the budget for education and health is cut for long.', 'Аймгийн сургуулийг 15 жил удирдсан. Боловсрол, эрүүл мэндийн төсвийг удаан танавал огцорно.'],
+  min_doctor: ['The hospital director', 'Эмнэлгийн дарга'], min_doctor_t: ['Families trust them. Won’t stay in a government that lets the air get worse.', 'Айл өрхүүд итгэдэг. Агаар бохирдсоор байвал засгийн газарт үлдэхгүй.'],
+  min_champion: ['The wrestling champion', 'Аварга бөх'], min_champion_t: ['Known and loved by voters, but has never run a ministry. Paperwork gets slower.', 'Сонгогчид хайрладаг ч яам удирдаж үзээгүй. Бичиг цаасны ажил удааширна.'],
+  min_engineer: ['The engineer', 'Инженер'], min_engineer_t: ['Built railways and power lines. Finishes what gets started, and won’t accept blackouts.', 'Төмөр зам, цахилгаан шугам барьж байсан. Эхэлсэн ажлаа дуусгадаг, тог тасрахыг тэвчихгүй.'],
+  min_boss: ['The mining director', 'Уурхайн захирал'], min_boss_t: ['Brings in the most money. Herders don’t trust them. Without a law on open contracts, work goes to people they know.', 'Хамгийн их орлого оруулна. Малчид итгэдэггүй. Гэрээг ил болгох хуульгүй бол ажлыг танилдаа өгдөг.'],
+  min_inventor: ['The energy researcher', 'Эрчим хүчний судлаач'], min_inventor_t: ['Gets extra power out of old plants and pushes new technology. Costs a little.', 'Хуучин станцаас илүү эрчим хүч гаргаж, шинэ технологи нэвтрүүлдэг. Бага зэрэг зардалтай.'],
+  min_elder: ['The herders’ leader', 'Малчдын тэргүүлэгч'], min_elder_t: ['Led a herders’ cooperative. Protects pasture, but leaves if you limit herds by law.', 'Малчдын хоршоо удирдаж байсан. Бэлчээрийг хамгаална, харин малын тоог хуулиар хязгаарлавал огцорно.'],
+  min_scientist: ['The climate scientist', 'Уур амьсгалын эрдэмтэн'], min_scientist_t: ['Decides by measurements. Wants limits on herds, which herders dislike.', 'Хэмжилтэд тулгуурлан шийддэг. Малын тоог хязгаарлахыг хүсдэг тул малчид дургүй.'],
+  min_ranger: ['The conservationist', 'Байгаль хамгаалагч'], min_ranger_t: ['Protects parks and rivers. Companies complain, and heavy industry drives them away.', 'Дархан газар, гол мөрнийг хамгаална. Компаниуд гомдоллодог. Хүнд үйлдвэр олширвол огцорно.'],
+
+  // On the page of a project.
+  officeTitle: ['Who carries it out', 'Хэн хариуцах вэ'],
+  ministryOf: ['Ministry: {post}', 'Яам: {post}'],
+  of_price: ['Price', 'Өртөг'], of_power: ['Results', 'Үр дүн'], of_sooner: ['Opens a turn sooner', 'Нэг ээлж эрт нээгдэнэ'], of_later: ['Opens a turn later', 'Нэг ээлж хожуу нээгдэнэ'],
+  of_real: ['Today’s real minister changes nothing in the game, because we don’t judge real people. A minister you pick can.', 'Бид бодит хүнийг дүгнэдэггүй тул өнөөгийн сайд тоглоомд юуг ч өөрчлөхгүй. Харин таны томилсон сайд өөрчилж чадна.'],
+  of_same: ['This minister has no special experience here, so price and results stay normal.', 'Энэ сайд уг чиглэлээр тусгай туршлагагүй тул өртөг, үр дүн хэвийн.'],
+  ow_vacant: ['The ministry has no minister, so work is slow and costly.', 'Яам сайдгүй тул ажил удаан, өртөг өндөр.'],
+  ow_knows: ['The minister knows this kind of project.', 'Сайд ийм төслийг сайн мэднэ.'],
+  ow_old: ['Years in office help it open sooner.', 'Олон жил ажилласан тул хурдан дуусгана.'],
+  ow_good: ['The last report card was good.', 'Сүүлийн үнэлгээ сайн.'],
+  ow_weak: ['The last report card was weak, so money gets wasted.', 'Сүүлийн үнэлгээ муу, мөнгө үр ашиггүй зарцуулагдаж байна.'],
+  ow_more: ['You raised this ministry’s budget.', 'Та энэ яамны төсвийг нэмсэн.'],
+  ow_less: ['You cut this ministry’s budget.', 'Та энэ яамны төсвийг танасан.'],
+  hallTitle: ['Parliament', 'УИХ'],
+  hallYes: ['has to approve it. {n} of 126 would vote yes, {need} are needed.', 'баталсны дараа барина. 126 гишүүнээс {n} нь дэмжинэ, {need} хэрэгтэй.'],
+  hallNo: ['has to approve it. Only {n} of 126 would vote yes, {need} are needed. You will have to negotiate.', 'баталсны дараа барина. 126 гишүүнээс {n} нь л дэмжинэ, {need} хэрэгтэй. Тохиролцох шаардлагатай.'],
+  hallNone: ['No separate vote: the ministry pays for it from its own budget.', 'Тусад нь санал хураахгүй: яам төсвөөсөө санхүүжүүлнэ.'],
+  hallPassed: ['approved this project with {n} votes: {what}.', '{n} саналаар баталлаа: {what}.'],
+  hallOver: ['Voted against and got nothing for it: {who}. They trust you less.', 'Эсрэг санал өгөөд хариуд нь юу ч аваагүй: {who}. Танд итгэх итгэл нь буурлаа.'],
+
+  // The vote on a project.
+  projBill: ['Vote on a project', 'Төслийн санал хураалт'],
+  projBillText: ['The government asks parliament to approve {name}, for {cost}.', 'Засгийн газар дараах төслийг УИХ-аар батлуулахаар өргөн барилаа: {name}. Өртөг {cost}.'],
+  billFact: ['Parliament really does this. In March 2025 it approved the railway agreement with China for Gashuunsukhait–Gants Mod, by a majority of the members present.', 'Бодит амьдралд ч ийм. 2025 оны 3 дугаар сард УИХ Гашуунсухайт–Ганцмодын төмөр замын хэлэлцээрийг хуралдаанд оролцсон гишүүдийн олонхоор соёрхон баталсан.'],
+  budgetFact: ['The real budget for 2026 passed in November 2025 with 75.3% of the votes.', '2026 оны улсын төсвийг 2025 оны 11 дүгээр сард 75.3%-ийн саналаар баталсан.'],
+  toHall: ['Take it to parliament', 'УИХ-д өргөн барих'],
+  passProject: ['Approve and add to the plan', 'Батлуулж, төлөвлөгөөнд оруулах'],
+  overNote: ['It can pass without them, but they will trust you less ({n} points).', 'Тэдэнгүйгээр батлагдаж болох ч танд итгэх итгэл нь {n} оноогоор буурна.'],
+  vwp_likes: ['For it:', 'Дэмжинэ:'], vwp_against: ['Against it:', 'Эсрэг:'], vwp_angry: ['They would gain, but are angry with you.', 'Ашигтай ч танд бухимдсан.'],
+  bv_rail_herders: ['the track cuts winter pasture and migration routes.', 'зам өвөлжөө, нүүдлийн замыг таслана.'], bv_rail_business: ['cheaper transport to the border.', 'хил хүртэлх тээвэр хямдарна.'],
+  bv_copper_herders: ['the plant needs land and water in dry pasture.', 'үйлдвэр хуурай бэлчээрийн газар, усыг авна.'], bv_copper_business: ['more is earned when copper is processed at home.', 'зэсийг дотооддоо боловсруулбал ашиг их.'],
+  bv_refinery_herders: ['pipelines and tank farms cross their land.', 'хоолой, агуулах бэлчээрээр нь дайрна.'], bv_refinery_business: ['fuel no longer depends on one neighbor.', 'шатахуун нэг хөршөөс хамаарахаа болино.'], bv_refinery_families: ['steadier fuel prices.', 'шатахууны үнэ тогтворжино.'],
+  bv_battery_families: ['they worry about chemicals near their homes.', 'гэрийнх нь ойролцоох химийн бодисоос санаа зовж байна.'], bv_battery_business: ['a new export that isn’t raw material.', 'түүхий эд биш шинэ экспорт.'], bv_battery_young: ['skilled jobs at home.', 'эх орондоо мэргэжлийн ажилтай болно.'],
+  bv_port_families: ['more trucks and noise in their town.', 'сумаар нь ачааны машин, дуу чимээ ихэснэ.'], bv_port_business: ['goods wait less at the border.', 'бараа хил дээр бага саатна.'],
+  bv_park_herders: ['less winter pasture is open to them.', 'өвлийн бэлчээр нь багасна.'], bv_park_business: ['no mining licenses inside the park.', 'дархан газарт уурхайн зөвшөөрөл олгохгүй.'], bv_park_young: ['nature that is still there in 2050.', '2050 онд ч байгаль нь хэвээр үлдэнэ.'],
+  bv_reservoir_herders: ['some valleys go under water.', 'зарим хөндий усанд автана.'], bv_reservoir_families: ['water in dry years.', 'хуурай жилд ч устай байна.'],
+  bv_greencity_business: ['stricter building rules cost more.', 'барилгын хатуу дүрэм зардал нэмнэ.'], bv_greencity_families: ['warm homes without smoke.', 'утаагүй, дулаан гэртэй болно.'], bv_greencity_young: ['homes they can afford.', 'хүчин чадалд нь тохирох байртай болно.'],
+
+  // Where ministers are chosen and judged.
+  knowsWell: ['Knows well:', 'Сайн мэддэг нь:'], knowsGives: ['Price {price}, results {power}.', 'Өртөг {price}, үр дүн {power}.'],
+  deskEffect: ['A ministry with a bigger budget gets {n}% more out of all its projects. After cuts it gets {n}% less.', 'Төсвийг нь нэмсэн яамны бүх төсөл {n}% илүү үр дүнтэй. Танавал {n}% бага.'],
+  runsProjects: ['Runs {n} projects now', 'Одоо {n} төсөл хариуцаж байна'],
 });
 
 // THE GAME ENGINE. No text and no Mongolia facts live here, so another country can
@@ -9907,12 +10014,30 @@ function makeEngine(eco, fac, regions, help, ties, choices = { asks: {}, roads: 
   const changedLines = (s, dial) => (dial ? LINES.filter((l) => l in dial && dial[l] !== (s.rule.dial[l] || 0)) : []);
   const likeOf = (l, n, g) => (n ? (gov.lines[l][n].like || {})[g] || 0 : 0);
   const budgetView = (s, dial, g) => { const v = sum(changedLines(s, dial).map((l) => likeOf(l, dial[l], g) - likeOf(l, s.rule.dial[l] || 0, g))); return v >= gov.budgetVote.sure ? 1 : v <= -gov.budgetVote.sure ? -1 : 0; };
+  // ---------- Projects: which ministry runs them, and which ones parliament votes on ----------
+  const DESK = gov ? Object.fromEntries(POSTS.flatMap((p) => gov.leads[p].map((id) => [id, p]))) : {}, NOBODY = { post: null, who: null, why: [], price: 0, power: 0, turn: 0 };
+  // What the ministry in charge changes for a project, with every reason. An experienced minister only speeds up what they know.
+  function ministry(s, id) {
+    const post = DESK[id]; if (!post || eco.quiet || !s.rule) return NOBODY; const y = s.rule.team[post];
+    const why = [], n = post === 'money' ? 0 : stance(s.rule, post), // the lines of the finance ministry are taxes, not a budget of its own
+       knows = !!y && (gov.knows[y.id] || []).includes(id), last = y && s.grades[post].filter((x) => x.who === y.id && x.turn >= y.from).at(-1);
+    if (!y) why.push('vacant'); if (knows) why.push('knows'); if (knows && y.old) why.push('old');
+    if (last && last.score >= gov.grade.good) why.push('good'); if (last && last.score < gov.grade.weak) why.push('weak');
+    if (n) why.push(n > 0 ? 'more' : 'less');
+    const all = (k) => sum(why.map((w) => gov.work[w][k] || 0)); return { post, who: y ? y.id : null, why, price: all('price'), power: all('power'), turn: all('turn') };
+  }
+  const needsBill = (id) => !!gov && !eco.quiet && !!gov.bills[id];
+  // The projects of a plan that parliament has to vote on first, each one once.
+  const billsIn = (builds) => [...new Set(builds.filter((b) => !b.up && !b.swap && !b.buyout && needsBill(b.id)).map((b) => b.id))];
+
   // Parliament: how every group votes on a law, or on a budget (law: 'budget', with dial). deals: what was agreed with a group first.
   function votesOn(s, law, deals = [], felt = feelings(s), dial = null) {
     const calmly = dial ? gov.budgetVote.content : gov.vote.content;
-    const parts = BLOCS.map((g) => { const view = dial ? budgetView(s, dial, g) : (gov.views[law] || {})[g] || 0, mood = felt[g].mood, deal = deals.find((d) => d.bloc === g && d.law === law), yes = !!deal || (view > 0 ? mood >= gov.vote.angry : view < 0 ? false : mood >= calmly); return { bloc: g, seats: s.seats[g], yes, deal: deal ? deal.how : null, why: deal ? 'deal' : view > 0 ? (yes ? 'likes' : 'angry') : view < 0 ? 'against' : yes ? 'content' : 'unhappy' }; });
+    const parts = BLOCS.map((g) => { const view = dial ? budgetView(s, dial, g) : (gov.views[law] || gov.bills[law] || {})[g] || 0, mood = felt[g].mood, deal = deals.find((d) => d.bloc === g && d.law === law), yes = !!deal || (view > 0 ? mood >= gov.vote.angry : view < 0 ? false : mood >= calmly); return { bloc: g, seats: s.seats[g], yes, deal: deal ? deal.how : null, why: deal ? 'deal' : view > 0 ? (yes ? 'likes' : 'angry') : view < 0 ? 'against' : yes ? 'content' : 'unhappy' }; });
     return { parts, yes: s.seats.own + sum(parts.filter((x) => x.yes).map((x) => x.seats)), need: gov.seats.need };
   }
+  // Groups that lose from a project and get nothing for it. It can still pass, but they remember it.
+  const overruled = (v) => v.parts.filter((x) => x.why === 'against').map((x) => x.bloc);
   const passes = (s, law, deals, dial) => { const v = votesOn(s, law, deals, undefined, dial); return v.yes >= v.need; };
   const dealCost = (s, bloc) => Math.max(1, Math.ceil(s.seats[bloc] / gov.deal.seats)), dealsCost = (s, deals) => sum(deals.filter((d) => d.how === 'coins').map((d) => dealCost(s, d.bloc)));
   // The first thing on a group's list that isn't true yet and wasn't promised already.
@@ -9923,10 +10048,10 @@ function makeEngine(eco, fac, regions, help, ties, choices = { asks: {}, roads: 
     return yes >= v.need ? out : null;
   }
   // Everything parliament votes on this turn. ballots: how it went, for the record.
-  function checkLaws(s, laws, deals, dial) {
-    const fresh = laws.filter((l) => !s.laws.includes(l)), budget = changedLines(s, dial).length > 0, felt = fresh.length || budget ? feelings(s) : null, ballots = [];
-    for (const l of [...fresh, ...(budget ? ['budget'] : [])]) { const v = votesOn(s, l, deals, felt, l === 'budget' ? dial : null); if (v.yes < v.need) throw new Error('Not allowed: votes ' + l); ballots.push({ turn: s.turn, law: l, yes: v.parts.filter((x) => x.yes).map((x) => x.bloc), n: v.yes }); }
-    return { cost: dealsCost(s, deals.filter((d) => fresh.includes(d.law) || (budget && d.law === 'budget'))), ballots };
+  function checkLaws(s, laws, deals, dial, bills = []) {
+    const fresh = laws.filter((l) => !s.laws.includes(l)), budget = changedLines(s, dial).length > 0, felt = fresh.length || budget || bills.length ? feelings(s) : null, ballots = [];
+    for (const l of [...fresh, ...bills, ...(budget ? ['budget'] : [])]) { const v = votesOn(s, l, deals, felt, l === 'budget' ? dial : null); if (v.yes < v.need) throw new Error('Not allowed: votes ' + l); ballots.push({ turn: s.turn, law: l, yes: v.parts.filter((x) => x.yes).map((x) => x.bloc), n: v.yes, ...(bills.includes(l) && { over: overruled(v) }) }); }
+    return { cost: dealsCost(s, deals.filter((d) => fresh.includes(d.law) || bills.includes(d.law) || (budget && d.law === 'budget'))), ballots };
   }
 
   // ---------- Report cards and suggestions ----------
@@ -10036,7 +10161,7 @@ function makeEngine(eco, fac, regions, help, ties, choices = { asks: {}, roads: 
   // Railway, power line or water at a place: there from the start, or built since.
   const has = (s, line, at, list = live(s)) => regions[at][line] || list.some((b) => b.id === line && b.at === at);
   const missing = (s, id) => (PROJECTS[id].needs || []).map((n) => [].concat(n)).filter((n) => !n.some((x) => live(s).some((b) => b.id === x)));
-  const inTime = (s, id) => s.turn + waits(id, null, s.turn) < LAST;
+  const inTime = (s, id) => s.turn + opensIn(s, id, null) < LAST;
   const fits = (id, at) => (PROJECTS[id].program ? at === (PROJECTS[id].at || CITY) : PROJECTS[id].line ? !regions[at][id] : PROJECTS[id].where.includes(at));
   // Why something can't be built: null means it can.
   function blocked(s, id, at) {
@@ -10050,9 +10175,9 @@ function makeEngine(eco, fac, regions, help, ties, choices = { asks: {}, roads: 
   // Inflation makes everything dearer, and the focus of the decade makes its own projects cheaper.
   const dearer = (s) => 1 + Math.max(0, s.inflation - C.inflation.dear) * C.inflation.more, focused = (s, id) => (s.focus && C.focus[s.focus.id].projects.includes(id) ? 1 - C.focus[s.focus.id].less : 1);
   const listCost = (s, id) => Math.max(1, PROJECTS[id].cost + (free(id) ? 0 : total(s, id)) + (PROJECTS[id].deal ? level.bigCost || 0 : 0) + extra(s, 'cost', id) - gotIn(s, 'cheap', id));
-  const costOf = (s, id) => r1(listCost(s, id) * dearer(s) * focused(s, id));
+  const costOf = (s, id) => r1(listCost(s, id) * dearer(s) * focused(s, id) * (1 + ministry(s, id).price));
   // A building can be made better once: half as strong again, and its team never needs to rest.
-  const upCost = (s, id) => r1((PROJECTS[id].cost + eco.upgrade.cost) * dearer(s) * focused(s, id));
+  const upCost = (s, id) => r1((PROJECTS[id].cost + eco.upgrade.cost) * dearer(s) * focused(s, id) * (1 + ministry(s, id).price));
   const canUp = (s, id, at) => { const b = live(s).find((x) => x.id === id && x.at === at); return !!b && !free(id) && !b.up; };
   // What one line of a plan costs now: a better building, a new buyer, buying a company out, or a new project.
   const priceOf = (s, b) => (b.up ? upCost(s, b.id) : b.swap ? 1 : b.buyout ? PROJECTS[b.id].cost : payNow(s, b.id, b.who));
@@ -10201,6 +10326,8 @@ function makeEngine(eco, fac, regions, help, ties, choices = { asks: {}, roads: 
   };
   // How many turns until a project works. Some can't open before a certain year.
   const waits = (id, who, turn = 0) => Math.max(PROJECTS[id].delay + (PROJECTS[id].deal ? level.bigWait || 0 : 0) + ((who && DEALS.pay[who.pay] && DEALS.pay[who.pay].wait) || 0), PROJECTS[id].opens ? eco.turns.findIndex((y) => y.from >= PROJECTS[id].opens) - turn : 0);
+  // The same in this country: a ministry without a minister takes longer, an experienced one is sooner. Nothing opens before its year.
+  const opensIn = (s, id, who) => Math.max(0, PROJECTS[id].opens ? waits(id, null, s.turn) : 0, waits(id, who, s.turn) + ministry(s, id).turn);
   // Puts one line of a plan into a list of buildings. isNew: only planned, not built yet.
   function put(s, built, b, isNew) {
     const change = (edit) => built.map((x) => (x.id === b.id && x.at === b.at ? { ...x, ...edit(x) } : x));
@@ -10209,7 +10336,7 @@ function makeEngine(eco, fac, regions, help, ties, choices = { asks: {}, roads: 
     if (b.buyout) return change((x) => ({ who: { ...x.who, pay: 'own' }, left: false }));
     const who = rows(b.id).length ? { ...usual(b.id), ...b.who } : undefined;
     if (who && who.pay === 'investor') [who.from, who.land] = company(s, b.id, b.at);
-    return [...built, { id: b.id, at: b.at, from: s.turn + waits(b.id, who, s.turn), ...(b.fix && MARKET[b.id] && { fix: Math.round(priceOfGoods(s, b.id) * C.prices.fixed) }), ...(who && { who }), ...(isNew && { isNew }) }];
+    return [...built, { id: b.id, at: b.at, from: s.turn + opensIn(s, b.id, who), ...(b.fix && MARKET[b.id] && { fix: Math.round(priceOfGoods(s, b.id) * C.prices.fixed) }), ...(who && { who }), ...(isNew && { isNew }) }];
   }
   // How a deal changes what a building brings: coins and growth are shared, some things are added.
   function terms(b, first) {
@@ -10365,7 +10492,7 @@ function makeEngine(eco, fac, regions, help, ties, choices = { asks: {}, roads: 
       if (b.left) slow('left', fac.noWorkersSpeed);
       if (!calm && s.squeeze && b.who && b.who.buy === s.squeeze) slow('squeezed', ties.demand.wait);
       if (!calm && b.who && b.who.work === 'local' && b.from === s.turn) slow('new', DEALS.work.local.slowStart);
-      return { ...b, v: v * boost(s, b.id), strong: v * boost(s, b.id) * (b.up ? eco.upgrade.strength : 1), sells: calm ? 1 : market(s, b), bad };
+      return { ...b, v: v * boost(s, b.id), strong: v * boost(s, b.id) * (b.up ? eco.upgrade.strength : 1) * (1 + ministry(s, b.id).power), sells: calm ? 1 : market(s, b), bad };
     });
   }
   // Neighbors that help each other: both run well in the same region.
@@ -10417,7 +10544,7 @@ function makeEngine(eco, fac, regions, help, ties, choices = { asks: {}, roads: 
     if (b.swap) return old && old.who && old.who.buy && old.who.buy !== b.swap && !dealStop(s, b.id, b.at, 'buy', b.swap) ? null : 'swap';
     if (b.buyout) return old && old.who && old.who.pay === 'investor' ? null : 'buyout';
     if (missing(s, b.id).length) return 'needs';
-    if (s.turn + waits(b.id, b.who, s.turn) >= LAST) return 'late';
+    if (s.turn + opensIn(s, b.id, b.who) >= LAST) return 'late';
     return blocked(s, b.id, b.at) || (rows(b.id).some((r) => dealStop(s, b.id, b.at, r, (b.who || usual(b.id))[r])) ? 'deal' : null);
   }
   function resolve(s0, plan) {
@@ -10432,7 +10559,7 @@ function makeEngine(eco, fac, regions, help, ties, choices = { asks: {}, roads: 
       trial.built = put(s0, trial.built, b, true);
     }
     grow.forEach((id, i) => { if (!canGrow(s0, id) || grow.indexOf(id) !== i) throw new Error('Not allowed: grow ' + id); spent += growCost(s0, i); });
-    const voted = gov ? checkLaws(s0, laws, deals, dial) : null; if (gov) spent += voted.cost;
+    const bills = plan.loose ? [] : billsIn(builds), voted = gov ? checkLaws(s0, laws, deals, dial, bills) : null; if (gov) spent += voted.cost; // loose: only a forecast, before the vote
     if (focus && kindOf(s0) !== 'review') throw new Error('Not allowed: focus');
     const s = withPlan(s0, { builds, laws, grow, dial, focus }), before = { ...s.m }, landBefore = copyLand(s0.land);
     const dug = mine(s0, speed);
@@ -10649,7 +10776,7 @@ function makeEngine(eco, fac, regions, help, ties, choices = { asks: {}, roads: 
     s.coins = r1(s.coins + coins);
     let forced = 0;
     if (s.coins < 0) { forced = Math.ceil(-s.coins); s.debt += forced; s.coins = r1(s.coins + forced); }
-    if (gov) { s.ballots = [...s.ballots, ...voted.ballots]; state.ballots = voted.ballots; state.grades = gradeAll(s, before, { coins, debt: s.debt + s.soft, running: run.length ? run.filter((b) => b.v >= 0.9).length / run.length : 1 }); state.tips = checkTips(s); }
+    if (gov) { for (const b of voted.ballots) for (const g of b.over || []) s.mood[g] = (s.mood[g] || 0) + gov.overruled; s.ballots = [...s.ballots, ...voted.ballots]; state.ballots = voted.ballots; state.grades = gradeAll(s, before, { coins, debt: s.debt + s.soft, running: run.length ? run.filter((b) => b.v >= 0.9).length / run.length : 1 }); state.tips = checkTips(s); }
 
     const newLinks = [...new Set(tale.map((x) => x.key))].filter((k) => !s.links.includes(k));
     s.links.push(...newLinks);
@@ -10799,6 +10926,10 @@ function makeEngine(eco, fac, regions, help, ties, choices = { asks: {}, roads: 
       if (!teams && more < Math.min(t.extra || 0, eco.hire.most) && left > hireCost(more + 1) - hireCost(more)) { left -= hireCost(more + 1) - hireCost(more); more++; teams++; }
       if (!teams) break;
       if (stop({ ...trial, laws }, b) || priceOf(trial, b) > left) continue;
+      if (billsIn([b]).length && !builds.some((x) => x.id === b.id)) { // parliament first, with the deals it takes
+        const list = (t.deals || []).filter((d) => d.law === b.id && (d.how !== 'promise' || askOf(s, d.bloc))), now = passes(s, b.id, list) ? list : autoDeals(s, b.id), cost = now && dealsCost(s, now);
+        if (!now || cost + priceOf(trial, b) > left) continue; left -= cost; deals.push(...now);
+      }
       left -= priceOf(trial, b); teams--; builds.push(b);
       trial.built = put(s, trial.built, b, true);
     }
@@ -10896,7 +11027,7 @@ function makeEngine(eco, fac, regions, help, ties, choices = { asks: {}, roads: 
 
   return { C, STARTS, project, businessCase, loosely, average, worthOf, startOf, kindOf, priceOfGoods, priceSeen, marginAt, MARKET, offersOf, demandOf, listCost, dearer, focusOf, heatOf, roomIn, promiseAt, METRICS, PROJECTS, EVENTS, PLACES, LANDS, CITY, LAST, YEARS, OPTIONS, UPS, eco, fac, regions, help, random, newGame, conditions, eventOf, total, live, has, fits, blocked,
     goesWith, unmet, missing, inTime, slotsUsed, costOf, upCost, canUp, priceOf, hireCost, crews, mine, placeOf, holds, spare, solve, autoAnswer, softened, asks, wayCost, chooseEvent, withPlan, put, stop, rows, usual, dealStop, company, waits, terms, influence, PARTNERS, ties, offerOf, talks, answerOffer, pactsOn, countOf, feelings, moodOf, level, GROUPS, powerOf, running, pairsIn, reasons, leaving, ready, isReady, preview, resolve, gift, free, objectives, ASKS, choices, gains, hours, hoursLeft, canSettle, isOpen, waiting, decide, visit, visitBy, doors, span, canGrow, growCost, growValue,
-    gov, stories, POSTS, BLOCS, settle, leaveDesk, hire, campaign, advice, without, sceneOf, ministerOf, postOf, canPick, allowedWay, mayPick, mayRun, votesOn, dealCost, dealsCost, askOf, autoDeals, electionIn, forecast, saddest, riskyPost, LINES, minded, isFree, swear, changedLines, budgetView, budgetOf, collected, stance, ideas, firstVote, claimOf,
+    gov, stories, POSTS, BLOCS, settle, leaveDesk, hire, campaign, advice, without, sceneOf, ministerOf, postOf, canPick, allowedWay, mayPick, mayRun, votesOn, ministry, needsBill, billsIn, overruled, opensIn, dealCost, dealsCost, askOf, autoDeals, electionIn, forecast, saddest, riskyPost, LINES, minded, isFree, swear, changedLines, budgetView, budgetOf, collected, stance, ideas, firstVote, claimOf,
     goals, score, wish, replay, lookBack, searcher };
 }
 
@@ -12771,6 +12902,50 @@ const doorActs = {
   grow(d) { const p = app.plan; if (p.grow.includes(d.k)) p.grow = p.grow.filter((x) => x !== d.k); else if (sums().left >= engine.growCost(app.game, p.grow.length)) p.grow.push(d.k); play('better'); const y = $('sheet').scrollTop; redraw(); decisionsSheet(); $('sheet').scrollTop = y; },
 };
 
+// PROJECTS AND THE GOVERNMENT: which ministry runs a project, what its minister changes, and the vote in parliament before a big one.
+// The rules are in country/mongolia-government.js (leads, knows, work, bills), the words in text-bills.js.
+// ui.js puts these screens and buttons together with the others.
+
+const percent = (n) => `${n > 0 ? '+' : '−'}${Math.abs(Math.round(n * 100))}%`;
+// A promise or money for a group only counts while the thing it was for is still in the plan.
+const dealCounts = (d) => { const p = planNow(); return d.law === 'budget' ? passedBudget() : engine.billsIn(p.builds).includes(d.law) || (p.laws.includes(d.law) && !app.game.laws.includes(d.law)); };
+const tidyDeals = () => { if (app.plan.deals) app.plan.deals = app.plan.deals.filter(dealCounts); };
+// What the ministry in charge changes, in numbers. x: engine.ministry().
+function ministryTerms(x) {
+  const out = [];
+  if (x.price) out.push([x.price < 0, `${t('of_price')} ${percent(x.price)}`]);
+  if (Math.abs(x.power) > 0.001) out.push([x.power > 0, `${t('of_power')} ${percent(x.power)}`]);
+  if (x.turn) out.push([x.turn < 0, t(x.turn < 0 ? 'of_sooner' : 'of_later')]);
+  return out.map(([good, text]) => `<b class="${good ? 'yes' : 'no'}">${text}</b>`).join('');
+}
+const whoLine = (post) => { const y = app.game.rule.team[post]; return !y ? t('noMinister') : y.id === 'now' ? nameIn(realOf(post), prefs.lang) : `${minister(y.id)}, ${fullName(y.id)}`; };
+const officeOn = () => !!engine.gov && !engine.eco.quiet && !!app.game.rule;
+// On the page of a project: who carries it out, and whether parliament would agree.
+function officeBlock(id, vote = true) {
+  if (!officeOn()) return ''; const g = app.game, x = engine.ministry(g, id); if (!x.post) return '';
+  const y = g.rule.team[x.post], real = y && y.id === 'now', terms = ministryTerms(x), bill = engine.needsBill(id), v = bill && vote && engine.votesOn(g, id), ok = v && v.yes >= v.need;
+  return `<section class="office"><h3>${t('officeTitle')}</h3><div class="oneface">${real ? letters(realOf(x.post)) : ministerFace(y && y.id)}<p><small>${t('ministryOf', { post: t('post_' + x.post) })}</small><span>${whoLine(x.post)}</span></p></div>
+    ${terms ? `<p class="terms">${terms}</p>` : ''}<p class="small">${x.why.length ? `${x.why.map((w) => t('ow_' + w)).join(' ')}` : t(real ? 'of_real' : 'of_same')}</p>
+    ${v ? `<p class="hall ${ok ? 'yes' : 'no'}"><b>${t('hallTitle')}</b> ${t(ok ? 'hallYes' : 'hallNo', { n: v.yes, need: v.need })}</p>` : !bill ? `<p class="small">${t('hallNone')}</p>` : ''}</section>`;
+}
+// For the pages where ministers are chosen and judged: the projects a minister knows, and what that changes.
+const knownBy = (id) => { const list2 = ((engine.gov.knows || {})[id] || []).filter((x) => engine.PROJECTS[x]); return officeOn() && list2.length ? `<span class="knows"><b>${t('knowsWell')}</b> ${list(list2.map((x) => t(x)))}. ${t('knowsGives', { price: percent(engine.gov.work.knows.price), power: percent(engine.gov.work.knows.power) })}</span>` : ''; };
+// The projects a ministry runs now.
+const runsNow = (post) => { const all = app.game.built.filter((b) => (engine.gov.leads[post] || []).includes(b.id)); return officeOn() && all.length ? `<p class="small">${t('runsProjects', { n: all.length })}: ${list(all.slice(0, 4).map((b) => nameAt(b.id, b.at)))}${all.length > 4 ? '…' : ''}</p>` : ''; };
+
+// The vote itself uses billSheet() in state.js. This is what stands above the votes for a project.
+const billWords = (id, at) => `<p>${t('projBillText', { name: nameAt(id, at), cost: cash(engine.priceOf(sums().trial, app.bill)) })}</p><p class="fact"><b>${t('realFact')}</b> ${t('billFact')} ${sourceLine('billrule')}</p>`;
+const billActs = {
+  // Yes from parliament: the project goes into the plan.
+  passProject(d) {
+    const b = app.bill; if (!b || b.id !== d.k) return; const v = engine.votesOn(app.game, b.id, dealsFor(b.id)); if (v.yes < v.need) return;
+    app.bill = null; act.add({ k: b.id, at: b.at, who: b.who, fix: b.fix, voted: true });
+  },
+  dropBill() { app.bill = null; tidyDeals(); $('sheet').close(); redraw(); },
+};
+// What parliament said about projects, in the results of a turn.
+const billNews = (x) => (x.ballots || []).filter((b) => b.over).map((b) => `<p class="hall"><b>${t('hallTitle')}</b> ${t('hallPassed', { what: t(b.law), n: b.n })} ${b.over.length ? t('hallOver', { who: list(b.over.map((g) => t('bloc_' + g))) }) : ''}</p>`).join('');
+
 // THE GOVERNMENT AT WORK: the desk, the stories, picking ministers, votes and elections. The government page is in budget.js.
 // The rules are in country/mongolia-government.js and country/mongolia-stories.js, the words in text-state.js.
 // ui.js puts these screens and buttons together with the others.
@@ -12858,6 +13033,7 @@ const missedNote = (g) => (g.missed && g.missed.length ? `<div class="missed"><h
 function stateNews(r, g) {
   const x = r.state; if (!x) return ''; const v = x.vote, out = [], need1 = engine.gov.seats.need;
   if (v) { const d = v.now.own - v.was.own; out.push(`<div class="elected"><h3>${t('elecTitle', { year: v.year })}</h3>${hemicycle(seatParts(v.now), need1)}${legend(v.now)}<p><b>${t(d > 0 ? 'elecMore' : d < 0 ? 'elecLess' : 'elecSame', { n: v.now.own, d: Math.abs(d) })}</b> ${t(v.now.own >= need1 ? 'elecMajor' : 'elecMinor')}${v.first ? ` ${t('elecFirst')}` : ''}${v.ask ? ` ${t('elecAsk', { bloc: t('bloc_' + v.ask.bloc), who: lower(minister(v.ask.who)), post: t('post_' + v.ask.post) })}` : ''}</p></div>`); }
+  out.push(billNews(x));
   if (knows('gov')) out.push(reportNews(x));
   for (const q of x.quit) out.push(`<div class="oneface bad">${ministerFace(q.who)}<p>${t('newsQuit', { who: minister(q.who) })}</p></div>`);
   for (const d of x.deals) out.push(`<p class="verdict ${d.ok ? '' : 'no'}">${t(d.ok ? 'newsKept' : 'newsBroken', { who: t('p_' + d.bloc) })}</p>`);
@@ -12881,11 +13057,11 @@ function storyList(g) {
 const dealsFor = (law) => (law === 'budget' && app.budget ? app.asks || [] : (app.plan.deals || []).filter((d) => d.law === law));
 const setDeals = (law, list) => { if (law === 'budget' && app.budget) app.asks = list; else app.plan.deals = [...(app.plan.deals || []).filter((d) => d.law !== law), ...list]; };
 function billSheet(law) {
-  const g = app.game, deals = dealsFor(law), money = law === 'budget', dial = money ? app.budget : null, v = engine.votesOn(g, law, deals, undefined, dial), left = sums().left - (app.plan.laws.includes(law) ? 0 : engine.dealsCost(g, deals)) + (money && passedBudget() ? engine.dealsCost(g, (app.plan.deals || []).filter((d) => d.law === 'budget')) : 0), own = { color: BLOC_COLOR.own, n: g.seats.own }, yes = v.parts.filter((x) => x.yes), no = v.parts.filter((x) => !x.yes), ok = v.yes >= v.need, words = (k) => t(money && TEXT['vwb_' + k] ? 'vwb_' + k : 'vw_' + k);
+  const g = app.game, deals = dealsFor(law), money = law === 'budget', proj = app.bill && app.bill.id === law ? app.bill : null, dial = money ? app.budget : null, v = engine.votesOn(g, law, deals, undefined, dial), left = sums().left - (app.plan.laws.includes(law) ? 0 : engine.dealsCost(g, deals)) - (proj ? engine.priceOf(sums().trial, proj) : 0) + (money && passedBudget() ? engine.dealsCost(g, (app.plan.deals || []).filter((d) => d.law === 'budget')) : 0), own = { color: BLOC_COLOR.own, n: g.seats.own }, yes = v.parts.filter((x) => x.yes), no = v.parts.filter((x) => !x.yes), ok = v.yes >= v.need, words = (k, g2) => (proj && TEXT['vwp_' + k] ? `${t('vwp_' + k)} ${TEXT[`bv_${law}_${g2}`] ? t(`bv_${law}_${g2}`) : ''}` : t(money && TEXT['vwb_' + k] ? 'vwb_' + k : 'vw_' + k));
   const pic = hemicycle([own, ...yes.map((x) => ({ color: BLOC_COLOR[x.bloc], n: x.seats })), ...no.map((x) => ({ color: BLOC_COLOR[x.bloc], n: x.seats, off: true }))], v.need);
-  const row = (x) => { const cost = engine.dealCost(g, x.bloc), ask = engine.askOf(g, x.bloc), by = year(Math.min(engine.LAST - 1, g.turn + engine.gov.deal.years)).to; return `<li class="${x.yes ? 'aye' : 'nay'}" style="--r:${BLOC_COLOR[x.bloc]}"><div class="who"><b>${t('bloc_' + x.bloc)}</b><span>${t('seatsN', { n: x.seats })}</span></div><p class="small">${x.yes ? '✓' : '✗'} ${words(x.why)}</p>${x.deal ? btn('undeal', t('dealOff'), 'pill', `data-k="${law}" data-b="${x.bloc}"`) : x.yes || ok ? '' : `<div class="offers">${btn('dealWith', t('dealCoins', { n: cash(cost) }), 'pill', `data-k="${law}" data-b="${x.bloc}" data-how="coins" ${left >= cost ? '' : 'disabled'}`)}${ask && !(app.plan.deals || []).some((d) => d.bloc === x.bloc && d.how === 'promise') ? btn('dealWith', `${t('dealPromise', { need: need(ask) })} <small>${t('dealPromise_t', { year: by })}</small>`, 'pill', `data-k="${law}" data-b="${x.bloc}" data-how="promise"`) : ''}</div>`}</li>`; };
-  const key = (n) => (n < 0 ? 'm' : n), what = money ? `<p>${t('budgetBill_t')}</p><h3>${t('billFor')}</h3><ul class="facts">${engine.changedLines(g, dial).map((l) => `<li><b>${t('line_' + l)}: ${t('dial_' + key(dial[l]))}.</b> ${dial[l] ? t(`line_${l}_${key(dial[l])}`) : ''}</li>`).join('')}</ul>` : `<p>${t(`law_${law}_text`)}</p>`;
-  return sheet(`<h2>${money ? t('budgetBill') : t('billTitle', { law: t('law_' + law) })}</h2>${what}<div class="pairs">${pic}<p class="count ${ok ? 'yes' : 'no'}"><b>${v.yes}</b> / 126<span>${ok ? t('votesPass') : t('votesShort', { n: v.need - v.yes })}</span></p></div><ul class="votes">${v.parts.map(row).join('')}</ul><p class="small">${t('blocsNote')}</p><div class="pair">${btn(money ? 'gov' : 'laws', t('cancel'), 'pill', money ? 'data-k="budget"' : '')}${btn('pass', t('passIt'), 'big', `data-k="${law}" ${ok && left >= 0 ? '' : 'disabled'}`)}</div>`, true);
+  const row = (x) => { const cost = engine.dealCost(g, x.bloc), ask = engine.askOf(g, x.bloc), by = year(Math.min(engine.LAST - 1, g.turn + engine.gov.deal.years)).to; return `<li class="${x.yes ? 'aye' : 'nay'}" style="--r:${BLOC_COLOR[x.bloc]}"><div class="who"><b>${t('bloc_' + x.bloc)}</b><span>${t('seatsN', { n: x.seats })}</span></div><p class="small">${x.yes ? '✓' : '✗'} ${words(x.why, x.bloc)}</p>${proj && ok && x.why === 'against' ? `<p class="small">${t('overNote', { n: engine.gov.overruled }).replace('-', '−')}</p>` : ''}${x.deal ? btn('undeal', t('dealOff'), 'pill', `data-k="${law}" data-b="${x.bloc}"`) : x.yes || (ok && !(proj && x.why === 'against')) ? '' : `<div class="offers">${btn('dealWith', t('dealCoins', { n: cash(cost) }), 'pill', `data-k="${law}" data-b="${x.bloc}" data-how="coins" ${left >= cost ? '' : 'disabled'}`)}${ask && !(app.plan.deals || []).some((d) => d.bloc === x.bloc && d.how === 'promise') ? btn('dealWith', `${t('dealPromise', { need: need(ask) })} <small>${t('dealPromise_t', { year: by })}</small>`, 'pill', `data-k="${law}" data-b="${x.bloc}" data-how="promise"`) : ''}</div>`}</li>`; };
+  const key = (n) => (n < 0 ? 'm' : n), what = money ? `<p>${t('budgetBill_t')}</p><p class="fact"><b>${t('realFact')}</b> ${t('budgetFact')} ${sourceLine('budgetvote')}</p><h3>${t('billFor')}</h3><ul class="facts">${engine.changedLines(g, dial).map((l) => `<li><b>${t('line_' + l)}: ${t('dial_' + key(dial[l]))}.</b> ${dial[l] ? t(`line_${l}_${key(dial[l])}`) : ''}</li>`).join('')}</ul>` : proj ? billWords(law, proj.at) : `<p>${t(`law_${law}_text`)}</p>`;
+  return sheet(`<h2>${money ? t('budgetBill') : proj ? t('projBill') : t('billTitle', { law: t('law_' + law) })}</h2>${what}<div class="pairs">${pic}<p class="count ${ok ? 'yes' : 'no'}"><b>${v.yes}</b> / 126<span>${ok ? t('votesPass') : t('votesShort', { n: v.need - v.yes })}</span></p></div><ul class="votes">${v.parts.map(row).join('')}</ul><p class="small">${t('blocsNote')}</p><div class="pair">${btn(money ? 'gov' : proj ? 'dropBill' : 'laws', t('cancel'), 'pill', money ? 'data-k="budget"' : '')}${btn(proj ? 'passProject' : 'pass', t(proj ? 'passProject' : 'passIt'), 'big', `data-k="${law}" ${ok && left >= 0 ? '' : 'disabled'}`)}</div>`, true);
 }
 
 const stateActs = {
@@ -12899,7 +13075,7 @@ const stateActs = {
   story() { sheet(`<h2>${t('storyTitle')}</h2><p class="small">${t('storyText')}</p>${storyList(app.game)}`); },
   pickFor(d) {
     const g = app.game, p = d.k, now = (g.rule.team[p] || {}).id;
-    sheet(`<h2>${t('pickTitle', { post: t('post_' + p) })}</h2><p>${t(engine.isFree(g, p) ? 'pickFree' : 'pickText')}</p><p class="small">${t('madeUpRule')}</p><ul class="cabinet pickers">${Object.keys(engine.gov.posts[p]).map((id) => { const x = engine.gov.posts[p][id]; return `<li><button class="chair way" data-act="name" data-p="${p}" data-k="${id}" ${id === now || !engine.mayPick(g, p, id) ? 'disabled' : ''}>${ministerFace(id)}<span><b>${fullName(id)}</b><small>${minister(id)}</small><span class="what">${t(`min_${id}_t`)}</span><span class="meta">${roadTag(x.road)}${x.risky ? `<span class="lasts bad">${t('risk')}</span>` : ''}${id === now ? `<span class="lasts">${t('inOffice')}</span>` : ''}</span></span></button></li>`; }).join('')}</ul>`);
+    sheet(`<h2>${t('pickTitle', { post: t('post_' + p) })}</h2><p>${t(engine.isFree(g, p) ? 'pickFree' : 'pickText')}</p><p class="small">${t('madeUpRule')}</p><ul class="cabinet pickers">${Object.keys(engine.gov.posts[p]).map((id) => { const x = engine.gov.posts[p][id]; return `<li><button class="chair way" data-act="name" data-p="${p}" data-k="${id}" ${id === now || !engine.mayPick(g, p, id) ? 'disabled' : ''}>${ministerFace(id)}<span><b>${fullName(id)}</b><small>${minister(id)}</small><span class="what">${t(`min_${id}_t`)}</span>${knownBy(id)}<span class="meta">${roadTag(x.road)}${x.risky ? `<span class="lasts bad">${t('risk')}</span>` : ''}${id === now ? `<span class="lasts">${t('inOffice')}</span>` : ''}</span></span></button></li>`; }).join('')}</ul>`);
   },
   name(d) { if (!engine.mayPick(app.game, d.p, d.k)) return; const free = engine.isFree(app.game, d.p); app.game = engine.hire(app.game, d.p, d.k); play('sign'); if (free) { redraw(); return govSheet('team'); } $('sheet').close(); if (anyoneLeft(app.game)) redraw(); else act.next2see(); },
   bill: (d) => billSheet(d.k),
@@ -12949,7 +13125,7 @@ function budgetPart() {
     return `<li class="${changed ? 'changed' : ''}"><div class="linehead"><b>${t('line_' + x.id)}</b><span>${x.real ? t('whole', { n: oneDigit(x.share) }) : `<i>${t('noReal')}</i>`}${x.coins ? ` <em class="${x.coins > 0 ? 'yes' : 'no'}">${cash(x.coins, true)}</em>` : ''}</span></div>
       <div class="switch dial" role="group" aria-label="${t('line_' + x.id)}">${[-1, 0, 1].map((k) => `<button data-act="line" data-p="${x.id}" data-k="${k}" aria-pressed="${k === x.n}" ${plan ? '' : 'disabled'}>${t('dial_' + key(k))}</button>`).join('')}</div>${x.n ? `<p class="small">${t(`line_${x.id}_${key(x.n)}`)}</p>${lineEffect(x.id, x.n)}` : ''}</li>`;
   };
-  const raised = rows.filter((x) => x.tax && x.n > 0).length, group = (post) => { const list = rows.filter((x) => x.post === post); return `<h3>${post === 'money' ? t('taxesTitle') : t('spendTitle', { post: t('post_' + post) })}</h3><ul class="lines">${list.map(row).join('')}</ul>${post === 'money' && raised ? `<p class="small">${t('collectNote', { n: Math.round(engine.collected(g) * 100) })}${raised > engine.gov.taxed.most ? ` <b class="no">${t('taxedNote')}</b>` : ''}</p>` : ''}${post !== 'money' && g.thin[post] > 1 ? `<p class="small no">${t('thinWarn', { n: g.thin[post] })}</p>` : ''}`; };
+  const raised = rows.filter((x) => x.tax && x.n > 0).length, group = (post) => { const list = rows.filter((x) => x.post === post); return `<h3>${post === 'money' ? t('taxesTitle') : t('spendTitle', { post: t('post_' + post) })}</h3>${post === engine.POSTS[1] && officeOn() ? `<p class="small">${t('deskEffect', { n: Math.round(engine.gov.work.more.power * 100) })}</p>` : ''}<ul class="lines">${list.map(row).join('')}</ul>${post === 'money' && raised ? `<p class="small">${t('collectNote', { n: Math.round(engine.collected(g) * 100) })}${raised > engine.gov.taxed.most ? ` <b class="no">${t('taxedNote')}</b>` : ''}</p>` : ''}${post !== 'money' && g.thin[post] > 1 ? `<p class="small no">${t('thinWarn', { n: g.thin[post] })}</p>` : ''}`; };
   let foot = '';
   if (plan && drafting()) {
     const v = engine.votesOn(g, 'budget', dealsFor('budget'), undefined, app.budget), ok = v.yes >= v.need, d = rows.reduce((a, x) => a + x.coins, 0) - engine.budgetOf(g).reduce((a, x) => a + x.coins, 0);
@@ -12981,7 +13157,7 @@ function teamPart() {
     if (y && y.id === 'now') return `<li>${realChair(p)}${pick(p, y)}</div></li>`;
     const n = Math.round(g.faith[p]), w = faithWord(n), marks = y ? g.grades[p].filter((x) => x.who === y.id && x.turn >= y.from) : [], last = marks.at(-1);
     return `<li><div class="chair">${ministerFace(y && y.id)}<div><small>${t('post_' + p)}: ${t(`post_${p}_t`)}</small><h3>${y ? fullName(y.id) : t('noMinister')}</h3><p class="small">${y ? `<b>${minister(y.id)}.</b> ${t(`min_${y.id}_t`)}` : t('noMinister_t')}</p>${y ? `<div class="faith f-${w}"><u style="--w:${n}%"></u><span>${t(w)}</span></div>` : ''}</div>${pick(p, y)}</div>
-      ${y ? `<div class="report"><span><b>${t('gradeTitle')}</b> <small>${last ? t('gradeOf', { what: t('grade_' + p) }) : t('gradeNone')}</small></span>${last ? gradeBars(marks) + gradeTag(last.score) : ''}</div>${y.old ? `<span class="lasts">${t('experienced')}</span>` : ''}${tipRecord(g, y.id)}` : ''}</li>`;
+      ${y ? `<div class="report"><span><b>${t('gradeTitle')}</b> <small>${last ? t('gradeOf', { what: t('grade_' + p) }) : t('gradeNone')}</small></span>${last ? gradeBars(marks) + gradeTag(last.score) : ''}</div>${knownBy(y.id)}${runsNow(p)}${y.old ? `<span class="lasts">${t('experienced')}</span>` : ''}${tipRecord(g, y.id)}` : ''}</li>`;
   };
   const others = Object.keys(TODAY.cabinet).filter((k) => !Object.values(TODAY.posts).includes(k));
   return `<p class="small">${t('govText')}${door ? '' : ` ${t('pickLater')}`}</p>${anyNow ? `<div class="realnote"><p class="small">${t('realRule')} ${t('nowSeat_t')}</p>${todayLine()}</div>` : ''}<ul class="cabinet">${engine.POSTS.map(row).join('')}</ul>
@@ -13012,7 +13188,7 @@ function parlPart() {
   };
   const places = Object.keys(TODAY.members), open = app.openAt || [];
   const roster = places.map((at) => { const here = list.filter((x) => x.at === at); return `<details class="place" data-at="${at}" ${open.includes(at) ? 'open' : ''}><summary>${t('at_' + at)} <b>${here.length}</b></summary><ul class="names members">${here.map(line).join('')}</ul></details>`; }).join('');
-  const ballots = g.ballots.filter((b) => b.turn > 0).slice(-8).reverse().map((b) => `<li class="yes"><small>${year(b.turn).from}</small> ${t('ballotLine', { what: b.law === 'budget' ? t('theBudget') : t('quote', { x: t('law_' + b.law) }), n: b.n })}</li>`).join('');
+  const ballots = g.ballots.filter((b) => b.turn > 0).slice(-8).reverse().map((b) => `<li class="yes"><small>${year(b.turn).from}</small> ${t('ballotLine', { what: b.law === 'budget' ? t('theBudget') : engine.gov.bills[b.law] ? t(b.law) : t('quote', { x: t('law_' + b.law) }), n: b.n })}</li>`).join('');
   return `${choose ? `<div class="choose"><h3>${t('whoGoesOn')}</h3><p>${t('whoGoesOn_t')}</p><p class="small">${t('keepRule')}</p><div class="pair">${btn('keepAll', t('keepAll'), 'pill')}${btn('keepNone', t('keepNone'), 'pill')}</div></div>` : ''}
     <h3>${real ? t('rosterReal') : t('rosterMade', { year: termYear(term) })}</h3>${real ? `<div class="realnote"><p class="small">${t('realRule')} ${t('rosterNote')}</p><small>${t('asOf', { day: dayIn(TODAY.asOf) })}. ${linkTo('members')}, ${linkTo('constituencies')}</small></div>` : `<p class="small">${t('parlText')} ${sourceLine('seats')}</p>`}
     <div class="pairs">${hemicycle(parts, engine.gov.seats.need)}${head}</div>${!real && (g.kept || []).length ? `<p>${t('keptLine', { n: g.kept.length })}</p>` : ''}${real ? `<p class="small">${t('blocsNote')}</p>` : `<p class="small">${t('madeUpRule')}</p>`}
@@ -13201,7 +13377,7 @@ function rulesFor(mode, level) {
 }
 let engine = rulesFor('full', 'normal');
 const useMode = (mode, level) => { engine = rulesFor(mode, level); };
-const SAVE = 'nextgolia-v15'; // change this when the rules change, so old saved games don't break
+const SAVE = 'nextgolia-v17'; // change this when the rules change, so old saved games don't break
 const $ = (id) => document.getElementById(id);
 
 // Saving on this device. If the browser says no, the game carries on without it.
@@ -13319,7 +13495,7 @@ function sums() {
   for (const b of p.builds) { spent += engine.priceOf(trial, b); trial.built = engine.put({ ...g, turn: 99 }, trial.built, b, true); }
   p.grow.forEach((_, i) => { spent += engine.growCost(g, i); });
   const changed = p.laws.filter((l) => !g.laws.includes(l)).length + g.laws.filter((l) => !p.laws.includes(l)).length;
-  if (engine.gov) spent += engine.dealsCost(g, (p.deals || []).filter((d) => (d.law === 'budget' ? passedBudget() : p.laws.includes(d.law) && !g.laws.includes(d.law))));
+  if (engine.gov) spent += engine.dealsCost(g, (p.deals || []).filter(dealCounts));
   const dug = engine.mine(g, p.speed), all = engine.crews(g) + p.extra;
   return { trial, left: g.coins + p.borrow + dug.coins - spent - engine.hireCost(p.extra), crews: all - p.builds.length - changed, allCrews: all, power: engine.powerOf(engine.withPlan(g, p)).pool };
 }
@@ -13368,13 +13544,20 @@ function mainCause(r, k) {
 
 // ---------- Screens ----------
 const PIN = '<svg class="pin" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1a6.500 6.500 0 0 1 6.500 6.500C16.500 12 10 19 10 19S3.500 12 3.500 7.500A6.500 6.500 0 0 1 10 1zm0 4a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5z"/></svg>';
+// The first problems of the guided game are shorter: two ways that work well together, two others, and the details only on a tap.
+const shortNews = (g) => app.mode === 'learn' && g.turn < 3;
+function fewWays(E, at, order) {
+  const good = order.filter((id) => wouldWork(E.ways[id], at)), hits = (a, b) => new Set([...E.ways[a].stops, ...E.ways[b].stops]).size; let best = good.slice(0, 2);
+  for (const a of good) for (const b of good) if (a !== b && hits(a, b) > (best.length > 1 ? hits(...best) : 0)) best = [a, b];
+  const four = [...best, ...order.filter((id) => !best.includes(id))].slice(0, 4); return order.filter((id) => four.includes(id));
+}
 const screens = {
   // The problem: three dangers, and five ways to answer. The player picks two before knowing what works.
   // The screen never says whether a way will work. "Check your country" shows what is true today.
   news() {
     const g = app.game, e = engine.eventOf(g), E = engine.EVENTS[e], at = engine.placeOf(g), now = engine.solve(g, { ways: app.draft }), aim = new Set(app.draft.flatMap((id) => E.ways[id].stops));
-    const parts = E.parts.map((p, i) => { const by = app.draft.filter((id) => E.ways[id].stops.includes(i)), held = now.kept[i]; return `<li class="${E.good ? 'nice' : ''} ${aim.has(i) || held ? 'aimed' : ''}"><i class="num">${i + 1}</i><div><b>${t(`ev_${e}_${'abc'[i]}`)}</b><small>${t(`ev_${e}_${'abc'[i]}_if`)}</small>${dangerCost(i, E.good)}${held ? `<em class="by">${t('heldBy', { what: t(`q_${held}_${g.facts[held].way}`) })}</em>` : by.length ? `<em class="by">${by.map((id) => t(`w_${e}_${id}`)).join(' + ')}</em>` : ''}</div></li>`; }).join('');
-    const full = app.draft.length >= engine.help.picks, order = Object.keys(E.ways), cards = (hints() ? order.sort((a, b) => wouldWork(E.ways[b], at) - wouldWork(E.ways[a], at)) : order).map((id) => { const on = app.draft.includes(id), poor = !on && now.cost + engine.wayCost(E.ways[id], g.turn) > g.coins; return `<li>${wayCard(e, id, at, on, poor || (full && !on))}</li>`; }).join('');
+    const parts = E.parts.map((p, i) => { const by = app.draft.filter((id) => E.ways[id].stops.includes(i)), held = now.kept[i]; return `<li class="${E.good ? 'nice' : ''} ${aim.has(i) || held ? 'aimed' : ''}"><i class="num">${i + 1}</i><div><b>${t(`ev_${e}_${'abc'[i]}`)}</b>${shortNews(g) ? '' : `<small>${t(`ev_${e}_${'abc'[i]}_if`)}</small>`}${dangerCost(i, E.good)}${held ? `<em class="by">${t('heldBy', { what: t(`q_${held}_${g.facts[held].way}`) })}</em>` : by.length ? `<em class="by">${by.map((id) => t(`w_${e}_${id}`)).join(' + ')}</em>` : ''}</div></li>`; }).join('');
+    const full = app.draft.length >= engine.help.picks, order = shortNews(g) ? fewWays(E, at, Object.keys(E.ways)) : Object.keys(E.ways), cards = (hints() ? order.sort((a, b) => wouldWork(E.ways[b], at) - wouldWork(E.ways[a], at)) : order).map((id) => { const on = app.draft.includes(id), poor = !on && now.cost + engine.wayCost(E.ways[id], g.turn) > g.coins; return `<li>${wayCard(e, id, at, on, poor || (full && !on))}</li>`; }).join('');
     const soft = E.soft && !(app.mode === 'learn' && g.turn < 3) ? `<p class="small">${softText(E, engine.softened(g) ? 'softOn' : 'softOff')}</p>` : '';
     return say(t('ev_' + e), `${t(E.good ? 'chance' : 'problem')}, ${year(g.turn).from}${at ? ` · ${t(at)}` : ''}${past() ? ` · ${t('likeYears', past())}` : ''}`, '', 'loud') + dock(`<div class="lead1">${coach()}${missedNote(g)}<p class="lead">${t(`ev_${e}_text`)}</p><h3>${t(E.good ? 'chances' : 'dangers')}</h3><ul class="parts">${parts}</ul>${soft}</div>
       <div class="solve"><div class="who"><h3>${t('pickTwo')}</h3><span class="left"><b>${cash(g.coins - now.cost)}</b></span></div><p class="small">${t(hints() ? 'pickNoteEasy' : 'pickNote')}</p><ul class="ways">${cards}</ul></div>`, 'two news',
@@ -13490,7 +13673,7 @@ const softText = (E, key) => (E.soft[0] === 'has' ? t(key + 'Has', { list: E.sof
 const wouldWork = (w, at, turn = app.game.turn) => engine.asks(w, turn).every((c) => engine.holds(app.game, c, at));
 function wayCard(e, id, at, on, off, still, turn = app.game.turn) {
   const w = engine.EVENTS[e].ways[id], good = engine.EVENTS[e].good, tag = still ? 'div' : 'button';
-  return `<${tag} class="way ${on ? 'on' : ''}" ${still ? '' : `data-act="way" data-k="${id}" aria-pressed="${on}" ${off ? 'disabled' : ''}`}><b>${t(`w_${e}_${id}`)}</b>${app.mode === 'learn' && !still && !wouldWork(w, at) ? '' : `<span class="what">${t(`w_${e}_${id}_t`)}</span>`}${engine.asks(w, turn).map((c) => (hints() ? marked(c, at) : `<span class="only"><em>${t('needsIt')}</em> ${need(c, at)}</span>`)).join('')}<span class="meta">${priceTag({ ...w, cost: engine.wayCost(w, turn) })}${w.stops.length ? `<span class="stops">${t(good ? 'winsIt' : 'stopsIt')} ${w.stops.map((i) => `<i class="num">${i + 1}</i>`).join('')}</span>` : ''}</span></${tag}>`;
+  return `<${tag} class="way ${on ? 'on' : ''}" ${still ? '' : `data-act="way" data-k="${id}" aria-pressed="${on}" ${off ? 'disabled' : ''}`}><b>${t(`w_${e}_${id}`)}</b>${(app.mode === 'learn' && !still && !wouldWork(w, at)) || (!still && !on && shortNews(app.game)) ? '' : `<span class="what">${t(`w_${e}_${id}_t`)}</span>`}${engine.asks(w, turn).map((c) => (hints() ? marked(c, at) : `<span class="only"><em>${t('needsIt')}</em> ${need(c, at)}</span>`)).join('')}<span class="meta">${priceTag({ ...w, cost: engine.wayCost(w, turn) })}${w.stops.length ? `<span class="stops">${t(good ? 'winsIt' : 'stopsIt')} ${w.stops.map((i) => `<i class="num">${i + 1}</i>`).join('')}</span>` : ''}</span></${tag}>`;
 }
 // The deal of a building that already stands, and what can still be changed.
 function dealLine(b, sum) {
@@ -13941,7 +14124,7 @@ const act = {
     if (old) { const b = engine.running(g, g.built, true).find((x) => x.id === id && x.at === at); state = old.from > g.turn ? `<li>${t('notYet')}</li>` : b.bad.length ? b.bad.map((x) => `<li class="no">${t('bad_' + x)}</li>`).join('') : `<li class="yes">${t('runsWell')}</li>`; if (old.up) state += `<li class="yes">★ ${t('upgraded')}</li>`; }
     else if (!p.program || p.power) {
       const see = engine.preview(g, id, at, app.plan), bad = see.lines.filter((x) => x.good === false), good = see.lines.filter((x) => x.good && !x.key.startsWith('ok_')).slice(0, 3);
-      state = bad.concat(good).map((x) => `<li class="${x.good ? 'yes' : 'no'}">${x.pair ? t('pairLine', { name: t(x.id), text: t('pair_' + x.pair) }) : t(x.key, { name: t(x.big || x.id || '') })}</li>`).join('') + (bad.length ? '' : `<li class="yes">${t('noProblem')}</li>`) + (engine.PROJECTS[id].opens > year(g.turn).from ? `<li>${t('notBefore', { year: engine.PROJECTS[id].opens })}</li>` : engine.waits(id) ? `<li>${t(engine.waits(id) > 1 ? 'takesTurns' : 'takesTurn', { n: engine.waits(id) })}</li>` : '');
+      state = bad.concat(good).map((x) => `<li class="${x.good ? 'yes' : 'no'}">${x.pair ? t('pairLine', { name: t(x.id), text: t('pair_' + x.pair) }) : t(x.key, { name: t(x.big || x.id || '') })}</li>`).join('') + (bad.length ? '' : `<li class="yes">${t('noProblem')}</li>`) + (engine.PROJECTS[id].opens > year(g.turn).from ? `<li>${t('notBefore', { year: engine.PROJECTS[id].opens })}</li>` : engine.opensIn(g, id) ? `<li>${t(engine.opensIn(g, id) > 1 ? 'takesTurns' : 'takesTurn', { n: engine.opensIn(g, id) })}</li>` : '');
     }
     const serves = app.mode === 'vision' ? Object.values(engine.objectives(g)).filter((o) => o.parts.some((x) => x.id === id || (Array.isArray(x.id) && x.id.includes(id)))) : [];
     const mates = engine.help.pairs.filter((x) => (x.a === id || x.b === id) && known(x.a) && known(x.b)).map((x) => t(x.a === id ? x.b : x.a)).filter((_, i, all) => all.length < 5 || i < 4);
@@ -13953,26 +14136,29 @@ const act = {
       ${state ? `<h3>${old || p.program ? t(p.program ? 'program' : at) : `${t('ifHere')}: ${t(at)}`}</h3><ul class="here">${state}</ul>` : ''}
       ${old && old.who ? dealLine(old, sum) : ''}
       <ul class="pros">${up.length ? `<li class="yes"><b>${t('helpsWith')}</b> ${list(up)}</li>` : ''}${down.length ? `<li class="no"><b>${t('hurtsWith')}</b> ${list(down)}</li>` : ''}${serves.length ? `<li class="aim"><b>${t('countsFor')}</b> ${list(serves.map((o) => t('ob_' + o.id)))}</li>` : ''}</ul>
+      ${old && !engine.ministry(g, id).why.length ? '' : officeBlock(id, !old && !on)}
       ${realBlock(id, at)}
       <details><summary>${t('more')}</summary>${mates.length ? `<p class="small"><b>${t('goodNeighbors')}:</b> ${list(mates)}</p>` : ''}<ol class="chain">${t(id + '_chain').split(' | ').map((x) => `<li>${x}</li>`).join('')}</ol>${nums ? `<p class="small">${t('perTurn')}</p><ul class="nums">${nums}</ul>` : ''}${FACTS[id] && TEXT[id + '_fact'] ? `<p class="fact"><b>${t('realFact')}</b> ${t(id + '_fact')} ${sourceLine(FACTS[id])}</p>` : ''}</details>
-      ${canUp ? `<div class="stick"><p class="small">${better ? t('upgradePlanned') : t('upgradeText')}</p>${better ? btn('undo', t('remove'), 'big', here) : btn('better', `★ ${t('upgrade')} ${cash(upCost)}`, 'big', here + (sum.left >= upCost && sum.crews ? '' : ' disabled'))}</div>` : old ? '' : `<div class="stick">${on ? btn('undo', t('remove'), 'big', here) : no ? `<p class="stop">${no}</p>` : btn('add', `${t(p.program ? 'startProgram' : 'buildHere')} ${engine.rows(id).length ? '…' : cash(engine.costOf(sum.trial, id))}`, 'big', here)}</div>`}`);
+      ${canUp ? `<div class="stick"><p class="small">${better ? t('upgradePlanned') : t('upgradeText')}</p>${better ? btn('undo', t('remove'), 'big', here) : btn('better', `★ ${t('upgrade')} ${cash(upCost)}`, 'big', here + (sum.left >= upCost && sum.crews ? '' : ' disabled'))}</div>` : old ? '' : `<div class="stick">${on ? btn('undo', t('remove'), 'big', here) : no ? `<p class="stop">${no}</p>` : btn('add', `${t(engine.needsBill(id) && !engine.rows(id).length && !engine.billsIn(app.plan.builds).includes(id) ? 'toHall' : p.program ? 'startProgram' : 'buildHere')} ${engine.rows(id).length ? '…' : cash(engine.costOf(sum.trial, id))}`, 'big', here)}</div>`}`);
   },
   add(d, b) {
     const at = d.at || app.at; if (cannot(d.k, at)) return;
     if (engine.rows(d.k).length && !d.who) { app.deal = { id: d.k, at, who: firstDeal(d.k, at), fix: false, open: null }; return act.deal(); }
-    app.plan.builds.push({ id: d.k, at, ...(d.who && { who: d.who }), ...(d.fix && { fix: true }) }); app.arm = app.deal = null;
+    const one = { id: d.k, at, ...(d.who && { who: d.who }), ...(d.fix && { fix: true }) };
+    if (!d.voted && engine.needsBill(d.k) && !engine.billsIn(app.plan.builds).includes(d.k)) { app.bill = one; tidyDeals(); play('open'); return billSheet(d.k); } // a big project goes to parliament first
+    app.plan.builds.push(one); app.arm = app.deal = null;
     if ($('sheet').open) $('sheet').close();
     play(d.who ? 'sign' : BUILD_SOUND[d.k] ? 'build_' + BUILD_SOUND[d.k] : 'build'); if (d.who) setTimeout(play, 450, BUILD_SOUND[d.k] ? 'build_' + BUILD_SOUND[d.k] : 'build'); redraw(`[data-k=${d.k}]`); if (world && !app.at) world.focus('plan');
   },
   // Setting up a big project. Every row starts with the plainest choice. Open a row to compare the others by their numbers.
   deal() {
-    const { id, at, who, fix, open } = app.deal, g = app.game, sum = sums(), rows = engine.rows(id), land = engine.company(g, id, at)[1], name = (r, k) => t(`${r}_${k}`, { land: t('land_' + land) }), mine = caseOf(id, at, who, fix), cost = engine.priceOf(sum.trial, { id, at, who }), from = g.turn + engine.waits(id, who, g.turn), late = from >= engine.LAST;
+    const { id, at, who, fix, open } = app.deal, g = app.game, sum = sums(), rows = engine.rows(id), land = engine.company(g, id, at)[1], name = (r, k) => t(`${r}_${k}`, { land: t('land_' + land) }), mine = caseOf(id, at, who, fix), cost = engine.priceOf(sum.trial, { id, at, who }), from = g.turn + engine.opensIn(g, id, who), late = from >= engine.LAST;
     const option = (r, k) => { const no = engine.dealStop({ ...sum.trial, laws: app.plan.laws }, id, at, r, k), c = !no && who[r] !== k && caseOf(id, at, { ...who, [r]: k }, fix); return `<button class="pickone" data-act="choose" data-row="${r}" data-k="${k}" aria-pressed="${who[r] === k}" ${no ? 'disabled' : ''}><b>${name(r, k)}</b><span>${t(`${r}_${k}_t`)}</span>${c && mine ? `<span class="nums2">${versus(c, mine)}</span>` : ''}${no ? `<em>${t('needsIt')} ${need(no, at)}</em>` : ''}</button>`; };
     const row = (r) => `<div class="deal"><button class="dealrow" data-act="openRow" data-k="${r}" aria-expanded="${open === r}"><span>${t('row_' + r)}</span><b>${name(r, who[r])}</b><i>${t(open === r ? 'close' : 'change')}</i></button>${open === r ? Object.keys(engine.ties.deals[r]).map((k) => option(r, k)).join('') : ''}</div>`;
     const see = engine.preview(g, id, at, app.plan, who), k = engine.MARKET[id], price = k && priceNow(k), loan = who.pay === 'loan' ? engine.costOf(sum.trial, id) - cost : 0;
     sheet(`<div class="head">${pic(id)}<div><h2>${nameAt(id, at)}</h2><p>${t(at)}. ${t('dealText')}</p></div></div>${mine ? caseTable(mine, cost) : ''}${loan ? `<p class="small">${t('sumLoan')}: ${cash(loan)}</p>` : ''}<p class="small">${t('sumOpen')}: <b>${late ? t('no_late') : year(from).from}</b></p>${see.lines.filter((y) => y.good === false).map((y) => `<p class="stop">${t(y.key, { name: t(y.big || y.id || '') })}</p>`).join('')}
-      ${rows.map(row).join('')}${k && knows('prices') ? `<div class="deal"><p class="small"><b>${t('priceAsk')}</b> ${t('market_' + k)}: ${price} ${trend(k)}</p><div class="switch">${[false, true].map((x) => `<button data-act="fixPrice" data-k="${+x}" aria-pressed="${fix === x}">${t(x ? 'priceFixed' : 'priceMarket')}<b>${x ? Math.round(price * engine.C.prices.fixed) : price}</b></button>`).join('')}</div><p class="small">${t(fix ? 'priceFixed_t' : 'priceMarket_t')}</p></div>` : ''}
-      <div class="stick">${btn('sign', `${t('signBuild')} ${cash(cost)}`, 'big', cost <= sum.left && !late ? '' : 'disabled')}</div>`, true);
+      ${rows.map(row).join('')}${officeBlock(id)}${k && knows('prices') ? `<div class="deal"><p class="small"><b>${t('priceAsk')}</b> ${t('market_' + k)}: ${price} ${trend(k)}</p><div class="switch">${[false, true].map((x) => `<button data-act="fixPrice" data-k="${+x}" aria-pressed="${fix === x}">${t(x ? 'priceFixed' : 'priceMarket')}<b>${x ? Math.round(price * engine.C.prices.fixed) : price}</b></button>`).join('')}</div><p class="small">${t(fix ? 'priceFixed_t' : 'priceMarket_t')}</p></div>` : ''}
+      <div class="stick">${btn('sign', `${t(engine.needsBill(id) && !engine.billsIn(app.plan.builds).includes(id) ? 'toHall' : 'signBuild')} ${cash(cost)}`, 'big', cost <= sum.left && !late ? '' : 'disabled')}</div>`, true);
   },
   openRow(d) { app.deal.open = app.deal.open === d.k ? null : d.k; again2(`[data-act=openRow][data-k=${d.k}]`); },
   fixPrice(d) { app.deal.fix = d.k === '1'; play('pick'); again2(`[data-act=fixPrice][data-k="${d.k}"]`); },
@@ -13985,8 +14171,8 @@ const act = {
   },
   change(d) { app.plan.builds.push({ id: d.k, at: d.at, ...(d.to ? { swap: d.to } : { buyout: true }) }); $('sheet').close(); play('sign'); redraw(); },
   better(d) { const sum = sums(); if (sum.crews < 1 || sum.left < engine.upCost(app.game, d.k)) return; app.plan.builds.push({ id: d.k, at: d.at, up: true }); $('sheet').close(); play('better'); redraw(); },
-  undo(d) { const at = d.at || app.at; app.plan.builds = app.plan.builds.filter((b) => b.id !== d.k || b.at !== at); $('sheet').close(); play('drop'); redraw(`[data-k=${d.k}]`); },
-  drop(d) { app.plan.builds.splice(+d.i, 1); play('drop'); redraw(); },
+  undo(d) { const at = d.at || app.at; app.plan.builds = app.plan.builds.filter((b) => b.id !== d.k || b.at !== at); tidyDeals(); $('sheet').close(); play('drop'); redraw(`[data-k=${d.k}]`); },
+  drop(d) { app.plan.builds.splice(+d.i, 1); tidyDeals(); play('drop'); redraw(); },
   borrow() { app.plan.borrow += 2; play('coins'); redraw('[data-act=borrow]'); },
   repay() { play('coins'); app.plan.borrow -= Math.min(2, app.game.debt + app.game.soft + app.plan.borrow); if (sums().left < 0) app.plan.borrow += 2; redraw('[data-act=repay]'); },
   rows() {
@@ -13995,7 +14181,7 @@ const act = {
       return `<li class="${!moved ? '' : d > 0 ? 'good' : 'poor'}"><span>${t(k)}</span><b><s>${show(k, r.before[k])}</s> ${show(k, r.after[k])}</b>${why ? `<small>${t('mostly', { cause: why })}</small>` : ''}</li>`; }).join('')}</ul>`);
   },
   build() {
-    if (sums().left < 0) return; if (engine.gov) { app.plan.deals = (app.plan.deals || []).filter((d) => (d.law === 'budget' ? passedBudget() : app.plan.laws.includes(d.law) && !app.game.laws.includes(d.law))); app.plan.tell = true; app.budget = app.asks = null; }
+    if (sums().left < 0) return; if (engine.gov) { tidyDeals(); app.plan.tell = true; app.budget = app.asks = null; }
     const room = roomFor(); if (room) { app.mo = room; app.at = app.arm = null; return go('moment', 'crew'); }
     const see = outlook(), first = see.plan && see.plan[0]; app.was = points(); app.hoped = first ? { end: nearness(see.plan.at(-1)) } : null;
     const old = app.game, { state, report } = engine.resolve(answered(old), { ...app.plan, focus: engine.kindOf(old) === 'review' ? app.focus : null });
@@ -14008,7 +14194,7 @@ const act = {
   next() { fx.wipe(enter); },
   end() { finish(); fx.wipe(() => go('end', engine.score(app.game).total >= outOf() * 0.45 ? 'end_high' : 'end_low')); },
 };
-Object.assign(act, extraActs, handActs, doorActs, stateActs, budgetActs, numberActs, realActs);
+Object.assign(act, extraActs, handActs, doorActs, billActs, stateActs, budgetActs, numberActs, realActs);
 // The deal page again after a small change, without losing the place.
 function again2(selector) { const y = $('sheet').scrollTop; act.deal(); $('sheet').scrollTop = y; const el = $('sheet').querySelector(selector); if (el) el.focus({ preventScroll: true }); }
 // The first suggestion for a deal: the plainest choice that is possible here.

@@ -8,7 +8,7 @@ function rulesFor(mode, level) {
 }
 let engine = rulesFor('full', 'normal');
 const useMode = (mode, level) => { engine = rulesFor(mode, level); };
-const SAVE = 'nextgolia-v15'; // change this when the rules change, so old saved games don't break
+const SAVE = 'nextgolia-v17'; // change this when the rules change, so old saved games don't break
 const $ = (id) => document.getElementById(id);
 
 // Saving on this device. If the browser says no, the game carries on without it.
@@ -126,7 +126,7 @@ function sums() {
   for (const b of p.builds) { spent += engine.priceOf(trial, b); trial.built = engine.put({ ...g, turn: 99 }, trial.built, b, true); }
   p.grow.forEach((_, i) => { spent += engine.growCost(g, i); });
   const changed = p.laws.filter((l) => !g.laws.includes(l)).length + g.laws.filter((l) => !p.laws.includes(l)).length;
-  if (engine.gov) spent += engine.dealsCost(g, (p.deals || []).filter((d) => (d.law === 'budget' ? passedBudget() : p.laws.includes(d.law) && !g.laws.includes(d.law))));
+  if (engine.gov) spent += engine.dealsCost(g, (p.deals || []).filter(dealCounts));
   const dug = engine.mine(g, p.speed), all = engine.crews(g) + p.extra;
   return { trial, left: g.coins + p.borrow + dug.coins - spent - engine.hireCost(p.extra), crews: all - p.builds.length - changed, allCrews: all, power: engine.powerOf(engine.withPlan(g, p)).pool };
 }
@@ -175,13 +175,20 @@ function mainCause(r, k) {
 
 // ---------- Screens ----------
 const PIN = '<svg class="pin" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1a6.500 6.500 0 0 1 6.500 6.500C16.500 12 10 19 10 19S3.500 12 3.500 7.500A6.500 6.500 0 0 1 10 1zm0 4a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5z"/></svg>';
+// The first problems of the guided game are shorter: two ways that work well together, two others, and the details only on a tap.
+const shortNews = (g) => app.mode === 'learn' && g.turn < 3;
+function fewWays(E, at, order) {
+  const good = order.filter((id) => wouldWork(E.ways[id], at)), hits = (a, b) => new Set([...E.ways[a].stops, ...E.ways[b].stops]).size; let best = good.slice(0, 2);
+  for (const a of good) for (const b of good) if (a !== b && hits(a, b) > (best.length > 1 ? hits(...best) : 0)) best = [a, b];
+  const four = [...best, ...order.filter((id) => !best.includes(id))].slice(0, 4); return order.filter((id) => four.includes(id));
+}
 const screens = {
   // The problem: three dangers, and five ways to answer. The player picks two before knowing what works.
   // The screen never says whether a way will work. "Check your country" shows what is true today.
   news() {
     const g = app.game, e = engine.eventOf(g), E = engine.EVENTS[e], at = engine.placeOf(g), now = engine.solve(g, { ways: app.draft }), aim = new Set(app.draft.flatMap((id) => E.ways[id].stops));
-    const parts = E.parts.map((p, i) => { const by = app.draft.filter((id) => E.ways[id].stops.includes(i)), held = now.kept[i]; return `<li class="${E.good ? 'nice' : ''} ${aim.has(i) || held ? 'aimed' : ''}"><i class="num">${i + 1}</i><div><b>${t(`ev_${e}_${'abc'[i]}`)}</b><small>${t(`ev_${e}_${'abc'[i]}_if`)}</small>${dangerCost(i, E.good)}${held ? `<em class="by">${t('heldBy', { what: t(`q_${held}_${g.facts[held].way}`) })}</em>` : by.length ? `<em class="by">${by.map((id) => t(`w_${e}_${id}`)).join(' + ')}</em>` : ''}</div></li>`; }).join('');
-    const full = app.draft.length >= engine.help.picks, order = Object.keys(E.ways), cards = (hints() ? order.sort((a, b) => wouldWork(E.ways[b], at) - wouldWork(E.ways[a], at)) : order).map((id) => { const on = app.draft.includes(id), poor = !on && now.cost + engine.wayCost(E.ways[id], g.turn) > g.coins; return `<li>${wayCard(e, id, at, on, poor || (full && !on))}</li>`; }).join('');
+    const parts = E.parts.map((p, i) => { const by = app.draft.filter((id) => E.ways[id].stops.includes(i)), held = now.kept[i]; return `<li class="${E.good ? 'nice' : ''} ${aim.has(i) || held ? 'aimed' : ''}"><i class="num">${i + 1}</i><div><b>${t(`ev_${e}_${'abc'[i]}`)}</b>${shortNews(g) ? '' : `<small>${t(`ev_${e}_${'abc'[i]}_if`)}</small>`}${dangerCost(i, E.good)}${held ? `<em class="by">${t('heldBy', { what: t(`q_${held}_${g.facts[held].way}`) })}</em>` : by.length ? `<em class="by">${by.map((id) => t(`w_${e}_${id}`)).join(' + ')}</em>` : ''}</div></li>`; }).join('');
+    const full = app.draft.length >= engine.help.picks, order = shortNews(g) ? fewWays(E, at, Object.keys(E.ways)) : Object.keys(E.ways), cards = (hints() ? order.sort((a, b) => wouldWork(E.ways[b], at) - wouldWork(E.ways[a], at)) : order).map((id) => { const on = app.draft.includes(id), poor = !on && now.cost + engine.wayCost(E.ways[id], g.turn) > g.coins; return `<li>${wayCard(e, id, at, on, poor || (full && !on))}</li>`; }).join('');
     const soft = E.soft && !(app.mode === 'learn' && g.turn < 3) ? `<p class="small">${softText(E, engine.softened(g) ? 'softOn' : 'softOff')}</p>` : '';
     return say(t('ev_' + e), `${t(E.good ? 'chance' : 'problem')}, ${year(g.turn).from}${at ? ` · ${t(at)}` : ''}${past() ? ` · ${t('likeYears', past())}` : ''}`, '', 'loud') + dock(`<div class="lead1">${coach()}${missedNote(g)}<p class="lead">${t(`ev_${e}_text`)}</p><h3>${t(E.good ? 'chances' : 'dangers')}</h3><ul class="parts">${parts}</ul>${soft}</div>
       <div class="solve"><div class="who"><h3>${t('pickTwo')}</h3><span class="left"><b>${cash(g.coins - now.cost)}</b></span></div><p class="small">${t(hints() ? 'pickNoteEasy' : 'pickNote')}</p><ul class="ways">${cards}</ul></div>`, 'two news',
@@ -297,7 +304,7 @@ const softText = (E, key) => (E.soft[0] === 'has' ? t(key + 'Has', { list: E.sof
 const wouldWork = (w, at, turn = app.game.turn) => engine.asks(w, turn).every((c) => engine.holds(app.game, c, at));
 function wayCard(e, id, at, on, off, still, turn = app.game.turn) {
   const w = engine.EVENTS[e].ways[id], good = engine.EVENTS[e].good, tag = still ? 'div' : 'button';
-  return `<${tag} class="way ${on ? 'on' : ''}" ${still ? '' : `data-act="way" data-k="${id}" aria-pressed="${on}" ${off ? 'disabled' : ''}`}><b>${t(`w_${e}_${id}`)}</b>${app.mode === 'learn' && !still && !wouldWork(w, at) ? '' : `<span class="what">${t(`w_${e}_${id}_t`)}</span>`}${engine.asks(w, turn).map((c) => (hints() ? marked(c, at) : `<span class="only"><em>${t('needsIt')}</em> ${need(c, at)}</span>`)).join('')}<span class="meta">${priceTag({ ...w, cost: engine.wayCost(w, turn) })}${w.stops.length ? `<span class="stops">${t(good ? 'winsIt' : 'stopsIt')} ${w.stops.map((i) => `<i class="num">${i + 1}</i>`).join('')}</span>` : ''}</span></${tag}>`;
+  return `<${tag} class="way ${on ? 'on' : ''}" ${still ? '' : `data-act="way" data-k="${id}" aria-pressed="${on}" ${off ? 'disabled' : ''}`}><b>${t(`w_${e}_${id}`)}</b>${(app.mode === 'learn' && !still && !wouldWork(w, at)) || (!still && !on && shortNews(app.game)) ? '' : `<span class="what">${t(`w_${e}_${id}_t`)}</span>`}${engine.asks(w, turn).map((c) => (hints() ? marked(c, at) : `<span class="only"><em>${t('needsIt')}</em> ${need(c, at)}</span>`)).join('')}<span class="meta">${priceTag({ ...w, cost: engine.wayCost(w, turn) })}${w.stops.length ? `<span class="stops">${t(good ? 'winsIt' : 'stopsIt')} ${w.stops.map((i) => `<i class="num">${i + 1}</i>`).join('')}</span>` : ''}</span></${tag}>`;
 }
 // The deal of a building that already stands, and what can still be changed.
 function dealLine(b, sum) {
@@ -748,7 +755,7 @@ const act = {
     if (old) { const b = engine.running(g, g.built, true).find((x) => x.id === id && x.at === at); state = old.from > g.turn ? `<li>${t('notYet')}</li>` : b.bad.length ? b.bad.map((x) => `<li class="no">${t('bad_' + x)}</li>`).join('') : `<li class="yes">${t('runsWell')}</li>`; if (old.up) state += `<li class="yes">★ ${t('upgraded')}</li>`; }
     else if (!p.program || p.power) {
       const see = engine.preview(g, id, at, app.plan), bad = see.lines.filter((x) => x.good === false), good = see.lines.filter((x) => x.good && !x.key.startsWith('ok_')).slice(0, 3);
-      state = bad.concat(good).map((x) => `<li class="${x.good ? 'yes' : 'no'}">${x.pair ? t('pairLine', { name: t(x.id), text: t('pair_' + x.pair) }) : t(x.key, { name: t(x.big || x.id || '') })}</li>`).join('') + (bad.length ? '' : `<li class="yes">${t('noProblem')}</li>`) + (engine.PROJECTS[id].opens > year(g.turn).from ? `<li>${t('notBefore', { year: engine.PROJECTS[id].opens })}</li>` : engine.waits(id) ? `<li>${t(engine.waits(id) > 1 ? 'takesTurns' : 'takesTurn', { n: engine.waits(id) })}</li>` : '');
+      state = bad.concat(good).map((x) => `<li class="${x.good ? 'yes' : 'no'}">${x.pair ? t('pairLine', { name: t(x.id), text: t('pair_' + x.pair) }) : t(x.key, { name: t(x.big || x.id || '') })}</li>`).join('') + (bad.length ? '' : `<li class="yes">${t('noProblem')}</li>`) + (engine.PROJECTS[id].opens > year(g.turn).from ? `<li>${t('notBefore', { year: engine.PROJECTS[id].opens })}</li>` : engine.opensIn(g, id) ? `<li>${t(engine.opensIn(g, id) > 1 ? 'takesTurns' : 'takesTurn', { n: engine.opensIn(g, id) })}</li>` : '');
     }
     const serves = app.mode === 'vision' ? Object.values(engine.objectives(g)).filter((o) => o.parts.some((x) => x.id === id || (Array.isArray(x.id) && x.id.includes(id)))) : [];
     const mates = engine.help.pairs.filter((x) => (x.a === id || x.b === id) && known(x.a) && known(x.b)).map((x) => t(x.a === id ? x.b : x.a)).filter((_, i, all) => all.length < 5 || i < 4);
@@ -760,26 +767,29 @@ const act = {
       ${state ? `<h3>${old || p.program ? t(p.program ? 'program' : at) : `${t('ifHere')}: ${t(at)}`}</h3><ul class="here">${state}</ul>` : ''}
       ${old && old.who ? dealLine(old, sum) : ''}
       <ul class="pros">${up.length ? `<li class="yes"><b>${t('helpsWith')}</b> ${list(up)}</li>` : ''}${down.length ? `<li class="no"><b>${t('hurtsWith')}</b> ${list(down)}</li>` : ''}${serves.length ? `<li class="aim"><b>${t('countsFor')}</b> ${list(serves.map((o) => t('ob_' + o.id)))}</li>` : ''}</ul>
+      ${old && !engine.ministry(g, id).why.length ? '' : officeBlock(id, !old && !on)}
       ${realBlock(id, at)}
       <details><summary>${t('more')}</summary>${mates.length ? `<p class="small"><b>${t('goodNeighbors')}:</b> ${list(mates)}</p>` : ''}<ol class="chain">${t(id + '_chain').split(' | ').map((x) => `<li>${x}</li>`).join('')}</ol>${nums ? `<p class="small">${t('perTurn')}</p><ul class="nums">${nums}</ul>` : ''}${FACTS[id] && TEXT[id + '_fact'] ? `<p class="fact"><b>${t('realFact')}</b> ${t(id + '_fact')} ${sourceLine(FACTS[id])}</p>` : ''}</details>
-      ${canUp ? `<div class="stick"><p class="small">${better ? t('upgradePlanned') : t('upgradeText')}</p>${better ? btn('undo', t('remove'), 'big', here) : btn('better', `★ ${t('upgrade')} ${cash(upCost)}`, 'big', here + (sum.left >= upCost && sum.crews ? '' : ' disabled'))}</div>` : old ? '' : `<div class="stick">${on ? btn('undo', t('remove'), 'big', here) : no ? `<p class="stop">${no}</p>` : btn('add', `${t(p.program ? 'startProgram' : 'buildHere')} ${engine.rows(id).length ? '…' : cash(engine.costOf(sum.trial, id))}`, 'big', here)}</div>`}`);
+      ${canUp ? `<div class="stick"><p class="small">${better ? t('upgradePlanned') : t('upgradeText')}</p>${better ? btn('undo', t('remove'), 'big', here) : btn('better', `★ ${t('upgrade')} ${cash(upCost)}`, 'big', here + (sum.left >= upCost && sum.crews ? '' : ' disabled'))}</div>` : old ? '' : `<div class="stick">${on ? btn('undo', t('remove'), 'big', here) : no ? `<p class="stop">${no}</p>` : btn('add', `${t(engine.needsBill(id) && !engine.rows(id).length && !engine.billsIn(app.plan.builds).includes(id) ? 'toHall' : p.program ? 'startProgram' : 'buildHere')} ${engine.rows(id).length ? '…' : cash(engine.costOf(sum.trial, id))}`, 'big', here)}</div>`}`);
   },
   add(d, b) {
     const at = d.at || app.at; if (cannot(d.k, at)) return;
     if (engine.rows(d.k).length && !d.who) { app.deal = { id: d.k, at, who: firstDeal(d.k, at), fix: false, open: null }; return act.deal(); }
-    app.plan.builds.push({ id: d.k, at, ...(d.who && { who: d.who }), ...(d.fix && { fix: true }) }); app.arm = app.deal = null;
+    const one = { id: d.k, at, ...(d.who && { who: d.who }), ...(d.fix && { fix: true }) };
+    if (!d.voted && engine.needsBill(d.k) && !engine.billsIn(app.plan.builds).includes(d.k)) { app.bill = one; tidyDeals(); play('open'); return billSheet(d.k); } // a big project goes to parliament first
+    app.plan.builds.push(one); app.arm = app.deal = null;
     if ($('sheet').open) $('sheet').close();
     play(d.who ? 'sign' : BUILD_SOUND[d.k] ? 'build_' + BUILD_SOUND[d.k] : 'build'); if (d.who) setTimeout(play, 450, BUILD_SOUND[d.k] ? 'build_' + BUILD_SOUND[d.k] : 'build'); redraw(`[data-k=${d.k}]`); if (world && !app.at) world.focus('plan');
   },
   // Setting up a big project. Every row starts with the plainest choice. Open a row to compare the others by their numbers.
   deal() {
-    const { id, at, who, fix, open } = app.deal, g = app.game, sum = sums(), rows = engine.rows(id), land = engine.company(g, id, at)[1], name = (r, k) => t(`${r}_${k}`, { land: t('land_' + land) }), mine = caseOf(id, at, who, fix), cost = engine.priceOf(sum.trial, { id, at, who }), from = g.turn + engine.waits(id, who, g.turn), late = from >= engine.LAST;
+    const { id, at, who, fix, open } = app.deal, g = app.game, sum = sums(), rows = engine.rows(id), land = engine.company(g, id, at)[1], name = (r, k) => t(`${r}_${k}`, { land: t('land_' + land) }), mine = caseOf(id, at, who, fix), cost = engine.priceOf(sum.trial, { id, at, who }), from = g.turn + engine.opensIn(g, id, who), late = from >= engine.LAST;
     const option = (r, k) => { const no = engine.dealStop({ ...sum.trial, laws: app.plan.laws }, id, at, r, k), c = !no && who[r] !== k && caseOf(id, at, { ...who, [r]: k }, fix); return `<button class="pickone" data-act="choose" data-row="${r}" data-k="${k}" aria-pressed="${who[r] === k}" ${no ? 'disabled' : ''}><b>${name(r, k)}</b><span>${t(`${r}_${k}_t`)}</span>${c && mine ? `<span class="nums2">${versus(c, mine)}</span>` : ''}${no ? `<em>${t('needsIt')} ${need(no, at)}</em>` : ''}</button>`; };
     const row = (r) => `<div class="deal"><button class="dealrow" data-act="openRow" data-k="${r}" aria-expanded="${open === r}"><span>${t('row_' + r)}</span><b>${name(r, who[r])}</b><i>${t(open === r ? 'close' : 'change')}</i></button>${open === r ? Object.keys(engine.ties.deals[r]).map((k) => option(r, k)).join('') : ''}</div>`;
     const see = engine.preview(g, id, at, app.plan, who), k = engine.MARKET[id], price = k && priceNow(k), loan = who.pay === 'loan' ? engine.costOf(sum.trial, id) - cost : 0;
     sheet(`<div class="head">${pic(id)}<div><h2>${nameAt(id, at)}</h2><p>${t(at)}. ${t('dealText')}</p></div></div>${mine ? caseTable(mine, cost) : ''}${loan ? `<p class="small">${t('sumLoan')}: ${cash(loan)}</p>` : ''}<p class="small">${t('sumOpen')}: <b>${late ? t('no_late') : year(from).from}</b></p>${see.lines.filter((y) => y.good === false).map((y) => `<p class="stop">${t(y.key, { name: t(y.big || y.id || '') })}</p>`).join('')}
-      ${rows.map(row).join('')}${k && knows('prices') ? `<div class="deal"><p class="small"><b>${t('priceAsk')}</b> ${t('market_' + k)}: ${price} ${trend(k)}</p><div class="switch">${[false, true].map((x) => `<button data-act="fixPrice" data-k="${+x}" aria-pressed="${fix === x}">${t(x ? 'priceFixed' : 'priceMarket')}<b>${x ? Math.round(price * engine.C.prices.fixed) : price}</b></button>`).join('')}</div><p class="small">${t(fix ? 'priceFixed_t' : 'priceMarket_t')}</p></div>` : ''}
-      <div class="stick">${btn('sign', `${t('signBuild')} ${cash(cost)}`, 'big', cost <= sum.left && !late ? '' : 'disabled')}</div>`, true);
+      ${rows.map(row).join('')}${officeBlock(id)}${k && knows('prices') ? `<div class="deal"><p class="small"><b>${t('priceAsk')}</b> ${t('market_' + k)}: ${price} ${trend(k)}</p><div class="switch">${[false, true].map((x) => `<button data-act="fixPrice" data-k="${+x}" aria-pressed="${fix === x}">${t(x ? 'priceFixed' : 'priceMarket')}<b>${x ? Math.round(price * engine.C.prices.fixed) : price}</b></button>`).join('')}</div><p class="small">${t(fix ? 'priceFixed_t' : 'priceMarket_t')}</p></div>` : ''}
+      <div class="stick">${btn('sign', `${t(engine.needsBill(id) && !engine.billsIn(app.plan.builds).includes(id) ? 'toHall' : 'signBuild')} ${cash(cost)}`, 'big', cost <= sum.left && !late ? '' : 'disabled')}</div>`, true);
   },
   openRow(d) { app.deal.open = app.deal.open === d.k ? null : d.k; again2(`[data-act=openRow][data-k=${d.k}]`); },
   fixPrice(d) { app.deal.fix = d.k === '1'; play('pick'); again2(`[data-act=fixPrice][data-k="${d.k}"]`); },
@@ -792,8 +802,8 @@ const act = {
   },
   change(d) { app.plan.builds.push({ id: d.k, at: d.at, ...(d.to ? { swap: d.to } : { buyout: true }) }); $('sheet').close(); play('sign'); redraw(); },
   better(d) { const sum = sums(); if (sum.crews < 1 || sum.left < engine.upCost(app.game, d.k)) return; app.plan.builds.push({ id: d.k, at: d.at, up: true }); $('sheet').close(); play('better'); redraw(); },
-  undo(d) { const at = d.at || app.at; app.plan.builds = app.plan.builds.filter((b) => b.id !== d.k || b.at !== at); $('sheet').close(); play('drop'); redraw(`[data-k=${d.k}]`); },
-  drop(d) { app.plan.builds.splice(+d.i, 1); play('drop'); redraw(); },
+  undo(d) { const at = d.at || app.at; app.plan.builds = app.plan.builds.filter((b) => b.id !== d.k || b.at !== at); tidyDeals(); $('sheet').close(); play('drop'); redraw(`[data-k=${d.k}]`); },
+  drop(d) { app.plan.builds.splice(+d.i, 1); tidyDeals(); play('drop'); redraw(); },
   borrow() { app.plan.borrow += 2; play('coins'); redraw('[data-act=borrow]'); },
   repay() { play('coins'); app.plan.borrow -= Math.min(2, app.game.debt + app.game.soft + app.plan.borrow); if (sums().left < 0) app.plan.borrow += 2; redraw('[data-act=repay]'); },
   rows() {
@@ -802,7 +812,7 @@ const act = {
       return `<li class="${!moved ? '' : d > 0 ? 'good' : 'poor'}"><span>${t(k)}</span><b><s>${show(k, r.before[k])}</s> ${show(k, r.after[k])}</b>${why ? `<small>${t('mostly', { cause: why })}</small>` : ''}</li>`; }).join('')}</ul>`);
   },
   build() {
-    if (sums().left < 0) return; if (engine.gov) { app.plan.deals = (app.plan.deals || []).filter((d) => (d.law === 'budget' ? passedBudget() : app.plan.laws.includes(d.law) && !app.game.laws.includes(d.law))); app.plan.tell = true; app.budget = app.asks = null; }
+    if (sums().left < 0) return; if (engine.gov) { tidyDeals(); app.plan.tell = true; app.budget = app.asks = null; }
     const room = roomFor(); if (room) { app.mo = room; app.at = app.arm = null; return go('moment', 'crew'); }
     const see = outlook(), first = see.plan && see.plan[0]; app.was = points(); app.hoped = first ? { end: nearness(see.plan.at(-1)) } : null;
     const old = app.game, { state, report } = engine.resolve(answered(old), { ...app.plan, focus: engine.kindOf(old) === 'review' ? app.focus : null });
@@ -815,7 +825,7 @@ const act = {
   next() { fx.wipe(enter); },
   end() { finish(); fx.wipe(() => go('end', engine.score(app.game).total >= outOf() * 0.45 ? 'end_high' : 'end_low')); },
 };
-Object.assign(act, extraActs, handActs, doorActs, stateActs, budgetActs, numberActs, realActs);
+Object.assign(act, extraActs, handActs, doorActs, billActs, stateActs, budgetActs, numberActs, realActs);
 // The deal page again after a small change, without losing the place.
 function again2(selector) { const y = $('sheet').scrollTop; act.deal(); $('sheet').scrollTop = y; const el = $('sheet').querySelector(selector); if (el) el.focus({ preventScroll: true }); }
 // The first suggestion for a deal: the plainest choice that is possible here.

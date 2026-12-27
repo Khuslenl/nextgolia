@@ -1,4 +1,4 @@
-# The game: version 16
+# The game: version 17
 
 Open `index.html` in a browser to play. It is one file and works offline. It is built from the files in `src/`, so change those, never `index.html` itself.
 
@@ -14,6 +14,7 @@ Open `index.html` in a browser to play. It is one file and works offline. It is 
 | The people at the door: their questions, what each answer does, the six kinds of country | `src/country/mongolia-choices.js` | Both |
 | The words of those questions and answers | `src/text-choices.js` | Both |
 | Ministers, budget, parliament, elections, report cards, suggestions | `src/country/mongolia-government.js` | Both |
+| Votes on projects and ministries, in words | `src/text-bills.js` | Both |
 | Today's real ministers and members of parliament, and the made-up names | `src/country/mongolia-people.js` | Both |
 | The words of the budget, parliament and charts | `src/text-budget.js` | Both |
 | The 13 long stories: what starts them, every scene and what each choice leads to | `src/country/mongolia-stories.js` | Both |
@@ -33,6 +34,7 @@ Open `index.html` in a browser to play. It is one file and works offline. It is 
 | The door screens, the faces, the list of decisions, every way to finish an objective | `src/door.js` | Both |
 | The desk, story scenes, ministers, votes in parliament, elections, "How it all happened" | `src/state.js` | Both |
 | Forecast, business case, price charts, Economy half, review and summit screens | `src/numbers.js` | Both |
+| Who carries a project out, and its vote in parliament | `src/bills.js` | Both |
 | “In real life” blocks and the Real Mongolia page | `src/real.js` | Both |
 | The government page: budget, ministers, members, charts | `src/budget.js` | Both |
 | 3D map, pictures, the other screens, colors | `src/scene.js`, `src/art.js`, `src/ui.js`, `src/style.css` | Both |
@@ -116,6 +118,8 @@ Each turn now starts at a desk. What can't wait is on top, and the people at the
 
 - **The state budget has 11 lines:** four taxes (income tax with social insurance, VAT, company tax, and the tax on vodka, tobacco and fuel) and seven kinds of spending. Each can go down, stay or go up. Where a real size is known, it is shown as a share of the economy, with its source: IMF for 2025, World Bank for schools (2025) and hospitals (2023). What a change does is a game rule.
 - **A changed budget needs 64 of 126 votes**, like a law. Each group looks at what the changes do to its people, and a "no" can be turned with coins or a promise.
+- **Every project belongs to a ministry** (version 17). A minister who knows that kind of project makes it 15% cheaper and 15% stronger, and one turn faster once experienced. A weak report card makes projects 10% dearer and 10% weaker. Without a minister they cost 15% more and open a turn later. A bigger or smaller budget for the ministry changes the results by 10%. Today's real ministers change nothing, because the game doesn't judge real people. All of this is a game rule (`leads`, `knows`, `work` in `mongolia-government.js`).
+- **Eight big projects need a vote** (version 17): railway, copper plant, refinery, battery factory, dry port, national park, reservoir and green city. Each group says why it is for or against. A project can pass over a group's head, but that group's mood falls by 6 points unless it gets a deal (`bills`, `overruled`). The guided first game has no votes on projects.
 - **A government that works badly collects less** of a higher tax, and more than two higher taxes at once hurt business.
 - **Report cards:** every turn the player's own ministers get 0 to 100 points from the numbers of their ministry. Good years make a minister experienced. Two weak reports in a row annoy people.
 - **Suggestions:** ministers suggest up to two things while planning. Some help the country, some help the minister's friends. If the player follows one, the results compare the same turn with and without it and say if the minister was right.

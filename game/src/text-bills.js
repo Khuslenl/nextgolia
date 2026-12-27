@@ -1,0 +1,62 @@
+// THE WORDS FOR PROJECTS AND THE GOVERNMENT: ministries, votes on projects. [English, Mongolian].
+Object.assign(TEXT, {
+  post_money: ['Finance and trade', 'Санхүү, худалдаа'], post_people: ['Education and health', 'Боловсрол, эрүүл мэнд'], post_works: ['Infrastructure and energy', 'Дэд бүтэц, эрчим хүч'], post_land: ['Environment and herding', 'Байгаль орчин, мал аж ахуй'],
+  post_money_t: ['taxes, debt, companies', 'татвар, өр, аж ахуйн нэгж'], post_people_t: ['schools, hospitals, courts', 'сургууль, эмнэлэг, шүүх'], post_works_t: ['power, railways, mines, housing', 'цахилгаан, төмөр зам, уурхай, орон сууц'], post_land_t: ['pasture, parks, clean heating', 'бэлчээр, дархан газар, дулаалга'],
+
+  // Ministers as people with a career.
+  min_accountant: ['The auditor', 'Аудитор'], min_accountant_t: ['Spent 20 years checking state accounts. Finds savings, and won’t accept heavy debt.', '20 жил төрийн санхүүг шалгасан. Хэмнэлт олж чаддаг, их өрийг зөвшөөрдөггүй.'],
+  min_banker: ['The banker', 'Банкир'], min_banker_t: ['Ran a bank. Pushes for growth and low taxes. Without a law on open contracts, work goes to people they know.', 'Банк удирдаж байсан. Өсөлт, бага татварыг дэмжинэ. Гэрээг ил болгох хуульгүй бол ажлыг танилдаа өгдөг.'],
+  min_trader: ['The business owner', 'Бизнес эрхлэгч'], min_trader_t: ['Built a trading company from one shop. Speaks for small firms and against higher taxes.', 'Нэг дэлгүүрээс худалдааны компани босгосон. Жижиг бизнесийг дэмжиж, татвар нэмэхийг эсэргүүцдэг.'],
+  min_teacher: ['The school director', 'Сургуулийн захирал'], min_teacher_t: ['Led a provincial school for 15 years. Leaves if the budget for education and health is cut for long.', 'Аймгийн сургуулийг 15 жил удирдсан. Боловсрол, эрүүл мэндийн төсвийг удаан танавал огцорно.'],
+  min_doctor: ['The hospital director', 'Эмнэлгийн дарга'], min_doctor_t: ['Families trust them. Won’t stay in a government that lets the air get worse.', 'Айл өрхүүд итгэдэг. Агаар бохирдсоор байвал засгийн газарт үлдэхгүй.'],
+  min_champion: ['The wrestling champion', 'Аварга бөх'], min_champion_t: ['Known and loved by voters, but has never run a ministry. Paperwork gets slower.', 'Сонгогчид хайрладаг ч яам удирдаж үзээгүй. Бичиг цаасны ажил удааширна.'],
+  min_engineer: ['The engineer', 'Инженер'], min_engineer_t: ['Built railways and power lines. Finishes what gets started, and won’t accept blackouts.', 'Төмөр зам, цахилгаан шугам барьж байсан. Эхэлсэн ажлаа дуусгадаг, тог тасрахыг тэвчихгүй.'],
+  min_boss: ['The mining director', 'Уурхайн захирал'], min_boss_t: ['Brings in the most money. Herders don’t trust them. Without a law on open contracts, work goes to people they know.', 'Хамгийн их орлого оруулна. Малчид итгэдэггүй. Гэрээг ил болгох хуульгүй бол ажлыг танилдаа өгдөг.'],
+  min_inventor: ['The energy researcher', 'Эрчим хүчний судлаач'], min_inventor_t: ['Gets extra power out of old plants and pushes new technology. Costs a little.', 'Хуучин станцаас илүү эрчим хүч гаргаж, шинэ технологи нэвтрүүлдэг. Бага зэрэг зардалтай.'],
+  min_elder: ['The herders’ leader', 'Малчдын тэргүүлэгч'], min_elder_t: ['Led a herders’ cooperative. Protects pasture, but leaves if you limit herds by law.', 'Малчдын хоршоо удирдаж байсан. Бэлчээрийг хамгаална, харин малын тоог хуулиар хязгаарлавал огцорно.'],
+  min_scientist: ['The climate scientist', 'Уур амьсгалын эрдэмтэн'], min_scientist_t: ['Decides by measurements. Wants limits on herds, which herders dislike.', 'Хэмжилтэд тулгуурлан шийддэг. Малын тоог хязгаарлахыг хүсдэг тул малчид дургүй.'],
+  min_ranger: ['The conservationist', 'Байгаль хамгаалагч'], min_ranger_t: ['Protects parks and rivers. Companies complain, and heavy industry drives them away.', 'Дархан газар, гол мөрнийг хамгаална. Компаниуд гомдоллодог. Хүнд үйлдвэр олширвол огцорно.'],
+
+  // On the page of a project.
+  officeTitle: ['Who carries it out', 'Хэн хариуцах вэ'],
+  ministryOf: ['Ministry: {post}', 'Яам: {post}'],
+  of_price: ['Price', 'Өртөг'], of_power: ['Results', 'Үр дүн'], of_sooner: ['Opens a turn sooner', 'Нэг ээлж эрт нээгдэнэ'], of_later: ['Opens a turn later', 'Нэг ээлж хожуу нээгдэнэ'],
+  of_real: ['Today’s real minister changes nothing in the game, because we don’t judge real people. A minister you pick can.', 'Бид бодит хүнийг дүгнэдэггүй тул өнөөгийн сайд тоглоомд юуг ч өөрчлөхгүй. Харин таны томилсон сайд өөрчилж чадна.'],
+  of_same: ['This minister has no special experience here, so price and results stay normal.', 'Энэ сайд уг чиглэлээр тусгай туршлагагүй тул өртөг, үр дүн хэвийн.'],
+  ow_vacant: ['The ministry has no minister, so work is slow and costly.', 'Яам сайдгүй тул ажил удаан, өртөг өндөр.'],
+  ow_knows: ['The minister knows this kind of project.', 'Сайд ийм төслийг сайн мэднэ.'],
+  ow_old: ['Years in office help it open sooner.', 'Олон жил ажилласан тул хурдан дуусгана.'],
+  ow_good: ['The last report card was good.', 'Сүүлийн үнэлгээ сайн.'],
+  ow_weak: ['The last report card was weak, so money gets wasted.', 'Сүүлийн үнэлгээ муу, мөнгө үр ашиггүй зарцуулагдаж байна.'],
+  ow_more: ['You raised this ministry’s budget.', 'Та энэ яамны төсвийг нэмсэн.'],
+  ow_less: ['You cut this ministry’s budget.', 'Та энэ яамны төсвийг танасан.'],
+  hallTitle: ['Parliament', 'УИХ'],
+  hallYes: ['has to approve it. {n} of 126 would vote yes, {need} are needed.', 'баталсны дараа барина. 126 гишүүнээс {n} нь дэмжинэ, {need} хэрэгтэй.'],
+  hallNo: ['has to approve it. Only {n} of 126 would vote yes, {need} are needed. You will have to negotiate.', 'баталсны дараа барина. 126 гишүүнээс {n} нь л дэмжинэ, {need} хэрэгтэй. Тохиролцох шаардлагатай.'],
+  hallNone: ['No separate vote: the ministry pays for it from its own budget.', 'Тусад нь санал хураахгүй: яам төсвөөсөө санхүүжүүлнэ.'],
+  hallPassed: ['approved this project with {n} votes: {what}.', '{n} саналаар баталлаа: {what}.'],
+  hallOver: ['Voted against and got nothing for it: {who}. They trust you less.', 'Эсрэг санал өгөөд хариуд нь юу ч аваагүй: {who}. Танд итгэх итгэл нь буурлаа.'],
+
+  // The vote on a project.
+  projBill: ['Vote on a project', 'Төслийн санал хураалт'],
+  projBillText: ['The government asks parliament to approve {name}, for {cost}.', 'Засгийн газар дараах төслийг УИХ-аар батлуулахаар өргөн барилаа: {name}. Өртөг {cost}.'],
+  billFact: ['Parliament really does this. In March 2025 it approved the railway agreement with China for Gashuunsukhait–Gants Mod, by a majority of the members present.', 'Бодит амьдралд ч ийм. 2025 оны 3 дугаар сард УИХ Гашуунсухайт–Ганцмодын төмөр замын хэлэлцээрийг хуралдаанд оролцсон гишүүдийн олонхоор соёрхон баталсан.'],
+  budgetFact: ['The real budget for 2026 passed in November 2025 with 75.3% of the votes.', '2026 оны улсын төсвийг 2025 оны 11 дүгээр сард 75.3%-ийн саналаар баталсан.'],
+  toHall: ['Take it to parliament', 'УИХ-д өргөн барих'],
+  passProject: ['Approve and add to the plan', 'Батлуулж, төлөвлөгөөнд оруулах'],
+  overNote: ['It can pass without them, but they will trust you less ({n} points).', 'Тэдэнгүйгээр батлагдаж болох ч танд итгэх итгэл нь {n} оноогоор буурна.'],
+  vwp_likes: ['For it:', 'Дэмжинэ:'], vwp_against: ['Against it:', 'Эсрэг:'], vwp_angry: ['They would gain, but are angry with you.', 'Ашигтай ч танд бухимдсан.'],
+  bv_rail_herders: ['the track cuts winter pasture and migration routes.', 'зам өвөлжөө, нүүдлийн замыг таслана.'], bv_rail_business: ['cheaper transport to the border.', 'хил хүртэлх тээвэр хямдарна.'],
+  bv_copper_herders: ['the plant needs land and water in dry pasture.', 'үйлдвэр хуурай бэлчээрийн газар, усыг авна.'], bv_copper_business: ['more is earned when copper is processed at home.', 'зэсийг дотооддоо боловсруулбал ашиг их.'],
+  bv_refinery_herders: ['pipelines and tank farms cross their land.', 'хоолой, агуулах бэлчээрээр нь дайрна.'], bv_refinery_business: ['fuel no longer depends on one neighbor.', 'шатахуун нэг хөршөөс хамаарахаа болино.'], bv_refinery_families: ['steadier fuel prices.', 'шатахууны үнэ тогтворжино.'],
+  bv_battery_families: ['they worry about chemicals near their homes.', 'гэрийнх нь ойролцоох химийн бодисоос санаа зовж байна.'], bv_battery_business: ['a new export that isn’t raw material.', 'түүхий эд биш шинэ экспорт.'], bv_battery_young: ['skilled jobs at home.', 'эх орондоо мэргэжлийн ажилтай болно.'],
+  bv_port_families: ['more trucks and noise in their town.', 'сумаар нь ачааны машин, дуу чимээ ихэснэ.'], bv_port_business: ['goods wait less at the border.', 'бараа хил дээр бага саатна.'],
+  bv_park_herders: ['less winter pasture is open to them.', 'өвлийн бэлчээр нь багасна.'], bv_park_business: ['no mining licenses inside the park.', 'дархан газарт уурхайн зөвшөөрөл олгохгүй.'], bv_park_young: ['nature that is still there in 2050.', '2050 онд ч байгаль нь хэвээр үлдэнэ.'],
+  bv_reservoir_herders: ['some valleys go under water.', 'зарим хөндий усанд автана.'], bv_reservoir_families: ['water in dry years.', 'хуурай жилд ч устай байна.'],
+  bv_greencity_business: ['stricter building rules cost more.', 'барилгын хатуу дүрэм зардал нэмнэ.'], bv_greencity_families: ['warm homes without smoke.', 'утаагүй, дулаан гэртэй болно.'], bv_greencity_young: ['homes they can afford.', 'хүчин чадалд нь тохирох байртай болно.'],
+
+  // Where ministers are chosen and judged.
+  knowsWell: ['Knows well:', 'Сайн мэддэг нь:'], knowsGives: ['Price {price}, results {power}.', 'Өртөг {price}, үр дүн {power}.'],
+  deskEffect: ['A ministry with a bigger budget gets {n}% more out of all its projects. After cuts it gets {n}% less.', 'Төсвийг нь нэмсэн яамны бүх төсөл {n}% илүү үр дүнтэй. Танавал {n}% бага.'],
+  runsProjects: ['Runs {n} projects now', 'Одоо {n} төсөл хариуцаж байна'],
+});

@@ -100,6 +100,34 @@ const GOVERNMENT = {
     business: [['count', 1, 'rail', 'grid', 'office', 'loans', 'exchange'], ['count', 3, 'rail', 'grid', 'office', 'loans', 'exchange', 'missions'], ['m', 'delivery', 62], ['m', 'delivery', 70]],
   },
 
+  // Who carries out what. Every project is run by one ministry (leads), and the minister in office knows some kinds of project well
+  // (knows). work: what a good or a bad ministry changes: price is what the project costs, power how much good it does,
+  // and a turn is how much sooner or later it opens. Today's real ministers change nothing: the game doesn't judge them. All rule.
+  leads: {
+    money: ['cashmere', 'meat', 'tourism', 'missions', 'brand', 'coldtrain', 'loans', 'startup', 'exchange', 'fund', 'diaspora', 'farm', 'port'],
+    people: ['schools', 'culture', 'hospital', 'kinder', 'sports', 'research', 'script', 'justice', 'civil', 'rescue'],
+    works: ['grid', 'water', 'rail', 'copper', 'refinery', 'battery', 'wind', 'solar', 'heating', 'greencity', 'techpark', 'office', 'housing', 'buses', 'satellite', 'reservoir', 'cyber', 'emongolia'],
+    land: ['pasture', 'park', 'insulation', 'restore', 'guard'],
+  },
+  knows: {
+    accountant: ['missions', 'fund', 'exchange', 'port', 'farm'], banker: ['brand', 'diaspora', 'tourism'], trader: ['cashmere', 'meat', 'loans', 'startup', 'coldtrain'],
+    teacher: ['schools', 'kinder', 'script', 'research'], doctor: ['rescue', 'hospital', 'kinder', 'civil'], champion: ['sports', 'culture', 'justice'],
+    engineer: ['rail', 'grid', 'water', 'housing', 'reservoir'], boss: ['copper', 'refinery', 'battery'], inventor: ['wind', 'solar', 'techpark', 'emongolia', 'cyber', 'satellite'],
+    elder: ['pasture'], scientist: ['insulation', 'restore', 'park'], ranger: ['pasture', 'park', 'guard'],
+  },
+  work: {
+    knows: { price: -0.15, power: 0.15 }, vacant: { price: 0.15, turn: 1 },
+    good: { power: 0.05 }, weak: { price: 0.1, power: -0.1 }, old: { turn: -1 }, // good, weak: the last report card. old: experienced, and knows this kind of project
+    more: { power: 0.1 }, less: { power: -0.1 },                                  // the budget of the whole ministry
+  },
+  // Projects that change a whole region go to parliament before they are built. The groups vote by what it means for them.
+  // overruled: a group that loses from a project and gets no deal remembers it, even when the project passes.
+  overruled: -6,
+  bills: {
+    rail: { herders: -1, business: 1 }, copper: { herders: -1, business: 1 }, refinery: { herders: -1, business: 1, families: 1 }, battery: { families: -1, business: 1, young: 1 },
+    port: { families: -1, business: 1 }, park: { herders: -1, business: -1, young: 1 }, reservoir: { herders: -1, families: 1 }, greencity: { business: -1, families: 1, young: 1 },
+  },
+
   // Elections. Your seats: base plus what people feel, plus the campaign. The other seats go to the groups that feel worst.
   election: {
     base: 54, feel: 1.1, least: 18, most: 84, quiet: -7, first: -4, // quiet: no time for a campaign. first: the 2028 election, before anybody knows you
