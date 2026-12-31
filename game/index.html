@@ -865,6 +865,23 @@ body[data-step=plan] .say.quiet{position:absolute;width:1px;height:1px;overflow:
 @media(max-height:480px) and (orientation:landscape){.purse{flex-wrap:wrap}[data-act=page]{font-size:12.5px;letter-spacing:-.04em;padding-inline:4px}}
 @media(max-width:339px){.meter b{font-size:13px;letter-spacing:-.05em}.meter i{font-size:9.5px;letter-spacing:-.06em;padding:2px}}
 .purse{flex-wrap:wrap}
+
+/* Version 19: the vote of parliament on every plan. */
+.purse .voices{background:none;border:0;padding:0;color:inherit;text-align:left;min-width:44px;min-height:44px;cursor:pointer}
+.purse .voices b{color:var(--mint);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}.purse .voices.warn b{color:var(--poor)}.purse .voices span{max-width:74px}
+.big.short{background:#3a1f4e;color:#ffd3df;box-shadow:inset 0 0 0 2px #ff7a9d}
+.tally{font-style:normal;font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.hallbox{display:grid;gap:8px;padding:12px 14px;background:#141b4b;border-left:3px solid var(--mint)}.hallbox h3{margin:0;display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.hallbox ul{display:grid;gap:5px;font-size:14.5px;line-height:1.35}.hallbox li{padding-left:11px;border-left:3px solid var(--mint)}.hallbox li.no{border-color:#ff7a9d}
+.votes .who b{display:flex;align-items:center;gap:7px}.votes .share{display:block;height:7px;background:linear-gradient(90deg,var(--r) var(--w),#ffffff1f var(--w))}
+.votes .why2{display:flex;flex-wrap:wrap;gap:6px}.votes .why2 span{padding:3px 8px;font-size:13.5px;line-height:1.3;background:var(--yesbg);color:#b9ffe6}.votes .why2 span.no{background:var(--nobg);color:#ffd3df}
+.votes .nay p,.votes .aye p{color:var(--soft)}
+.hallitems{display:grid;gap:0}.hallitems li{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #ffffff1a;font-size:15px;line-height:1.3}.hallitems .pill{min-height:44px;padding:6px 12px;font-size:14px}
+.pair.one{grid-template-columns:1fr;margin-bottom:12px}
+.purse .voices.idle b{color:#fff}
+@media(min-width:380px) and (max-width:560px){.purse:has(.voices){flex-wrap:nowrap;align-items:flex-start}.purse:has(.voices) .left b{font-size:clamp(18px,5vw,24px);white-space:nowrap}.purse:has(.voices) b{font-size:19px}.purse:has(.voices) span{font-size:11.5px}.purse:has(.voices) p:not(.left) span,.purse .voices span{max-width:66px;overflow-wrap:anywhere}}
+.votes summary{min-height:44px;display:inline-flex;align-items:center;gap:8px;font-size:15px}.votes summary .tally{text-decoration:none}
+@media(min-width:380px) and (max-width:560px){.purse:has(.voices) p:not(.left) span{max-width:74px;font-size:11px}.purse .voices span{max-width:60px;font-size:11px}}
 </style>
 </head>
 <body>
@@ -6035,9 +6052,6 @@ const GOVERNMENT = {
   },
   collect: { from: 0.55, per: 0.006 },                                  // rule: how much of a higher tax really comes in: a government that works well collects more
   taxed: { most: 2, x: { fx: { growth: -0.8 }, like: { business: -4 } } }, // rule: with more higher taxes than this, everybody buys and hires less
-  // How groups vote on a new budget: by what the changed lines mean for their people, or else by how they feel.
-  budgetVote: { sure: 3, content: 48 },
-
   // Report cards, 0 to 100, for made-up ministers only: how things stand in their ministry, and whether they got better.
   grade: { level: 0.6, base: 22, change: 3, good: 64, turns: 3, strength: 1.25, weak: 42, weakTurns: 2, weakMood: { families: -3, business: -3 } },
 
@@ -6063,15 +6077,26 @@ const GOVERNMENT = {
   // grades, ideas or stories. After the 2028 election the player decides which members of parliament go on. back: what it does when at least this share of the members goes on, fresh: when fewer do.
   today: { share: 0.5, back: { m: { delivery: 2 } }, fresh: { mood: { young: 6 } } },
 
-  // Parliament. Your own people always vote yes. A group votes yes or no by what the law means for it (views: 1 or -1),
-  // and otherwise by how its people feel. deal: a no can be turned with coins or with a promise.
-  seats: { all: 126, need: 64, own: 50, short: 72, blocs: { herders: 22, families: 20, young: 14, business: 20 } },
+  // Parliament. Every turn it votes once on the whole plan: the new projects, laws and budget changes together.
+  // In each group a share of the members votes yes. How big that share is, from 0 to 1: (all rule)
+  //   base, plus mood for every point its people feel better than 50, plus like for every point the plan is good for them (bad: less),
+  //   plus team for every loyal minister who is close to the group (friends), plus deal when you agreed something with it,
+  //   and tired less by the last turn: the longer somebody governs, the more every group wants to see something for itself.
+  // Your own members vote yes too, but some of them have voters in the groups that lose: rebel is the share that votes no for every point.
+  // most: how far one plan can push a group. broad: with this many votes, two thirds, officials work faster: one more crew next turn.
+  seats: { all: 126, need: 64, own: 44, blocs: { herders: 24, families: 22, young: 15, business: 21 }, first: { own: 56, herders: 20, families: 19, young: 13, business: 18 } }, // first: the guided game
+  vote: { base: 0.22, mood: 0.006, like: 0.035, team: 0.14, deal: 0.5, tired: 0.28, rebel: 0.01, most: 24, broad: 84, over: -8 }, // over: a group that likes a plan this little, and got no deal, remembers it
+  friends: {
+    accountant: 'families', banker: 'business', trader: 'young', teacher: 'young', doctor: 'families', champion: 'herders',
+    engineer: 'families', boss: 'business', inventor: 'young', elder: 'herders', scientist: 'young', ranger: 'families',
+  },
+  // What a law means for a group (views) and how much that counts (weigh). Taking a law back counts the other way, undo as much.
+  weigh: { good: 8, bad: -12, undo: 0.5 },
   views: {
     herds: { herders: -1, young: 1 }, coal: { families: -1, young: 1 }, open: { business: -1, families: 1, young: 1 }, local: { business: -1, families: 1, herders: 1 },
     tax: { business: -1, families: 1, herders: 1 }, insurance: { business: -1, families: 1, herders: 1 }, land: { young: 1, herders: 1 }, voice: { business: -1, families: 1, young: 1 },
   },
-  vote: { angry: 35, content: 52 },
-  deal: { seats: 8, years: 2, kept: 8, broken: -16, brokenWork: -2 }, // one coin for every 8 seats; a promise must be kept within two turns
+  deal: { seats: 8, years: 2, kept: 8, broken: -16, brokenWork: -2 }, // one coin for every 8 seats, twice that for a group that loses a lot. With a deal at least half of a group votes yes. A promise must be kept within two turns
   // What a group asks for, in this order. The first thing that isn't true yet is the price.
   wants: {
     herders: [['count', 1, 'pasture', 'rescue', 'park'], ['count', 3, 'pasture', 'rescue', 'park', 'meat'], ['law', 'land'], ['count', 5, 'pasture', 'rescue', 'park', 'meat', 'schools']],
@@ -6100,9 +6125,9 @@ const GOVERNMENT = {
     good: { power: 0.05 }, weak: { price: 0.1, power: -0.1 }, old: { turn: -1 }, // good, weak: the last report card. old: experienced, and knows this kind of project
     more: { power: 0.1 }, less: { power: -0.1 },                                  // the budget of the whole ministry
   },
-  // Projects that change a whole region go to parliament before they are built. The groups vote by what it means for them.
-  // overruled: a group that loses from a project and gets no deal remembers it, even when the project passes.
-  overruled: -6,
+  // Big projects change a whole region, so some groups are strongly for them or against them. The other projects are
+  // liked by the groups they help (people.groups.has in mongolia-world.js).
+  overruled: -6, // mood of a group that voted against a plan and got nothing for it
   bills: {
     rail: { herders: -1, business: 1 }, copper: { herders: -1, business: 1 }, refinery: { herders: -1, business: 1, families: 1 }, battery: { families: -1, business: 1, young: 1 },
     port: { families: -1, business: 1 }, park: { herders: -1, business: -1, young: 1 }, reservoir: { herders: -1, families: 1 }, greencity: { business: -1, families: 1, young: 1 },
@@ -6110,13 +6135,13 @@ const GOVERNMENT = {
 
   // Elections. Your seats: base plus what people feel, plus the campaign. The other seats go to the groups that feel worst.
   election: {
-    base: 54, feel: 1.1, least: 18, most: 84, quiet: -7, first: -4, // quiet: no time for a campaign. first: the 2028 election, before anybody knows you
+    base: 44, feel: 0.6, least: 24, most: 62, quiet: -5, first: -2, // quiet: no time for a campaign. first: the 2028 election, before anybody knows you
     campaign: {
       travel: { now: -1, seats: 5 },               // a visit to all 21 provinces
       record: { by: 'delivery', from: 48, per: 0.5, most: 10 }, // show what works: only good when things work
       promise: { seats: 9, owes: true },           // promise the unhappiest group what it wants. It has to be kept
     },
-    weak: 45, // with fewer seats than this, the biggest group asks for a ministry
+    weak: 38, // with fewer seats than this, the biggest group asks for a ministry
     asks: { herders: ['land', 'elder'], families: ['people', 'doctor'], young: ['works', 'inventor'], business: ['money', 'banker'] },
   },
 };
@@ -6425,7 +6450,8 @@ const CAMPAIGN = {
 const LEARN = {
   turns: Array.from({ length: 6 }, (_, i) => ({ from: 2027 + i * 4, to: 2030 + i * 4, age: 13 + i * 4 })),
   startCoins: 10, taxes: { base: 1, double: 2 }, crews: [[0, 3], [50, 4], [70, 5], [88, 6]],
-  quiet: true, // no votes on projects and no ministries behind them: that comes in the full game
+  quiet: true, // no ministries behind projects: that comes in the full game
+  votesFrom: 3, // parliament starts to vote on the plan in this turn (0 is the first)
 };
 // The rules of a mode, from the usual ones.
 const campaignRules = (eco, mode) => ({ ...eco, ...(mode === 'learn' ? LEARN : {}), campaign: { ...CAMPAIGN, kinds: CAMPAIGN.kinds[mode], hours: mode === 'learn' ? { ...CAMPAIGN.hours, people: 2, summit: 1 } : CAMPAIGN.hours, room: CAMPAIGN.inflation.room[mode] } });
@@ -8953,25 +8979,19 @@ Object.assign(TEXT, {
 
   // ---------- Parliament ----------
   parlTitle: ['Parliament', 'Их хурал'],
-  parlText: ['126 seats. A law needs 64 votes.', '126 суудалтай. Хууль батлахад 64 санал хэрэгтэй.'],
+  parlText: ['126 seats. Every plan needs 64 votes.', '126 суудалтай. Төлөвлөгөө бүрд 64 санал хэрэгтэй.'],
   bloc_own: ['Your people', 'Таны тал'], bloc_herders: ['Countryside group', 'Хөдөөгийнхөн'], bloc_families: ['Families’ group', 'Айл өрхийнхөн'], bloc_young: ['Young group', 'Залуучууд'], bloc_business: ['Business group', 'Бизнесийнхэн'],
   seatsN: ['{n} seats', '{n} суудал'],
-  votesNow: ['{yes} would vote yes', '{yes} нь дэмжинэ'],
   votesPass: ['It passes', 'Батлагдана'],
   votesShort: ['{n} votes short', '{n} санал дутуу'],
-  billTitle: ['Vote on “{law}”', '«{law}» хуулийн санал хураалт'],
-  vw_likes: ['like this law', 'энэ хуулийг дэмжинэ'], vw_angry: ['like the law but are angry with you', 'хуулийг дэмжих ч танд бухимдсан'], vw_against: ['are against this law', 'энэ хуулийн эсрэг'], vw_content: ['are content with you, so yes', 'танд сэтгэл хангалуун тул дэмжинэ'], vw_unhappy: ['aren’t happy enough with you', 'танд сэтгэл дундуур'], vw_deal: ['you have a deal', 'та тохиролцсон'],
   dealCoins: ['Pay for their roads: {n}', 'Нутагт нь зам засах: {n}'],
   dealPromise: ['Promise: {need}', 'Амлах: {need}'],
   dealPromise_t: ['Until {year}. If you break it, they won’t forget.', '{year} он хүртэл. Зөрчвөл мартахгүй.'],
   dealOff: ['Cancel the deal', 'Тохиролцоогоо цуцлах'],
-  passIt: ['Bring it to a vote', 'Санал хураалгах'],
-  tapVote: ['See the vote', 'Саналыг харах'],
-  lawVotes: ['{yes} of 126', '126-аас {yes}'],
 
   // ---------- Elections ----------
   campTitle: ['The election is coming', 'Сонгууль дөхлөө'],
-  campText: ['If people voted today, you would get {n} of 126 seats. You need 64 to pass laws alone.', 'Өнөөдөр сонгууль болбол та 126-аас {n} суудал авна. Хуулиа ганцаараа батлахад 64 хэрэгтэй.'],
+  campText: ['If people voted today, you would get {n} of 126 seats. Every plan needs 64 votes, so more seats mean fewer deals.', 'Өнөөдөр сонгууль болбол та 126-аас {n} суудал авна. Төлөвлөгөө бүрд 64 санал хэрэгтэй тул суудал олон байх тусам тохиролцох нь багасна.'],
   camp_travel: ['Visit every province', 'Аймаг бүрээр явах'], camp_travel_t: ['Tea in a hundred gers. Slow and honest.', 'Зуун айлд цай уух. Удаан ч шударга зам.'], camp_travel_r: ['You came back tired, with mud on your boots. People say you listen.', 'Гутал шаварт дарагдсан, өөрөө ядарсан ч ард түмэн «сонсдог хүн» гэнэ.'],
   camp_record: ['Show what you finished', 'Хийсэн ажлаа харуулах'], camp_record_t: ['It only works if your government gets things done.', 'Засгийн газар тань ажлаа хийдэг бол л үр дүнтэй.'], camp_record_r: ['You put up photos: before and after. People looked for a long time.', 'Өмнөх, дараах зургуудаа дэлгэв. Хүмүүс удаан харж зогслоо.'],
   camp_promise: ['Promise what they want', 'Хүссэнийг нь амлах'], camp_promise_t: ['Many votes now. {who} will wait for: {need}.', 'Одоохондоо олон санал авна. {who} үүнийг хүлээнэ: {need}.'], camp_promise_r: ['They cheered. Somebody in the back wrote it down, with the date.', 'Тэд алга ташив. Ард нь нэг хүн огноотой нь тэмдэглэж авлаа.'],
@@ -8984,8 +9004,7 @@ Object.assign(TEXT, {
   elecMore: ['You won {n} seats, {d} more than before.', 'Та {n} суудал авлаа. Өмнөхөөс {d}-аар олон.'],
   elecLess: ['You won {n} seats, {d} fewer than before.', 'Та {n} суудал авлаа. Өмнөхөөс {d}-аар цөөн.'],
   elecSame: ['You won {n} seats, the same as before.', 'Та {n} суудал авлаа. Өмнөхтэй адил.'],
-  elecMajor: ['You can pass laws alone.', 'Хуулиа ганцаараа баталж чадна.'],
-  elecMinor: ['You need other groups for every law.', 'Хууль бүрд бусдын дэмжлэг хэрэгтэй.'],
+  elecMinor: ['Every plan needs {n} more votes from other groups.', 'Төлөвлөгөө бүрд бусад бүлгээс дахин {n} санал хэрэгтэй.'],
   elecAsk: ['{bloc} only joins you if {who} becomes the minister for this: {post}.', '{bloc} таны талд орохын тулд нэг шаардлага тавив. {post}: сайд нь {who} болно.'],
 
   // ---------- What happened to the government ----------
@@ -9220,7 +9239,6 @@ for (const [id, s] of Object.entries(STORY_TEXT)) {
 // ALL THE WORDS OF THE STATE BUDGET, REPORT CARDS, SUGGESTIONS, THE 126 MEMBERS AND THE CHARTS. [English, Mongolian].
 // The rules behind the words are in country/mongolia-government.js. The names are in country/mongolia-people.js.
 Object.assign(TEXT, {
-  passNow: ['Start this budget', 'Төсвөө батлах'],
   tab_budget: ['Budget', 'Төсөв'], tab_team: ['Ministers', 'Сайд нар'], tab_parl: ['Parliament', 'Их хурал'], tab_data: ['Numbers', 'Тоо баримт'],
   govButton: ['Government', 'Засгийн газар'],
   whole: ['{n}% of the economy', 'ДНБ-ий {n}%'],
@@ -9240,12 +9258,6 @@ Object.assign(TEXT, {
   draftCoins: ['{$n} every turn', 'Ээлж бүр {$n} доллар'],
   draftVotes: ['{yes} of 126 would vote yes', '126-аас {yes} нь дэмжинэ'],
   draftUndo: ['Undo changes', 'Өөрчлөлтөө буцаах'],
-  budgetPassed: ['This budget has passed. It starts this turn.', 'Энэ төсөв батлагдсан. Энэ ээлжээс хэрэгжинэ.'],
-  budgetBill: ['Vote on the new budget', 'Шинэ төсвийн санал хураалт'],
-  budgetBill_t: ['Each group looks at what the changes do to its people.', 'Бүлэг бүр өөрчлөлт нь өөрсдийнх нь хүмүүст юу өгөхийг харна.'],
-  law_budget: ['the budget', 'төсөв'],
-  vwb_likes: ['gain from this budget', 'энэ төсвөөс хожно'], vwb_angry: ['gain from it but are angry with you', 'хожих ч танд бухимдсан'], vwb_against: ['lose from this budget', 'энэ төсвөөс хохирно'],
-  billFor: ['What changes', 'Юу өөрчлөгдөх вэ'],
   bill_tax: ['Your tax changes', 'Татварын өөрчлөлт'], bill_spend: ['Your spending changes', 'Зарлагын өөрчлөлт'],
   toBudget: ['Open the state budget', 'Улсын төсвийг нээх'],
   restIn: ['Customs, mining fees and the rest', 'Гааль, уул уурхайн төлбөр, бусад'], restOut: ['Everything else the state does', 'Төрийн бусад зардал'],
@@ -9343,8 +9355,8 @@ Object.assign(TEXT, {
   keptLine: ['{n} members of the first parliament go on until 2032.', 'Эхний Их хурлын {n} гишүүн 2032 он хүртэл үлдсэн.'],
   chron_sworn: ['A new parliament: {n} of the old members went on', 'Шинэ Их хурал: хуучин {n} гишүүн үргэлжлүүлэв'],
   elecFirst: ['The term of the first parliament is over. On your next desk you decide who goes on.', 'Эхний Их хурлын бүрэн эрх дууслаа. Хэн үргэлжлүүлэхийг дараагийн ээлжийн эхэнд шийднэ.'],
-  votesTitle: ['Votes so far', 'Өнгөрсөн санал хураалтууд'], votesNone: ['No votes yet. Laws and budgets are voted on while you plan.', 'Одоогоор алга. Хууль, төсвийг төлөвлөх үед батална.'],
-  ballotLine: ['{what}: {n} of 126 yes', '{what}: 126-аас {n} дэмжсэн'], theBudget: ['State budget', 'Улсын төсөв'],
+  votesTitle: ['Votes so far', 'Өнгөрсөн санал хураалтууд'], votesNone: ['No votes yet. Parliament votes on every plan.', 'Одоогоор алга. Төлөвлөгөө бүрийг Их хурал хэлэлцэнэ.'],
+  ballotLine: ['{n} votes for: {what}', '{n} саналаар батлав: {what}'], 
 
   // ---------- Numbers and charts ----------
   dataText: ['Every number of your country, turn by turn. Tap a chart to read a year.', 'Танай улсын бүх тоо, ээлж ээлжээр. График дээр дарж тухайн жилийн тоог хараарай.'],
@@ -9358,7 +9370,7 @@ Object.assign(TEXT, {
   taxFacts: ['Real taxes', 'Бодит татвар'],
 
   // ---------- Help ----------
-  how_plan_d: ['“Government” holds the budget, taxes, your ministers and parliament. You can leave it alone at first.', '«Засгийн газар» дотор төсөв, татвар, сайд нар, Их хурал бий. Эхэндээ хөндөхгүй байж болно.'],
+  how_plan_d: ['Parliament votes on every plan. The number of votes stands next to your money. Tap it to win more.', 'Төлөвлөгөө бүрийг Их хурал баталдаг. Саналын тоо мөнгөний тань хажууд харагдана. Дээр нь дарж, саналаа нэмээрэй.'],
   src_budget: ['State budget by kind of tax and spending', 'Улсын төсвийн орлого, зарлагын бүтэц'], src_education: ['Government spending on education', 'Боловсролын төсвийн зардал'], src_healthspend: ['Government spending on health', 'Эрүүл мэндийн төсвийн зардал'], src_taxrates: ['VAT and income tax', 'НӨАТ, орлогын албан татвар'], src_tax2027: ['Tax changes from 2027', '2027 оны татварын өөрчлөлт'], src_ceiling: ['Debt ceiling', 'Өрийн дээд хязгаар'],
   src_constituencies: ['Seats in parliament by constituency', 'Их хурлын суудал, тойргоор'], 
 });
@@ -9367,7 +9379,7 @@ Object.assign(TEXT, {
 // key: ['English', 'Mongolian'],   {$n} is money: the game writes it as dollars.
 // A row here wins over a row with the same name in the other text files.
 Object.assign(TEXT, {
-  version: ['Test version 18', 'Туршилтын хувилбар 18'],
+  version: ['Test version 19', 'Туршилтын хувилбар 19'],
 
   // ---------- First screens ----------
   question: ['Mongolia has a plan for 2050. Can you make it work?', 'Монголд 2050 он хүртэлх төлөвлөгөө бий. Та хэрэгжүүлж чадах уу?'],
@@ -9478,7 +9490,7 @@ Object.assign(TEXT, {
   tour_f: ['This is what came true. Below you see why. Good luck!', 'Бодит байдал дээр ийм боллоо. Яагаад гэдгийг доороос хараарай. Амжилт хүсье!'],
   l1: ['New: factories and the mine. Open Economy to see the copper price before you choose how fast to dig.', 'Шинэ: үйлдвэр ба уурхай. «Эдийн засаг» хэсгээс зэсийн үнийг хараад, хэр хурдан ухахаа шийдээрэй.'],
   l2: ['New: four groups of people feel your plans differently. Press Country, then People, to see who is unhappy.', 'Шинэ: төлөвлөгөөг тань дөрвөн бүлэг хүн өөр өөрөөр хүлээж авна. «Улс орон», дараа нь «Ард түмэн» дээр дарж, хэн сэтгэл дундуур байгааг хараарай.'],
-  l3: ['New: inflation. Spend more than the country can take, and everything gets dearer. Economy shows the limit.', 'Шинэ: инфляц. Улсын даацаас их зарцуулбал бүх юм үнэтэй болно. Хязгаарыг «Эдийн засаг» хэсэг харуулна.'],
+  l3: ['New: parliament votes on your plan, and it needs 64 votes. The number stands next to your money. Tap it to see who is for it and who isn’t.', 'Шинэ: төлөвлөгөөг тань Их хурал хэлэлцэнэ. 64 санал хэрэгтэй. Саналын тоо мөнгөний тань хажууд бий. Дээр нь дарж, хэн дэмжиж, хэн эсэргүүцэж байгааг хараарай.'],
   l4: ['New: world prices and the budget. A factory can sell at the market price or at a fixed one.', 'Шинэ: дэлхийн үнэ ба төсөв. Үйлдвэр зах зээлийн үнээр ч, тогтмол үнээр ч зарж болно.'],
   l5: ['The last years. Only what opens before 2050 still counts.', 'Сүүлийн жилүүд. 2050 оноос өмнө ашиглалтад орсон нь л тооцогдоно.'],
   lnews: ['Each danger shows what it costs by 2050. Stop the most expensive ones. You get two plans and no second try.', 'Аюул бүр 2050 он гэхэд ямар хохиролтойг харуулна. Хамгийн их хохиролтойг нь зогсоогоорой. Хоёр арга сонгоно, дахин оролдох боломжгүй.'],
@@ -9652,7 +9664,7 @@ Object.assign(TEXT, {
   co_andg: ['AND Global', 'AND Global'], co_andg_o: ['Financial technology company', 'Санхүүгийн технологийн компани'], co_andg_b: ['raised from investors in August 2025', 'хөрөнгө босгосон, 2025 оны 8 дугаар сар'], co_andg_n: ['The World Bank’s IFC and Japan’s AEON led the round.', 'Дэлхийн банкны IFC, Японы AEON тэргүүлж оролцсон.'],
 });
 
-// THE WORDS FOR PROJECTS AND THE GOVERNMENT: ministries, votes on projects. [English, Mongolian].
+// THE WORDS FOR PROJECTS AND THE GOVERNMENT: ministries, and the vote of parliament on every plan. [English, Mongolian].
 Object.assign(TEXT, {
   post_money: ['Finance and trade', 'Санхүү, худалдаа'], post_people: ['Education and health', 'Боловсрол, эрүүл мэнд'], post_works: ['Infrastructure and energy', 'Дэд бүтэц, эрчим хүч'], post_land: ['Environment and herding', 'Байгаль орчин, мал аж ахуй'],
   post_money_t: ['taxes, debt, companies', 'татвар, өр, аж ахуйн нэгж'], post_people_t: ['schools, hospitals, courts', 'сургууль, эмнэлэг, шүүх'], post_works_t: ['power, railways, mines, housing', 'цахилгаан, төмөр зам, уурхай, орон сууц'], post_land_t: ['pasture, parks, clean heating', 'бэлчээр, дархан газар, дулаалга'],
@@ -9684,22 +9696,38 @@ Object.assign(TEXT, {
   ow_weak: ['The last report card was weak, so money gets wasted.', 'Сүүлийн үнэлгээ муу, мөнгө үр ашиггүй зарцуулагдаж байна.'],
   ow_more: ['You raised this ministry’s budget.', 'Та энэ яамны төсвийг нэмсэн.'],
   ow_less: ['You cut this ministry’s budget.', 'Та энэ яамны төсвийг танасан.'],
-  hallTitle: ['Parliament', 'УИХ'],
-  hallYes: ['has to approve it. {n} of 126 would vote yes, {need} are needed.', 'баталсны дараа барина. 126 гишүүнээс {n} нь дэмжинэ, {need} хэрэгтэй.'],
-  hallNo: ['has to approve it. Only {n} of 126 would vote yes, {need} are needed. You will have to negotiate.', 'баталсны дараа барина. 126 гишүүнээс {n} нь л дэмжинэ, {need} хэрэгтэй. Тохиролцох шаардлагатай.'],
-  hallNone: ['No separate vote: the ministry pays for it from its own budget.', 'Тусад нь санал хураахгүй: яам төсвөөсөө санхүүжүүлнэ.'],
-  hallPassed: ['approved this project with {n} votes: {what}.', '{n} саналаар баталлаа: {what}.'],
-  hallOver: ['Voted against and got nothing for it: {who}. They trust you less.', 'Эсрэг санал өгөөд хариуд нь юу ч аваагүй: {who}. Танд итгэх итгэл нь буурлаа.'],
-
-  // The vote on a project.
-  projBill: ['Vote on a project', 'Төслийн санал хураалт'],
-  projBillText: ['The government asks parliament to approve {name}, for {cost}.', 'Засгийн газар дараах төслийг УИХ-аар батлуулахаар өргөн барилаа: {name}. Өртөг {cost}.'],
-  billFact: ['Parliament really does this. In March 2025 it approved a railway agreement with China, by a majority of the members present.', 'Бодит амьдралд ч ийм. 2025 оны 3 дугаар сард УИХ Хятадтай хийсэн төмөр замын хэлэлцээрийг хуралдаанд оролцсон гишүүдийн олонхоор соёрхон баталсан.'],
-  budgetFact: ['The real budget for 2026 passed in November 2025 with 75.3% of the votes.', '2026 оны улсын төсвийг 2025 оны 11 дүгээр сард 75.3%-ийн саналаар баталсан.'],
-  toHall: ['Take it to parliament', 'УИХ-д өргөн барих'],
-  passProject: ['Approve and add to the plan', 'Батлуулж, төлөвлөгөөнд оруулах'],
-  overNote: ['It can pass without them, but they will trust you less ({n} points).', 'Тэдэнгүйгээр батлагдаж болох ч танд итгэх итгэл нь {n} оноогоор буурна.'],
-  vwp_likes: ['For it:', 'Дэмжинэ:'], vwp_against: ['Against it:', 'Эсрэг:'], vwp_angry: ['They would gain, but are angry with you.', 'Ашигтай ч танд бухимдсан.'],
+  // Parliament votes on the whole plan, once a turn.
+  hallTitle: ['Parliament', 'Их хурал'],
+  lhall: ['Parliament votes on every plan. The number of votes stands next to your money: 64 are needed. Tap it to see who wants what.', 'Төлөвлөгөө бүрийг Их хурал хэлэлцэнэ. Саналын тоо мөнгөний тань хажууд бий, 64 хэрэгтэй. Дээр нь дарж, хэн юу хүсэж байгааг хараарай.'],
+  hallSee: ['See the vote', 'Саналыг харах'],
+  hallAsk: ['Parliament votes on your plan', 'Их хурал таны төлөвлөгөөг хэлэлцэнэ'],
+  hallText: ['Once a turn, all 126 members vote on everything in your plan together. It needs 64 votes.', 'Ээлж бүр 126 гишүүн таны төлөвлөгөөг бүхэлд нь нэг удаа хэлэлцэж, санал хураана. 64 санал хэрэгтэй.'],
+  hallHelp: ['To win votes: add something a group wants, make a deal, or leave something out.', 'Санал нэмэх гурван арга бий: бүлгийн хүссэн зүйлийг нэмэх, тохиролцох, эсвэл аль нэгийг нь хасах.'],
+  hallQuiet: ['Nothing to vote on yet', 'Хэлэлцэх зүйл алга'],
+  hallBroad: ['Broad support: one more crew next turn', 'Өргөн дэмжлэг: дараагийн ээлжид бригад нэгээр нэмэгдэнэ'],
+  hallItems: ['What each part does to the vote', 'Юу хэдэн санал нэмж, хасаж байна вэ'],
+  hallWin: ['What would win votes', 'Юу санал нэмэх вэ'],
+  hallHow: ['How they decide', 'Тэд яаж шийддэг вэ'],
+  hallHow_t: ['Each group looks at three things: what the plan does for its voters, how those people feel, and which ministers are close to it. The longer you govern, the more they expect. Your own members can vote no too, when their voters lose.', 'Бүлэг бүр гурван зүйлийг харна: төлөвлөгөө сонгогчдод нь юу өгөх, тэр хүмүүсийн сэтгэл ханамж, өөрсдөд нь ойр сайд хэн байгаа. Та удаан засаглах тусам хүлээлт нь өснө. Сонгогчид нь хохирох бол таны талын гишүүд ч эсрэг санал өгнө.'],
+  hallBroad_t: ['With {n} votes or more, officials work faster and you get one more crew next turn.', '{n} ба түүнээс олон санал авбал ажил хурдан явж, дараагийн ээлжид бригад нэгээр нэмэгдэнэ.'],
+  hallPassed: ['passed your plan with {n} votes.', '{n} саналаар төлөвлөгөөг тань баталлаа.'],
+  hallBroadNews: ['With support that broad, you get one more crew this turn.', 'Ийм өргөн дэмжлэгтэй тул энэ ээлжид бригад нэгээр нэмэгдэнэ.'],
+  hallOver: ['These groups lost and got nothing for it: {who}. They trust you less.', 'Хохирсон ч хариуд нь юу ч аваагүй: {who}. Танд итгэх итгэл нь буурлаа.'],
+  votesOf: ['votes, need {n}', 'санал, {n} хэрэгтэй'],
+  votesN: ['{n} votes', '{n} санал'], votes1: ['{n} vote', '{n} санал'], votes0: ['no change in votes', 'саналд нөлөөгүй'],
+  yesOf: ['{n} of {all} say yes', '{all}-аас {n} дэмжинэ'],
+  goShort: ['{n} votes short in parliament', 'Их хуралд {n} санал дутуу'], goShort1: ['1 vote short in parliament', 'Их хуралд 1 санал дутуу'],
+  votesShort1: ['1 vote short', '1 санал дутуу'],
+  voteFor: ['are for it: it helps their voters.', 'дэмжинэ: сонгогчдод нь хэрэгтэй.'], voteAgainst: ['are against it: their voters lose.', 'эсэргүүцнэ: сонгогчид нь хохирно.'],
+  voteNobody: ['No group is strongly for or against it.', 'Хүчтэй дэмжих, эсэргүүцэх бүлэг алга.'],
+  voteNothing: ['Nothing in this plan is for them.', 'Энэ төлөвлөгөөнд тэдэнд зориулсан зүйл алга.'], voteEmpty: ['Waiting to see your plan.', 'Төлөвлөгөөг тань хүлээж байна.'],
+  ownYes: ['They vote for your plan.', 'Таны төлөвлөгөөг дэмжинэ.'], rebels: ['{n} vote no: their voters lose from this plan.', '{n} нь эсэргүүцнэ: сонгогчид нь хохирно.'], rebels1: ['1 votes no: their voters lose from this plan.', '1 нь эсэргүүцнэ: сонгогчид нь хохирно.'],
+  dealDone: ['your deal', 'тохиролцоо'], dealAnyway: ['Make a deal', 'Тохиролцох'], 
+  leaveOut: ['Leave out', 'Хасах'], undoLaw: ['Take back: {law}', 'Хүчингүй болгох: {law}'],
+  bringsVotes: ['Brings votes:', 'Санал авчирна:'],
+  billFact: ['Agreements are voted on too: in March 2025 it approved a railway agreement with China.', 'Гэрээ хэлэлцээрийг ч ингэж баталдаг: 2025 оны 3 дугаар сард Хятадтай хийсэн төмөр замын хэлэлцээрийг соёрхон баталсан.'],
+  budgetFact: ['In real life parliament votes on the state budget every year. The budget for 2026 passed in November 2025 with 75.3% of the votes.', 'Бодит амьдралд УИХ улсын төсвийг жил бүр баталдаг. 2026 оны төсвийг 2025 оны 11 дүгээр сард 75.3%-ийн саналаар баталсан.'],
+  overNote: ['The plan can pass without them, but they will trust you less ({n} points).', 'Тэдэнгүйгээр батлагдаж болох ч танд итгэх итгэл нь {n} оноогоор буурна.'],
   bv_rail_herders: ['the track cuts winter pasture and migration routes.', 'зам өвөлжөө, нүүдлийн замыг таслана.'], bv_rail_business: ['cheaper transport to the border.', 'хил хүртэлх тээвэр хямдарна.'],
   bv_copper_herders: ['the plant needs land and water in dry pasture.', 'үйлдвэр хуурай бэлчээрийн газар, усыг авна.'], bv_copper_business: ['more is earned when copper is processed at home.', 'зэсийг дотооддоо боловсруулбал ашиг их.'],
   bv_refinery_herders: ['pipelines and tank farms cross their land.', 'хоолой, агуулах бэлчээрээр нь дайрна.'], bv_refinery_business: ['fuel no longer depends on one neighbor.', 'шатахуун нэг хөршөөс хамаарахаа болино.'], bv_refinery_families: ['steadier fuel prices.', 'шатахууны үнэ тогтворжино.'],
@@ -9885,9 +9913,9 @@ function makeEngine(eco, fac, regions, help, ties, choices = { asks: {}, roads: 
   function newState(seed) {
     // Every country begins with another government and another set of stories, so no two games are alike. The same seed gives the same ones.
     // Acting ministers are in office first ('now'). They bring nothing and lose nothing, until the player picks somebody or the years run out.
-    const own = gov.seats.own, book = shuffle(Object.keys(stories), random(seed * 53 + 11)).slice(0, gov.stories);
+    const book = shuffle(Object.keys(stories), random(seed * 53 + 11)).slice(0, gov.stories);
     return { rule: { team: Object.fromEntries(POSTS.map((p) => [p, { id: 'now', from: 0 }])), dial: {}, marks: [] }, vacant: [], kept: null, sworn: null, grades: Object.fromEntries(POSTS.map((p) => [p, []])), tips: [], said: [], ballots: [], faith: Object.fromEntries(POSTS.map((p) => [p, gov.faith.start])), thin: Object.fromEntries(POSTS.map((p) => [p, 0])),
-      seats: { own, ...gov.seats.blocs }, deals: [], run: null, missed: [], tales: {}, desk: [], chron: [], book };
+      seats: eco.quiet ? { ...gov.seats.first } : { own: gov.seats.own, ...gov.seats.blocs }, deals: [], run: null, missed: [], tales: {}, desk: [], chron: [], book };
   }
   // Everything the government adds every turn, in the same words as an answer. rule is never changed in place.
   const ruling = (rule) => [
@@ -9962,8 +9990,7 @@ function makeEngine(eco, fac, regions, help, ties, choices = { asks: {}, roads: 
   // The budget: which lines a plan changes, and what that means for each group.
   const changedLines = (s, dial) => (dial ? LINES.filter((l) => l in dial && dial[l] !== (s.rule.dial[l] || 0)) : []);
   const likeOf = (l, n, g) => (n ? (gov.lines[l][n].like || {})[g] || 0 : 0);
-  const budgetView = (s, dial, g) => { const v = sum(changedLines(s, dial).map((l) => likeOf(l, dial[l], g) - likeOf(l, s.rule.dial[l] || 0, g))); return v >= gov.budgetVote.sure ? 1 : v <= -gov.budgetVote.sure ? -1 : 0; };
-  // ---------- Projects: which ministry runs them, and which ones parliament votes on ----------
+  // ---------- Projects: which ministry runs them ----------
   const DESK = gov ? Object.fromEntries(POSTS.flatMap((p) => gov.leads[p].map((id) => [id, p]))) : {}, NOBODY = { post: null, who: null, why: [], price: 0, power: 0, turn: 0 };
   // What the ministry in charge changes for a project, with every reason. An experienced minister only speeds up what they know.
   function ministry(s, id) {
@@ -9975,32 +10002,58 @@ function makeEngine(eco, fac, regions, help, ties, choices = { asks: {}, roads: 
     if (n) why.push(n > 0 ? 'more' : 'less');
     const all = (k) => sum(why.map((w) => gov.work[w][k] || 0)); return { post, who: y ? y.id : null, why, price: all('price'), power: all('power'), turn: all('turn') };
   }
-  const needsBill = (id) => !!gov && !eco.quiet && !!gov.bills[id];
-  // The projects of a plan that parliament has to vote on first, each one once.
-  const billsIn = (builds) => [...new Set(builds.filter((b) => !b.up && !b.swap && !b.buyout && needsBill(b.id)).map((b) => b.id))];
-
-  // Parliament: how every group votes on a law, or on a budget (law: 'budget', with dial). deals: what was agreed with a group first.
-  function votesOn(s, law, deals = [], felt = feelings(s), dial = null) {
-    const calmly = dial ? gov.budgetVote.content : gov.vote.content;
-    const parts = BLOCS.map((g) => { const view = dial ? budgetView(s, dial, g) : (gov.views[law] || gov.bills[law] || {})[g] || 0, mood = felt[g].mood, deal = deals.find((d) => d.bloc === g && d.law === law), yes = !!deal || (view > 0 ? mood >= gov.vote.angry : view < 0 ? false : mood >= calmly); return { bloc: g, seats: s.seats[g], yes, deal: deal ? deal.how : null, why: deal ? 'deal' : view > 0 ? (yes ? 'likes' : 'angry') : view < 0 ? 'against' : yes ? 'content' : 'unhappy' }; });
-    return { parts, yes: s.seats.own + sum(parts.filter((x) => x.yes).map((x) => x.seats)), need: gov.seats.need };
+  // ---------- Parliament: one vote on the whole plan of a turn ----------
+  const isDebated = (id) => !!gov && !!gov.bills[id]; // big projects that some groups are strongly for or against
+  const GRP = gov ? ties.people.groups : {}, leaning = (view) => (view > 0 ? gov.weigh.good : view < 0 ? gov.weigh.bad : 0);
+  const likes = (f) => Object.fromEntries(BLOCS.map((g) => [g, f(g)]));
+  const likesProject = (id) => likes((g) => (GRP[g].has[id] || 0) + leaning((gov.bills[id] || {})[g]));
+  // Everything in a plan that parliament votes on, and what each group thinks of it.
+  function agenda(s, { builds = [], laws = s.laws, dial = null }) {
+    return [
+      ...builds.filter((b) => !b.up && !b.swap && !b.buyout).map((b) => ({ kind: 'build', id: b.id, at: b.at, like: likesProject(b.id) })),
+      ...laws.filter((l) => !s.laws.includes(l)).map((l) => ({ kind: 'law', id: l, like: likes((g) => leaning((gov.views[l] || {})[g])) })),
+      ...s.laws.filter((l) => !laws.includes(l)).map((l) => ({ kind: 'undo', id: l, like: likes((g) => -leaning((gov.views[l] || {})[g]) * gov.weigh.undo) })),
+      ...changedLines(s, dial).map((l) => ({ kind: 'line', id: l, n: dial[l], like: likes((g) => likeOf(l, dial[l], g) - likeOf(l, s.rule.dial[l] || 0, g)) })),
+    ];
   }
-  // Groups that lose from a project and get nothing for it. It can still pass, but they remember it.
-  const overruled = (v) => v.parts.filter((x) => x.why === 'against').map((x) => x.bloc);
-  const passes = (s, law, deals, dial) => { const v = votesOn(s, law, deals, undefined, dial); return v.yes >= v.need; };
-  const dealCost = (s, bloc) => Math.max(1, Math.ceil(s.seats[bloc] / gov.deal.seats)), dealsCost = (s, deals) => sum(deals.filter((d) => d.how === 'coins').map((d) => dealCost(s, d.bloc)));
+  // The ministers who bring a group's votes: only while they are loyal.
+  const friendsOf = (s, g) => POSTS.filter((p) => minded(s, p) && gov.friends[s.rule.team[p].id] === g && s.faith[p] >= gov.faith.worry);
+  // How parliament votes on a plan: { builds, laws, dial, deals }. asked: is there anything to vote on. ok: the plan can go ahead.
+  function parliament(s, plan, felt = feelings(s)) {
+    const V = gov.vote, items = agenda(s, plan), deals = plan.deals || [];
+    const parts = BLOCS.map((g) => {
+      const why = items.filter((x) => x.like[g]).map((x) => ({ ...x, n: x.like[g] })), like = clamp(sum(why.map((x) => x.n)), -V.most, V.most), friends = friendsOf(s, g), deal = deals.find((d) => d.bloc === g), mood = felt[g].mood;
+      const part = clamp(V.base - V.tired * s.turn / LAST + (mood - 50) * V.mood + like * V.like + friends.length * V.team + (deal ? V.deal : 0), 0, 1);
+      return { bloc: g, seats: s.seats[g], yes: Math.round((deal ? Math.max(part, V.deal) : part) * s.seats[g]), mood, like, why, friends, deal: deal ? deal.how : null };
+    });
+    // Some of your own members have voters who lose from the plan.
+    const lost = parts.filter((x) => x.like < 0 && !x.deal), rebels = Math.round(s.seats.own * clamp(sum(lost.map((x) => -x.like)) * V.rebel, 0, 0.5));
+    const yes = s.seats.own - rebels + sum(parts.map((x) => x.yes)), need = gov.seats.need, asked = items.length > 0 && s.turn >= (eco.votesFrom || 0);
+    return { items, parts, own: s.seats.own, rebels, yes, need, asked, ok: !asked || yes >= need, broad: asked && yes >= V.broad, over: parts.filter((x) => x.like <= V.over && !x.deal).map((x) => x.bloc) };
+  }
+  // What a deal in money costs. A group that loses a lot from the plan wants twice as much.
+  const dealCost = (x) => Math.max(1, Math.ceil(x.seats / gov.deal.seats)) * (x.like <= gov.vote.over ? 2 : 1), dealsCost = (v) => sum(v.parts.filter((x) => x.deal === 'coins').map(dealCost));
   // The first thing on a group's list that isn't true yet and wasn't promised already.
   const askOf = (s, bloc) => gov.wants[bloc].find((c) => !holds(s, c, CITY) && !s.deals.some((d) => d.bloc === bloc)) || null;
-  function autoDeals(s, law, dial) {
-    const out = [], v = votesOn(s, law, [], undefined, dial); let yes = v.yes;
-    for (const x of v.parts.filter((y) => !y.yes).sort((a, b) => b.seats - a.seats)) { if (yes >= v.need) break; out.push({ law, bloc: x.bloc, how: 'coins' }); yes += x.seats; }
-    return yes >= v.need ? out : null;
-  }
-  // Everything parliament votes on this turn. ballots: how it went, for the record.
-  function checkLaws(s, laws, deals, dial, bills = []) {
-    const fresh = laws.filter((l) => !s.laws.includes(l)), budget = changedLines(s, dial).length > 0, felt = fresh.length || budget || bills.length ? feelings(s) : null, ballots = [];
-    for (const l of [...fresh, ...bills, ...(budget ? ['budget'] : [])]) { const v = votesOn(s, l, deals, felt, l === 'budget' ? dial : null); if (v.yes < v.need) throw new Error('Not allowed: votes ' + l); ballots.push({ turn: s.turn, law: l, yes: v.parts.filter((x) => x.yes).map((x) => x.bloc), n: v.yes, ...(bills.includes(l) && { over: overruled(v) }) }); }
-    return { cost: dealsCost(s, deals.filter((d) => fresh.includes(d.law) || bills.includes(d.law) || (budget && d.law === 'budget'))), ballots };
+  // Gets a majority for a plan without the player: first with money for groups, and if that isn't enough, by leaving out what costs the most votes.
+  function settleVotes(s, p, left) {
+    let { builds, laws, dial, deals = [] } = p; const felt = feelings(s), vote = (x) => parliament(s, { builds, laws, dial, deals, ...x }, felt);
+    const prices = (list) => { const t = { ...s, built: s.built.slice() }; return sum(list.map((b) => { const n = priceOf(t, b); t.built = put(s, t.built, b, true); return n; })); }, purse = left + prices(builds);
+    for (;;) {
+      const v = vote({}), rest = purse - prices(builds) - (v.asked ? dealsCost(v) : 0);
+      if (rest < 0 && deals.length) { deals = []; continue; } // old deals that nobody can pay for any more
+      if (v.ok) return { builds, laws, dial, deals: v.asked ? deals : [], left: rest };
+      const paid = (g) => ({ law: 'plan', bloc: g, how: 'coins' }), can = v.parts.filter((x) => !x.deal).map((x) => ({ g: x.bloc, cost: dealCost(x), n: vote({ deals: [...deals, paid(x.bloc)] }).yes - v.yes })).sort((a, b) => b.n / b.cost - a.n / a.cost), add = [];
+      let yes = v.yes, cost = 0; for (const c of can) { if (yes >= v.need) break; if (c.n > 0) { add.push(paid(c.g)); yes += c.n; cost += c.cost; } }
+      if (yes >= v.need && cost <= rest && vote({ deals: [...deals, ...add] }).ok) return { builds, laws, dial, deals: [...deals, ...add], left: rest - cost };
+      const outs = [
+        ...builds.filter((b) => !b.up && !b.swap && !b.buyout).map((b) => ({ builds: builds.filter((x) => x !== b) })),
+        ...laws.filter((l) => !s.laws.includes(l)).map((l) => ({ laws: laws.filter((x) => x !== l) })), ...s.laws.filter((l) => !laws.includes(l)).map((l) => ({ laws: [...laws, l] })),
+        ...changedLines(s, dial).map((l) => ({ dial: Object.fromEntries(Object.entries(dial).filter(([k]) => k !== l)) })),
+      ].map((x) => [vote(x).yes, x]).sort((a, b) => b[0] - a[0])[0][1];
+      if (outs.laws) laws = outs.laws; if (outs.dial) dial = outs.dial;
+      if (outs.builds) { const t = { ...s, laws, built: s.built.slice() }; builds = outs.builds.filter((b) => { if (stop(t, b)) return false; t.built = put(s, t.built, b, true); return true; }); }
+    }
   }
 
   // ---------- Report cards and suggestions ----------
@@ -10132,7 +10185,7 @@ function makeEngine(eco, fac, regions, help, ties, choices = { asks: {}, roads: 
   const priceOf = (s, b) => (b.up ? upCost(s, b.id) : b.swap ? 1 : b.buyout ? PROJECTS[b.id].cost : payNow(s, b.id, b.who));
   const hireCost = (n) => sum(Array.from({ length: n }, (_, i) => eco.hire.cost + i * eco.hire.more)); // extra crews for one turn
   // Work crews this turn. The answer to the problem can keep one of them busy.
-  const crews = (s) => eco.crews.filter(([from]) => s.m.delivery >= from).pop()[1] + got(s, 'crew') + (C.crew[kindOf(s)] || 0) - (s.answer ? s.answer.crew : 0);
+  const crews = (s) => eco.crews.filter(([from]) => s.m.delivery >= from).pop()[1] + got(s, 'crew') + (C.crew[kindOf(s)] || 0) + (s.broad ? 1 : 0) - (s.answer ? s.answer.crew : 0);
   // What the mine pays at each speed this turn.
   function mine(s, speed) {
     const dig = Math.min(s.ore, eco.mining[speed].dig);
@@ -10508,7 +10561,8 @@ function makeEngine(eco, fac, regions, help, ties, choices = { asks: {}, roads: 
       trial.built = put(s0, trial.built, b, true);
     }
     grow.forEach((id, i) => { if (!canGrow(s0, id) || grow.indexOf(id) !== i) throw new Error('Not allowed: grow ' + id); spent += growCost(s0, i); });
-    const bills = plan.loose ? [] : billsIn(builds), voted = gov ? checkLaws(s0, laws, deals, dial, bills) : null; if (gov) spent += voted.cost; // loose: only a forecast, before the vote
+    // loose and guess: only a forecast, before the vote.
+    const hall = gov && !plan.loose ? parliament(s0, { builds, laws, dial, deals }) : null; if (hall && !hall.ok && !plan.guess) throw new Error('Not allowed: votes'); if (hall && hall.asked) spent += dealsCost(hall);
     if (focus && kindOf(s0) !== 'review') throw new Error('Not allowed: focus');
     const s = withPlan(s0, { builds, laws, grow, dial, focus }), before = { ...s.m }, landBefore = copyLand(s0.land);
     const dug = mine(s0, speed);
@@ -10725,7 +10779,7 @@ function makeEngine(eco, fac, regions, help, ties, choices = { asks: {}, roads: 
     s.coins = r1(s.coins + coins);
     let forced = 0;
     if (s.coins < 0) { forced = Math.ceil(-s.coins); s.debt += forced; s.coins = r1(s.coins + forced); }
-    if (gov) { for (const b of voted.ballots) for (const g of b.over || []) s.mood[g] = (s.mood[g] || 0) + gov.overruled; s.ballots = [...s.ballots, ...voted.ballots]; state.ballots = voted.ballots; state.grades = gradeAll(s, before, { coins, debt: s.debt + s.soft, running: run.length ? run.filter((b) => b.v >= 0.9).length / run.length : 1 }); state.tips = checkTips(s); }
+    if (gov) { s.broad = !!hall && hall.broad; if (hall && hall.asked) { for (const g of hall.over) s.mood[g] = (s.mood[g] || 0) + gov.overruled; state.ballot = { turn: s.turn, n: hall.yes, yes: { own: hall.own - hall.rebels, ...Object.fromEntries(hall.parts.map((x) => [x.bloc, x.yes])) }, of: { ...s0.seats }, items: hall.items.map((x) => [x.kind, x.id]), over: hall.over, broad: hall.broad }; s.ballots = [...s.ballots, state.ballot]; } state.grades = gradeAll(s, before, { coins, debt: s.debt + s.soft, running: run.length ? run.filter((b) => b.v >= 0.9).length / run.length : 1 }); state.tips = checkTips(s); }
 
     const newLinks = [...new Set(tale.map((x) => x.key))].filter((k) => !s.links.includes(k));
     s.links.push(...newLinks);
@@ -10756,7 +10810,7 @@ function makeEngine(eco, fac, regions, help, ties, choices = { asks: {}, roads: 
     const hide = (list, by) => list.map((x, i) => (i <= s0.turn ? x : by));
     const guess = Object.fromEntries(Object.entries(s0.prices).map(([k, list]) => [k, list.map((x, i) => { const seen = i < s0.turn ? [x, x] : priceSeen(s0, k, i); return seen ? Math.round((seen[0] + seen[1]) / 2) : 100; })]));
     const out = [], first = { ...s0, prices: guess, order: hide(s0.order, 'calm'), kinds: hide(s0.kinds, 'build'), book: [], desk: [], tales: {} };
-    let s; try { s = resolve(first, { ...plan, tell: false }).state; } catch { return null; }
+    let s; try { s = resolve(first, { ...plan, tell: false, guess: true }).state; } catch { return null; }
     for (out.push(s); s.turn < LAST; out.push(s)) s = wish(s, { choice: 0, speed: plan.speed || 'steady', bank: plan.bank, builds: [] }).state;
     return out;
   }
@@ -10865,31 +10919,24 @@ function makeEngine(eco, fac, regions, help, ties, choices = { asks: {}, roads: 
     if (gov) s = leaveDesk(s);
     s = chooseEvent(s, typeof t.choice === 'object' && t.choice ? allowed(s, t.choice) : autoAnswer(s, t.choice));
     let teams = crews(s), laws = s.laws;
-    const borrow = Math.max(t.borrow || 0, -Math.min(s.debt + s.soft, s.coins)), trial = { ...s, built: s.built.slice() }, builds = [], deals = [];
+    const borrow = Math.max(t.borrow || 0, -Math.min(s.debt + s.soft, s.coins)), trial = { ...s, built: s.built.slice() }, builds = [];
     let left = s.coins + borrow + mine(s, t.speed).coins, more = 0;
-    for (const l of t.laws || laws) if (!laws.includes(l) && teams && laws.length < eco.maxLaws) {
-      if (gov) { const list = (t.deals || []).filter((d) => d.law === l && (d.how !== 'promise' || askOf(s, d.bloc))), now = passes(s, l, list) ? list : autoDeals(s, l), cost = now && dealsCost(s, now); if (!now || cost > left) continue; left -= cost; deals.push(...now); }
-      laws = [...laws, l]; teams--;
-    }
+    for (const l of t.laws || laws) if (!laws.includes(l) && teams && laws.length < eco.maxLaws) { laws = [...laws, l]; teams--; }
     for (const b of t.builds) {
       if (!teams && more < Math.min(t.extra || 0, eco.hire.most) && left > hireCost(more + 1) - hireCost(more)) { left -= hireCost(more + 1) - hireCost(more); more++; teams++; }
       if (!teams) break;
       if (stop({ ...trial, laws }, b) || priceOf(trial, b) > left) continue;
-      if (billsIn([b]).length && !builds.some((x) => x.id === b.id)) { // parliament first, with the deals it takes
-        const list = (t.deals || []).filter((d) => d.law === b.id && (d.how !== 'promise' || askOf(s, d.bloc))), now = passes(s, b.id, list) ? list : autoDeals(s, b.id), cost = now && dealsCost(s, now);
-        if (!now || cost + priceOf(trial, b) > left) continue; left -= cost; deals.push(...now);
-      }
       left -= priceOf(trial, b); teams--; builds.push(b);
       trial.built = put(s, trial.built, b, true);
     }
-    let dial = gov && t.dial ? t.dial : null; // a budget that finds no majority stays as it was
-    if (dial && changedLines(s, dial).length) { const list = (t.deals || []).filter((d) => d.law === 'budget' && (d.how !== 'promise' || askOf(s, d.bloc))), now = passes(s, 'budget', list, dial) ? list : autoDeals(s, 'budget', dial), cost = now && dealsCost(s, now); if (!now || cost > left) dial = null; else { left -= cost; deals.push(...now); } }
+    // Parliament votes on all of it together. Deals that were agreed before still count.
+    const set = gov ? settleVotes(s, { builds, laws, dial: t.dial || null, deals: (t.deals || []).filter((d) => d.how !== 'promise' || askOf(s, d.bloc)) }, left) : { builds, laws, dial: null, deals: [], left }; left = set.left;
     // grow: which decisions to put coins into, or a number: how many coins to keep.
     const grow = [], list = Array.isArray(t.grow) ? t.grow : t.grow === undefined ? [] : Object.keys(s.facts).filter((id) => canGrow(s, id)).sort((a, b) => growValue(s, b) - growValue(s, a));
     for (const id of list) if (canGrow(s, id) && !grow.includes(id) && left - growCost(s, grow.length) >= (Array.isArray(t.grow) ? 0 : t.grow)) { left -= growCost(s, grow.length); grow.push(id); }
     // The focus of a review, and an interest rate that fits: both can be left to common sense.
     const focus = kindOf(s) === 'review' ? (t.focus && C.focus[t.focus] ? t.focus : focusOf(s)[0]) : null, bank = t.bank || (s.inflation > C.inflation.angry ? 'tight' : 'normal');
-    return resolve(s, { speed: t.speed, borrow, bank, focus, extra: more, builds, laws, grow, deals, dial });
+    return resolve(s, { speed: t.speed, borrow, bank, focus, extra: more, builds: set.builds, laws: set.laws, grow, deals: set.deals, dial: set.dial });
   }
   function replay(seed, turns, from) {
     let s = from;
@@ -10976,7 +11023,7 @@ function makeEngine(eco, fac, regions, help, ties, choices = { asks: {}, roads: 
 
   return { C, STARTS, project, businessCase, loosely, average, worthOf, startOf, kindOf, priceOfGoods, priceSeen, marginAt, MARKET, offersOf, demandOf, listCost, dearer, focusOf, heatOf, roomIn, promiseAt, METRICS, PROJECTS, EVENTS, PLACES, LANDS, CITY, LAST, YEARS, OPTIONS, UPS, eco, fac, regions, help, random, newGame, conditions, eventOf, total, live, has, fits, blocked,
     goesWith, unmet, missing, inTime, slotsUsed, costOf, upCost, canUp, priceOf, hireCost, crews, mine, placeOf, holds, spare, solve, autoAnswer, softened, asks, wayCost, chooseEvent, withPlan, put, stop, rows, usual, dealStop, company, waits, terms, influence, PARTNERS, ties, offerOf, talks, answerOffer, pactsOn, countOf, feelings, moodOf, level, GROUPS, powerOf, running, pairsIn, reasons, leaving, ready, isReady, preview, resolve, gift, free, objectives, ASKS, choices, gains, hours, hoursLeft, canSettle, isOpen, waiting, decide, visit, visitBy, doors, span, canGrow, growCost, growValue,
-    gov, stories, POSTS, BLOCS, settle, leaveDesk, hire, campaign, advice, without, sceneOf, ministerOf, postOf, canPick, allowedWay, mayPick, mayRun, votesOn, ministry, needsBill, billsIn, overruled, opensIn, dealCost, dealsCost, askOf, autoDeals, electionIn, forecast, saddest, riskyPost, LINES, minded, isFree, swear, changedLines, budgetView, budgetOf, collected, stance, ideas, firstVote, claimOf,
+    gov, stories, POSTS, BLOCS, settle, leaveDesk, hire, campaign, advice, without, sceneOf, ministerOf, postOf, canPick, allowedWay, mayPick, mayRun, parliament, agenda, likesProject, friendsOf, settleVotes, isDebated, ministry, opensIn, dealCost, dealsCost, askOf, electionIn, forecast, saddest, riskyPost, LINES, minded, isFree, swear, changedLines, budgetOf, collected, stance, ideas, firstVote, claimOf,
     goals, score, wish, replay, lookBack, searcher };
 }
 
@@ -12638,8 +12685,8 @@ const extraActs = {
   },
   leaveRoom() {
     const m = app.mo, R = MOMENTS.room, mood = {}; m.marks.forEach((x, i) => { const who = R.asks[m.asks[i]].who; mood[who] = (mood[who] || 0) + R[x]; });
-    // Parliament has already voted: a worse mood can't take back a law or a budget that was passed.
-    const before = app.game; give({ mood }); if (!engine.project(answered(app.game), app.plan)) app.game = before;
+    // Parliament has already voted: a worse mood can't take back a plan that passed.
+    const before = app.game; give({ mood }); if (engine.gov && !hallNow(app.plan).ok) app.game = before;
     app.game.rooms = (app.game.rooms || 0) + 1; app.game.roomAt = app.game.turn; app.mo = null; act.build();
   },
   // The end
@@ -12841,14 +12888,26 @@ const doorActs = {
   grow(d) { const p = app.plan; if (p.grow.includes(d.k)) p.grow = p.grow.filter((x) => x !== d.k); else if (sums().left >= engine.growCost(app.game, p.grow.length)) p.grow.push(d.k); play('better'); const y = $('sheet').scrollTop; redraw(); decisionsSheet(); $('sheet').scrollTop = y; },
 };
 
-// PROJECTS AND THE GOVERNMENT: which ministry runs a project, what its minister changes, and the vote in parliament before a big one.
-// The rules are in country/mongolia-government.js (leads, knows, work, bills), the words in text-bills.js.
+// PROJECTS AND THE GOVERNMENT: which ministry runs a project, what its minister changes, and the vote of parliament on the whole plan.
+// The rules are in country/mongolia-government.js (leads, knows, work, vote, bills), the words in text-bills.js.
 // ui.js puts these screens and buttons together with the others.
 
 const percent = (n) => `${n > 0 ? '+' : '−'}${Math.abs(Math.round(n * 100))}%`;
-// A promise or money for a group only counts while the thing it was for is still in the plan.
-const dealCounts = (d) => { const p = planNow(); return d.law === 'budget' ? passedBudget() : engine.billsIn(p.builds).includes(d.law) || (p.laws.includes(d.law) && !app.game.laws.includes(d.law)); };
-const tidyDeals = () => { if (app.plan.deals) app.plan.deals = app.plan.deals.filter(dealCounts); };
+// Parliament votes on every plan. In the guided game that starts a few turns in.
+const hallOn = () => !!engine.gov && knows('votes');
+let feels = { of: null }; // how people feel now: the same for every question on one screen
+const feelsNow = () => { if (feels.of !== app.game) feels = { of: app.game, felt: engine.feelings(app.game) }; return feels.felt; };
+const hallNow = (plan = planNow()) => engine.parliament(app.game, plan, feelsNow());
+// How many votes a plan wins or loses if one more thing is in it.
+const votesWith = (more) => hallNow({ ...planNow(), ...more }).yes - hallNow().yes;
+const votesForProject = (id, at) => votesWith({ builds: [...planNow().builds, { id, at }] });
+const votesForLaw = (l) => { const p = planNow(); return votesWith({ laws: p.laws.includes(l) ? p.laws.filter((x) => x !== l) : [...p.laws, l] }); };
+const votesTag = (n) => `<em class="tally ${n > 0 ? 'yes' : n < 0 ? 'no' : ''}">${n ? t(Math.abs(n) === 1 ? 'votes1' : 'votesN', { n: signed(n) }) : t('votes0')}</em>`;
+// What the groups think of a project, on its page.
+function voteLine(id, at) {
+  if (!hallOn()) return ''; const like = engine.likesProject(id), say2 = (g) => `<li class="${like[g] > 0 ? 'yes' : 'no'}"><b>${t('bloc_' + g)}</b> ${TEXT[`bv_${id}_${g}`] ? t(`bv_${id}_${g}`) : t(like[g] > 0 ? 'voteFor' : 'voteAgainst')}</li>`, rows = engine.BLOCS.filter((g) => like[g]).sort((a, b) => like[b] - like[a]);
+  return `<section class="hallbox"><h3>${t('hallTitle')} ${votesTag(votesForProject(id, at))}</h3>${rows.length ? `<ul>${rows.map(say2).join('')}</ul>` : `<p class="small">${t('voteNobody')}</p>`}</section>`;
+}
 // What the ministry in charge changes, in numbers. x: engine.ministry().
 function ministryTerms(x) {
   const out = [];
@@ -12860,30 +12919,61 @@ function ministryTerms(x) {
 const whoLine = (post) => { const y = app.game.rule.team[post]; return !y ? t('noMinister') : y.id === 'now' ? `${t('nowSeat')}, ${nameIn(actingOf(post), prefs.lang)}` : `${minister(y.id)}, ${fullName(y.id)}`; };
 const officeOn = () => !!engine.gov && !engine.eco.quiet && !!app.game.rule;
 // On the page of a project: who carries it out, and whether parliament would agree.
-function officeBlock(id, vote = true) {
+function officeBlock(id) {
   if (!officeOn()) return ''; const g = app.game, x = engine.ministry(g, id); if (!x.post) return '';
-  const y = g.rule.team[x.post], acting = y && y.id === 'now', terms = ministryTerms(x), bill = engine.needsBill(id), v = bill && vote && engine.votesOn(g, id), ok = v && v.yes >= v.need;
+  const y = g.rule.team[x.post], acting = y && y.id === 'now', terms = ministryTerms(x);
   return `<section class="office"><h3>${t('officeTitle')}</h3><div class="oneface">${acting ? letters(actingOf(x.post)) : ministerFace(y && y.id)}<p><small>${t('ministryOf', { post: t('post_' + x.post) })}</small><span>${whoLine(x.post)}</span></p></div>
-    ${terms ? `<p class="terms">${terms}</p>` : ''}<p class="small">${x.why.length ? `${x.why.map((w) => t('ow_' + w)).join(' ')}` : t(acting ? 'of_acting' : 'of_same')}</p>
-    ${v ? `<p class="hall ${ok ? 'yes' : 'no'}"><b>${t('hallTitle')}</b> ${t(ok ? 'hallYes' : 'hallNo', { n: v.yes, need: v.need })}</p>` : !bill ? `<p class="small">${t('hallNone')}</p>` : ''}</section>`;
+    ${terms ? `<p class="terms">${terms}</p>` : ''}<p class="small">${x.why.length ? `${x.why.map((w) => t('ow_' + w)).join(' ')}` : t(acting ? 'of_acting' : 'of_same')}</p></section>`;
 }
 // For the pages where ministers are chosen and judged: the projects a minister knows, and what that changes.
 const knownBy = (id) => { const list2 = ((engine.gov.knows || {})[id] || []).filter((x) => engine.PROJECTS[x]); return officeOn() && list2.length ? `<span class="knows"><b>${t('knowsWell')}</b> ${list(list2.map((x) => t(x)))}. ${t('knowsGives', { price: percent(engine.gov.work.knows.price), power: percent(engine.gov.work.knows.power) })}</span>` : ''; };
 // The projects a ministry runs now.
 const runsNow = (post) => { const all = app.game.built.filter((b) => (engine.gov.leads[post] || []).includes(b.id)); return officeOn() && all.length ? `<p class="small">${t('runsProjects', { n: all.length })}: ${list(all.slice(0, 4).map((b) => placed(b.id, b.at)))}${all.length > 4 ? '…' : ''}</p>` : ''; };
 
-// The vote itself uses billSheet() in state.js. This is what stands above the votes for a project.
-const billWords = (id, at) => `<p>${t('projBillText', { name: placed(id, at), cost: cash(engine.priceOf(sums().trial, app.bill)) })}</p><p class="fact"><b>${t('realFact')}</b> ${t('billFact')} ${sourceLine('billrule')}</p>`;
+// ---------- The vote on the plan ----------
+const itemName = (x) => (x.kind === 'build' ? placed(x.id, x.at) : x.kind === 'line' ? `${t('line_' + x.id)}: ${lower(t('dial_' + (x.n < 0 ? 'm' : x.n)))}` : x.kind === 'undo' ? t('undoLaw', { law: t('law_' + x.id) }) : t('law_' + x.id));
+// The plan without one of its parts.
+function without1(p, x) {
+  if (x.kind === 'build') return { ...p, builds: p.builds.filter((b) => b.id !== x.id || b.at !== x.at) };
+  if (x.kind === 'line') return { ...p, dial: Object.fromEntries(Object.entries(p.dial).filter(([l]) => l !== x.id)) };
+  return { ...p, laws: x.kind === 'law' ? p.laws.filter((l) => l !== x.id) : [...p.laws, x.id] };
+}
+// Projects that can start now and would win the most votes.
+function winners(sum) {
+  const at = (id) => placesFor(id).find((r) => !cannot(id, r, sum)); if (sum.crews < 1) return [];
+  return Object.keys(engine.PROJECTS).filter((id) => known(id) && !app.plan.builds.some((b) => b.id === id)).map((id) => [id, at(id)]).filter((x) => x[1]).map(([id, r]) => [id, votesForProject(id, r)]).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 4);
+}
+function hallSheet() {
+  const g = app.game, p = planNow(), plan = app.step === 'plan', v = hallNow(), sum = sums(), short = v.need - v.yes, deals = p.deals || [];
+  const dots = [{ color: BLOC_COLOR.own, n: v.own - v.rebels }, ...v.parts.map((x) => ({ color: BLOC_COLOR[x.bloc], n: x.yes })), ...v.parts.map((x) => ({ color: BLOC_COLOR[x.bloc], n: x.seats - x.yes, off: true })), { color: BLOC_COLOR.own, n: v.rebels, off: true }];
+  const chip = (x) => `<span class="${x.n > 0 ? 'yes' : 'no'}">${x.n > 0 ? '+' : '−'} ${itemName(x)}</span>`, top = (list) => list.slice().sort((a, b) => Math.abs(b.n) - Math.abs(a.n)).slice(0, 4);
+  const offers = (x) => { const cost = engine.dealCost(x), ask = engine.askOf(g, x.bloc), by = year(Math.min(engine.LAST - 1, g.turn + engine.gov.deal.years)).to, gain = hallNow({ ...p, deals: [...deals, { law: 'plan', bloc: x.bloc, how: 'coins' }] }).yes - v.yes; if (gain < 1) return null;
+    return [gain, `<div class="offers">${btn('dealWith', `${t('dealCoins', { n: cash(cost) })}`, 'pill', `data-b="${x.bloc}" data-how="coins" ${sum.left >= cost ? '' : 'disabled'}`)}${ask ? btn('dealWith', `${t('dealPromise', { need: need(ask) })} <small>${t('dealPromise_t', { year: by })}</small>`, 'pill', `data-b="${x.bloc}" data-how="promise"`) : ''}</div>`]; };
+  const row = (x) => { const deal = !x.deal && plan && v.asked ? offers(x) : null, hard = v.over.includes(x.bloc);
+    return `<li class="${x.yes * 2 >= x.seats ? 'aye' : 'nay'}" style="--r:${BLOC_COLOR[x.bloc]}"><div class="who"><b>${face(x.mood)}${t('bloc_' + x.bloc)}</b><span>${t('yesOf', { n: x.yes, all: x.seats })}</span></div><u class="share" style="--w:${Math.round(x.yes / x.seats * 100)}%"></u>
+      ${x.why.length || x.friends.length || x.deal ? `<p class="why2">${x.deal ? `<span class="yes">+ ${t('dealDone')}</span>` : ''}${top(x.why).map(chip).join('')}${x.friends.map((post) => `<span class="yes">+ ${lower(minister(g.rule.team[post].id))}</span>`).join('')}</p>` : `<p class="small">${t(v.items.length ? 'voteNothing' : 'voteEmpty')}</p>`}
+      ${hard && plan ? `<p class="small">${t('overNote', { n: Math.abs(engine.gov.overruled) })}</p>` : ''}${x.deal && plan ? btn('undeal', t('dealOff'), 'pill', `data-b="${x.bloc}"`) : ''}${deal ? `<details><summary>${t('dealAnyway')} <em class="tally yes">${t(deal[0] === 1 ? 'votes1' : 'votesN', { n: signed(deal[0]) })}</em></summary>${deal[1]}</details>` : ''}</li>`; };
+  const items = plan && v.items.length ? `<h3>${t('hallItems')}</h3><ul class="hallitems">${v.items.map((x, i) => [v.yes - hallNow(without1(p, x)).yes, x, i]).sort((a, b) => a[0] - b[0]).map(([n, x, i]) => `<li><span>${itemName(x)}</span>${votesTag(n)}${btn('leaveOut', t('leaveOut'), 'pill', `data-i="${i}"`)}</li>`).join('')}</ul>` : '';
+  const best = plan && !v.broad ? winners(sum) : [], win = best.length ? `<h3>${t('hallWin')}</h3><ul class="shelf">${best.map(([id, n]) => `<li><button class="thumb" data-act="winWith" data-k="${id}">${pic(id)}<span class="price">${cash(engine.costOf(sum.trial, id))}</span><b>${t(id)}</b>${votesTag(n)}</button></li>`).join('')}</ul>` : '';
+  const word = !v.asked ? t('hallQuiet') : v.broad ? t('hallBroad') : v.ok ? t('votesPass') : t(short === 1 ? 'votesShort1' : 'votesShort', { n: short });
+  sheet(`<h2>${t('hallAsk')}</h2><p>${t('hallText')}</p><div class="pairs">${hemicycle(dots, v.need)}<p class="count ${v.ok ? 'yes' : 'no'}"><b>${v.yes}</b> / 126<span>${word}</span></p></div>
+    ${v.ok ? '' : `<p class="lead">${t('hallHelp')}</p>`}${v.ok ? '' : win}<ul class="votes"><li class="aye" style="--r:${BLOC_COLOR.own}"><div class="who"><b>${t('bloc_own')}</b><span>${t('yesOf', { n: v.own - v.rebels, all: v.own })}</span></div><p class="small">${v.rebels ? t(v.rebels === 1 ? 'rebels1' : 'rebels', { n: v.rebels }) : t('ownYes')}</p></li>${v.parts.map(row).join('')}</ul>
+    ${items}${v.ok ? win : ''}<details><summary>${t('hallHow')}</summary><p class="small">${t('hallHow_t')} ${t('hallBroad_t', { n: engine.gov.vote.broad })}</p><p class="fact"><b>${t('realFact')}</b> ${t('budgetFact')} ${sourceLine('budgetvote')} ${t('billFact')} ${sourceLine('billrule')}</p></details>
+    ${plan && v.ok && v.asked ? `<div class="stick">${btn('build', t('goLabel', { year: g.turn + 1 < engine.LAST ? year(g.turn + 1).from : 2050 }), 'big', sum.left >= 0 ? '' : 'disabled')}</div>` : ''}`, true);
+}
+// The same page again after a small change, without losing the place.
+const stayHall = () => { const y = $('sheet').scrollTop, open = [...$('sheet').querySelectorAll('details')].map((e) => e.open); hallSheet(); $('sheet').querySelectorAll('details').forEach((e, i) => { e.open = !!open[i]; }); $('sheet').scrollTop = y; };
 const billActs = {
-  // Yes from parliament: the project goes into the plan.
-  passProject(d) {
-    const b = app.bill; if (!b || b.id !== d.k) return; const v = engine.votesOn(app.game, b.id, dealsFor(b.id)); if (v.yes < v.need) return;
-    app.bill = null; act.add({ k: b.id, at: b.at, who: b.who, fix: b.fix, voted: true });
-  },
-  dropBill() { app.bill = null; tidyDeals(); $('sheet').close(); redraw(); },
+  hall() { play('open'); const first = !app.saw.hall; app.saw.hall = true; if (first && app.step === 'plan') redraw(); hallSheet(); $('sheet').scrollTop = 0; },
+  dealWith(d) { if (app.step !== 'plan' || (app.plan.deals || []).some((x) => x.bloc === d.b)) return; app.plan.deals = [...(app.plan.deals || []), { law: 'plan', bloc: d.b, how: d.how }]; play('sign'); redraw(); stayHall(); },
+  undeal(d) { app.plan.deals = app.plan.deals.filter((x) => x.bloc !== d.b); play('drop'); redraw(); stayHall(); },
+  leaveOut(d) { const x = hallNow().items[+d.i]; if (!x) return; Object.assign(app.plan, without1(app.plan, x)); play('drop'); redraw(); stayHall(); },
+  winWith(d) { $('sheet').close(); act.arm(d); },
 };
-// What parliament said about projects, in the results of a turn.
-const billNews = (x) => (x.ballots || []).filter((b) => b.over).map((b) => `<p class="hall"><b>${t('hallTitle')}</b> ${t('hallPassed', { what: t(b.law), n: b.n })} ${b.over.length ? t('hallOver', { who: list(b.over.map((g) => t('bloc_' + g))) }) : ''}</p>`).join('');
+// What parliament said, in the results of a turn.
+const billNews = (x) => { const b = x.ballot; return !b || !knows('votes') ? '' : `<p class="hall"><b>${t('hallTitle')}</b> ${t('hallPassed', { n: b.n })}${b.broad ? ` ${t('hallBroadNews')}` : ''}${b.over.length ? ` ${t('hallOver', { who: list(b.over.map((g) => t('bloc_' + g))) })}` : ''}</p>`; };
+// Whose votes a minister brings, on the pages where ministers are chosen and judged.
+const bringsVotes = (id) => { const g = (engine.gov.friends || {})[id]; return g && hallOn() ? `<span class="knows"><b>${t('bringsVotes')}</b> ${t('bloc_' + g)} (${t('votesN', { n: '+' + Math.round(app.game.seats[g] * engine.gov.vote.team) })})</span>` : ''; };
 
 // THE GOVERNMENT AT WORK: the desk, the stories, picking ministers, votes and elections. The government page is in budget.js.
 // The rules are in country/mongolia-government.js and country/mongolia-stories.js, the words in text-state.js.
@@ -12971,7 +13061,7 @@ const missedNote = (g) => (g.missed && g.missed.length ? `<div class="missed"><h
 // The government in the results of a turn: the election, promises, and ministers who left or think about it.
 function stateNews(r, g) {
   const x = r.state; if (!x) return ''; const v = x.vote, out = [], need1 = engine.gov.seats.need;
-  if (v) { const d = v.now.own - v.was.own; out.push(`<div class="elected"><h3>${t('elecTitle', { year: v.year })}</h3>${hemicycle(seatParts(v.now), need1)}${legend(v.now)}<p><b>${t(d > 0 ? 'elecMore' : d < 0 ? 'elecLess' : 'elecSame', { n: v.now.own, d: Math.abs(d) })}</b> ${t(v.now.own >= need1 ? 'elecMajor' : 'elecMinor')}${v.first ? ` ${t('elecFirst')}` : ''}${v.ask ? ` ${t('elecAsk', { bloc: t('bloc_' + v.ask.bloc), who: lower(minister(v.ask.who)), post: t('post_' + v.ask.post) })}` : ''}</p></div>`); }
+  if (v) { const d = v.now.own - v.was.own; out.push(`<div class="elected"><h3>${t('elecTitle', { year: v.year })}</h3>${hemicycle(seatParts(v.now), need1)}${legend(v.now)}<p><b>${t(d > 0 ? 'elecMore' : d < 0 ? 'elecLess' : 'elecSame', { n: v.now.own, d: Math.abs(d) })}</b> ${t('elecMinor', { n: Math.max(0, need1 - v.now.own) })}${v.first ? ` ${t('elecFirst')}` : ''}${v.ask ? ` ${t('elecAsk', { bloc: t('bloc_' + v.ask.bloc), who: lower(minister(v.ask.who)), post: t('post_' + v.ask.post) })}` : ''}</p></div>`); }
   out.push(billNews(x));
   if (knows('gov')) out.push(reportNews(x));
   for (const q of x.quit) out.push(`<div class="oneface bad">${ministerFace(q.who)}<p>${t('newsQuit', { who: minister(q.who) })}</p></div>`);
@@ -12991,18 +13081,6 @@ function storyList(g) {
   return g.chron && g.chron.length ? `<ol class="chron">${g.chron.map(line).join('')}</ol>` : `<p>${t('storyNone')}</p>`;
 }
 
-// ---------- A law and its votes ----------
-// Deals for a budget that is still a draft wait in app.asks, so a budget that already passed keeps its own.
-const dealsFor = (law) => (law === 'budget' && app.budget ? app.asks || [] : (app.plan.deals || []).filter((d) => d.law === law));
-const setDeals = (law, list) => { if (law === 'budget' && app.budget) app.asks = list; else app.plan.deals = [...(app.plan.deals || []).filter((d) => d.law !== law), ...list]; };
-function billSheet(law) {
-  const g = app.game, deals = dealsFor(law), money = law === 'budget', proj = app.bill && app.bill.id === law ? app.bill : null, dial = money ? app.budget : null, v = engine.votesOn(g, law, deals, undefined, dial), left = sums().left - (app.plan.laws.includes(law) ? 0 : engine.dealsCost(g, deals)) - (proj ? engine.priceOf(sums().trial, proj) : 0) + (money && passedBudget() ? engine.dealsCost(g, (app.plan.deals || []).filter((d) => d.law === 'budget')) : 0), own = { color: BLOC_COLOR.own, n: g.seats.own }, yes = v.parts.filter((x) => x.yes), no = v.parts.filter((x) => !x.yes), ok = v.yes >= v.need, words = (k, g2) => (proj && TEXT['vwp_' + k] ? `${t('vwp_' + k)} ${TEXT[`bv_${law}_${g2}`] ? t(`bv_${law}_${g2}`) : ''}` : t(money && TEXT['vwb_' + k] ? 'vwb_' + k : 'vw_' + k));
-  const pic = hemicycle([own, ...yes.map((x) => ({ color: BLOC_COLOR[x.bloc], n: x.seats })), ...no.map((x) => ({ color: BLOC_COLOR[x.bloc], n: x.seats, off: true }))], v.need);
-  const row = (x) => { const cost = engine.dealCost(g, x.bloc), ask = engine.askOf(g, x.bloc), by = year(Math.min(engine.LAST - 1, g.turn + engine.gov.deal.years)).to; return `<li class="${x.yes ? 'aye' : 'nay'}" style="--r:${BLOC_COLOR[x.bloc]}"><div class="who"><b>${t('bloc_' + x.bloc)}</b><span>${t('seatsN', { n: x.seats })}</span></div><p class="small">${x.yes ? '✓' : '✗'} ${words(x.why, x.bloc)}</p>${proj && ok && x.why === 'against' ? `<p class="small">${t('overNote', { n: engine.gov.overruled }).replace('-', '−')}</p>` : ''}${x.deal ? btn('undeal', t('dealOff'), 'pill', `data-k="${law}" data-b="${x.bloc}"`) : x.yes || (ok && !(proj && x.why === 'against')) ? '' : `<div class="offers">${btn('dealWith', t('dealCoins', { n: cash(cost) }), 'pill', `data-k="${law}" data-b="${x.bloc}" data-how="coins" ${left >= cost ? '' : 'disabled'}`)}${ask && !(app.plan.deals || []).some((d) => d.bloc === x.bloc && d.how === 'promise') ? btn('dealWith', `${t('dealPromise', { need: need(ask) })} <small>${t('dealPromise_t', { year: by })}</small>`, 'pill', `data-k="${law}" data-b="${x.bloc}" data-how="promise"`) : ''}</div>`}</li>`; };
-  const key = (n) => (n < 0 ? 'm' : n), what = money ? `<p>${t('budgetBill_t')}</p><p class="fact"><b>${t('realFact')}</b> ${t('budgetFact')} ${sourceLine('budgetvote')}</p><h3>${t('billFor')}</h3><ul class="facts">${engine.changedLines(g, dial).map((l) => `<li><b>${t('line_' + l)}: ${t('dial_' + key(dial[l]))}.</b> ${dial[l] ? t(`line_${l}_${key(dial[l])}`) : ''}</li>`).join('')}</ul>` : proj ? billWords(law, proj.at) : `<p>${t(`law_${law}_text`)}</p>`;
-  return sheet(`<h2>${money ? t('budgetBill') : proj ? t('projBill') : t('billTitle', { law: t('law_' + law) })}</h2>${what}<div class="pairs">${pic}<p class="count ${ok ? 'yes' : 'no'}"><b>${v.yes}</b> / 126<span>${ok ? t('votesPass') : t('votesShort', { n: v.need - v.yes })}</span></p></div><ul class="votes">${v.parts.map(row).join('')}</ul><p class="small">${t('blocsNote')}</p><div class="pair">${btn(money ? 'gov' : proj ? 'dropBill' : 'laws', t('cancel'), 'pill', money ? 'data-k="budget"' : '')}${btn(proj ? 'passProject' : 'pass', t(proj ? 'passProject' : 'passIt'), 'big', `data-k="${law}" ${ok && left >= 0 ? '' : 'disabled'}`)}</div>`, true);
-}
-
 const stateActs = {
   scene(d) { if (!engine.canSettle(app.game)) return; app.guest = d.k; app.pick = null; app.told = null; go('scene', 'open'); },
   settle() {
@@ -13014,17 +13092,9 @@ const stateActs = {
   story() { sheet(`<h2>${t('storyTitle')}</h2><p class="small">${t('storyText')}</p>${storyList(app.game)}`); },
   pickFor(d) {
     const g = app.game, p = d.k, now = (g.rule.team[p] || {}).id;
-    sheet(`<h2>${t('pickTitle', { post: t('post_' + p) })}</h2><p>${t(engine.isFree(g, p) ? 'pickFree' : 'pickText')}</p><p class="small">${t('madeUpRule')}</p><ul class="cabinet pickers">${Object.keys(engine.gov.posts[p]).map((id) => { const x = engine.gov.posts[p][id]; return `<li><button class="chair way" data-act="name" data-p="${p}" data-k="${id}" ${id === now || !engine.mayPick(g, p, id) ? 'disabled' : ''}>${ministerFace(id)}<span><b>${fullName(id)}</b><small>${minister(id)}</small><span class="what">${t(`min_${id}_t`)}</span>${knownBy(id)}<span class="meta">${roadTag(x.road)}${x.risky ? `<span class="lasts bad">${t('risk')}</span>` : ''}${id === now ? `<span class="lasts">${t('inOffice')}</span>` : ''}</span></span></button></li>`; }).join('')}</ul>`);
+    sheet(`<h2>${t('pickTitle', { post: t('post_' + p) })}</h2><p>${t(engine.isFree(g, p) ? 'pickFree' : 'pickText')}</p><p class="small">${t('madeUpRule')}</p><ul class="cabinet pickers">${Object.keys(engine.gov.posts[p]).map((id) => { const x = engine.gov.posts[p][id]; return `<li><button class="chair way" data-act="name" data-p="${p}" data-k="${id}" ${id === now || !engine.mayPick(g, p, id) ? 'disabled' : ''}>${ministerFace(id)}<span><b>${fullName(id)}</b><small>${minister(id)}</small><span class="what">${t(`min_${id}_t`)}</span>${bringsVotes(id)}${knownBy(id)}<span class="meta">${roadTag(x.road)}${x.risky ? `<span class="lasts bad">${t('risk')}</span>` : ''}${id === now ? `<span class="lasts">${t('inOffice')}</span>` : ''}</span></span></button></li>`; }).join('')}</ul>`);
   },
   name(d) { if (!engine.mayPick(app.game, d.p, d.k)) return; const free = engine.isFree(app.game, d.p); app.game = engine.hire(app.game, d.p, d.k); play('sign'); if (free) { redraw(); return govSheet('team'); } $('sheet').close(); if (anyoneLeft(app.game)) redraw(); else act.next2see(); },
-  bill: (d) => billSheet(d.k),
-  dealWith(d) { setDeals(d.k, [...dealsFor(d.k), { law: d.k, bloc: d.b, how: d.how }]); play('sign'); billSheet(d.k); },
-  undeal(d) { setDeals(d.k, dealsFor(d.k).filter((x) => x.bloc !== d.b)); play('drop'); billSheet(d.k); },
-  pass(d) {
-    const p = app.plan;
-    if (d.k === 'budget') { if (engine.votesOn(app.game, 'budget', dealsFor('budget'), undefined, app.budget).yes < engine.gov.seats.need) return; const deals = dealsFor('budget'); p.dial = { ...app.budget }; app.budget = null; setDeals('budget', deals); app.asks = null; play('law'); redraw(); return govSheet('budget'); }
-    if (engine.votesOn(app.game, d.k, dealsFor(d.k)).yes < engine.gov.seats.need) return; if (!p.laws.includes(d.k)) p.laws.push(d.k); play('law'); redraw(); act.laws();
-  },
 };
 
 // THE GOVERNMENT PAGE: the state budget and its vote, ministers with report cards, the 126 members, and the numbers in charts.
@@ -13049,12 +13119,12 @@ function govSheet(part) {
 
 // ---------- The budget ----------
 const passedDial = () => (app.step === 'plan' && app.plan.dial) || {};
-const draftDial = () => (app.step === 'plan' && app.budget) || passedDial();
-const drafting = () => app.step === 'plan' && !!app.budget && engine.LINES.some((l) => l in app.budget && app.budget[l] !== (l in passedDial() ? passedDial()[l] : app.game.rule.dial[l] || 0));
+// The plan with one line of the budget changed. A line that is back where it was counts as unchanged.
+const withLine = (l, n) => { const dial = { ...passedDial(), [l]: n }; if (n === (app.game.rule.dial[l] || 0)) delete dial[l]; return Object.keys(dial).length ? dial : null; };
 const lineEffect = (id, n) => (n ? moodsOf({ mood: engine.gov.lines[id][n].like }) : '');
 const REST = { in: 12.4, out: 12 }; // the real budget of 2025 without the lines above: 36.3 in, 34.8 out (percent of the economy, source: budget)
 function budgetPart() {
-  const g = app.game, plan = app.step === 'plan', rows = engine.budgetOf(g, draftDial()), vote = !g.short;
+  const g = app.game, plan = app.step === 'plan', rows = engine.budgetOf(g, passedDial());
   const total = (tax) => REST[tax ? 'in' : 'out'] + rows.filter((x) => x.tax === tax).reduce((a, x) => a + (x.real || 0) + (tax ? x.coins : -x.coins), 0), into = total(true), out = total(false);
   const row = (x) => {
     const was = g.rule.dial[x.id] || 0, key = (k) => (k < 0 ? 'm' : k), changed = x.n !== was;
@@ -13062,15 +13132,13 @@ function budgetPart() {
       <div class="switch dial" role="group" aria-label="${t('line_' + x.id)}">${[-1, 0, 1].map((k) => `<button data-act="line" data-p="${x.id}" data-k="${k}" aria-pressed="${k === x.n}" ${plan ? '' : 'disabled'}>${t('dial_' + key(k))}</button>`).join('')}</div>${x.n ? `<p class="small">${t(`line_${x.id}_${key(x.n)}`)}</p>${lineEffect(x.id, x.n)}` : ''}</li>`;
   };
   const raised = rows.filter((x) => x.tax && x.n > 0).length, group = (post) => { const list = rows.filter((x) => x.post === post); return `<h3>${post === 'money' ? t('taxesTitle') : t('spendTitle', { post: t('post_' + post) })}</h3>${post === engine.POSTS[1] && officeOn() ? `<p class="small">${t('deskEffect', { n: Math.round(engine.gov.work.more.power * 100) })}</p>` : ''}<ul class="lines">${list.map(row).join('')}</ul>${post === 'money' && raised ? `<p class="small">${t('collectNote', { n: Math.round(engine.collected(g) * 100) })}${raised > engine.gov.taxed.most ? ` <b class="no">${t('taxedNote')}</b>` : ''}</p>` : ''}${post !== 'money' && g.thin[post] > 1 ? `<p class="small no">${t('thinWarn', { n: g.thin[post] })}</p>` : ''}`; };
-  let foot = '';
-  if (plan && drafting()) {
-    const v = engine.votesOn(g, 'budget', dealsFor('budget'), undefined, app.budget), ok = v.yes >= v.need, d = rows.reduce((a, x) => a + x.coins, 0) - engine.budgetOf(g).reduce((a, x) => a + x.coins, 0);
-    foot = `<div class="stick draft"><p><b>${t('draftIs')}</b> ${t('draftCoins', { n: cash(d, true) })}${vote ? ` · <span class="${ok ? 'yes' : 'no'}">${t('draftVotes', { yes: v.yes })}</span>` : ''}</p><div class="pair">${btn('undraft', t('draftUndo'), 'pill')}${btn(vote ? 'billBudget' : 'passBudget', t(vote ? 'passIt' : 'passNow'), 'big')}</div></div>`;
-  } else if (plan) foot = `<p class="small">${t('draftNone')}</p>`;
-  else foot = `<p class="small">${t('budgetPlanOnly')}</p>`;
+  let foot = `<p class="small">${t(plan ? 'draftNone' : 'budgetPlanOnly')}</p>`;
+  if (plan && passedBudget()) {
+    const d = rows.reduce((a, x) => a + x.coins, 0) - engine.budgetOf(g).reduce((a, x) => a + x.coins, 0), v = hallOn() && hallNow();
+    foot = `<div class="stick draft"><p><b>${t('draftIs')}</b> ${t('draftCoins', { n: cash(d, true) })}${v ? ` · <span class="${v.ok ? 'yes' : 'no'}">${t('draftVotes', { yes: v.yes })}</span>` : ''}</p><div class="pair">${btn('undraft', t('draftUndo'), 'pill')}${v ? btn('hall', t('hallSee'), 'big') : btn('close', t('close'), 'big')}</div></div>`;
+  }
   const bar = (key, n, rest, cls) => `<div class="flow f-${cls}"><span>${t(key)}</span><u style="--w:${Math.min(100, n * 2)}%"></u><b>${oneDigit(n)}%</b></div>`;
-  const passed = plan && !drafting() && engine.changedLines(g, app.plan.dial).length;
-  return `${passed ? `<p class="verdict">${t('budgetPassed')}</p>` : ''}<p class="small">${t('budgetText')}</p><div class="flows">${bar('moneyIn', into, 0, 'in')}${bar('moneyOut', out, 0, 'out')}<p class="small">${t('budgetLeft')}: <b class="${into >= out ? 'yes' : 'no'}">${signed(into - out, 1)}%</b>. ${t('budgetBase')}</p></div>
+  return `<p class="small">${t('budgetText')}</p><div class="flows">${bar('moneyIn', into, 0, 'in')}${bar('moneyOut', out, 0, 'out')}<p class="small">${t('budgetLeft')}: <b class="${into >= out ? 'yes' : 'no'}">${signed(into - out, 1)}%</b>. ${t('budgetBase')}</p></div>
     ${engine.POSTS.map(group).join('')}<ul class="lines rest"><li><div class="linehead"><b>${t('restIn')}</b><span>${t('whole', { n: oneDigit(REST.in) })}</span></div></li><li><div class="linehead"><b>${t('restOut')}</b><span>${t('whole', { n: oneDigit(REST.out) })}</span></div></li></ul>
     <p class="small">${t('budgetSources')} ${['budget', 'education', 'healthspend'].map(sourceLine).join(' ')}</p><p class="fact"><b>${t('taxFacts')}.</b> ${t('realTax_a')} ${t('realTax_b')} ${sourceLine('taxrates')} ${t('realTax_c')} ${sourceLine('tax2027')}</p>${foot}`;
 }
@@ -13092,7 +13160,7 @@ function teamPart() {
     if (y && y.id === 'now') return `<li>${actingChair(p)}${pick(p, y)}</div></li>`;
     const n = Math.round(g.faith[p]), w = faithWord(n), marks = y ? g.grades[p].filter((x) => x.who === y.id && x.turn >= y.from) : [], last = marks.at(-1);
     return `<li><div class="chair">${ministerFace(y && y.id)}<div><small>${t('post_' + p)}: ${t(`post_${p}_t`)}</small><h3>${y ? fullName(y.id) : t('noMinister')}</h3><p class="small">${y ? `<b>${minister(y.id)}.</b> ${t(`min_${y.id}_t`)}` : t('noMinister_t')}</p>${y ? `<div class="faith f-${w}"><u style="--w:${n}%"></u><span>${t(w)}</span></div>` : ''}</div>${pick(p, y)}</div>
-      ${y ? `<div class="report"><span><b>${t('gradeTitle')}</b> <small>${last ? t('gradeOf', { what: t('grade_' + p) }) : t('gradeNone')}</small></span>${last ? gradeBars(marks) + gradeTag(last.score) : ''}</div>${knownBy(y.id)}${runsNow(p)}${y.old ? `<span class="lasts">${t('experienced')}</span>` : ''}${tipRecord(g, y.id)}` : ''}</li>`;
+      ${y ? `<div class="report"><span><b>${t('gradeTitle')}</b> <small>${last ? t('gradeOf', { what: t('grade_' + p) }) : t('gradeNone')}</small></span>${last ? gradeBars(marks) + gradeTag(last.score) : ''}</div>${bringsVotes(y.id)}${knownBy(y.id)}${runsNow(p)}${y.old ? `<span class="lasts">${t('experienced')}</span>` : ''}${tipRecord(g, y.id)}` : ''}</li>`;
   };
   return `<p class="small">${t('govText')}${door ? '' : ` ${t('pickLater')}`}</p>${anyNow ? `<p class="small">${t('nowSeat_t')}</p>` : ''}<ul class="cabinet">${engine.POSTS.map(row).join('')}</ul>
     ${g.deals.length ? `<h3>${t('owedTitle')}</h3><ul class="facts">${g.deals.map((d) => `<li class="${engine.holds(g, d.ask, engine.CITY) ? 'yes' : 'no'}">${t('owed', { who: t('p_' + d.bloc), need: need(d.ask), year: year(Math.min(d.by, engine.LAST - 1)).to })}</li>`).join('')}</ul>` : ''}
@@ -13111,17 +13179,19 @@ function membersOf(g) {
   const kept = (g.kept || []).map((id) => { const m = old[id], bloc = seats[m.bloc] ? m.bloc : Object.keys(seats).sort((a, b) => seats[b] - seats[a])[0]; seats[bloc] -= 1; return { ...m, bloc, stays: true }; });
   return { term, list: [...kept, ...madeUp(g.seed, engine.random, seats, term, kept, old.map((m) => m.name))] };
 }
+// Did this member vote yes? A group says how many of its members did. Which ones changes from vote to vote, and nobody is always the one who says no.
+const votedYes = (b, m) => { const all = b.of[m.bloc] || 1; return (m.id * 7 + b.turn * 5) % all < b.yes[m.bloc]; };
 function parlPart() {
   const g = app.game, { term, list } = membersOf(g), choose = g.sworn === false && app.step === 'door', keep = app.keep || [];
   const line = (m) => {
-    const on = choose && keep.includes(m.id), votes = g.ballots.filter((b) => year(b.turn).from >= termYear(m.stays ? 0 : term)), mine = votes.filter((b) => m.bloc === 'own' || b.yes.includes(m.bloc)).length;
+    const on = choose && keep.includes(m.id), votes = g.ballots.filter((b) => year(b.turn).from >= termYear(m.stays ? 0 : term)), mine = votes.filter((b) => votedYes(b, m)).length;
     return `<li class="${on ? 'on' : ''}"><i style="--r:${BLOC_COLOR[m.bloc]}"></i><span><b>${nameIn(m.name, prefs.lang)}</b><small>${t('bloc_' + m.bloc)}${votes.length && choose ? `, ${t('memberVotes', { n: mine, all: votes.length })}` : ''}</small></span>${choose ? `<button class="pill keep" data-act="keepOne" data-k="${m.id}" aria-pressed="${on}">${t(on ? 'goesOn' : 'leaves')}</button>` : `<em>${votes.length ? t('memberVotes', { n: mine, all: votes.length }) : ''}</em>`}</li>`;
   };
   const places = Object.keys(PARLIAMENT.seats), open = app.openAt || [];
   const roster = places.map((at) => { const here = list.filter((x) => x.at === at); return `<details class="place" data-at="${at}" ${open.includes(at) ? 'open' : ''}><summary>${t('at_' + at)} <b>${here.length}</b></summary><ul class="names members">${here.map(line).join('')}</ul></details>`; }).join('');
-  const ballots = g.ballots.slice(-8).reverse().map((b) => `<li class="yes"><small>${year(b.turn).from}</small> ${t('ballotLine', { what: b.law === 'budget' ? t('theBudget') : engine.gov.bills[b.law] ? t(b.law) : t('quote', { x: t('law_' + b.law) }), n: b.n })}</li>`).join('');
+  const ballots = g.ballots.slice(-8).reverse().map((b) => `<li class="yes"><small>${year(b.turn).from}</small> ${t('ballotLine', { n: b.n, what: b.items.slice(0, 3).map(([kind, id]) => t(kind === 'build' ? id : kind === 'line' ? 'line_' + id : 'law_' + id)).join(', ') + (b.items.length > 3 ? '…' : '') })}</li>`).join('');
   return `${choose ? `<div class="choose"><h3>${t('whoGoesOn')}</h3><p>${t('whoGoesOn_t')}</p><p class="small">${t('keepRule')}</p><div class="pair">${btn('keepAll', t('keepAll'), 'pill')}${btn('keepNone', t('keepNone'), 'pill')}</div></div>` : ''}
-    <h3>${term ? t('rosterMade', { year: termYear(term) }) : t('rosterStart')}</h3><p class="small">${t('parlText')} ${sourceLine('seats')}</p>
+    ${app.step === 'plan' && hallOn() ? `<div class="pair one">${btn('hall', t('hallSee'), 'big')}</div>` : ''}<h3>${term ? t('rosterMade', { year: termYear(term) }) : t('rosterStart')}</h3><p class="small">${t('parlText')} ${sourceLine('seats')}</p>
     <div class="pairs">${hemicycle(seatParts(g.seats), engine.gov.seats.need)}${legend(g.seats)}</div>${term === 1 && (g.kept || []).length ? `<p>${t('keptLine', { n: g.kept.length })}</p>` : ''}<p class="small">${t('madeUpRule')}</p>
     <h3>${t('roster')}</h3>${roster}<p class="small">${sourceLine('constituencies')}</p><h3>${t('votesTitle')}</h3><ul class="facts">${ballots || `<li>${t('votesNone')}</li>`}</ul>${choose ? `<div class="stick draft"><p><b>${t('keepCount', { n: keep.length })}</b></p>${btn('swear', t('keepDone'), 'big')}</div>` : ''}`;
 }
@@ -13178,14 +13248,12 @@ const stayGov = () => { const y = $('sheet').scrollTop; app.openAt = [...$('shee
 const budgetActs = {
   gov: (d) => govSheet((d && d.k) || null),
   govTab(d) { play('pick'); govSheet(d.k); $('sheet').scrollTop = 0; $('sheet').querySelector(`[data-act=govTab][data-k=${d.k}]`).focus({ preventScroll: true }); },
-  line(d) { if (app.step !== 'plan') return; app.budget = { ...draftDial(), [d.p]: +d.k }; app.asks = null; play(+d.k > 0 ? 'better' : 'pick'); stayGov(); const b = $('sheet').querySelector(`[data-act=line][data-p=${d.p}][data-k="${d.k}"]`); if (b) b.focus({ preventScroll: true }); },
-  undraft() { app.budget = app.asks = null; play('drop'); stayGov(); },
-  billBudget: () => billSheet('budget'),
-  passBudget() { app.plan.dial = { ...app.budget }; app.budget = app.asks = null; play('law'); redraw(); stayGov(); },
+  line(d) { if (app.step !== 'plan') return; app.plan.dial = withLine(d.p, +d.k); play(+d.k > 0 ? 'better' : 'pick'); redraw(); stayGov(); const b = $('sheet').querySelector(`[data-act=line][data-p=${d.p}][data-k="${d.k}"]`); if (b) b.focus({ preventScroll: true }); },
+  undraft() { app.plan.dial = null; play('drop'); redraw(); stayGov(); },
   hear(d) {
     const x = engine.ideas(app.game).find((y) => y.id === d.k); if (!x) return; const [what, id, n] = x.do;
-    if (what === 'line') { if (!ideaIn(x)) { app.budget = { ...draftDial(), [id]: n }; app.asks = null; } govSheet('budget'); const e = $('sheet').querySelector(`[data-act=line][data-p=${id}]`); if (e) e.closest('li').scrollIntoView({ block: 'center' }); return; }
-    if (what === 'law') return ideaIn(x) ? act.laws() : act.bill({ k: id }); if (what === 'build') return ideaIn(x) ? null : act.arm({ k: id }); if (what === 'speed') return act.mineHelp(); act.money();
+    if (what === 'line') { if (!ideaIn(x)) { app.plan.dial = withLine(id, n); redraw(); } govSheet('budget'); const e = $('sheet').querySelector(`[data-act=line][data-p=${id}]`); if (e) e.closest('li').scrollIntoView({ block: 'center' }); return; }
+    if (what === 'law') return act.laws(); if (what === 'build') return ideaIn(x) ? null : act.arm({ k: id }); if (what === 'speed') return act.mineHelp(); act.money();
   },
   keepOne(d) { const id = +d.k, k = app.keep || []; app.keep = k.includes(id) ? k.filter((x) => x !== id) : [...k, id]; play('pick'); stayGov(); const b = $('sheet').querySelector(`[data-act=keepOne][data-k="${id}"]`); if (b) b.focus({ preventScroll: true }); },
   keepAll() { app.keep = SEATS_AT.map((_, i) => i); play('better'); stayGov(); },
@@ -13308,7 +13376,7 @@ function rulesFor(mode, level) {
 }
 let engine = rulesFor('full', 'normal');
 const useMode = (mode, level) => { engine = rulesFor(mode, level); };
-const SAVE = 'nextgolia-v17'; // change this when the rules change, so old saved games don't break
+const SAVE = 'nextgolia-v19'; // change this when the rules change, so old saved games don't break
 const $ = (id) => document.getElementById(id);
 
 // Saving on this device. If the browser says no, the game carries on without it.
@@ -13366,7 +13434,7 @@ const speaker = makeSpeaker(() => !!prefs.mute), play = speaker.play;
 
 // ---------- Learning one step at a time ----------
 // In the learning game, each turn opens a few more things.
-const OPENS = { mine: 1, grass: 1, skills: 1, power: 1, variety: 1, calendar: 1, money: 2, asks: 2, people: 2, delivery: 2, inflation: 3, laws: 3, prices: 4, offers: 4, world: 4, gov: 4 };
+const OPENS = { mine: 1, grass: 1, skills: 1, power: 1, variety: 1, calendar: 1, money: 2, asks: 2, people: 2, delivery: 2, inflation: 3, laws: 3, votes: 3, prices: 4, offers: 4, world: 4, gov: 4 };
 const PROJECT_OPENS = { tourism: 0, schools: 0, insulation: 0, culture: 0, pasture: 0, rail: 1, office: 1, meat: 1, cashmere: 1, wind: 1, solar: 1, grid: 1, copper: 2, heating: 2, water: 2, rescue: 2 }, LATE = 3; // the others open in this turn
 const turnNow = () => (app.step === 'results' && app.report ? app.report.turn : app.game.turn);
 const knows = (x) => app.mode !== 'learn' || turnNow() >= (OPENS[x] || 0);
@@ -13382,7 +13450,8 @@ function coach() {
   const first = { news: () => !app.game.history.some((h) => h.choice && h.choice.ways && h.choice.ways.length) && 'lnews', door: () => (app.game.desk && app.game.desk.length && !app.game.chron.some((c) => c.kind === 'story') ? 'ldesk' : engine.hours(app.game) && !Object.keys(app.game.facts).length && 'ldoor'), summit: () => !app.game.heard.length && 'loffer', review: () => !app.game.focus && 'lreview' }[app.step];
   if (first) { const key = first(); return key && app.hush !== app.step && app.mode !== 'full' ? lesson(key) : ''; }
   if (app.step !== 'plan') return '';
-  const n = app.game.turn, vision = app.mode === 'vision', key = vision ? 'lv' : 'l' + n, done = [false, app.saw.eco, app.saw.people, app.saw.eco3, app.saw.world][n];
+  const n = app.game.turn, vision = app.mode === 'vision', key = vision ? 'lv' : 'l' + n, done = [false, app.saw.eco, app.saw.people, app.saw.hall, app.saw.world][n];
+  if (app.mode === 'full') return n || app.saw.hall || app.hush === n || !hallOn() ? '' : lesson('lhall');
   if (app.hush === n || done || !TEXT[key] || (vision ? n > 0 : app.mode !== 'learn')) return '';
   return lesson(key);
 }
@@ -13426,9 +13495,15 @@ function sums() {
   for (const b of p.builds) { spent += engine.priceOf(trial, b); trial.built = engine.put({ ...g, turn: 99 }, trial.built, b, true); }
   p.grow.forEach((_, i) => { spent += engine.growCost(g, i); });
   const changed = p.laws.filter((l) => !g.laws.includes(l)).length + g.laws.filter((l) => !p.laws.includes(l)).length;
-  if (engine.gov) spent += engine.dealsCost(g, (p.deals || []).filter(dealCounts));
+  if (hallOn() && p.deals.length) { const v = hallNow(p); if (v.asked) spent += engine.dealsCost(v); }
   const dug = engine.mine(g, p.speed), all = engine.crews(g) + p.extra;
   return { trial, left: g.coins + p.borrow + dug.coins - spent - engine.hireCost(p.extra), crews: all - p.builds.length - changed, allCrews: all, power: engine.powerOf(engine.withPlan(g, p)).pool };
+}
+// The votes for this plan, next to the money and the crews. The big button says it too when they are too few.
+const votesTile = () => { const v = hallNow(); return `<button class="voices ${!v.asked ? 'idle' : v.ok ? '' : 'warn'}" data-act="hall" aria-label="${t('hallSee')}"><b>${v.yes}</b><span>${t('votesOf', { n: v.need })}</span></button>`; };
+function goButton() {
+  const g = app.game, v = hallOn() ? hallNow() : null, n = v && v.need - v.yes;
+  return v && !v.ok ? btn('hall', t(n === 1 ? 'goShort1' : 'goShort', { n }), 'big short') : btn('build', t('goLabel', { year: g.turn + 1 < engine.LAST ? year(g.turn + 1).from : 2050 }));
 }
 // Why a project can't be added to the plan here, in words. '' means it can.
 function cannot(id, at, sum = sums()) {
@@ -13531,14 +13606,14 @@ const screens = {
     const g = app.game, p = app.plan, y = year(g.turn), sum = sums();
     const purse = `<div class="purse"><p class="left" aria-live="polite"><b>${cash(sum.left)}</b><span>${t('coinsLeft')}</span></p>
       <button class="hire ${sum.crews ? '' : 'spent'}" data-act="hire" aria-label="${t('hireCrew')}"><b class="crews">${Array.from({ length: sum.allCrews }, (_, i) => crew.replace('"crew"', `"crew ${i < sum.crews ? '' : 'used'}"`)).join('')}<i>+</i></b><span>${t('crews')}</span></button>
-      ${knows('power') ? `<p class="${sum.power < 0 ? 'warn' : ''}"><b>${sum.power < 0 ? '−' + -sum.power : sum.power}</b><span>${t('power')}</span></p>` : ''}</div>`;
+      ${knows('power') ? `<p class="${sum.power < 0 ? 'warn' : ''}"><b>${sum.power < 0 ? '−' + -sum.power : sum.power}</b><span>${t('power')}</span></p>` : ''}${hallOn() ? votesTile() : ''}</div>`;
     if (app.at) return regionScreen(app.at, sum, purse);
     if (app.arm) return `<div class="say quiet"><h2 tabindex="-1" class="plain">${t('whereTo')}</h2></div>` + dock(`<div class="arm">${pic(app.arm)}<div><h3>${t(app.arm)} <span class="cost">${cash(engine.costOf(sum.trial, app.arm))}</span></h3><p>${t('whereHint')}</p></div></div>`, 'build', btn('disarm', t('cancel'), 'big alt'));
     const queue = p.builds.map((b, i) => `<button class="chip" data-act="drop" data-i="${i}" aria-label="${t('remove')}: ${placed(b.id, b.at)}">${b.up ? '★ ' : b.swap || b.buyout ? '⇄ ' : ''}${t(b.id)} ${engine.PROJECTS[b.id].program ? '' : `<small>${t(b.at)}</small>`} ×</button>`).join('');
     const grown = p.grow.map((id) => `<button class="chip" data-act="grow" data-k="${id}" aria-label="${t('remove')}: ${t(`q_${id}_${g.facts[id].way}`)}">★ ${t(`q_${id}_${g.facts[id].way}`)} ×</button>`).join('');
     const halves = knows('mine') ? `<div class="halves" role="group">${['build', 'eco'].map((k) => `<button data-act="desk2" data-k="${k}" aria-pressed="${app.desk2 === k}">${t('half_' + k)}</button>`).join('')}</div>` : '', eco = halves && app.desk2 === 'eco';
     return `<div class="say quiet"><h2 tabindex="-1" class="plain">${t('planTitle', y)}</h2></div>` + dock(`${coach()}${outlookBar()}${purse}${halves}
-      ${eco ? economyDesk() : `${electionLine()}${app.mode === 'vision' ? board(sum) : fixes(sum)}${tipCards()}`}`, 'build', (queue || grown ? `<div class="queue">${queue}${grown}</div>` : '') + btn('build', t('goLabel', { year: g.turn + 1 < engine.LAST ? year(g.turn + 1).from : 2050 })));
+      ${eco ? economyDesk() : `${electionLine()}${app.mode === 'vision' ? board(sum) : fixes(sum)}${tipCards()}`}`, 'build', (queue || grown ? `<div class="queue">${queue}${grown}</div>` : '') + goButton());
   },
 
   // What the years did: the number that counts, the big changes and why, and the story behind them.
@@ -13560,7 +13635,7 @@ const PAST_SOURCES = { zud2001: ['zud2001'], boom2004: ['pastcopper'], crash2008
 const pastFact = (p) => `<b>${t('pastTitle', p)}</b> ${t('past_' + p.key)} ${PAST_SOURCES[p.key].map(sourceLine).join(' ')}`;
 // A made-up old headline that hints at the next turn.
 const clue = (turn) => { const p = past(turn); return p && p.key ? `<div class="paper news-clip"><small>${t('clipTitle', p)}</small><p>${t('clip_' + p.key)}</p></div>` : ''; };
-const electionLine = () => { const y = electionNow(app.game); if (!y) return ''; const g = engine.withPlan(app.game, app.plan || emptyPlan(app.game)), n = engine.forecast(g).own; return `<button class="vote ${n >= engine.gov.seats.need ? 'ok' : ''}" data-act="gov" data-k="parl">${sign('people')}<span>${t('elecLine', { year: y, n })}</span></button>`; };
+const electionLine = () => { const y = electionNow(app.game); if (!y) return ''; const g = engine.withPlan(app.game, app.plan || emptyPlan(app.game)), n = engine.forecast(g).own; return `<button class="vote ${n >= app.game.seats.own ? 'ok' : ''}" data-act="gov" data-k="parl">${sign('people')}<span>${t('elecLine', { year: y, n })}</span></button>`; };
 
 const goalBars = (g, help = false) => { const list = engine.goals(g); return `<ul class="goals">${Object.keys(list).map((k) => `<li><span>${t('g_' + k)}</span><b>${list[k]}</b><u style="--w:${list[k]}%"></u>${help ? `<small>${t(`g_${k}_text`)}</small>` : ''}</li>`).join('')}</ul>`; };
 const grassWord = (v) => (v >= engine.fac.healthy ? 'good' : v >= engine.fac.bareBelow + 5 ? 'thin' : 'bare');
@@ -13975,7 +14050,7 @@ const act = {
     const felt = engine.feelings({ ...engine.withPlan(app.game, planNow()) }), P = engine.ties.people, name = (k) => (TEXT['why_' + k] ? t('why_' + k) : t(k));
     sheet(`<h2>${t('peopleTitle')}</h2><p>${t('peopleText', { low: P.low, high: P.high })}</p><ul class="crowd">${engine.GROUPS.map((k) => { const { mood, why } = felt[k], big = why.filter((w) => Math.abs(w[1]) >= 2).slice(0, 4); return `<li class="${mood < P.low ? 'sad' : mood > P.high ? 'glad' : ''}">${face(mood)}<div><h3>${t('p_' + k)} <b>${mood}</b></h3><u style="--w:${mood}%"><s style="left:${P.low}%"></s><s style="left:${P.high}%"></s></u><p class="small">${t(`p_${k}_text`)}</p>${big.length ? `<ul class="facts">${big.map((w) => `<li class="${w[1] > 0 ? 'yes' : 'no'}">${cap(name(w[0]))} ${signed(Math.round(w[1]))}</li>`).join('')}</ul>` : ''}</div></li>`; }).join('')}</ul>`, false, 'people');
   },
-  plan() { app.plan = { ...emptyPlan(app.game), focus: app.focus }; app.budget = app.asks = null; app.at = null; app.desk2 = 'build'; go('plan'); },
+  plan() { app.plan = { ...emptyPlan(app.game), focus: app.focus }; app.at = null; app.desk2 = 'build'; go('plan'); },
   // Everything that is true today, in one place. It doesn't say which ways will work.
   country() {
     const g = app.game, at = ['news', 'outcome'].includes(app.step) && engine.placeOf(g), run = engine.live(g), here = run.filter((b) => b.at === at), names = (list) => [...new Set(list.map((b) => placed(b.id, b.at)))].map((x) => `<li>${x}</li>`).join('') || `<li>${t('nothingBuilt')}</li>`;
@@ -14046,9 +14121,9 @@ const act = {
   laws() {
     const p = planNow(), plan = app.step === 'plan', sum = sums();
     sheet(`<h2>${t('lawsButton')}</h2><p>${t('lawsText', { n: engine.eco.maxLaws })}</p>${lookOnly()}${sum.crews || !plan ? '' : `<p class="stop">${t('no_crews')}</p>`}${Object.keys(engine.eco.laws).map((l) => { const on = p.laws.includes(l), undo = on !== app.game.laws.includes(l), ok = plan && (undo || (sum.crews > 0 && (on || p.laws.length < engine.eco.maxLaws)));
-      const fresh = engine.gov && !on && !app.game.laws.includes(l), v = fresh && engine.votesOn(app.game, l); return `<button class="law" data-act="${fresh ? 'bill' : 'law'}" data-k="${l}" aria-pressed="${on}" ${ok ? '' : 'disabled'}><b>${t('law_' + l)}${on ? ` · ${t('lawOn')}` : ''}</b><span>${t(`law_${l}_text`)}</span>${v ? `<em class="tally ${v.yes >= v.need ? 'yes' : 'no'}">${t('lawVotes', v)} · ${v.yes >= v.need ? t('votesPass') : t('votesShort', { n: v.need - v.yes })}</em>` : ''}</button>`; }).join('')}`, false, 'laws');
+      return `<button class="law" data-act="law" data-k="${l}" aria-pressed="${on}" ${ok ? '' : 'disabled'}><b>${t('law_' + l)}${on ? ` · ${t('lawOn')}` : ''}</b><span>${t(`law_${l}_text`)}</span>${hallOn() && plan ? votesTag(undo ? -votesForLaw(l) : votesForLaw(l)) : ''}</button>`; }).join('')}`, false, 'laws');
   },
-  law(d) { const p = app.plan, i = p.laws.indexOf(d.k); if (i < 0) p.laws.push(d.k); else { p.laws.splice(i, 1); if (p.deals) p.deals = p.deals.filter((x) => x.law !== d.k); } play(i < 0 ? 'law' : 'drop'); redraw(); act.laws(); },
+  law(d) { const p = app.plan, i = p.laws.indexOf(d.k); if (i < 0) p.laws.push(d.k); else p.laws.splice(i, 1); play(i < 0 ? 'law' : 'drop'); redraw(); act.laws(); },
   // A project's page: what it does, what it leads to, and what would happen in this very place.
   info(d) {
     const id = d.k, at = d.at || app.at, p = engine.PROJECTS[id], g = app.game, on = app.plan.builds.some((b) => b.id === id && b.at === at && !b.up && !b.swap && !b.buyout), better = app.plan.builds.some((b) => b.id === id && b.at === at && b.up), old = g.built.find((b) => b.id === id && b.at === at), no = on || old ? '' : cannot(id, at), here = `data-k="${id}" data-at="${at}"`;
@@ -14069,16 +14144,15 @@ const act = {
       ${state ? `<h3>${old || p.program ? t(p.program ? 'program' : at) : `${t('ifHere')}: ${t(at)}`}</h3><ul class="here">${state}</ul>` : ''}
       ${old && old.who ? dealLine(old, sum) : ''}
       <ul class="pros">${up.length ? `<li class="yes"><b>${t('helpsWith')}</b> ${list(up)}</li>` : ''}${down.length ? `<li class="no"><b>${t('hurtsWith')}</b> ${list(down)}</li>` : ''}${serves.length ? `<li class="aim"><b>${t('countsFor')}</b> ${list(serves.map((o) => t('ob_' + o.id)))}</li>` : ''}</ul>
-      ${old && !engine.ministry(g, id).why.length ? '' : officeBlock(id, !old && !on)}
+      ${app.step === 'plan' && !old && !on ? voteLine(id, at) : ''}${old && !engine.ministry(g, id).why.length ? '' : officeBlock(id)}
       <details><summary>${t('more')}</summary>${mates.length ? `<p class="small"><b>${t('goodNeighbors')}:</b> ${list(mates)}</p>` : ''}<ol class="chain">${t(id + '_chain').split(' | ').map((x) => `<li>${x}</li>`).join('')}</ol>${nums ? `<p class="small">${t('perTurn')}</p><ul class="nums">${nums}</ul>` : ''}${FACTS[id] && TEXT[id + '_fact'] ? `<p class="fact"><b>${t('realFact')}</b> ${t(id + '_fact')} ${sourceLine(FACTS[id])}</p>` : ''}</details>
       ${REAL_SITES[id] ? btn('realPage', t('seeReal'), 'pill', `data-k="sites" data-site="${id}"`) : ''}
-      ${canUp ? `<div class="stick"><p class="small">${better ? t('upgradePlanned') : t('upgradeText')}</p>${better ? btn('undo', t('remove'), 'big', here) : btn('better', `★ ${t('upgrade')} ${cash(upCost)}`, 'big', here + (sum.left >= upCost && sum.crews ? '' : ' disabled'))}</div>` : old ? '' : `<div class="stick">${on ? btn('undo', t('remove'), 'big', here) : no ? `<p class="stop">${no}</p>` : btn('add', `${t(engine.needsBill(id) && !engine.rows(id).length && !engine.billsIn(app.plan.builds).includes(id) ? 'toHall' : p.program ? 'startProgram' : 'buildHere')} ${engine.rows(id).length ? '…' : cash(engine.costOf(sum.trial, id))}`, 'big', here)}</div>`}`);
+      ${canUp ? `<div class="stick"><p class="small">${better ? t('upgradePlanned') : t('upgradeText')}</p>${better ? btn('undo', t('remove'), 'big', here) : btn('better', `★ ${t('upgrade')} ${cash(upCost)}`, 'big', here + (sum.left >= upCost && sum.crews ? '' : ' disabled'))}</div>` : old ? '' : `<div class="stick">${on ? btn('undo', t('remove'), 'big', here) : no ? `<p class="stop">${no}</p>` : btn('add', `${t(p.program ? 'startProgram' : 'buildHere')} ${engine.rows(id).length ? '…' : cash(engine.costOf(sum.trial, id))}`, 'big', here)}</div>`}`);
   },
   add(d, b) {
     const at = d.at || app.at; if (cannot(d.k, at)) return;
     if (engine.rows(d.k).length && !d.who) { app.deal = { id: d.k, at, who: firstDeal(d.k, at), fix: false, open: null }; return act.deal(); }
     const one = { id: d.k, at, ...(d.who && { who: d.who }), ...(d.fix && { fix: true }) };
-    if (!d.voted && engine.needsBill(d.k) && !engine.billsIn(app.plan.builds).includes(d.k)) { app.bill = one; tidyDeals(); play('open'); return billSheet(d.k); } // a big project goes to parliament first
     app.plan.builds.push(one); app.arm = app.deal = null;
     if ($('sheet').open) $('sheet').close();
     play(d.who ? 'sign' : BUILD_SOUND[d.k] ? 'build_' + BUILD_SOUND[d.k] : 'build'); if (d.who) setTimeout(play, 450, BUILD_SOUND[d.k] ? 'build_' + BUILD_SOUND[d.k] : 'build'); redraw(`[data-k=${d.k}]`); if (world && !app.at) world.focus('plan');
@@ -14090,8 +14164,8 @@ const act = {
     const row = (r) => `<div class="deal"><button class="dealrow" data-act="openRow" data-k="${r}" aria-expanded="${open === r}"><span>${t('row_' + r)}</span><b>${name(r, who[r])}</b><i>${t(open === r ? 'close' : 'change')}</i></button>${open === r ? Object.keys(engine.ties.deals[r]).map((k) => option(r, k)).join('') : ''}</div>`;
     const see = engine.preview(g, id, at, app.plan, who), k = engine.MARKET[id], price = k && priceNow(k), loan = who.pay === 'loan' ? engine.costOf(sum.trial, id) - cost : 0;
     sheet(`<div class="head">${pic(id)}<div><h2>${t(id)}</h2><p>${t(at)}. ${t('dealText')}</p></div></div>${mine ? caseTable(mine, cost) : ''}${loan ? `<p class="small">${t('sumLoan')}: ${cash(loan)}</p>` : ''}<p class="small">${t('sumOpen')}: <b>${late ? t('no_late') : year(from).from}</b></p>${see.lines.filter((y) => y.good === false).map((y) => `<p class="stop">${t(y.key, { name: t(y.big || y.id || '') })}</p>`).join('')}
-      ${rows.map(row).join('')}${officeBlock(id)}${k && knows('prices') ? `<div class="deal"><p class="small"><b>${t('priceAsk')}</b> ${t('market_' + k)}: ${price} ${trend(k)}</p><div class="switch">${[false, true].map((x) => `<button data-act="fixPrice" data-k="${+x}" aria-pressed="${fix === x}">${t(x ? 'priceFixed' : 'priceMarket')}<b>${x ? Math.round(price * engine.C.prices.fixed) : price}</b></button>`).join('')}</div><p class="small">${t(fix ? 'priceFixed_t' : 'priceMarket_t')}</p></div>` : ''}
-      <div class="stick">${btn('sign', `${t(engine.needsBill(id) && !engine.billsIn(app.plan.builds).includes(id) ? 'toHall' : 'signBuild')} ${cash(cost)}`, 'big', cost <= sum.left && !late ? '' : 'disabled')}</div>`, true);
+      ${rows.map(row).join('')}${voteLine(id, at)}${officeBlock(id)}${k && knows('prices') ? `<div class="deal"><p class="small"><b>${t('priceAsk')}</b> ${t('market_' + k)}: ${price} ${trend(k)}</p><div class="switch">${[false, true].map((x) => `<button data-act="fixPrice" data-k="${+x}" aria-pressed="${fix === x}">${t(x ? 'priceFixed' : 'priceMarket')}<b>${x ? Math.round(price * engine.C.prices.fixed) : price}</b></button>`).join('')}</div><p class="small">${t(fix ? 'priceFixed_t' : 'priceMarket_t')}</p></div>` : ''}
+      <div class="stick">${btn('sign', `${t('signBuild')} ${cash(cost)}`, 'big', cost <= sum.left && !late ? '' : 'disabled')}</div>`, true);
   },
   openRow(d) { app.deal.open = app.deal.open === d.k ? null : d.k; again2(`[data-act=openRow][data-k=${d.k}]`); },
   fixPrice(d) { app.deal.fix = d.k === '1'; play('pick'); again2(`[data-act=fixPrice][data-k="${d.k}"]`); },
@@ -14104,8 +14178,8 @@ const act = {
   },
   change(d) { app.plan.builds.push({ id: d.k, at: d.at, ...(d.to ? { swap: d.to } : { buyout: true }) }); $('sheet').close(); play('sign'); redraw(); },
   better(d) { const sum = sums(); if (sum.crews < 1 || sum.left < engine.upCost(app.game, d.k)) return; app.plan.builds.push({ id: d.k, at: d.at, up: true }); $('sheet').close(); play('better'); redraw(); },
-  undo(d) { const at = d.at || app.at; app.plan.builds = app.plan.builds.filter((b) => b.id !== d.k || b.at !== at); tidyDeals(); $('sheet').close(); play('drop'); redraw(`[data-k=${d.k}]`); },
-  drop(d) { app.plan.builds.splice(+d.i, 1); tidyDeals(); play('drop'); redraw(); },
+  undo(d) { const at = d.at || app.at; app.plan.builds = app.plan.builds.filter((b) => b.id !== d.k || b.at !== at); $('sheet').close(); play('drop'); redraw(`[data-k=${d.k}]`); },
+  drop(d) { app.plan.builds.splice(+d.i, 1); play('drop'); redraw(); },
   borrow() { app.plan.borrow += 2; play('coins'); redraw('[data-act=borrow]'); },
   repay() { play('coins'); app.plan.borrow -= Math.min(2, app.game.debt + app.game.soft + app.plan.borrow); if (sums().left < 0) app.plan.borrow += 2; redraw('[data-act=repay]'); },
   rows() {
@@ -14114,7 +14188,7 @@ const act = {
       return `<li class="${!moved ? '' : d > 0 ? 'good' : 'poor'}"><span>${t(k)}</span><b><s>${show(k, r.before[k])}</s> ${show(k, r.after[k])}</b>${why ? `<small>${t('mostly', { cause: why })}</small>` : ''}</li>`; }).join('')}</ul>`);
   },
   build() {
-    if (sums().left < 0) return; if (engine.gov) { tidyDeals(); app.plan.tell = true; app.budget = app.asks = null; }
+    if (sums().left < 0) return; if (engine.gov) { const v = hallNow(app.plan); if (!v.ok) return act.hall(); if (!v.asked) app.plan.deals = []; app.plan.tell = true; } if ($('sheet').open) $('sheet').close();
     const room = roomFor(); if (room) { app.mo = room; app.at = app.arm = null; return go('moment', 'crew'); }
     const see = outlook(), first = see.plan && see.plan[0]; app.was = points(); app.hoped = first ? { end: nearness(see.plan.at(-1)) } : null;
     const old = app.game, { state, report } = engine.resolve(answered(old), { ...app.plan, focus: engine.kindOf(old) === 'review' ? app.focus : null });
@@ -14144,7 +14218,7 @@ function newSeed(mode, start) {
   let seed = any(); for (let i = 0; i < 600 && !fits(seed); i++) seed = any();
   return seed;
 }
-function startGame(seed, mode, level, extra = {}) { app = { ...fresh(), ...extra }; app.mode = mode || 'full'; app.level = level || 'normal'; app.tour = app.mode === 'learn' ? 0 : null; useMode(app.mode, app.level); app.game = engine.newGame(seed); if (app.mode === 'learn') { app.game.short = true; if (engine.gov) app.game.seats = { ...app.game.seats, own: engine.gov.seats.short }; if (engine.gov) for (const p of engine.POSTS) app.game.rule.team[p] = { id: engine.gov.start[p], from: 0 }; } fx.wipe(() => go('brief', 'open')); }
+function startGame(seed, mode, level, extra = {}) { app = { ...fresh(), ...extra }; app.mode = mode || 'full'; app.level = level || 'normal'; app.tour = app.mode === 'learn' ? 0 : null; useMode(app.mode, app.level); app.game = engine.newGame(seed); if (app.mode === 'learn') { app.game.short = true; if (engine.gov) for (const p of engine.POSTS) app.game.rule.team[p] = { id: engine.gov.start[p], from: 0 }; } fx.wipe(() => go('brief', 'open')); }
 function showYears() { app.step = 'results'; store.set({ app, prefs }); $('panel').innerHTML = `${seam()}<div id="now">${turnSteps()}</div>`; sideMenu(); tags(); paintCountry('all'); playYears(() => { play(howItWent()); render(true); }); }
 // The sound of the results: did the country do better or worse in these years?
 function howItWent() {

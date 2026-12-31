@@ -1,7 +1,6 @@
 // ALL THE WORDS OF THE STATE BUDGET, REPORT CARDS, SUGGESTIONS, THE 126 MEMBERS AND THE CHARTS. [English, Mongolian].
 // The rules behind the words are in country/mongolia-government.js. The names are in country/mongolia-people.js.
 Object.assign(TEXT, {
-  passNow: ['Start this budget', 'Төсвөө батлах'],
   tab_budget: ['Budget', 'Төсөв'], tab_team: ['Ministers', 'Сайд нар'], tab_parl: ['Parliament', 'Их хурал'], tab_data: ['Numbers', 'Тоо баримт'],
   govButton: ['Government', 'Засгийн газар'],
   whole: ['{n}% of the economy', 'ДНБ-ий {n}%'],
@@ -21,12 +20,6 @@ Object.assign(TEXT, {
   draftCoins: ['{$n} every turn', 'Ээлж бүр {$n} доллар'],
   draftVotes: ['{yes} of 126 would vote yes', '126-аас {yes} нь дэмжинэ'],
   draftUndo: ['Undo changes', 'Өөрчлөлтөө буцаах'],
-  budgetPassed: ['This budget has passed. It starts this turn.', 'Энэ төсөв батлагдсан. Энэ ээлжээс хэрэгжинэ.'],
-  budgetBill: ['Vote on the new budget', 'Шинэ төсвийн санал хураалт'],
-  budgetBill_t: ['Each group looks at what the changes do to its people.', 'Бүлэг бүр өөрчлөлт нь өөрсдийнх нь хүмүүст юу өгөхийг харна.'],
-  law_budget: ['the budget', 'төсөв'],
-  vwb_likes: ['gain from this budget', 'энэ төсвөөс хожно'], vwb_angry: ['gain from it but are angry with you', 'хожих ч танд бухимдсан'], vwb_against: ['lose from this budget', 'энэ төсвөөс хохирно'],
-  billFor: ['What changes', 'Юу өөрчлөгдөх вэ'],
   bill_tax: ['Your tax changes', 'Татварын өөрчлөлт'], bill_spend: ['Your spending changes', 'Зарлагын өөрчлөлт'],
   toBudget: ['Open the state budget', 'Улсын төсвийг нээх'],
   restIn: ['Customs, mining fees and the rest', 'Гааль, уул уурхайн төлбөр, бусад'], restOut: ['Everything else the state does', 'Төрийн бусад зардал'],
@@ -124,8 +117,8 @@ Object.assign(TEXT, {
   keptLine: ['{n} members of the first parliament go on until 2032.', 'Эхний Их хурлын {n} гишүүн 2032 он хүртэл үлдсэн.'],
   chron_sworn: ['A new parliament: {n} of the old members went on', 'Шинэ Их хурал: хуучин {n} гишүүн үргэлжлүүлэв'],
   elecFirst: ['The term of the first parliament is over. On your next desk you decide who goes on.', 'Эхний Их хурлын бүрэн эрх дууслаа. Хэн үргэлжлүүлэхийг дараагийн ээлжийн эхэнд шийднэ.'],
-  votesTitle: ['Votes so far', 'Өнгөрсөн санал хураалтууд'], votesNone: ['No votes yet. Laws and budgets are voted on while you plan.', 'Одоогоор алга. Хууль, төсвийг төлөвлөх үед батална.'],
-  ballotLine: ['{what}: {n} of 126 yes', '{what}: 126-аас {n} дэмжсэн'], theBudget: ['State budget', 'Улсын төсөв'],
+  votesTitle: ['Votes so far', 'Өнгөрсөн санал хураалтууд'], votesNone: ['No votes yet. Parliament votes on every plan.', 'Одоогоор алга. Төлөвлөгөө бүрийг Их хурал хэлэлцэнэ.'],
+  ballotLine: ['{n} votes for: {what}', '{n} саналаар батлав: {what}'], 
 
   // ---------- Numbers and charts ----------
   dataText: ['Every number of your country, turn by turn. Tap a chart to read a year.', 'Танай улсын бүх тоо, ээлж ээлжээр. График дээр дарж тухайн жилийн тоог хараарай.'],
@@ -139,7 +132,7 @@ Object.assign(TEXT, {
   taxFacts: ['Real taxes', 'Бодит татвар'],
 
   // ---------- Help ----------
-  how_plan_d: ['“Government” holds the budget, taxes, your ministers and parliament. You can leave it alone at first.', '«Засгийн газар» дотор төсөв, татвар, сайд нар, Их хурал бий. Эхэндээ хөндөхгүй байж болно.'],
+  how_plan_d: ['Parliament votes on every plan. The number of votes stands next to your money. Tap it to win more.', 'Төлөвлөгөө бүрийг Их хурал баталдаг. Саналын тоо мөнгөний тань хажууд харагдана. Дээр нь дарж, саналаа нэмээрэй.'],
   src_budget: ['State budget by kind of tax and spending', 'Улсын төсвийн орлого, зарлагын бүтэц'], src_education: ['Government spending on education', 'Боловсролын төсвийн зардал'], src_healthspend: ['Government spending on health', 'Эрүүл мэндийн төсвийн зардал'], src_taxrates: ['VAT and income tax', 'НӨАТ, орлогын албан татвар'], src_tax2027: ['Tax changes from 2027', '2027 оны татварын өөрчлөлт'], src_ceiling: ['Debt ceiling', 'Өрийн дээд хязгаар'],
   src_constituencies: ['Seats in parliament by constituency', 'Их хурлын суудал, тойргоор'], 
 });

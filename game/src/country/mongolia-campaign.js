@@ -61,7 +61,8 @@ const CAMPAIGN = {
 const LEARN = {
   turns: Array.from({ length: 6 }, (_, i) => ({ from: 2027 + i * 4, to: 2030 + i * 4, age: 13 + i * 4 })),
   startCoins: 10, taxes: { base: 1, double: 2 }, crews: [[0, 3], [50, 4], [70, 5], [88, 6]],
-  quiet: true, // no votes on projects and no ministries behind them: that comes in the full game
+  quiet: true, // no ministries behind projects: that comes in the full game
+  votesFrom: 3, // parliament starts to vote on the plan in this turn (0 is the first)
 };
 // The rules of a mode, from the usual ones.
 const campaignRules = (eco, mode) => ({ ...eco, ...(mode === 'learn' ? LEARN : {}), campaign: { ...CAMPAIGN, kinds: CAMPAIGN.kinds[mode], hours: mode === 'learn' ? { ...CAMPAIGN.hours, people: 2, summit: 1 } : CAMPAIGN.hours, room: CAMPAIGN.inflation.room[mode] } });

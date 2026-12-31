@@ -102,25 +102,19 @@ Object.assign(TEXT, {
 
   // ---------- Parliament ----------
   parlTitle: ['Parliament', 'Их хурал'],
-  parlText: ['126 seats. A law needs 64 votes.', '126 суудалтай. Хууль батлахад 64 санал хэрэгтэй.'],
+  parlText: ['126 seats. Every plan needs 64 votes.', '126 суудалтай. Төлөвлөгөө бүрд 64 санал хэрэгтэй.'],
   bloc_own: ['Your people', 'Таны тал'], bloc_herders: ['Countryside group', 'Хөдөөгийнхөн'], bloc_families: ['Families’ group', 'Айл өрхийнхөн'], bloc_young: ['Young group', 'Залуучууд'], bloc_business: ['Business group', 'Бизнесийнхэн'],
   seatsN: ['{n} seats', '{n} суудал'],
-  votesNow: ['{yes} would vote yes', '{yes} нь дэмжинэ'],
   votesPass: ['It passes', 'Батлагдана'],
   votesShort: ['{n} votes short', '{n} санал дутуу'],
-  billTitle: ['Vote on “{law}”', '«{law}» хуулийн санал хураалт'],
-  vw_likes: ['like this law', 'энэ хуулийг дэмжинэ'], vw_angry: ['like the law but are angry with you', 'хуулийг дэмжих ч танд бухимдсан'], vw_against: ['are against this law', 'энэ хуулийн эсрэг'], vw_content: ['are content with you, so yes', 'танд сэтгэл хангалуун тул дэмжинэ'], vw_unhappy: ['aren’t happy enough with you', 'танд сэтгэл дундуур'], vw_deal: ['you have a deal', 'та тохиролцсон'],
   dealCoins: ['Pay for their roads: {n}', 'Нутагт нь зам засах: {n}'],
   dealPromise: ['Promise: {need}', 'Амлах: {need}'],
   dealPromise_t: ['Until {year}. If you break it, they won’t forget.', '{year} он хүртэл. Зөрчвөл мартахгүй.'],
   dealOff: ['Cancel the deal', 'Тохиролцоогоо цуцлах'],
-  passIt: ['Bring it to a vote', 'Санал хураалгах'],
-  tapVote: ['See the vote', 'Саналыг харах'],
-  lawVotes: ['{yes} of 126', '126-аас {yes}'],
 
   // ---------- Elections ----------
   campTitle: ['The election is coming', 'Сонгууль дөхлөө'],
-  campText: ['If people voted today, you would get {n} of 126 seats. You need 64 to pass laws alone.', 'Өнөөдөр сонгууль болбол та 126-аас {n} суудал авна. Хуулиа ганцаараа батлахад 64 хэрэгтэй.'],
+  campText: ['If people voted today, you would get {n} of 126 seats. Every plan needs 64 votes, so more seats mean fewer deals.', 'Өнөөдөр сонгууль болбол та 126-аас {n} суудал авна. Төлөвлөгөө бүрд 64 санал хэрэгтэй тул суудал олон байх тусам тохиролцох нь багасна.'],
   camp_travel: ['Visit every province', 'Аймаг бүрээр явах'], camp_travel_t: ['Tea in a hundred gers. Slow and honest.', 'Зуун айлд цай уух. Удаан ч шударга зам.'], camp_travel_r: ['You came back tired, with mud on your boots. People say you listen.', 'Гутал шаварт дарагдсан, өөрөө ядарсан ч ард түмэн «сонсдог хүн» гэнэ.'],
   camp_record: ['Show what you finished', 'Хийсэн ажлаа харуулах'], camp_record_t: ['It only works if your government gets things done.', 'Засгийн газар тань ажлаа хийдэг бол л үр дүнтэй.'], camp_record_r: ['You put up photos: before and after. People looked for a long time.', 'Өмнөх, дараах зургуудаа дэлгэв. Хүмүүс удаан харж зогслоо.'],
   camp_promise: ['Promise what they want', 'Хүссэнийг нь амлах'], camp_promise_t: ['Many votes now. {who} will wait for: {need}.', 'Одоохондоо олон санал авна. {who} үүнийг хүлээнэ: {need}.'], camp_promise_r: ['They cheered. Somebody in the back wrote it down, with the date.', 'Тэд алга ташив. Ард нь нэг хүн огноотой нь тэмдэглэж авлаа.'],
@@ -133,8 +127,7 @@ Object.assign(TEXT, {
   elecMore: ['You won {n} seats, {d} more than before.', 'Та {n} суудал авлаа. Өмнөхөөс {d}-аар олон.'],
   elecLess: ['You won {n} seats, {d} fewer than before.', 'Та {n} суудал авлаа. Өмнөхөөс {d}-аар цөөн.'],
   elecSame: ['You won {n} seats, the same as before.', 'Та {n} суудал авлаа. Өмнөхтэй адил.'],
-  elecMajor: ['You can pass laws alone.', 'Хуулиа ганцаараа баталж чадна.'],
-  elecMinor: ['You need other groups for every law.', 'Хууль бүрд бусдын дэмжлэг хэрэгтэй.'],
+  elecMinor: ['Every plan needs {n} more votes from other groups.', 'Төлөвлөгөө бүрд бусад бүлгээс дахин {n} санал хэрэгтэй.'],
   elecAsk: ['{bloc} only joins you if {who} becomes the minister for this: {post}.', '{bloc} таны талд орохын тулд нэг шаардлага тавив. {post}: сайд нь {who} болно.'],
 
   // ---------- What happened to the government ----------

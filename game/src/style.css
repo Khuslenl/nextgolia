@@ -851,3 +851,20 @@ body[data-step=plan] .say.quiet{position:absolute;width:1px;height:1px;overflow:
 @media(max-height:480px) and (orientation:landscape){.purse{flex-wrap:wrap}[data-act=page]{font-size:12.5px;letter-spacing:-.04em;padding-inline:4px}}
 @media(max-width:339px){.meter b{font-size:13px;letter-spacing:-.05em}.meter i{font-size:9.5px;letter-spacing:-.06em;padding:2px}}
 .purse{flex-wrap:wrap}
+
+/* Version 19: the vote of parliament on every plan. */
+.purse .voices{background:none;border:0;padding:0;color:inherit;text-align:left;min-width:44px;min-height:44px;cursor:pointer}
+.purse .voices b{color:var(--mint);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}.purse .voices.warn b{color:var(--poor)}.purse .voices span{max-width:74px}
+.big.short{background:#3a1f4e;color:#ffd3df;box-shadow:inset 0 0 0 2px #ff7a9d}
+.tally{font-style:normal;font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.hallbox{display:grid;gap:8px;padding:12px 14px;background:#141b4b;border-left:3px solid var(--mint)}.hallbox h3{margin:0;display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.hallbox ul{display:grid;gap:5px;font-size:14.5px;line-height:1.35}.hallbox li{padding-left:11px;border-left:3px solid var(--mint)}.hallbox li.no{border-color:#ff7a9d}
+.votes .who b{display:flex;align-items:center;gap:7px}.votes .share{display:block;height:7px;background:linear-gradient(90deg,var(--r) var(--w),#ffffff1f var(--w))}
+.votes .why2{display:flex;flex-wrap:wrap;gap:6px}.votes .why2 span{padding:3px 8px;font-size:13.5px;line-height:1.3;background:var(--yesbg);color:#b9ffe6}.votes .why2 span.no{background:var(--nobg);color:#ffd3df}
+.votes .nay p,.votes .aye p{color:var(--soft)}
+.hallitems{display:grid;gap:0}.hallitems li{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #ffffff1a;font-size:15px;line-height:1.3}.hallitems .pill{min-height:44px;padding:6px 12px;font-size:14px}
+.pair.one{grid-template-columns:1fr;margin-bottom:12px}
+.purse .voices.idle b{color:#fff}
+@media(min-width:380px) and (max-width:560px){.purse:has(.voices){flex-wrap:nowrap;align-items:flex-start}.purse:has(.voices) .left b{font-size:clamp(18px,5vw,24px);white-space:nowrap}.purse:has(.voices) b{font-size:19px}.purse:has(.voices) span{font-size:11.5px}.purse:has(.voices) p:not(.left) span,.purse .voices span{max-width:66px;overflow-wrap:anywhere}}
+.votes summary{min-height:44px;display:inline-flex;align-items:center;gap:8px;font-size:15px}.votes summary .tally{text-decoration:none}
+@media(min-width:380px) and (max-width:560px){.purse:has(.voices) p:not(.left) span{max-width:74px;font-size:11px}.purse .voices span{max-width:60px;font-size:11px}}

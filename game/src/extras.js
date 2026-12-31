@@ -299,8 +299,8 @@ const extraActs = {
   },
   leaveRoom() {
     const m = app.mo, R = MOMENTS.room, mood = {}; m.marks.forEach((x, i) => { const who = R.asks[m.asks[i]].who; mood[who] = (mood[who] || 0) + R[x]; });
-    // Parliament has already voted: a worse mood can't take back a law or a budget that was passed.
-    const before = app.game; give({ mood }); if (!engine.project(answered(app.game), app.plan)) app.game = before;
+    // Parliament has already voted: a worse mood can't take back a plan that passed.
+    const before = app.game; give({ mood }); if (engine.gov && !hallNow(app.plan).ok) app.game = before;
     app.game.rooms = (app.game.rooms || 0) + 1; app.game.roomAt = app.game.turn; app.mo = null; act.build();
   },
   // The end

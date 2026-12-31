@@ -20,12 +20,12 @@ function govSheet(part) {
 
 // ---------- The budget ----------
 const passedDial = () => (app.step === 'plan' && app.plan.dial) || {};
-const draftDial = () => (app.step === 'plan' && app.budget) || passedDial();
-const drafting = () => app.step === 'plan' && !!app.budget && engine.LINES.some((l) => l in app.budget && app.budget[l] !== (l in passedDial() ? passedDial()[l] : app.game.rule.dial[l] || 0));
+// The plan with one line of the budget changed. A line that is back where it was counts as unchanged.
+const withLine = (l, n) => { const dial = { ...passedDial(), [l]: n }; if (n === (app.game.rule.dial[l] || 0)) delete dial[l]; return Object.keys(dial).length ? dial : null; };
 const lineEffect = (id, n) => (n ? moodsOf({ mood: engine.gov.lines[id][n].like }) : '');
 const REST = { in: 12.4, out: 12 }; // the real budget of 2025 without the lines above: 36.3 in, 34.8 out (percent of the economy, source: budget)
 function budgetPart() {
-  const g = app.game, plan = app.step === 'plan', rows = engine.budgetOf(g, draftDial()), vote = !g.short;
+  const g = app.game, plan = app.step === 'plan', rows = engine.budgetOf(g, passedDial());
   const total = (tax) => REST[tax ? 'in' : 'out'] + rows.filter((x) => x.tax === tax).reduce((a, x) => a + (x.real || 0) + (tax ? x.coins : -x.coins), 0), into = total(true), out = total(false);
   const row = (x) => {
     const was = g.rule.dial[x.id] || 0, key = (k) => (k < 0 ? 'm' : k), changed = x.n !== was;
@@ -33,15 +33,13 @@ function budgetPart() {
       <div class="switch dial" role="group" aria-label="${t('line_' + x.id)}">${[-1, 0, 1].map((k) => `<button data-act="line" data-p="${x.id}" data-k="${k}" aria-pressed="${k === x.n}" ${plan ? '' : 'disabled'}>${t('dial_' + key(k))}</button>`).join('')}</div>${x.n ? `<p class="small">${t(`line_${x.id}_${key(x.n)}`)}</p>${lineEffect(x.id, x.n)}` : ''}</li>`;
   };
   const raised = rows.filter((x) => x.tax && x.n > 0).length, group = (post) => { const list = rows.filter((x) => x.post === post); return `<h3>${post === 'money' ? t('taxesTitle') : t('spendTitle', { post: t('post_' + post) })}</h3>${post === engine.POSTS[1] && officeOn() ? `<p class="small">${t('deskEffect', { n: Math.round(engine.gov.work.more.power * 100) })}</p>` : ''}<ul class="lines">${list.map(row).join('')}</ul>${post === 'money' && raised ? `<p class="small">${t('collectNote', { n: Math.round(engine.collected(g) * 100) })}${raised > engine.gov.taxed.most ? ` <b class="no">${t('taxedNote')}</b>` : ''}</p>` : ''}${post !== 'money' && g.thin[post] > 1 ? `<p class="small no">${t('thinWarn', { n: g.thin[post] })}</p>` : ''}`; };
-  let foot = '';
-  if (plan && drafting()) {
-    const v = engine.votesOn(g, 'budget', dealsFor('budget'), undefined, app.budget), ok = v.yes >= v.need, d = rows.reduce((a, x) => a + x.coins, 0) - engine.budgetOf(g).reduce((a, x) => a + x.coins, 0);
-    foot = `<div class="stick draft"><p><b>${t('draftIs')}</b> ${t('draftCoins', { n: cash(d, true) })}${vote ? ` · <span class="${ok ? 'yes' : 'no'}">${t('draftVotes', { yes: v.yes })}</span>` : ''}</p><div class="pair">${btn('undraft', t('draftUndo'), 'pill')}${btn(vote ? 'billBudget' : 'passBudget', t(vote ? 'passIt' : 'passNow'), 'big')}</div></div>`;
-  } else if (plan) foot = `<p class="small">${t('draftNone')}</p>`;
-  else foot = `<p class="small">${t('budgetPlanOnly')}</p>`;
+  let foot = `<p class="small">${t(plan ? 'draftNone' : 'budgetPlanOnly')}</p>`;
+  if (plan && passedBudget()) {
+    const d = rows.reduce((a, x) => a + x.coins, 0) - engine.budgetOf(g).reduce((a, x) => a + x.coins, 0), v = hallOn() && hallNow();
+    foot = `<div class="stick draft"><p><b>${t('draftIs')}</b> ${t('draftCoins', { n: cash(d, true) })}${v ? ` · <span class="${v.ok ? 'yes' : 'no'}">${t('draftVotes', { yes: v.yes })}</span>` : ''}</p><div class="pair">${btn('undraft', t('draftUndo'), 'pill')}${v ? btn('hall', t('hallSee'), 'big') : btn('close', t('close'), 'big')}</div></div>`;
+  }
   const bar = (key, n, rest, cls) => `<div class="flow f-${cls}"><span>${t(key)}</span><u style="--w:${Math.min(100, n * 2)}%"></u><b>${oneDigit(n)}%</b></div>`;
-  const passed = plan && !drafting() && engine.changedLines(g, app.plan.dial).length;
-  return `${passed ? `<p class="verdict">${t('budgetPassed')}</p>` : ''}<p class="small">${t('budgetText')}</p><div class="flows">${bar('moneyIn', into, 0, 'in')}${bar('moneyOut', out, 0, 'out')}<p class="small">${t('budgetLeft')}: <b class="${into >= out ? 'yes' : 'no'}">${signed(into - out, 1)}%</b>. ${t('budgetBase')}</p></div>
+  return `<p class="small">${t('budgetText')}</p><div class="flows">${bar('moneyIn', into, 0, 'in')}${bar('moneyOut', out, 0, 'out')}<p class="small">${t('budgetLeft')}: <b class="${into >= out ? 'yes' : 'no'}">${signed(into - out, 1)}%</b>. ${t('budgetBase')}</p></div>
     ${engine.POSTS.map(group).join('')}<ul class="lines rest"><li><div class="linehead"><b>${t('restIn')}</b><span>${t('whole', { n: oneDigit(REST.in) })}</span></div></li><li><div class="linehead"><b>${t('restOut')}</b><span>${t('whole', { n: oneDigit(REST.out) })}</span></div></li></ul>
     <p class="small">${t('budgetSources')} ${['budget', 'education', 'healthspend'].map(sourceLine).join(' ')}</p><p class="fact"><b>${t('taxFacts')}.</b> ${t('realTax_a')} ${t('realTax_b')} ${sourceLine('taxrates')} ${t('realTax_c')} ${sourceLine('tax2027')}</p>${foot}`;
 }
@@ -63,7 +61,7 @@ function teamPart() {
     if (y && y.id === 'now') return `<li>${actingChair(p)}${pick(p, y)}</div></li>`;
     const n = Math.round(g.faith[p]), w = faithWord(n), marks = y ? g.grades[p].filter((x) => x.who === y.id && x.turn >= y.from) : [], last = marks.at(-1);
     return `<li><div class="chair">${ministerFace(y && y.id)}<div><small>${t('post_' + p)}: ${t(`post_${p}_t`)}</small><h3>${y ? fullName(y.id) : t('noMinister')}</h3><p class="small">${y ? `<b>${minister(y.id)}.</b> ${t(`min_${y.id}_t`)}` : t('noMinister_t')}</p>${y ? `<div class="faith f-${w}"><u style="--w:${n}%"></u><span>${t(w)}</span></div>` : ''}</div>${pick(p, y)}</div>
-      ${y ? `<div class="report"><span><b>${t('gradeTitle')}</b> <small>${last ? t('gradeOf', { what: t('grade_' + p) }) : t('gradeNone')}</small></span>${last ? gradeBars(marks) + gradeTag(last.score) : ''}</div>${knownBy(y.id)}${runsNow(p)}${y.old ? `<span class="lasts">${t('experienced')}</span>` : ''}${tipRecord(g, y.id)}` : ''}</li>`;
+      ${y ? `<div class="report"><span><b>${t('gradeTitle')}</b> <small>${last ? t('gradeOf', { what: t('grade_' + p) }) : t('gradeNone')}</small></span>${last ? gradeBars(marks) + gradeTag(last.score) : ''}</div>${bringsVotes(y.id)}${knownBy(y.id)}${runsNow(p)}${y.old ? `<span class="lasts">${t('experienced')}</span>` : ''}${tipRecord(g, y.id)}` : ''}</li>`;
   };
   return `<p class="small">${t('govText')}${door ? '' : ` ${t('pickLater')}`}</p>${anyNow ? `<p class="small">${t('nowSeat_t')}</p>` : ''}<ul class="cabinet">${engine.POSTS.map(row).join('')}</ul>
     ${g.deals.length ? `<h3>${t('owedTitle')}</h3><ul class="facts">${g.deals.map((d) => `<li class="${engine.holds(g, d.ask, engine.CITY) ? 'yes' : 'no'}">${t('owed', { who: t('p_' + d.bloc), need: need(d.ask), year: year(Math.min(d.by, engine.LAST - 1)).to })}</li>`).join('')}</ul>` : ''}
@@ -82,17 +80,19 @@ function membersOf(g) {
   const kept = (g.kept || []).map((id) => { const m = old[id], bloc = seats[m.bloc] ? m.bloc : Object.keys(seats).sort((a, b) => seats[b] - seats[a])[0]; seats[bloc] -= 1; return { ...m, bloc, stays: true }; });
   return { term, list: [...kept, ...madeUp(g.seed, engine.random, seats, term, kept, old.map((m) => m.name))] };
 }
+// Did this member vote yes? A group says how many of its members did. Which ones changes from vote to vote, and nobody is always the one who says no.
+const votedYes = (b, m) => { const all = b.of[m.bloc] || 1; return (m.id * 7 + b.turn * 5) % all < b.yes[m.bloc]; };
 function parlPart() {
   const g = app.game, { term, list } = membersOf(g), choose = g.sworn === false && app.step === 'door', keep = app.keep || [];
   const line = (m) => {
-    const on = choose && keep.includes(m.id), votes = g.ballots.filter((b) => year(b.turn).from >= termYear(m.stays ? 0 : term)), mine = votes.filter((b) => m.bloc === 'own' || b.yes.includes(m.bloc)).length;
+    const on = choose && keep.includes(m.id), votes = g.ballots.filter((b) => year(b.turn).from >= termYear(m.stays ? 0 : term)), mine = votes.filter((b) => votedYes(b, m)).length;
     return `<li class="${on ? 'on' : ''}"><i style="--r:${BLOC_COLOR[m.bloc]}"></i><span><b>${nameIn(m.name, prefs.lang)}</b><small>${t('bloc_' + m.bloc)}${votes.length && choose ? `, ${t('memberVotes', { n: mine, all: votes.length })}` : ''}</small></span>${choose ? `<button class="pill keep" data-act="keepOne" data-k="${m.id}" aria-pressed="${on}">${t(on ? 'goesOn' : 'leaves')}</button>` : `<em>${votes.length ? t('memberVotes', { n: mine, all: votes.length }) : ''}</em>`}</li>`;
   };
   const places = Object.keys(PARLIAMENT.seats), open = app.openAt || [];
   const roster = places.map((at) => { const here = list.filter((x) => x.at === at); return `<details class="place" data-at="${at}" ${open.includes(at) ? 'open' : ''}><summary>${t('at_' + at)} <b>${here.length}</b></summary><ul class="names members">${here.map(line).join('')}</ul></details>`; }).join('');
-  const ballots = g.ballots.slice(-8).reverse().map((b) => `<li class="yes"><small>${year(b.turn).from}</small> ${t('ballotLine', { what: b.law === 'budget' ? t('theBudget') : engine.gov.bills[b.law] ? t(b.law) : t('quote', { x: t('law_' + b.law) }), n: b.n })}</li>`).join('');
+  const ballots = g.ballots.slice(-8).reverse().map((b) => `<li class="yes"><small>${year(b.turn).from}</small> ${t('ballotLine', { n: b.n, what: b.items.slice(0, 3).map(([kind, id]) => t(kind === 'build' ? id : kind === 'line' ? 'line_' + id : 'law_' + id)).join(', ') + (b.items.length > 3 ? '…' : '') })}</li>`).join('');
   return `${choose ? `<div class="choose"><h3>${t('whoGoesOn')}</h3><p>${t('whoGoesOn_t')}</p><p class="small">${t('keepRule')}</p><div class="pair">${btn('keepAll', t('keepAll'), 'pill')}${btn('keepNone', t('keepNone'), 'pill')}</div></div>` : ''}
-    <h3>${term ? t('rosterMade', { year: termYear(term) }) : t('rosterStart')}</h3><p class="small">${t('parlText')} ${sourceLine('seats')}</p>
+    ${app.step === 'plan' && hallOn() ? `<div class="pair one">${btn('hall', t('hallSee'), 'big')}</div>` : ''}<h3>${term ? t('rosterMade', { year: termYear(term) }) : t('rosterStart')}</h3><p class="small">${t('parlText')} ${sourceLine('seats')}</p>
     <div class="pairs">${hemicycle(seatParts(g.seats), engine.gov.seats.need)}${legend(g.seats)}</div>${term === 1 && (g.kept || []).length ? `<p>${t('keptLine', { n: g.kept.length })}</p>` : ''}<p class="small">${t('madeUpRule')}</p>
     <h3>${t('roster')}</h3>${roster}<p class="small">${sourceLine('constituencies')}</p><h3>${t('votesTitle')}</h3><ul class="facts">${ballots || `<li>${t('votesNone')}</li>`}</ul>${choose ? `<div class="stick draft"><p><b>${t('keepCount', { n: keep.length })}</b></p>${btn('swear', t('keepDone'), 'big')}</div>` : ''}`;
 }
@@ -149,14 +149,12 @@ const stayGov = () => { const y = $('sheet').scrollTop; app.openAt = [...$('shee
 const budgetActs = {
   gov: (d) => govSheet((d && d.k) || null),
   govTab(d) { play('pick'); govSheet(d.k); $('sheet').scrollTop = 0; $('sheet').querySelector(`[data-act=govTab][data-k=${d.k}]`).focus({ preventScroll: true }); },
-  line(d) { if (app.step !== 'plan') return; app.budget = { ...draftDial(), [d.p]: +d.k }; app.asks = null; play(+d.k > 0 ? 'better' : 'pick'); stayGov(); const b = $('sheet').querySelector(`[data-act=line][data-p=${d.p}][data-k="${d.k}"]`); if (b) b.focus({ preventScroll: true }); },
-  undraft() { app.budget = app.asks = null; play('drop'); stayGov(); },
-  billBudget: () => billSheet('budget'),
-  passBudget() { app.plan.dial = { ...app.budget }; app.budget = app.asks = null; play('law'); redraw(); stayGov(); },
+  line(d) { if (app.step !== 'plan') return; app.plan.dial = withLine(d.p, +d.k); play(+d.k > 0 ? 'better' : 'pick'); redraw(); stayGov(); const b = $('sheet').querySelector(`[data-act=line][data-p=${d.p}][data-k="${d.k}"]`); if (b) b.focus({ preventScroll: true }); },
+  undraft() { app.plan.dial = null; play('drop'); redraw(); stayGov(); },
   hear(d) {
     const x = engine.ideas(app.game).find((y) => y.id === d.k); if (!x) return; const [what, id, n] = x.do;
-    if (what === 'line') { if (!ideaIn(x)) { app.budget = { ...draftDial(), [id]: n }; app.asks = null; } govSheet('budget'); const e = $('sheet').querySelector(`[data-act=line][data-p=${id}]`); if (e) e.closest('li').scrollIntoView({ block: 'center' }); return; }
-    if (what === 'law') return ideaIn(x) ? act.laws() : act.bill({ k: id }); if (what === 'build') return ideaIn(x) ? null : act.arm({ k: id }); if (what === 'speed') return act.mineHelp(); act.money();
+    if (what === 'line') { if (!ideaIn(x)) { app.plan.dial = withLine(id, n); redraw(); } govSheet('budget'); const e = $('sheet').querySelector(`[data-act=line][data-p=${id}]`); if (e) e.closest('li').scrollIntoView({ block: 'center' }); return; }
+    if (what === 'law') return act.laws(); if (what === 'build') return ideaIn(x) ? null : act.arm({ k: id }); if (what === 'speed') return act.mineHelp(); act.money();
   },
   keepOne(d) { const id = +d.k, k = app.keep || []; app.keep = k.includes(id) ? k.filter((x) => x !== id) : [...k, id]; play('pick'); stayGov(); const b = $('sheet').querySelector(`[data-act=keepOne][data-k="${id}"]`); if (b) b.focus({ preventScroll: true }); },
   keepAll() { app.keep = SEATS_AT.map((_, i) => i); play('better'); stayGov(); },

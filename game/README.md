@@ -1,4 +1,4 @@
-# The game: version 18
+# The game: version 19
 
 Open `index.html` in a browser to play. It is one file and works offline. It is built from the files in `src/`, so change those, never `index.html` itself.
 
@@ -32,9 +32,9 @@ Open `index.html` in a browser to play. It is one file and works offline. It is 
 | Start screen, end screens, collection, moments, picture card, result code | `src/extras.js` | Both |
 | Tapping things on the map, the full-screen map, looking back in time, map buttons, keyboard | `src/hands.js` | Both |
 | The door screens, the faces, the list of decisions, every way to finish an objective | `src/door.js` | Both |
-| The desk, story scenes, ministers, votes in parliament, elections, "How it all happened" | `src/state.js` | Both |
+| The desk, story scenes, ministers, elections, "How it all happened" | `src/state.js` | Both |
 | Forecast, business case, price charts, Economy half, review and summit screens | `src/numbers.js` | Both |
-| Who carries a project out, and its vote in parliament | `src/bills.js` | Both |
+| Who carries a project out, and the vote of parliament on every plan | `src/bills.js` | Both |
 | The Real Mongolia page | `src/real.js` | Both |
 | The government page: budget, ministers, members, charts | `src/budget.js` | Both |
 | 3D map, pictures, the other screens, colors | `src/scene.js`, `src/art.js`, `src/ui.js`, `src/style.css` | Both |
@@ -109,21 +109,33 @@ Each turn now starts at a desk. What can't wait is on top, and the people at the
 - **Ministers.** Four ministries: money, people, works, land. Each has three candidates who are good at something, like some things and hate others. A minister who stops trusting the player leaves. Every game starts with acting ministers, who change nothing, and the player can pick their own at no cost.
 - **Budgets.** See the next part.
 - **13 long stories.** Something the player did or left undone sets a story off: no open contracts law, no spare power, a budget cut for two turns, a crowded capital. Each scene shows how it came to this, and the choice decides the next scene, sometimes years later. The first story of a turn takes no time. If the player skips one, the minister decides. Ten of the 13 can happen in one game. Eleven are close to something real and show the fact with its source.
-- **Parliament.** 126 seats, and a law needs 64. Four groups vote by what the law means for them and by how their people feel. A "no" can be turned with coins or with a promise. A promise that isn't kept by its year costs a lot.
-- **Elections every four years:** 2028, 2032 and so on. Mood and the campaign decide the seats. With fewer than 45 seats, the biggest group asks for a ministry.
+- **Parliament** votes on every plan. See “Parliament votes on every plan” below.
+- **Elections every four years:** 2028, 2032 and so on. Mood and the campaign decide the seats. The player can win 24 to 62 seats, so some votes always have to come from other groups. With fewer than 38 seats, the biggest group asks for a ministry.
 - **How it all happened:** a list of everything the player decided, what others decided without them, and what came of it.
 - Learn as you play has fewer of these: stories from the third turn, budgets and laws from the fourth, no elections.
 
 ## Budget, report cards and members
 
 - **The state budget has 11 lines:** four taxes (income tax with social insurance, VAT, company tax, and the tax on vodka, tobacco and fuel) and seven kinds of spending. Each can go down, stay or go up. Where a real size is known, it is shown as a share of the economy, with its source: IMF for 2025, World Bank for schools (2025) and hospitals (2023). What a change does is a game rule.
-- **A changed budget needs 64 of 126 votes**, like a law. Each group looks at what the changes do to its people, and a "no" can be turned with coins or a promise.
 - **Every project belongs to a ministry** (version 17). A minister who knows that kind of project makes it 15% cheaper and 15% stronger, and one turn faster once experienced. A weak report card makes projects 10% dearer and 10% weaker. Without a minister they cost 15% more and open a turn later. A bigger or smaller budget for the ministry changes the results by 10%. Acting ministers change nothing. All of this is a game rule (`leads`, `knows`, `work` in `mongolia-government.js`).
-- **Eight big projects need a vote** (version 17): railway, copper plant, refinery, battery factory, dry port, national park, reservoir and green city. Each group says why it is for or against. A project can pass over a group's head, but that group's mood falls by 6 points unless it gets a deal (`bills`, `overruled`). The guided first game has no votes on projects.
 - **A government that works badly collects less** of a higher tax, and more than two higher taxes at once hurt business.
 - **Report cards:** every turn the player's own ministers get 0 to 100 points from the numbers of their ministry. Good years make a minister experienced. Two weak reports in a row annoy people.
 - **Suggestions:** ministers suggest up to two things while planning. Some help the country, some help the minister's friends. If the player follows one, the results compare the same turn with and without it and say if the minister was right.
 - **Numbers:** a page with charts and a table of every turn.
+
+### Parliament votes on every plan (version 19)
+
+Once a turn, parliament votes on the whole plan together: new projects, laws and budget changes. This replaces the separate votes of version 17. 64 of 126 votes are needed. Everything here is a game rule (`vote`, `seats`, `friends`, `views`, `bills`, `deal` in `mongolia-government.js`; the counting is `parliament()` in `engine.js`).
+
+- **The number of votes stands next to the money and the crews**, and changes with everything the player adds. Every project, law and budget line shows how many votes it wins or loses. If the plan is short of votes, the big button says how many are missing and opens the vote.
+- **How a group votes:** by what the plan does for its voters, by how those people feel, and by which ministers are close to it. The longer the player governs, the more every group expects.
+- **The player's own members** can vote no too, when their voters lose from the plan.
+- **Three ways to win votes:** add something a group wants, make a deal (money, or a promise that must be kept within two turns), or leave something out. With a deal, at least half of the group votes yes. A group that loses a lot asks for twice as much money.
+- **Ministers bring votes.** Each of the twelve is close to one group and brings 14% of its members while loyal. So the best expert isn't always the best choice.
+- **84 votes or more** (two thirds) means officials work faster: one more crew next turn.
+- **Passing a plan over a group's head** costs 6 points of its mood.
+- A plan with nothing new needs no vote, so nobody can get stuck.
+- In the guided first game parliament joins in the fourth turn, and the player has more seats. There are no ministries behind projects there.
 
 ### Real names (version 18)
 
@@ -327,7 +339,7 @@ The same plan without any visitors needs about 52 buildings. With only 18 buildi
 
 `node game/tools/balance.mjs vision`
 
-- **All 47 are possible.** A computer search finished all 47 on Normal after 5,800 tries, with an income of $38,400.
+- **All 47 are possible.** In version 19, with parliament voting on every plan, a computer search finished all 47 on Normal, Hard and Impossible in about 2,000 tries each.
 - **It is hard.** On Normal, a careful simulated player who follows the list finishes about 32. One who clicks without a plan finishes about 20.
 
 The 3D country is based on the factories owner's work in pull request 5. Its colors, shapes and effects come from the logo (`src/logo.svg`, `src/fx.js`): night blue, bright triangles and the rising arrow.

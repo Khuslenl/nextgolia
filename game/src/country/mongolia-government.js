@@ -54,9 +54,6 @@ const GOVERNMENT = {
   },
   collect: { from: 0.55, per: 0.006 },                                  // rule: how much of a higher tax really comes in: a government that works well collects more
   taxed: { most: 2, x: { fx: { growth: -0.8 }, like: { business: -4 } } }, // rule: with more higher taxes than this, everybody buys and hires less
-  // How groups vote on a new budget: by what the changed lines mean for their people, or else by how they feel.
-  budgetVote: { sure: 3, content: 48 },
-
   // Report cards, 0 to 100, for made-up ministers only: how things stand in their ministry, and whether they got better.
   grade: { level: 0.6, base: 22, change: 3, good: 64, turns: 3, strength: 1.25, weak: 42, weakTurns: 2, weakMood: { families: -3, business: -3 } },
 
@@ -82,15 +79,26 @@ const GOVERNMENT = {
   // grades, ideas or stories. After the 2028 election the player decides which members of parliament go on. back: what it does when at least this share of the members goes on, fresh: when fewer do.
   today: { share: 0.5, back: { m: { delivery: 2 } }, fresh: { mood: { young: 6 } } },
 
-  // Parliament. Your own people always vote yes. A group votes yes or no by what the law means for it (views: 1 or -1),
-  // and otherwise by how its people feel. deal: a no can be turned with coins or with a promise.
-  seats: { all: 126, need: 64, own: 50, short: 72, blocs: { herders: 22, families: 20, young: 14, business: 20 } },
+  // Parliament. Every turn it votes once on the whole plan: the new projects, laws and budget changes together.
+  // In each group a share of the members votes yes. How big that share is, from 0 to 1: (all rule)
+  //   base, plus mood for every point its people feel better than 50, plus like for every point the plan is good for them (bad: less),
+  //   plus team for every loyal minister who is close to the group (friends), plus deal when you agreed something with it,
+  //   and tired less by the last turn: the longer somebody governs, the more every group wants to see something for itself.
+  // Your own members vote yes too, but some of them have voters in the groups that lose: rebel is the share that votes no for every point.
+  // most: how far one plan can push a group. broad: with this many votes, two thirds, officials work faster: one more crew next turn.
+  seats: { all: 126, need: 64, own: 44, blocs: { herders: 24, families: 22, young: 15, business: 21 }, first: { own: 56, herders: 20, families: 19, young: 13, business: 18 } }, // first: the guided game
+  vote: { base: 0.22, mood: 0.006, like: 0.035, team: 0.14, deal: 0.5, tired: 0.28, rebel: 0.01, most: 24, broad: 84, over: -8 }, // over: a group that likes a plan this little, and got no deal, remembers it
+  friends: {
+    accountant: 'families', banker: 'business', trader: 'young', teacher: 'young', doctor: 'families', champion: 'herders',
+    engineer: 'families', boss: 'business', inventor: 'young', elder: 'herders', scientist: 'young', ranger: 'families',
+  },
+  // What a law means for a group (views) and how much that counts (weigh). Taking a law back counts the other way, undo as much.
+  weigh: { good: 8, bad: -12, undo: 0.5 },
   views: {
     herds: { herders: -1, young: 1 }, coal: { families: -1, young: 1 }, open: { business: -1, families: 1, young: 1 }, local: { business: -1, families: 1, herders: 1 },
     tax: { business: -1, families: 1, herders: 1 }, insurance: { business: -1, families: 1, herders: 1 }, land: { young: 1, herders: 1 }, voice: { business: -1, families: 1, young: 1 },
   },
-  vote: { angry: 35, content: 52 },
-  deal: { seats: 8, years: 2, kept: 8, broken: -16, brokenWork: -2 }, // one coin for every 8 seats; a promise must be kept within two turns
+  deal: { seats: 8, years: 2, kept: 8, broken: -16, brokenWork: -2 }, // one coin for every 8 seats, twice that for a group that loses a lot. With a deal at least half of a group votes yes. A promise must be kept within two turns
   // What a group asks for, in this order. The first thing that isn't true yet is the price.
   wants: {
     herders: [['count', 1, 'pasture', 'rescue', 'park'], ['count', 3, 'pasture', 'rescue', 'park', 'meat'], ['law', 'land'], ['count', 5, 'pasture', 'rescue', 'park', 'meat', 'schools']],
@@ -119,9 +127,9 @@ const GOVERNMENT = {
     good: { power: 0.05 }, weak: { price: 0.1, power: -0.1 }, old: { turn: -1 }, // good, weak: the last report card. old: experienced, and knows this kind of project
     more: { power: 0.1 }, less: { power: -0.1 },                                  // the budget of the whole ministry
   },
-  // Projects that change a whole region go to parliament before they are built. The groups vote by what it means for them.
-  // overruled: a group that loses from a project and gets no deal remembers it, even when the project passes.
-  overruled: -6,
+  // Big projects change a whole region, so some groups are strongly for them or against them. The other projects are
+  // liked by the groups they help (people.groups.has in mongolia-world.js).
+  overruled: -6, // mood of a group that voted against a plan and got nothing for it
   bills: {
     rail: { herders: -1, business: 1 }, copper: { herders: -1, business: 1 }, refinery: { herders: -1, business: 1, families: 1 }, battery: { families: -1, business: 1, young: 1 },
     port: { families: -1, business: 1 }, park: { herders: -1, business: -1, young: 1 }, reservoir: { herders: -1, families: 1 }, greencity: { business: -1, families: 1, young: 1 },
@@ -129,13 +137,13 @@ const GOVERNMENT = {
 
   // Elections. Your seats: base plus what people feel, plus the campaign. The other seats go to the groups that feel worst.
   election: {
-    base: 54, feel: 1.1, least: 18, most: 84, quiet: -7, first: -4, // quiet: no time for a campaign. first: the 2028 election, before anybody knows you
+    base: 44, feel: 0.6, least: 24, most: 62, quiet: -5, first: -2, // quiet: no time for a campaign. first: the 2028 election, before anybody knows you
     campaign: {
       travel: { now: -1, seats: 5 },               // a visit to all 21 provinces
       record: { by: 'delivery', from: 48, per: 0.5, most: 10 }, // show what works: only good when things work
       promise: { seats: 9, owes: true },           // promise the unhappiest group what it wants. It has to be kept
     },
-    weak: 45, // with fewer seats than this, the biggest group asks for a ministry
+    weak: 38, // with fewer seats than this, the biggest group asks for a ministry
     asks: { herders: ['land', 'elder'], families: ['people', 'doctor'], young: ['works', 'inventor'], business: ['money', 'banker'] },
   },
 };

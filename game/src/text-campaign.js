@@ -2,7 +2,7 @@
 // key: ['English', 'Mongolian'],   {$n} is money: the game writes it as dollars.
 // A row here wins over a row with the same name in the other text files.
 Object.assign(TEXT, {
-  version: ['Test version 18', 'Туршилтын хувилбар 18'],
+  version: ['Test version 19', 'Туршилтын хувилбар 19'],
 
   // ---------- First screens ----------
   question: ['Mongolia has a plan for 2050. Can you make it work?', 'Монголд 2050 он хүртэлх төлөвлөгөө бий. Та хэрэгжүүлж чадах уу?'],
@@ -113,7 +113,7 @@ Object.assign(TEXT, {
   tour_f: ['This is what came true. Below you see why. Good luck!', 'Бодит байдал дээр ийм боллоо. Яагаад гэдгийг доороос хараарай. Амжилт хүсье!'],
   l1: ['New: factories and the mine. Open Economy to see the copper price before you choose how fast to dig.', 'Шинэ: үйлдвэр ба уурхай. «Эдийн засаг» хэсгээс зэсийн үнийг хараад, хэр хурдан ухахаа шийдээрэй.'],
   l2: ['New: four groups of people feel your plans differently. Press Country, then People, to see who is unhappy.', 'Шинэ: төлөвлөгөөг тань дөрвөн бүлэг хүн өөр өөрөөр хүлээж авна. «Улс орон», дараа нь «Ард түмэн» дээр дарж, хэн сэтгэл дундуур байгааг хараарай.'],
-  l3: ['New: inflation. Spend more than the country can take, and everything gets dearer. Economy shows the limit.', 'Шинэ: инфляц. Улсын даацаас их зарцуулбал бүх юм үнэтэй болно. Хязгаарыг «Эдийн засаг» хэсэг харуулна.'],
+  l3: ['New: parliament votes on your plan, and it needs 64 votes. The number stands next to your money. Tap it to see who is for it and who isn’t.', 'Шинэ: төлөвлөгөөг тань Их хурал хэлэлцэнэ. 64 санал хэрэгтэй. Саналын тоо мөнгөний тань хажууд бий. Дээр нь дарж, хэн дэмжиж, хэн эсэргүүцэж байгааг хараарай.'],
   l4: ['New: world prices and the budget. A factory can sell at the market price or at a fixed one.', 'Шинэ: дэлхийн үнэ ба төсөв. Үйлдвэр зах зээлийн үнээр ч, тогтмол үнээр ч зарж болно.'],
   l5: ['The last years. Only what opens before 2050 still counts.', 'Сүүлийн жилүүд. 2050 оноос өмнө ашиглалтад орсон нь л тооцогдоно.'],
   lnews: ['Each danger shows what it costs by 2050. Stop the most expensive ones. You get two plans and no second try.', 'Аюул бүр 2050 он гэхэд ямар хохиролтойг харуулна. Хамгийн их хохиролтойг нь зогсоогоорой. Хоёр арга сонгоно, дахин оролдох боломжгүй.'],
