@@ -2,7 +2,7 @@
 // The rules behind the words are in country/mongolia-government.js and country/mongolia-stories.js. The people are made up.
 Object.assign(TEXT, {
   // ---------- Your desk ----------
-  deskTitle: ['Good morning. What comes first?', 'Өглөөний мэнд. Юунаас эхлэх вэ?'],
+  deskTitle: ['Good morning. What comes first?', 'Өглөөний мэнд! Юунаас эхлэх вэ?'],
   deskMore: ['What’s next?', 'Дараа нь юу хийх вэ?'],
   deskDone: ['Your day is full', 'Өнөөдрийн цаг дууслаа'],
   hoursLeft: ['Time for {n} more', 'Дахиад {n} ажил амжина'],
@@ -13,14 +13,14 @@ Object.assign(TEXT, {
   ifSkippedNobody: ['If you don’t go, nobody decides, and it takes its own course.', 'Та очихгүй бол хэн ч шийдэхгүй, өөрийнхөөрөө л явна.'],
   meetGov: ['Your first government', 'Таны анхны засгийн газар'],
   meetGov_t: ['See what each minister is good at and what makes them leave.', 'Хэн юунд сайн, юунаас болж орхиж явдгийг хараарай.'],
-  dayDone: ['Done for today', 'Боллоо'],
+  dayDone: ['Done for today', 'Өнөөдөртөө болъё'],
   storyFree: ['The first story takes no time.', 'Эхний үйл явдал цаг авахгүй.'],
-  peopleWait: ['People at the door', 'Уулзахаар ирсэн хүмүүс'],
+  peopleWait: ['People at the door', 'Уулзах гэж ирсэн хүмүүс'],
   emptyChair: ['A ministry without a minister', 'Сайдгүй яам'],
   emptyChair_t: ['{post}: nobody is in charge. Pick someone.', '{post}: хариуцах хүн алга. Хүнээ сонгоорой.'],
   campaignCall: ['Election in {year}', '{year} оны сонгууль'],
   campaignCall_t: ['How do you ask people for their vote?', 'Ард түмнээс саналыг нь яаж хүсэх вэ?'],
-  ldesk: ['You can’t do everything in one day. What you skip goes on without you.', 'Бүгдийг амжихгүй. Амжаагүй ажил тань таныг хүлээхгүй.'],
+  ldesk: ['You can’t do everything in one day. What you skip goes on without you.', 'Бүгдийг амжихгүй. Үлдээсэн асуудал тань таныг хүлээлгүй өөрөө шийдэгдэнэ.'],
 
   // ---------- A scene of a story ----------
   howItCame: ['How it came to this', 'Яагаад ийм болсон бэ'],
@@ -109,8 +109,8 @@ Object.assign(TEXT, {
   votesShort: ['{n} votes short', '{n} санал дутуу'],
   dealCoins: ['Pay for their roads: {n}', 'Нутагт нь зам засах: {n}'],
   dealPromise: ['Promise: {need}', 'Амлах: {need}'],
-  dealPromise_t: ['Until {year}. If you break it, they won’t forget.', '{year} он хүртэл. Зөрчвөл мартахгүй.'],
-  dealOff: ['Cancel the deal', 'Тохиролцоогоо цуцлах'],
+  dealPromise_t: ['Until {year}. If you break it, they won’t forget.', '{year} он хүртэл. Зөрчвөл удаан санаж явна.'],
+  dealOff: ['Cancel the deal', 'Тохироогоо цуцлах'],
 
   // ---------- Elections ----------
   campTitle: ['The election is coming', 'Сонгууль дөхлөө'],
@@ -145,10 +145,10 @@ Object.assign(TEXT, {
   bill_state: ['Ministers and budgets', 'Сайд нар, төсөв'],
   cause_state: ['your government and its stories', 'засгийн газар, өрнөсөн үйл явдал'],
   tab_story: ['Our story', 'Түүх'],
-  how_door_d: ['The stories at the top can’t wait. If you skip one, your minister decides.', 'Дээд талын үйл явдал хүлээхгүй. Алгасвал сайд тань шийднэ.'],
-  how_scene_a: ['Read how it came to this, then choose.', 'Яагаад ийм болсныг уншаад сонголтоо хийгээрэй.'],
-  how_scene_b: ['A face on a choice shows what your minister would do. They aren’t always right.', 'Сонголт дээрх нүүр нь сайд тань юу хийхийг харуулна. Тэд үргэлж зөв биш.'],
-  how_scene_c: ['Most stories go on for years. What you built, passed and promised opens better choices.', 'Ихэнх нь олон жил үргэлжилнэ. Барьсан, баталсан, амласан бүхэн тань илүү сайн сонголт нээнэ.'],
+  how_door_d: ['The stories at the top can’t wait. If you skip one, your minister decides.', 'Дээд талын асуудлууд хүлээхгүй. Алгасвал сайд тань өөрөө шийднэ.'],
+  how_scene_a: ['Read how it came to this, then choose.', 'Яагаад ийм болсныг уншаад сонгоорой.'],
+  how_scene_b: ['A face on a choice shows what your minister would do. They aren’t always right.', 'Сонголт дээрх нүүр нь сайд тань юу хийхийг харуулна. Сайд нар үргэлж зөв байдаггүй.'],
+  how_scene_c: ['Most stories go on for years. What you built, passed and promised opens better choices.', 'Ихэнх асуудал олон жил үргэлжилнэ. Барьсан, баталсан, амласан зүйл тань илүү сайн сонголт нээнэ.'],
   src_coaltheft: ['Coal that went missing: 385,000 tons, 2013 to 2019', 'Алга болсон нүүрс: 385 мянган тонн, 2013–2019 он'],
   src_seats: ['Parliament: 126 seats, 64 for a majority', 'Их хурал: 126 суудал, олонх нь 64'],
   src_darkhours: ['Planned power cuts in Ulaanbaatar', 'Улаанбаатарт тог хязгаарлах хуваарь'],

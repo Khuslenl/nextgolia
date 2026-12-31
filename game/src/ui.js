@@ -27,7 +27,8 @@ const saved = store.get();
 let app = fresh();
 if (saved && saved.app && saved.app.game && saved.app.game.m) app = { ...app, ...saved.app };
 useMode(app.mode, app.level);
-const prefs = { lang: (navigator.language || '').startsWith('mn') ? 'mn' : 'en', mute: false, still: wantsStill(), ...(saved && saved.prefs) };
+const prefs = { lang: 'mn', mute: false, still: wantsStill(), ...(saved && saved.prefs) }; // the game is made in Mongolian first; English is one tap away
+if (!prefs.chosen) prefs.lang = 'mn';
 
 function t(key, vars = {}) {
   const row = TEXT[key];
@@ -634,7 +635,7 @@ const act = {
       <h3>${t('numbersTop')}</h3><ul class="gloss">${engine.METRICS.map((k) => `<li>${sign(METER_SIGN[k])}<div><b>${t(k)}</b><p>${t('gloss_' + k)}</p></div></li>`).join('')}</ul>
       <h3>${t('otherWords')}</h3><ul class="gloss">${words.map(([k, icon]) => `<li>${sign(icon)}<div><b>${t('word_' + k)}</b><p>${t('gloss_' + k)}</p></div></li>`).join('')}</ul>`);
   },
-  lang() { prefs.lang = prefs.lang === 'en' ? 'mn' : 'en'; redraw(); },
+  lang() { prefs.lang = prefs.lang === 'en' ? 'mn' : 'en'; prefs.chosen = true; redraw(); },
   menu: menuSheet,
   close() { $('sheet').close(); },
   sound() { act.mute(); menuSheet(); },

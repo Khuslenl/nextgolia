@@ -1,4 +1,4 @@
-# The game: version 20
+# The game: version 21
 
 Open `index.html` in a browser to play. It is one file and works offline. It is built from the files in `src/`, so change those, never `index.html` itself.
 
@@ -92,13 +92,15 @@ Nothing here changes the rules or the score.
 
 ## Sound
 
-The page makes every sound itself, so there are no recordings and nothing to license. Sounds are on until the player taps the speaker button. Each sound is one line in `SOUNDS`, and `play('name')` in `ui.js` decides where it plays. The tune at the end is made up for the game.
+The page makes every sound itself, so there are no recordings and nothing to license. Version 21 replaced the cartoon sounds (goat, coins, whistle, jingles) with a quiet, serious set: felt piano, low strings, wind, engines, paper and a stamp, all in one large room. Sounds are on until the player taps the speaker button. Each sound is one line in `SOUNDS` in `src/sound.js` (seconds, loudness, how much of the room is heard, how it is made), and `play('name')` in `ui.js` decides where it plays. They are made in the background after the page has loaded, so they don't slow the game.
 
 ## Writing the Mongolian text
 
-- Write from the meaning, not word by word from the English. Keep sentences short, and leave out та, таны, байна and нь where the sentence works without them.
+**Mongolian is the main language (version 21).** The game opens in Mongolian for everyone, and one button switches to English. The game remembers English only if the player picked it. Write a new line in Mongolian first, from what the screen means, and the English after it. Check new screens in Mongolian first: its words are longer. The headline letters are `src/fonts/nextgolia-cyrillic.woff2`, drawn from the logo's font. They are wide, so keep headlines short.
+
+- Write whole, plain sentences that end in a verb, the way people talk. Avoid office words such as хэрэгжүүлэх, хүрээнд and зорилготой. Leave out та, таны, байна and нь where the sentence works without them.
 - Buttons end in -х (Хаах, Барих). Instructions end in -аарай, -ээрэй. Results end in -лаа, -жээ or -сан.
-- Use one word for each game idea: ээлж (turn), зоос (coins), бригад (work crew), арга (plan for a problem), аюул and боломж (danger, chance), бүс (region), зорилго (goal), зорилт (objective), амлалт (promise), гэрээ (deal), санал (offer), сонгууль (vote), нөлөө (say), цахилгааны нөөц (spare power), хүчин чадал (running strength), өргөтгөх (make better).
+- Use one word for each game idea: ээлж (turn), зоос (coins), бригад (work crew), арга (plan for a problem), аюул and боломж (danger, chance), бүс (region), зорилго (goal), зорилт (objective), амлалт (promise), гэрээ (deal), санал (offer), сонгууль (vote), нөлөө (say), цахилгааны нөөц (spare power), хүчин чадал (running strength), өргөтгөх (make better). A project card has Сайн тал and Муу тал (good and bad side), and «2050 оны биелэлт» is the forecast in percent.
 - Names of the goals and objectives are copied from the official Vision 2050 site. Don't reword them.
 - After a number in braces, write any ending, such as `{n}-аас`. The game picks the right one (3-аас, 4-өөс).
 

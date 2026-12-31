@@ -6,7 +6,7 @@ Object.assign(TEXT, {
   whole: ['{n}% of the economy', 'ДНБ-ий {n}%'],
 
   // ---------- The budget ----------
-  budgetText: ['{$1} is about 1% of everything the country earns. The money you spend is what is left for new projects after the normal costs of the state.', '{$1} доллар нь улсын бүх орлогын 1% орчим. Төрийн ердийн зардлаас үлдсэн мөнгөөр та шинэ төсөл хэрэгжүүлнэ.'],
+  budgetText: ['{$1} is about 1% of everything the country earns. The money you spend is what is left for new projects after the normal costs of the state.', '{$1} доллар бол улсын нийт орлогын 1% орчим. Төрийн ердийн зардлаас үлдсэн мөнгөөр шинэ төсөл эхлүүлнэ.'],
   moneyIn: ['Money in', 'Орлого'], moneyOut: ['Money out', 'Зарлага'], budgetLeft: ['Balance', 'Тэнцэл'],
   taxesTitle: ['Taxes', 'Татвар'], spendTitle: ['Spending: {post}', 'Зарлага: {post}'],
   budgetBase: ['As in 2025, before your projects. Your changes are added on top.', '2025 оны бодит төсөв дээр таны өөрчлөлтийг нэмж тооцсон. Төслүүд ороогүй.'],
@@ -15,7 +15,7 @@ Object.assign(TEXT, {
   collectNote: ['Your government collects {n}% of a higher tax. A better government collects more.', 'Нэмсэн татварын {n}%-ийг л хурааж чадаж байна. Засаглал сайжрахад илүүг хураана.'],
   taxedNote: ['More than two higher taxes at once: shops sell less, and companies hire fewer people.', 'Хоёроос олон татвар зэрэг нэмсэн тул дэлгүүрийн борлуулалт буурч, компаниуд хүн авахаа багасгана.'],
   budgetPlanOnly: ['You can change the budget while you plan.', 'Төсвийг төлөвлөх үедээ өөрчилнө.'],
-  draftNone: ['Nothing changed yet. Tap less or more on any line.', 'Өөрчлөлт алга. Аль нэг мөрний «Бага» эсвэл «Их»-ийг дараарай.'],
+  draftNone: ['Nothing changed yet. Tap less or more on any line.', 'Одоохондоо өөрчлөлт алга. Аль нэг мөрийн «Бага», «Их» гэснийг дараарай.'],
   draftIs: ['Your new budget', 'Таны шинэ төсөв'],
   draftCoins: ['{$n} every turn', 'Ээлж бүр {$n} доллар'],
   draftVotes: ['{yes} of 126 would vote yes', '126-аас {yes} нь дэмжинэ'],
@@ -40,8 +40,8 @@ Object.assign(TEXT, {
   // ---------- Report cards ----------
   gradeTitle: ['Report card', 'Ажлын дүн'],
   gradeNone: ['The first report card comes after this turn.', 'Анхны дүн энэ ээлжийн дараа гарна.'],
-  grade_money: ['money earned and debt', 'орсон мөнгө, өр'], grade_people: ['skills and jobs', 'ур чадвар, ажил'], grade_works: ['government and buildings at full speed', 'засаглал, бүрэн ажиллаж буй барилга'], grade_land: ['grassland and clean air', 'бэлчээр, цэвэр агаар'],
-  gradeOf: ['Made from: {what}', 'Үндэслэл: {what}'],
+  grade_money: ['money earned and debt', 'орлого, өр'], grade_people: ['skills and jobs', 'ур чадвар, ажил'], grade_works: ['government and buildings at full speed', 'засаглал, бүрэн ажиллаж байгаа барилга'], grade_land: ['grassland and clean air', 'бэлчээр, цэвэр агаар'],
+  gradeOf: ['Made from: {what}', 'Юугаар дүгнэсэн бэ: {what}'],
   gradeAll: ['Report cards of your ministers', 'Сайд нарын ажлын дүн'],
   experienced: ['Experienced: works a quarter better', 'Туршлагатай: дөрөвний нэгээр илүү'],
   nowOld: ['{who} has done well for years and is experienced now.', '{who} олон жил сайн ажиллаж, туршлагажлаа.'],
@@ -99,8 +99,8 @@ Object.assign(TEXT, {
   nowSeat_t: ['Acting ministers keep their ministry running: no extra effect and no advice. Ministers you pick yourself bring both.', 'Үүрэг гүйцэтгэгч сайд яамаа хэвийн ажиллуулна: нэмэлт нөлөөгүй, зөвлөгөө өгөхгүй. Харин таны томилсон сайд хоёуланг нь хийнэ.'],
   pickFree: ['Your first own minister takes no time.', 'Анхны өөрийн сайдаа томилоход цаг орохгүй.'],
   pickOwn: ['Pick your own, free', 'Өөрөө сонгох (үнэгүй)'],
-  todayDesk: ['The first years', 'Эхний жилүүд'], todayDesk_t: ['Acting ministers run the four ministries. Pick your own now, or later.', 'Дөрвөн яамыг үүрэг гүйцэтгэгч сайд нар удирдаж байна. Өөрийн сайдаа одоо, эсвэл дараа сонгоорой.'],
-  stillNow: ['Pick your own ministers', 'Өөрийн сайд нараа сонгоорой'], stillNow_t: ['{n} acting ministers are still in office. Your own ministers give advice and get things done.', 'Үүрэг гүйцэтгэгч {n} сайд хэвээр байна. Өөрийн тань сайд зөвлөгөө өгч, ажил урагшлуулна.'],
+  todayDesk: ['The first years', 'Эхний жилүүд'], todayDesk_t: ['Acting ministers run the four ministries. Pick your own now, or later.', 'Дөрвөн яамыг одоогоор үүрэг гүйцэтгэгчид удирдаж байна. Сайд нараа одоо ч, дараа ч сонгож болно.'],
+  stillNow: ['Pick your own ministers', 'Сайд нараа сонгоорой'], stillNow_t: ['{n} acting ministers are still in office. Your own ministers give advice and get things done.', 'Үүрэг гүйцэтгэгч {n} сайд хэвээр байна. Өөрийн тань сайд зөвлөгөө өгч, ажил урагшлуулна.'],
 
   // ---------- The 126 members ----------
   roster: ['All 126 members', '126 гишүүн'],

@@ -1,0 +1,1 @@
+Based on Syne, Copyright 2019 The Syne Project Authors (https://gitlab.com/bonjour-monde/fonderie/syne-typeface). Mongolian Cyrillic added for Nextgolia. Licensed under the SIL Open Font License 1.1: https://openfontlicense.org . Keep this note with the font. It may not be sold by itself. Remake: python build_font.py syne800-source.ttf (needs fonttools, brotli, skia-pathops).

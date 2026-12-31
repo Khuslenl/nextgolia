@@ -32,8 +32,8 @@ Object.assign(TEXT, {
   ow_less: ['You cut this ministry’s budget.', 'Та энэ яамны төсвийг танасан.'],
   // Parliament votes on the whole plan, once a turn.
   hallTitle: ['Parliament', 'Их хурал'],
-  lhall: ['Parliament votes on every plan. The number of votes stands next to your money: 64 are needed. Tap it to see who wants what.', 'Төлөвлөгөө бүрийг Их хурал хэлэлцэнэ. Саналын тоо мөнгөний тань хажууд бий, 64 хэрэгтэй. Дээр нь дарж, хэн юу хүсэж байгааг хараарай.'],
-  hallSee: ['See the vote', 'Саналыг харах'],
+  lhall: ['Parliament votes on every plan. The number of votes stands next to your money: 64 are needed. Tap it to see who wants what.', 'Төлөвлөгөө бүрийг Их хурал батална, 64 санал хэрэгтэй. Мөнгөний хажуугийн саналын тоон дээр дарвал хэн юу хүсэж байгааг харуулна.'],
+  hallSee: ['See the vote', 'Санал харах'],
   hallAsk: ['Parliament votes on your plan', 'Их хурал таны төлөвлөгөөг хэлэлцэнэ'],
   hallText: ['Once a turn, all 126 members vote on everything in your plan together. It needs 64 votes.', 'Ээлж бүр 126 гишүүн таны төлөвлөгөөг бүхэлд нь нэг удаа хэлэлцэж, санал хураана. 64 санал хэрэгтэй.'],
   hallHelp: ['To win votes: add something a group wants, make a deal, or leave something out.', 'Санал нэмэх гурван арга бий: бүлгийн хүссэн зүйлийг нэмэх, тохиролцох, эсвэл аль нэгийг нь хасах.'],
@@ -73,6 +73,6 @@ Object.assign(TEXT, {
 
   // Where ministers are chosen and judged.
   knowsWell: ['Knows well:', 'Сайн мэддэг нь:'], knowsGives: ['Price {price}, results {power}.', 'Өртөг {price}, үр дүн {power}.'],
-  deskEffect: ['A ministry with a bigger budget gets {n}% more out of all its projects. After cuts it gets {n}% less.', 'Төсвийг нь нэмсэн яамны бүх төсөл {n}% илүү үр дүнтэй. Танавал {n}% бага.'],
+  deskEffect: ['A ministry with a bigger budget gets {n}% more out of all its projects. After cuts it gets {n}% less.', 'Яамны төсвийг нэмбэл бүх төсөл нь {n}% илүү үр дүнтэй болно. Хасвал {n}% муудна.'],
   runsProjects: ['Runs {n} projects now', 'Одоо {n} төсөл хариуцаж байна'],
 });

@@ -3,7 +3,7 @@
 // the buttons that turn the map, and the keyboard. Nothing here changes the rules of the game.
 
 // ---------- Touching the map ----------
-const TOUCH_SOUND = { goat: 'bleat', camel: 'bleat', train: 'whistle', temple: 'bell', truck: 'build_factory', mine: 'build_factory', site: 'crew', lake: 'build_water', wild: 'found', peak: 'build_wind' };
+const TOUCH_SOUND = { goat: 'herd', camel: 'herd', train: 'train', temple: 'bell', truck: 'build_factory', mine: 'build_factory', site: 'crew', lake: 'build_water', wild: 'herd', peak: 'build_wind' };
 // A tap on the map. A thing jumps, and a tap on the land flies there. A second tap on the same region
 // shows the whole country again. Some screens use a tap for something else first (see openRegion in ui.js).
 let flown = null;

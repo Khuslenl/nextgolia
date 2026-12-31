@@ -31,7 +31,7 @@ Object.assign(TEXT, {
   nb_clean: ['of the electricity made here came from wind and sun in 2025', 'дотоодын цахилгааныг 2025 онд нар, салхиар гаргасан'], nb_animals: ['animals in the herds at the end of 2025', 'мал 2025 оны эцэст тоологдсон'], nb_guests: ['foreign visitors in 2025', 'гадаад жуулчин 2025 онд ирсэн'],
   nb_top100: ['of GDP: the sales of the 100 biggest companies in 2025', 'ДНБ-д 2025 оны ТОП-100 компанийн орлогын эзлэх хэмжээ'],
 
-  seeReal: ['See real projects like this', 'Ийм бодит төслүүдийг харах'], oreRule: ['How fast the copper runs out is a game rule.', 'Зэс хэр хурдан дуусах нь тоглоомын дүрэм.'],
+  seeReal: ['See real projects like this', 'Ийм бодит төслүүдийг үзэх'], oreRule: ['How fast the copper runs out is a game rule.', 'Зэс хэр хурдан дуусах нь тоглоомын дүрэм.'],
   sitesAbroad: ['Behind the offers from abroad', 'Гадаадын саналуудын цаана'],
   ro_coalrail: ['On the Gashuunsukhait–Gantsmod railway to China the tracks were laid in December 2026, and trains should run in 2027. It can carry 30 million tonnes of coal a year, and the coal is promised to one buyer for years.', 'Хятад руу гарах Гашуунсухайт–Ганцмодын төмөр замын төмрийг 2026 оны 12 дугаар сард тавьж дууссан. 2027 онд нээгдэх төлөвтэй. Жилд 30 сая тонн нүүрс тээх хүчин чадалтай. Нүүрсээ нэг худалдан авагчид олон жилээр амласан.'],
   ro_hydro: ['PowerChina is building the 90 MW Erdeneburen dam in Khovd with a Chinese loan. In September 2026 it was about 40% finished, and it should open in 2030. Herders and farmers there have to move.', 'PowerChina компани Ховдод 90 МВт-ын Эрдэнэбүрэнгийн усан цахилгаан станцыг Хятадын зээлээр барьж байна. 2026 оны 9 дүгээр сард 40% орчим нь бэлэн болсон, 2030 онд нээгдэх ёстой. Тэндхийн малчид, тариаланчид нүүх болно.'],
