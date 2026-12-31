@@ -1,4 +1,4 @@
-# The game: version 21
+# The game: version 22
 
 Open `index.html` in a browser to play. It is one file and works offline. It is built from the files in `src/`, so change those, never `index.html` itself.
 
@@ -96,7 +96,7 @@ The page makes every sound itself, so there are no recordings and nothing to lic
 
 ## Writing the Mongolian text
 
-**Mongolian is the main language (version 21).** The game opens in Mongolian for everyone, and one button switches to English. The game remembers English only if the player picked it. Write a new line in Mongolian first, from what the screen means, and the English after it. Check new screens in Mongolian first: its words are longer. The headline letters are `src/fonts/nextgolia-cyrillic.woff2`, drawn from the logo's font. They are wide, so keep headlines short.
+**Mongolian is the main language (since version 21; version 22 rewrote the events, visitors, stories, ministers and laws too).** The game opens in Mongolian for everyone, and one button switches to English. The game remembers English only if the player picked it. Write a new line in Mongolian first, from what the screen means, and the English after it. Check new screens in Mongolian first: its words are longer. The headline letters are `src/fonts/nextgolia-cyrillic.woff2`, drawn from the logo's font. They are wide, so keep headlines short.
 
 - Write whole, plain sentences that end in a verb, the way people talk. Avoid office words such as хэрэгжүүлэх, хүрээнд and зорилготой. Leave out та, таны, байна and нь where the sentence works without them.
 - Buttons end in -х (Хаах, Барих). Instructions end in -аарай, -ээрэй. Results end in -лаа, -жээ or -сан.

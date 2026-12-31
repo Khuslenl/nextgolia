@@ -17,14 +17,14 @@ Object.assign(TEXT, {
   
 
   // ---------- The page about the real country ----------
-  realPage: ['Real Mongolia', 'Бодит Монгол'], realPageText: ['The game uses plain names and made-up people. Here are the real companies, projects and numbers behind it, checked in December 2026. We are not connected to any of them, and what happens in the game says nothing about them.', 'Тоглоомд ерөнхий нэр, зохиомол хүмүүс гардаг. Харин энд бодит компани, төсөл, тоог харуулна. 2026 оны 12 дугаар сард шалгасан. Бид эдгээр компанитай ямар ч холбоогүй. Тоглоомд гардаг үйл явдал тэдэнтэй хамаагүй.'],
+  realPage: ['Real Mongolia', 'Бодит Монгол'], realPageText: ['The game uses plain names and made-up people. Here are the real companies, projects and numbers behind it, checked in December 2026. We are not connected to any of them, and what happens in the game says nothing about them.', 'Тоглоомд ерөнхий нэр, зохиосон хүмүүс гардаг. Харин энд бодит компани, төсөл, тоо байна. 2026 оны 12 дугаар сард шалгасан. Бид эдгээр компанитай ямар ч холбоогүй. Тоглоомын үйл явдал ч тэдэнтэй хамаагүй.'],
   tab_firms: ['Companies', 'Компаниуд'], tab_sites: ['Projects', 'Төслүүд'], tab_numbers: ['Numbers', 'Тоонууд'],
   of_mining: ['Mining', 'Уул уурхай'], of_energy: ['Energy', 'Эрчим хүч'], of_goods: ['Clothes and food', 'Хувцас, хүнс'], of_services: ['Railway, bank, technology', 'Төмөр зам, банк, технологи'],
   inGame: ['In the game:', 'Тоглоомд:'],
-  sitesText: ['Real projects like the ones you can build in the game, the most expensive first. The bar shows the published price.', 'Тоглоомд барьдагтай төстэй бодит төслүүд. Хамгийн үнэтэй нь эхэнд. Зураас нь нийтэлсэн өртгийг харуулна.'],
+  sitesText: ['Real projects like the ones you can build in the game, the most expensive first. The bar shows the published price.', 'Тоглоомд барьдагтай төстэй бодит төслүүд. Хамгийн үнэтэйгээс нь эхэлж жагсаасан. Зураас нь нийтэлсэн өртгийг харуулна.'],
   noPrice: ['No price in dollars found', 'Долларын өртөг олдсонгүй'], sitesIdeas: ['No real project found', 'Бодит төсөл олдоогүй'],
-  sitesIdeasText: ['You can build these in the game, but we found no real project like them there.', 'Эдгээрийг тоглоомд барьж болно. Гэхдээ тэнд ийм бодит төсөл олсонгүй.'],
-  numbersText: ['How Mongolia really stands, next to the official goals for 2050.', 'Монгол өнөөдөр хаана явна вэ, 2050 оны албан ёсны зорилт юу вэ.'],
+  sitesIdeasText: ['You can build these in the game, but we found no real project like them there.', 'Эдгээрийг тоглоомд барьж болно. Гэхдээ тэр бүсэд ийм бодит төсөл олдсонгүй.'],
+  numbersText: ['How Mongolia really stands, next to the official goals for 2050.', 'Монгол одоо ямар түвшинд байна, 2050 оны албан ёсны зорилт юу вэ.'],
   
   nb_coal: ['coal exported in 2025', '2025 онд экспортолсон нүүрс'], nb_conc: ['copper concentrate exported in 2025', '2025 онд экспортолсон зэсийн баяжмал'], nb_oil: ['barrels of crude oil produced in 2025', '2025 онд олборлосон газрын тос, баррель'],
   nb_meat: ['meat exported in 2025', '2025 онд экспортолсон мах'], nb_freight: ['carried by rail in 2025', '2025 онд төмөр замаар тээсэн ачаа'], nb_import: ['of electricity bought from abroad in 2025', 'цахилгааныг 2025 онд гаднаас авсан'],
