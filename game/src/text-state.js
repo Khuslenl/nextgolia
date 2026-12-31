@@ -161,7 +161,7 @@ Object.assign(TEXT, {
   src_darkhours: ['Planned power cuts in Ulaanbaatar', 'Улаанбаатарт тог хязгаарлах хуваарь'],
   src_measles2025: ['Measles cases by June 2025', '2025 оны 6 дугаар сар хүртэлх улаанбурхны тохиолдол'],
   src_strike2025: ['The teachers’ strike of 2025', '2025 оны багш нарын ажил хаялт'],
-  src_egiin: ['The dam on the Eg River', 'Эгийн голын усан цахилгаан станц'],
+  src_egiin: ['A dam in the north that was put on hold', 'Хойд нутагт зогссон усан цахилгаан станц'],
   src_nalaikh: ['Nalaikh after its mine closed', 'Уурхай нь хаагдсаны дараах Налайх'],
   src_cityban: ['The ban on moving to Ulaanbaatar', 'Улаанбаатарт шилжин суурьшихыг хориглосон нь'],
   src_savings: ['A big savings bank taken over by the state', 'Төрд шилжсэн томоохон хадгаламжийн банк'],
@@ -195,7 +195,7 @@ const STORY_TEXT = {
       wait: [['Wait until it passes', 'Намжихыг хүлээх'], ['People forget.', 'Хүмүүс мартдаг.'], ['They didn’t forget. They just stopped asking you.', 'Мартсангүй. Зүгээр л танаас асуухаа больсон.']] } },
 
   dam: { name: ['The river', 'Гол'],
-    fact: ['In 2016 a 315 MW dam on the Eg River was put on hold. Russia feared for Lake Baikal, 580 km down the river.', '2016 онд Эгийн голын 315 МВт-ын станцын ажил түр зогссон. ОХУ голын доод талд, 580 км-т орших Байгаль нууранд санаа зовсон юм.'],
+    fact: ['In 2016 a 315 MW dam in northern Mongolia was put on hold. Russia feared for Lake Baikal, 580 km down the river.', '2016 онд хойд нутагт барих байсан 315 МВт-ын усан цахилгаан станцын ажил түр зогссон. ОХУ голын доод талд, 580 км-т орших Байгаль нууранд санаа зовсон юм.'],
     a: { who: ['A water engineer', 'Усны инженер'], ask: ['“This river could light half the capital.”', '«Энэ гол нийслэлийн талыг гэрэлтүүлж чадна.»'], t: ['The valley is beautiful. Sixty families live in it, and their parents are buried there.', 'Үзэсгэлэнтэй хөндий. Тэнд жаран айл амьдардаг, эцэг өвгөд нь тэнд нойрсдог.'],
       big: [['Build the big dam', 'Том далан барих'], ['{$4}. Power for decades.', '{$4} доллар. Олон арван жилийн цахилгаан.'], ['The first machines came through the valley at dawn. The dogs barked all day.', 'Үүрээр анхны машинууд хөндийд орж ирэв. Нохойнууд өдөржин хуцлаа.']],
       small: [['Three small ones, no lake', 'Гурван жижиг станц, нуургүй'], ['Less power, and nobody has to move.', 'Цахилгаан бага ч хэн ч нүүхгүй.'], ['The river still runs. It just turns three wheels on the way.', 'Гол урсгалаараа. Зам зуураа гурван хүрд эргүүлдэг боллоо.']],

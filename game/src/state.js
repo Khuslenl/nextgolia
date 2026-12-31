@@ -32,7 +32,7 @@ function deskItems(g, free) {
     ...g.desk.map((id) => { const x = engine.sceneOf(g, id), key = `s_${id}_${g.tales[id].at}`, who = engine.ministerOf(g, id); return card('scene', id, portrait(x.who, seedOf(key) % 15), `${t(key + '_who')} <em>${t(g.tales[id].path.length ? 'goesOn' : 'urgent')}</em>`, t(key), who ? t('ifSkipped', { who: lower(minister(who)) }) : t('ifSkippedNobody')); }),
     ...(year2 && !g.run ? [card('camp', '', `<span class="portrait ballot">${sign('laws')}</span>`, `<em>${t('campaignCall', { year: year2 })}</em>`, t('campaignCall_t'), '', 'vote-card')] : []),
     ...(g.sworn === false ? [card('gov', 'parl', `<span class="portrait ballot">${sign('people')}</span>`, `<em>${t('todayDesk')}</em>`, t('whoGoesOn'), t('whoGoesOn_t'), 'vote-card')] : []),
-    ...(now.length ? [card('gov', 'team', letters(realOf(now[0])), `<em>${t('todayDesk')}</em>`, t('stillNow'), t(g.turn ? 'stillNow_t' : 'todayDesk_t', { n: now.length }))] : []),
+    ...(now.length ? [card('gov', 'team', letters(actingOf(now[0])), `<em>${t('todayDesk')}</em>`, t('stillNow'), t(g.turn ? 'stillNow_t' : 'todayDesk_t', { n: now.length }))] : []),
     ...(empty ? [card('pickFor', empty, ministerFace(null), `<em>${t('emptyChair')}</em>`, t('emptyChair_t', { post: t('post_' + empty) }), '')] : []),
   ];
 }

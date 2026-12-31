@@ -322,7 +322,7 @@ const extraActs = {
     const stop = () => { clearTimeout(timer); el.onclick = null; el.hidden = true; document.body.classList.remove('racing'); render(true); };
     const step = () => {
       if (i > engine.LAST) return stop();
-      const g = old[i].game, did = i ? old[i].game.history[i - 1].plan.builds.filter((b) => !b.up && !b.swap && !b.buyout) : [], names = [...new Set(did.map((b) => nameAt(b.id, b.at)))];
+      const g = old[i].game, did = i ? old[i].game.history[i - 1].plan.builds.filter((b) => !b.up && !b.swap && !b.buyout) : [], names = [...new Set(did.map((b) => placed(b.id, b.at)))];
       el.innerHTML = `<b>${i < engine.LAST ? year(i).from : 2050}</b><em>${names.join(' · ')}</em><span>${t('skip')}</span>`;
       if (world) { world.update(g, engine, null, Math.min(g.turn, engine.LAST - 1), null, null); world.animals(animalsNow(g)); } else updateMap(g, engine);
       meters(g.m); if (i && names.length) play('build'); i++; timer = setTimeout(step, i > engine.LAST ? 2600 : 1700);

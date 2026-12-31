@@ -21,7 +21,7 @@ Object.assign(TEXT, {
   officeTitle: ['Who carries it out', 'Хэн хариуцах вэ'],
   ministryOf: ['Ministry: {post}', 'Яам: {post}'],
   of_price: ['Price', 'Өртөг'], of_power: ['Results', 'Үр дүн'], of_sooner: ['Opens a turn sooner', 'Нэг ээлж эрт нээгдэнэ'], of_later: ['Opens a turn later', 'Нэг ээлж хожуу нээгдэнэ'],
-  of_real: ['Today’s real minister changes nothing in the game, because we don’t judge real people. A minister you pick can.', 'Бид бодит хүнийг дүгнэдэггүй тул өнөөгийн сайд тоглоомд юуг ч өөрчлөхгүй. Харин таны томилсон сайд өөрчилж чадна.'],
+  of_acting: ['An acting minister changes nothing: price and results stay normal. A minister you pick can.', 'Үүрэг гүйцэтгэгч сайд юуг ч өөрчлөхгүй, өртөг, үр дүн хэвийн. Харин таны томилсон сайд өөрчилж чадна.'],
   of_same: ['This minister has no special experience here, so price and results stay normal.', 'Энэ сайд уг чиглэлээр тусгай туршлагагүй тул өртөг, үр дүн хэвийн.'],
   ow_vacant: ['The ministry has no minister, so work is slow and costly.', 'Яам сайдгүй тул ажил удаан, өртөг өндөр.'],
   ow_knows: ['The minister knows this kind of project.', 'Сайд ийм төслийг сайн мэднэ.'],
@@ -40,7 +40,7 @@ Object.assign(TEXT, {
   // The vote on a project.
   projBill: ['Vote on a project', 'Төслийн санал хураалт'],
   projBillText: ['The government asks parliament to approve {name}, for {cost}.', 'Засгийн газар дараах төслийг УИХ-аар батлуулахаар өргөн барилаа: {name}. Өртөг {cost}.'],
-  billFact: ['Parliament really does this. In March 2025 it approved the railway agreement with China for Gashuunsukhait–Gants Mod, by a majority of the members present.', 'Бодит амьдралд ч ийм. 2025 оны 3 дугаар сард УИХ Гашуунсухайт–Ганцмодын төмөр замын хэлэлцээрийг хуралдаанд оролцсон гишүүдийн олонхоор соёрхон баталсан.'],
+  billFact: ['Parliament really does this. In March 2025 it approved a railway agreement with China, by a majority of the members present.', 'Бодит амьдралд ч ийм. 2025 оны 3 дугаар сард УИХ Хятадтай хийсэн төмөр замын хэлэлцээрийг хуралдаанд оролцсон гишүүдийн олонхоор соёрхон баталсан.'],
   budgetFact: ['The real budget for 2026 passed in November 2025 with 75.3% of the votes.', '2026 оны улсын төсвийг 2025 оны 11 дүгээр сард 75.3%-ийн саналаар баталсан.'],
   toHall: ['Take it to parliament', 'УИХ-д өргөн барих'],
   passProject: ['Approve and add to the plan', 'Батлуулж, төлөвлөгөөнд оруулах'],

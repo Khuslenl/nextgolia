@@ -78,9 +78,8 @@ const GOVERNMENT = {
     ranger: { slowmine: { do: ['speed', 'slow'], claim: 'grass', if: [['mining']] }, bigpark: { do: ['build', 'park'], claim: 'grass' }, guards: { do: ['line', 'pasture', 1], claim: 'grass' } },
   },
 
-  // The first years. The game opens with today's parliament and today's ministers, who only show public facts: they bring nothing
-  // extra, cost nothing extra, and get no trust, grades, ideas or stories. After the 2028 election the player decides who goes on.
-  // Later parliaments are made up. back: what it does when at least this share of the members goes on, fresh: when fewer do.
+  // The first years. The game opens with acting ministers: they bring nothing extra, cost nothing extra, and get no trust,
+  // grades, ideas or stories. After the 2028 election the player decides which members of parliament go on. back: what it does when at least this share of the members goes on, fresh: when fewer do.
   today: { share: 0.5, back: { m: { delivery: 2 } }, fresh: { mood: { young: 6 } } },
 
   // Parliament. Your own people always vote yes. A group votes yes or no by what the law means for it (views: 1 or -1),
@@ -102,7 +101,7 @@ const GOVERNMENT = {
 
   // Who carries out what. Every project is run by one ministry (leads), and the minister in office knows some kinds of project well
   // (knows). work: what a good or a bad ministry changes: price is what the project costs, power how much good it does,
-  // and a turn is how much sooner or later it opens. Today's real ministers change nothing: the game doesn't judge them. All rule.
+  // and a turn is how much sooner or later it opens. Acting ministers change nothing. All rule.
   leads: {
     money: ['cashmere', 'meat', 'tourism', 'missions', 'brand', 'coldtrain', 'loans', 'startup', 'exchange', 'fund', 'diaspora', 'farm', 'port'],
     people: ['schools', 'culture', 'hospital', 'kinder', 'sports', 'research', 'script', 'justice', 'civil', 'rescue'],

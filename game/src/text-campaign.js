@@ -2,7 +2,7 @@
 // key: ['English', 'Mongolian'],   {$n} is money: the game writes it as dollars.
 // A row here wins over a row with the same name in the other text files.
 Object.assign(TEXT, {
-  version: ['Test version 17', 'Туршилтын хувилбар 17'],
+  version: ['Test version 18', 'Туршилтын хувилбар 18'],
 
   // ---------- First screens ----------
   question: ['Mongolia has a plan for 2050. Can you make it work?', 'Монголд 2050 он хүртэлх төлөвлөгөө бий. Та хэрэгжүүлж чадах уу?'],

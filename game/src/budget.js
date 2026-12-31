@@ -4,13 +4,10 @@
 
 const fullName = (id) => nameIn(MINISTERS[id], prefs.lang);
 const roleAndName = (id) => (id === 'now' ? t('nowSeat') : `${minister(id)}, ${fullName(id)}`);
-// Real people have no portrait in the game, only their letters.
+// Acting ministers have no portrait, only their letters.
 const letters = (name) => { const n = nameIn(name, prefs.lang).replace('. ', '.').split('.'); return `<span class="portrait who">${n[0]}${n[1][0]}</span>`; };
-const realOf = (post) => TODAY.cabinet[TODAY.posts[post]];
-const partyOf = (name) => { const m = MEMBERS.find((x) => x.name === name); return m ? m.party : null; };
-const todayLine = () => `<small>${t('asOf', { day: dayIn(TODAY.asOf) })}. ${['cabinet', 'cabinetnew'].map((id) => linkTo(id)).join(', ')}</small>`;
+const actingOf = (post) => ACTING[post];
 const linkTo = (id) => `<a href="${SOURCES[id].url}" target="_blank" rel="noopener">${t(SOURCES[id].who)}</a>`;
-const dayIn = (iso) => { const [y, m, d] = iso.split('-').map(Number); return prefs.lang === 'mn' ? `${y} оны ${m} дугаар сарын ${d}` : new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); };
 const oneDigit = (n) => (Math.round(n * 10) / 10).toFixed(1);
 
 // ---------- One page with four parts ----------
@@ -55,54 +52,49 @@ const gradeTag = (n) => `<b class="grade ${gradeColor(n)}">${n}</b>`;
 // The last grades as small bars, the newest one bright.
 const gradeBars = (list) => `<span class="gradebars" aria-hidden="true">${list.slice(-8).map((x, i, all) => `<i class="${gradeColor(x.score)} ${i === all.length - 1 ? 'last' : ''}" style="--h:${x.score}%"></i>`).join('')}</span>`;
 const tipRecord = (g, id) => { const list = g.tips.filter((x) => x.who === id && x.more !== null && x.due < g.turn); return list.length ? `<p class="small">${t('given', { n: list.filter((x) => x.more >= 0.5).length, all: list.length })}</p>` : ''; };
-function realChair(p) {
-  const name = realOf(p), party = partyOf(name);
-  return `<div class="chair">${letters(name)}<div><small>${t('post_' + p)}: ${t(`post_${p}_t`)}</small><h3>${nameIn(name, prefs.lang)}</h3><p class="small">${t('cab_' + TODAY.posts[p])}${party ? `, ${t('electedFrom', { party: t('pt_' + party) })}` : ''}</p><span class="lasts real">${t('realPerson')}</span></div>`;
+function actingChair(p) {
+  return `<div class="chair">${letters(actingOf(p))}<div><small>${t('post_' + p)}: ${t(`post_${p}_t`)}</small><h3>${nameIn(actingOf(p), prefs.lang)}</h3><p class="small">${t('nowSeat')}</p></div>`;
 }
 function teamPart() {
   const g = app.game, door = app.step === 'door' && !g.short, anyNow = engine.POSTS.some((p) => (g.rule.team[p] || {}).id === 'now');
   const pick = (p, y) => (door && !g.visits.some((q) => q.post === p) && (engine.hoursLeft(g) || engine.isFree(g, p)) ? btn('pickFor', t(engine.isFree(g, p) ? 'pickOwn' : y ? 'changeIt' : 'pickIt'), 'pill', `data-k="${p}"`) : '');
   const row = (p) => {
     const y = g.rule.team[p];
-    if (y && y.id === 'now') return `<li>${realChair(p)}${pick(p, y)}</div></li>`;
+    if (y && y.id === 'now') return `<li>${actingChair(p)}${pick(p, y)}</div></li>`;
     const n = Math.round(g.faith[p]), w = faithWord(n), marks = y ? g.grades[p].filter((x) => x.who === y.id && x.turn >= y.from) : [], last = marks.at(-1);
     return `<li><div class="chair">${ministerFace(y && y.id)}<div><small>${t('post_' + p)}: ${t(`post_${p}_t`)}</small><h3>${y ? fullName(y.id) : t('noMinister')}</h3><p class="small">${y ? `<b>${minister(y.id)}.</b> ${t(`min_${y.id}_t`)}` : t('noMinister_t')}</p>${y ? `<div class="faith f-${w}"><u style="--w:${n}%"></u><span>${t(w)}</span></div>` : ''}</div>${pick(p, y)}</div>
       ${y ? `<div class="report"><span><b>${t('gradeTitle')}</b> <small>${last ? t('gradeOf', { what: t('grade_' + p) }) : t('gradeNone')}</small></span>${last ? gradeBars(marks) + gradeTag(last.score) : ''}</div>${knownBy(y.id)}${runsNow(p)}${y.old ? `<span class="lasts">${t('experienced')}</span>` : ''}${tipRecord(g, y.id)}` : ''}</li>`;
   };
-  const others = Object.keys(TODAY.cabinet).filter((k) => !Object.values(TODAY.posts).includes(k));
-  return `<p class="small">${t('govText')}${door ? '' : ` ${t('pickLater')}`}</p>${anyNow ? `<div class="realnote"><p class="small">${t('realRule')} ${t('nowSeat_t')}</p>${todayLine()}</div>` : ''}<ul class="cabinet">${engine.POSTS.map(row).join('')}</ul>
+  return `<p class="small">${t('govText')}${door ? '' : ` ${t('pickLater')}`}</p>${anyNow ? `<p class="small">${t('nowSeat_t')}</p>` : ''}<ul class="cabinet">${engine.POSTS.map(row).join('')}</ul>
     ${g.deals.length ? `<h3>${t('owedTitle')}</h3><ul class="facts">${g.deals.map((d) => `<li class="${engine.holds(g, d.ask, engine.CITY) ? 'yes' : 'no'}">${t('owed', { who: t('p_' + d.bloc), need: need(d.ask), year: year(Math.min(d.by, engine.LAST - 1)).to })}</li>`).join('')}</ul>` : ''}
-    ${!g.short && anyNow ? `<details class="real"><summary>${t('restCabinet')} (${others.length})</summary><ul class="names">${others.map((k) => `<li><b>${nameIn(TODAY.cabinet[k], prefs.lang)}</b><small>${t('cab_' + k)}</small></li>`).join('')}</ul>${todayLine()}</details>` : ''}${engine.POSTS.some((p) => engine.minded(g, p)) ? `<p class="small">${t(anyNow ? 'madeUpSome' : 'madeUpRule')}</p>` : ''}${btn('story', t('storyButton'), 'pill')}`;
+    <p class="small">${t('madeUpRule')}</p>${btn('story', t('storyButton'), 'pill')}`;
 }
 
 // ---------- Parliament ----------
-// The year since when a made-up group sits there. 0 is today's real parliament.
-const termOf = (g) => (g.sworn === null ? 0 : 1 + g.chron.filter((c) => c.kind === 'vote' && !c.first && c.year > TODAY.until).length);
-const termYear = (term) => TODAY.until + (term - 1) * 4;
+// 0 is the parliament the player starts with, 1 the one from 2028, and so on.
+const termOf = (g) => (g.sworn === null || g.sworn === false ? 0 : 1 + g.chron.filter((c) => c.kind === 'vote' && !c.first && c.year > PARLIAMENT.until).length);
+const termYear = (term) => PARLIAMENT.until + (term - 1) * 4;
+const firstMembers = (g) => madeUp(g.seed, engine.random, { own: engine.gov.seats.own, ...engine.gov.seats.blocs }, 0).map((m, id) => ({ ...m, id }));
 function membersOf(g) {
-  const term = termOf(g); if (!term || g.sworn === false) return { term: 0, list: MEMBERS.map((m, id) => ({ ...m, id })) };
-  // Real members who go on aren't put in a group. The made-up ones fill the other seats, from the biggest group down.
-  const kept = g.kept || [], seats = { own: g.seats.own }; for (const b of engine.BLOCS) seats[b] = g.seats[b];
-  for (let i = 0; i < kept.length; i++) { const big = Object.keys(seats).sort((a, b) => seats[b] - seats[a])[0]; seats[big] -= 1; }
-  return { term, list: [...kept.map((id) => ({ ...MEMBERS[id], id })), ...madeUp(g.seed, engine.random, seats, term, kept.map((id) => MEMBERS[id]))] };
+  const term = termOf(g), old = firstMembers(g); if (!term) return { term, list: old };
+  // Members who go on keep their group while it has seats. If it lost them, they join the biggest one.
+  const seats = { own: g.seats.own }; for (const b of engine.BLOCS) seats[b] = g.seats[b];
+  const kept = (g.kept || []).map((id) => { const m = old[id], bloc = seats[m.bloc] ? m.bloc : Object.keys(seats).sort((a, b) => seats[b] - seats[a])[0]; seats[bloc] -= 1; return { ...m, bloc, stays: true }; });
+  return { term, list: [...kept, ...madeUp(g.seed, engine.random, seats, term, kept, old.map((m) => m.name))] };
 }
-const count = (list, key) => list.reduce((o, x) => ({ ...o, [x[key]]: (o[x[key]] || 0) + 1 }), {});
 function parlPart() {
-  const g = app.game, { term, list } = membersOf(g), choose = g.sworn === false && app.step === 'door', real = !term, keep = app.keep || [];
-  const by = count(real ? list : list.filter((x) => x.party), 'party'), parts = real ? Object.keys(TODAY.parties).map((k) => ({ color: TODAY.parties[k], n: by[k] })) : seatParts(g.seats);
-  const head = real ? `<ul class="blocs">${Object.keys(TODAY.parties).map((k) => `<li style="--r:${TODAY.parties[k]}"><i></i>${t('pt_' + k)} <b>${by[k]}</b></li>`).join('')}</ul>` : legend(g.seats);
+  const g = app.game, { term, list } = membersOf(g), choose = g.sworn === false && app.step === 'door', keep = app.keep || [];
   const line = (m) => {
-    if (m.party) return `<li class="is-real ${choose && keep.includes(m.id) ? 'on' : ''}"><i style="--r:${TODAY.parties[m.party]}"></i><span><b>${nameIn(m.name, prefs.lang)}</b><small>${t('pt_' + m.party)}</small></span>${choose ? `<button class="pill keep" data-act="keepOne" data-k="${m.id}" aria-pressed="${keep.includes(m.id)}">${t(keep.includes(m.id) ? 'goesOn' : 'leaves')}</button>` : real ? '' : `<em>${t('realPerson')}</em>`}</li>`;
-    const votes = g.ballots.filter((b) => b.turn > 0 && year(b.turn).from >= termYear(term));
-    return `<li><i style="--r:${BLOC_COLOR[m.bloc]}"></i><span><b>${nameIn(m.name, prefs.lang)}</b><small>${t('bloc_' + m.bloc)}</small></span><em>${votes.length ? t('memberVotes', { n: votes.filter((b) => m.bloc === 'own' || b.yes.includes(m.bloc)).length, all: votes.length }) : ''}</em></li>`;
+    const on = choose && keep.includes(m.id), votes = g.ballots.filter((b) => year(b.turn).from >= termYear(m.stays ? 0 : term)), mine = votes.filter((b) => m.bloc === 'own' || b.yes.includes(m.bloc)).length;
+    return `<li class="${on ? 'on' : ''}"><i style="--r:${BLOC_COLOR[m.bloc]}"></i><span><b>${nameIn(m.name, prefs.lang)}</b><small>${t('bloc_' + m.bloc)}${votes.length && choose ? `, ${t('memberVotes', { n: mine, all: votes.length })}` : ''}</small></span>${choose ? `<button class="pill keep" data-act="keepOne" data-k="${m.id}" aria-pressed="${on}">${t(on ? 'goesOn' : 'leaves')}</button>` : `<em>${votes.length ? t('memberVotes', { n: mine, all: votes.length }) : ''}</em>`}</li>`;
   };
-  const places = Object.keys(TODAY.members), open = app.openAt || [];
+  const places = Object.keys(PARLIAMENT.seats), open = app.openAt || [];
   const roster = places.map((at) => { const here = list.filter((x) => x.at === at); return `<details class="place" data-at="${at}" ${open.includes(at) ? 'open' : ''}><summary>${t('at_' + at)} <b>${here.length}</b></summary><ul class="names members">${here.map(line).join('')}</ul></details>`; }).join('');
-  const ballots = g.ballots.filter((b) => b.turn > 0).slice(-8).reverse().map((b) => `<li class="yes"><small>${year(b.turn).from}</small> ${t('ballotLine', { what: b.law === 'budget' ? t('theBudget') : engine.gov.bills[b.law] ? t(b.law) : t('quote', { x: t('law_' + b.law) }), n: b.n })}</li>`).join('');
+  const ballots = g.ballots.slice(-8).reverse().map((b) => `<li class="yes"><small>${year(b.turn).from}</small> ${t('ballotLine', { what: b.law === 'budget' ? t('theBudget') : engine.gov.bills[b.law] ? t(b.law) : t('quote', { x: t('law_' + b.law) }), n: b.n })}</li>`).join('');
   return `${choose ? `<div class="choose"><h3>${t('whoGoesOn')}</h3><p>${t('whoGoesOn_t')}</p><p class="small">${t('keepRule')}</p><div class="pair">${btn('keepAll', t('keepAll'), 'pill')}${btn('keepNone', t('keepNone'), 'pill')}</div></div>` : ''}
-    <h3>${real ? t('rosterReal') : t('rosterMade', { year: termYear(term) })}</h3>${real ? `<div class="realnote"><p class="small">${t('realRule')} ${t('rosterNote')}</p><small>${t('asOf', { day: dayIn(TODAY.asOf) })}. ${linkTo('members')}, ${linkTo('constituencies')}</small></div>` : `<p class="small">${t('parlText')} ${sourceLine('seats')}</p>`}
-    <div class="pairs">${hemicycle(parts, engine.gov.seats.need)}${head}</div>${!real && (g.kept || []).length ? `<p>${t('keptLine', { n: g.kept.length })}</p>` : ''}${real ? `<p class="small">${t('blocsNote')}</p>` : `<p class="small">${t('madeUpRule')}</p>`}
-    <h3>${t('roster')}</h3>${roster}${real ? '' : `<h3>${t('votesTitle')}</h3><ul class="facts">${ballots || `<li>${t('votesNone')}</li>`}</ul>`}${choose ? `<div class="stick draft"><p><b>${t('keepCount', { n: keep.length })}</b></p>${btn('swear', t('keepDone'), 'big')}</div>` : ''}`;
+    <h3>${term ? t('rosterMade', { year: termYear(term) }) : t('rosterStart')}</h3><p class="small">${t('parlText')} ${sourceLine('seats')}</p>
+    <div class="pairs">${hemicycle(seatParts(g.seats), engine.gov.seats.need)}${legend(g.seats)}</div>${term === 1 && (g.kept || []).length ? `<p>${t('keptLine', { n: g.kept.length })}</p>` : ''}<p class="small">${t('madeUpRule')}</p>
+    <h3>${t('roster')}</h3>${roster}<p class="small">${sourceLine('constituencies')}</p><h3>${t('votesTitle')}</h3><ul class="facts">${ballots || `<li>${t('votesNone')}</li>`}</ul>${choose ? `<div class="stick draft"><p><b>${t('keepCount', { n: keep.length })}</b></p>${btn('swear', t('keepDone'), 'big')}</div>` : ''}`;
 }
 
 // ---------- Numbers and charts ----------
@@ -167,7 +159,7 @@ const budgetActs = {
     if (what === 'law') return ideaIn(x) ? act.laws() : act.bill({ k: id }); if (what === 'build') return ideaIn(x) ? null : act.arm({ k: id }); if (what === 'speed') return act.mineHelp(); act.money();
   },
   keepOne(d) { const id = +d.k, k = app.keep || []; app.keep = k.includes(id) ? k.filter((x) => x !== id) : [...k, id]; play('pick'); stayGov(); const b = $('sheet').querySelector(`[data-act=keepOne][data-k="${id}"]`); if (b) b.focus({ preventScroll: true }); },
-  keepAll() { app.keep = MEMBERS.map((_, i) => i); play('better'); stayGov(); },
+  keepAll() { app.keep = SEATS_AT.map((_, i) => i); play('better'); stayGov(); },
   keepNone() { app.keep = []; play('drop'); stayGov(); },
   swear() { app.game = engine.swear(app.game, app.keep || []); app.keep = null; app.openAt = []; play('sign'); redraw(); govSheet('team'); $('sheet').scrollTop = 0; },
   chartAt(d, b, e) { const r = b.getBoundingClientRect(), C = CHART, x = ((e ? e.clientX : r.right) - r.left) / r.width * C.w, part = Math.max(0, Math.min(1, (x - C.l) / (C.w - C.l - C.r))), want = +d.x0 + part * (d.x1 - d.x0), all = app.game.history.map((h) => year(h.turn).to); app.chartYear = all.sort((p, q) => Math.abs(p - want) - Math.abs(q - want))[0]; stayGov(); },

@@ -1,4 +1,4 @@
-// MONGOLIA: the real projects and companies behind the things you can build.
+// MONGOLIA: the real projects and companies behind the things you can build. Only the page "Real Mongolia" shows them.
 // Everything here is a published fact, checked in December 2026. The words are in text-real.js:
 // rp_<project>_<region> is the name, _w who is behind it, _n what is known about it. A project
 // without a region in its name has the same words everywhere.
@@ -32,6 +32,9 @@ const REAL_SITES = {
   brand:    { all: { is: 'idea', src: ['r_gobi2', 'r_khanbogd'] } },
   coldtrain: { east: { is: 'idea', src: ['r_meatout'] } },
 };
+
+// Real projects behind the offers from abroad. The words are ro_<id>.
+const REAL_OFFERS = { coalrail: ['coalrail', 'r_coalrail'], hydro: ['hydro', 'r_hydro'], uranium: ['uranium'] };
 
 // Real companies. of: the kind of work. on: the thing in the game that is most like it.
 // The words are co_<id> (name), co_<id>_o (whose it is), co_<id>_b (what the number counts), co_<id>_n (one more fact).

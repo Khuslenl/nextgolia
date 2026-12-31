@@ -1,4 +1,4 @@
-# The game: version 17
+# The game: version 18
 
 Open `index.html` in a browser to play. It is one file and works offline. It is built from the files in `src/`, so change those, never `index.html` itself.
 
@@ -15,7 +15,7 @@ Open `index.html` in a browser to play. It is one file and works offline. It is 
 | The words of those questions and answers | `src/text-choices.js` | Both |
 | Ministers, budget, parliament, elections, report cards, suggestions | `src/country/mongolia-government.js` | Both |
 | Votes on projects and ministries, in words | `src/text-bills.js` | Both |
-| Today's real ministers and members of parliament, and the made-up names | `src/country/mongolia-people.js` | Both |
+| The made-up ministers and members of parliament, and the real number of seats | `src/country/mongolia-people.js` | Both |
 | The words of the budget, parliament and charts | `src/text-budget.js` | Both |
 | The 13 long stories: what starts them, every scene and what each choice leads to | `src/country/mongolia-stories.js` | Both |
 | The words of the government and the stories | `src/text-state.js` | Both |
@@ -35,7 +35,7 @@ Open `index.html` in a browser to play. It is one file and works offline. It is 
 | The desk, story scenes, ministers, votes in parliament, elections, "How it all happened" | `src/state.js` | Both |
 | Forecast, business case, price charts, Economy half, review and summit screens | `src/numbers.js` | Both |
 | Who carries a project out, and its vote in parliament | `src/bills.js` | Both |
-| “In real life” blocks and the Real Mongolia page | `src/real.js` | Both |
+| The Real Mongolia page | `src/real.js` | Both |
 | The government page: budget, ministers, members, charts | `src/budget.js` | Both |
 | 3D map, pictures, the other screens, colors | `src/scene.js`, `src/art.js`, `src/ui.js`, `src/style.css` | Both |
 
@@ -104,9 +104,9 @@ The page makes every sound itself, so there are no recordings and nothing to lic
 
 ## Running the country (version 12)
 
-Each turn now starts at a desk. What can't wait is on top, and the people at the door come below it. There isn't time for everything, and what the player skips goes on without them. Every effect is a game rule. All people are made up, except today's ministers and members of parliament (see below).
+Each turn now starts at a desk. What can't wait is on top, and the people at the door come below it. There isn't time for everything, and what the player skips goes on without them. Every effect is a game rule. All people are made up.
 
-- **Ministers.** Four ministries: money, people, works, land. Each has three candidates who are good at something, like some things and hate others. A minister who stops trusting the player leaves. Every game starts with today's real ministers, and the player can pick their own at no cost. Learn as you play starts with made-up ones.
+- **Ministers.** Four ministries: money, people, works, land. Each has three candidates who are good at something, like some things and hate others. A minister who stops trusting the player leaves. Every game starts with acting ministers, who change nothing, and the player can pick their own at no cost.
 - **Budgets.** See the next part.
 - **13 long stories.** Something the player did or left undone sets a story off: no open contracts law, no spare power, a budget cut for two turns, a crowded capital. Each scene shows how it came to this, and the choice decides the next scene, sometimes years later. The first story of a turn takes no time. If the player skips one, the minister decides. Ten of the 13 can happen in one game. Eleven are close to something real and show the fact with its source.
 - **Parliament.** 126 seats, and a law needs 64. Four groups vote by what the law means for them and by how their people feel. A "no" can be turned with coins or with a promise. A promise that isn't kept by its year costs a lot.
@@ -118,22 +118,21 @@ Each turn now starts at a desk. What can't wait is on top, and the people at the
 
 - **The state budget has 11 lines:** four taxes (income tax with social insurance, VAT, company tax, and the tax on vodka, tobacco and fuel) and seven kinds of spending. Each can go down, stay or go up. Where a real size is known, it is shown as a share of the economy, with its source: IMF for 2025, World Bank for schools (2025) and hospitals (2023). What a change does is a game rule.
 - **A changed budget needs 64 of 126 votes**, like a law. Each group looks at what the changes do to its people, and a "no" can be turned with coins or a promise.
-- **Every project belongs to a ministry** (version 17). A minister who knows that kind of project makes it 15% cheaper and 15% stronger, and one turn faster once experienced. A weak report card makes projects 10% dearer and 10% weaker. Without a minister they cost 15% more and open a turn later. A bigger or smaller budget for the ministry changes the results by 10%. Today's real ministers change nothing, because the game doesn't judge real people. All of this is a game rule (`leads`, `knows`, `work` in `mongolia-government.js`).
+- **Every project belongs to a ministry** (version 17). A minister who knows that kind of project makes it 15% cheaper and 15% stronger, and one turn faster once experienced. A weak report card makes projects 10% dearer and 10% weaker. Without a minister they cost 15% more and open a turn later. A bigger or smaller budget for the ministry changes the results by 10%. Acting ministers change nothing. All of this is a game rule (`leads`, `knows`, `work` in `mongolia-government.js`).
 - **Eight big projects need a vote** (version 17): railway, copper plant, refinery, battery factory, dry port, national park, reservoir and green city. Each group says why it is for or against. A project can pass over a group's head, but that group's mood falls by 6 points unless it gets a deal (`bills`, `overruled`). The guided first game has no votes on projects.
 - **A government that works badly collects less** of a higher tax, and more than two higher taxes at once hurt business.
 - **Report cards:** every turn the player's own ministers get 0 to 100 points from the numbers of their ministry. Good years make a minister experienced. Two weak reports in a row annoy people.
 - **Suggestions:** ministers suggest up to two things while planning. Some help the country, some help the minister's friends. If the player follows one, the results compare the same turn with and without it and say if the minister was right.
 - **Numbers:** a page with charts and a table of every turn.
 
-### Real people
+### Real names (version 18)
 
-The owner of the economics side decided on 2026-12-26 to show today's real ministers and the 126 members of parliament in the first years. This is an exception to the rule in `CLAUDE.md`.
+Both owners decided in December 2026 to follow the rule in `CLAUDE.md`: no real politicians, parties or companies in the game.
 
-- Only public facts: name, post, party in the 2024 election, constituency. Each list has its source and the date it was checked (`asOf` in `mongolia-people.js`).
-- Real people never get grades, opinions, quotes, votes, groups, suggestions or stories, and nothing in the game depends on who they are.
-- Their term ends with the 2028 election. The player decides how many go on until 2032. Only the number matters. If the player skips this, new people take all seats. Real ministers leave by 2032.
-- Everybody after that is made up, marked as made up, and doesn't share a given name with a member of today.
-- **Check the list again before every public event:** ministers change. The next election is in 2028.
+- Projects have plain names, such as “Copper plant, Gobi”. Facts inside the game name no company and no project.
+- Real projects, companies, prices and sources are only on the page “Real Mongolia” (`real.js`, `text-real.js`, `mongolia-projects.js`). Every project's page links to the real ones like it.
+- All ministers and all 126 members are made up from the first turn. None has the given name of somebody who was in the real parliament or cabinet in December 2026. Only the number of seats in each constituency is real.
+- Real politicians aren't shown anywhere, not even on the page “Real Mongolia”.
 
 ## The people at the door
 

@@ -167,7 +167,7 @@ function makeEngine(eco, fac, regions, help, ties, choices = { asks: {}, roads: 
   const PLAIN = { road: null, brings: {}, glad: [], mad: [] }, traits = (post, id) => (id === 'now' ? PLAIN : gov.posts[post][id]), minded = (s, post) => !!s.rule.team[post] && s.rule.team[post].id !== 'now';
   function newState(seed) {
     // Every country begins with another government and another set of stories, so no two games are alike. The same seed gives the same ones.
-    // Today's real ministers are in office first ('now'). They bring nothing and lose nothing, until the player picks somebody or the years run out.
+    // Acting ministers are in office first ('now'). They bring nothing and lose nothing, until the player picks somebody or the years run out.
     const own = gov.seats.own, book = shuffle(Object.keys(stories), random(seed * 53 + 11)).slice(0, gov.stories);
     return { rule: { team: Object.fromEntries(POSTS.map((p) => [p, { id: 'now', from: 0 }])), dial: {}, marks: [] }, vacant: [], kept: null, sworn: null, grades: Object.fromEntries(POSTS.map((p) => [p, []])), tips: [], said: [], ballots: [], faith: Object.fromEntries(POSTS.map((p) => [p, gov.faith.start])), thin: Object.fromEntries(POSTS.map((p) => [p, 0])),
       seats: { own, ...gov.seats.blocs }, deals: [], run: null, missed: [], tales: {}, desk: [], chron: [], book };
@@ -232,11 +232,11 @@ function makeEngine(eco, fac, regions, help, ties, choices = { asks: {}, roads: 
     s.tales[id] = { at: Object.keys(stories[id].scenes)[0], due: s.turn, since: s.turn, why: c.why, post: stories[id].post === 'risky' ? riskyPost(s) : stories[id].post, path: [] }; s.desk.push(id);
   }
   // Ministers. A new one costs an hour, and starts with fresh trust.
-  // The first own minister after today's one takes no time to pick.
+  // The first own minister after an acting one takes no time to pick.
   const isFree = (s, post) => !s.short && ((s.rule.team[post] || {}).id === 'now' || s.vacant.includes(post)), freePost = (s) => !!gov && POSTS.some((p) => isFree(s, p));
   const mayPick = (s, post, who) => !!gov.posts[post] && !!gov.posts[post][who] && (s.rule.team[post] || {}).id !== who && (hoursLeft(s) > 0 || isFree(s, post)) && !s.visits.some((v) => v.post === post);
   function hire(s0, post, who) { const s = copy(s0), free = isFree(s0, post); s.vacant = s.vacant.filter((p) => p !== post); s.rule = { ...s.rule, team: { ...s.rule.team, [post]: { id: who, from: s.turn } } }; s.faith[post] = gov.faith.start; s.visits.push({ post, who, ...(free ? { free } : {}) }); s.chron.push({ kind: 'hire', turn: s.turn, post, who }); return s; }
-  // After the 2028 election: which of today's members go on (a list of ids). It only matters how many, never who.
+  // After the 2028 election: which members of the first parliament go on (a list of ids). It only matters how many, never who.
   function swear(s0, keep) {
     const s = copy(s0), T = gov.today, x = keep.length >= gov.seats.all * T.share ? T.back : T.fresh; s.kept = keep; s.sworn = true; s.visits.push({ keep, free: true });
     for (const k in x.m) s.m[k] = clamp(s.m[k] + x.m[k], 0, 100); for (const k in x.mood) s.mood[k] = (s.mood[k] || 0) + x.mood[k];
@@ -366,7 +366,7 @@ function makeEngine(eco, fac, regions, help, ties, choices = { asks: {}, roads: 
     for (const p of POSTS) s.thin[p] = stance(s.rule, p) < 0 && p !== 'money' ? s.thin[p] + 1 : 0;
     const first = !s.short && !s.turn && firstVote(), year = !s.short && (first || electionIn(s.turn));
     if (year) {
-      // In 2028 the term of today's members ends. At the election after that, the last of them leave, and so do today's ministers.
+      // In 2028 the term of the first parliament ends. At the election after that, the last of its members leave, and so do the acting ministers.
       if (first) s.sworn = false; else if (POSTS.some((p) => (s.rule.team[p] || {}).id === 'now')) { const gone = POSTS.filter((p) => (s.rule.team[p] || {}).id === 'now'); s.vacant = gone; s.rule = { ...s.rule, team: { ...s.rule.team, ...Object.fromEntries(gone.map((p) => [p, null])) } }; }
       if (!first) { s.kept = []; s.sworn = true; }
       const was = s.seats, now = forecast(s, felt, first ? 'first' : s.run), top = BLOCS.slice().sort((a, b) => now[b] - now[a])[0]; s.seats = now; out.vote = { year, first: !!first, was, now, run: s.run, mood: moodOf(felt), ask: null };
