@@ -1,4 +1,4 @@
-# The game: version 19
+# The game: version 20
 
 Open `index.html` in a browser to play. It is one file and works offline. It is built from the files in `src/`, so change those, never `index.html` itself.
 
@@ -122,6 +122,15 @@ Each turn now starts at a desk. What can't wait is on top, and the people at the
 - **Report cards:** every turn the player's own ministers get 0 to 100 points from the numbers of their ministry. Good years make a minister experienced. Two weak reports in a row annoy people.
 - **Suggestions:** ministers suggest up to two things while planning. Some help the country, some help the minister's friends. If the player follows one, the results compare the same turn with and without it and say if the minister was right.
 - **Numbers:** a page with charts and a table of every turn.
+
+### A more real Mongolia (version 20)
+
+- **The map** is built from real data: heights, borders of the 21 provinces, rivers and lakes. Heights are drawn twice as steep, and buildings far bigger than they are (game rule).
+- **The "Now" page** shows the country in real units: people, economy, jobs, animals, share of people in Ulaanbaatar, good grassland. It also has every province, with its people in 2024 and life expectancy (real data, National Statistics Office).
+- **Map views** color the provinces by people, moves, grassland or power lines (button with three layers).
+- **Numbers:** people for later years follow the United Nations forecast (estimate). How choices change them is a game rule. One unit of power is shown as 50 MW (game rule). No cost, power or pollution rule changed.
+- Files: `src/nation.js` (page and views), `src/text-nation.js` (words), `src/terrain.js` (builds the land), `src/country/mongolia-land.js` (shape), `src/country/mongolia-provinces.js` (province numbers).
+- **Map data credits:** borders from geoBoundaries and OpenStreetMap contributors (ODbL), heights from Terrain Tiles by Mapzen (SRTM, GMTED2010, ETOPO1), rivers and lakes from Natural Earth. The game shows them on its sources page.
 
 ### Parliament votes on every plan (version 19)
 
@@ -344,4 +353,4 @@ The same plan without any visitors needs about 52 buildings. With only 18 buildi
 
 The 3D country is based on the factories owner's work in pull request 5. Its colors, shapes and effects come from the logo (`src/logo.svg`, `src/fx.js`): night blue, bright triangles and the rising arrow.
 
-Map outline: Natural Earth (public domain). Fonts and their licenses: `src/fonts/`. 3D library: three.js (`src/vendor/`).
+Map: geoBoundaries and OpenStreetMap contributors (ODbL), Terrain Tiles by Mapzen, Natural Earth. Fonts and their licenses: `src/fonts/`. 3D library: three.js (`src/vendor/`).

@@ -94,16 +94,16 @@ const momentScreens = {
     if (m.marks.length === m.asks.length) return say(n ? t('roomResult', { n }) : t('roomNone'), name) + dock(`<ul class="results">${m.marks.map(answer).join('')}</ul>`, '', btn('leaveRoom', t('roomStart')));
     const ask = m.asks[m.marks.length], [up, down] = prosOf(m.b.id), deal = m.b.who ? Object.entries(m.b.who).map(([r, k]) => `<li><b>${t('row_' + r)}</b> ${t(`${r}_${k}`, { land: t('land_' + engine.company(app.game, m.b.id, m.b.at)[1]) })}</li>`).join('') : '';
     return say(t('roomTitle'), `${name} · ${t('roomAsk', { n: m.marks.length + 1 })}`) + dock(`<div class="stack">${last ? `<ul class="results">${answer(last, m.marks.length - 1)}</ul>` : `<p>${t('roomText', { name })}</p>`}<div class="asker"><div><b>${t('room_who_' + MOMENTS.room.asks[ask].who)}</b><p class="lead">${t('quote', { x: t('room_' + ask) })}</p></div></div><div class="pair">${btn('roomSay', t('roomYes'), 'big', 'data-k="yes"')}${btn('roomSay', t('roomNo'), 'big alt', 'data-k="no"')}</div></div>
-      <div class="paper"><h3>${t('roomFacts')}</h3><ul class="pros">${up.length ? `<li class="yes"><b>${t('helpsWith')}</b> ${list(up)}</li>` : ''}${down.length ? `<li class="no"><b>${t('hurtsWith')}</b> ${list(down)}</li>` : ''}${deal}<li><b>${t('power')}</b> ${m.spare}</li></ul></div>`, 'two');
+      <div class="paper"><h3>${t('roomFacts')}</h3><ul class="pros">${up.length ? `<li class="yes"><b>${t('helpsWith')}</b> ${list(up)}</li>` : ''}${down.length ? `<li class="no"><b>${t('hurtsWith')}</b> ${list(down)}</li>` : ''}${deal}<li><b>${t('power')}</b> ${watts(m.spare)}</li></ul></div>`, 'two');
   },
 };
 // What a project helps and what it costs, in words.
 function prosOf(id) {
   const p = engine.PROJECTS[id], f = { ...p.fx }, up = [], down = [], name = (k) => t(k === 'growth' ? 'income' : k);
   if (p.covers) f.air = 1; if (p.herd < 0 || p.graze > 0) f.grass = 1; if (p.herd > 0 || p.graze < 0) f.grass = -1;
-  if (p.coins) up.push(t('coinsWord')); if (p.power > 0) up.push(t('makesPower', { n: p.power }));
+  if (p.coins) up.push(t('coinsWord')); if (p.power > 0) up.push(t('makesPower', { n: watts(p.power) }));
   for (const k in f) if (Math.abs(f[k]) >= 0.5) (f[k] > 0 ? up : down).push(name(k));
-  if (p.power < 0) down.push(t('usesPower', { n: -p.power })); if (p.crew) down.push(t(p.crew > 1 ? 'workersNeeded' : 'workersNeeded1', { n: p.crew }));
+  if (p.power < 0) down.push(t('usesPower', { n: watts(-p.power) })); if (p.crew) down.push(t(p.crew > 1 ? 'workersNeeded' : 'workersNeeded1', { n: p.crew }));
   return [up, down];
 }
 // A new big project in the plan: three people want to know something first.

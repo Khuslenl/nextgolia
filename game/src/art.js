@@ -43,7 +43,15 @@ const ART = {
   miners: `<path d="M8 38q0-24 22-24t22 24z" fill="#ffc93d"/><path d="M30 14q22 0 22 24H36z" fill="#ff9a3c"/><path d="M4 37h52v7H4z" fill="#ffe98a"/><circle cx="30" cy="26" r="7" fill="#fff"/><circle cx="30" cy="26" r="4" fill="#8ff0ff"/><path d="M12 58q18-10 36 0" stroke="#5a2d7e" stroke-width="5" fill="none"/>`,
 };
 ART.oldrail = ART.rail;
-const art = (id, size = 60) => `<svg class="art" viewBox="0 0 60 60" width="${size}" height="${size}" aria-hidden="true">${ART[id] || ART.plan}</svg>`;
+// Colors like in real life: the strong ones are made calmer. Skin stays as it is.
+const SKIN = ['efb68d', 'e3a479', 'd99b74', 'c98a62', 'bd8059'];
+function calm(svg) {
+  return svg.replace(/#([0-9a-f]{6})\b/gi, (all, h) => {
+    if (SKIN.includes(h.toLowerCase())) return all; const c = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)), most = Math.max(...c), least = Math.min(...c); if (most - least < 70) return all;
+    const gray = c[0] * 0.3 + c[1] * 0.55 + c[2] * 0.15; return '#' + c.map((v) => Math.round((v * 0.6 + gray * 0.4) * 0.92).toString(16).padStart(2, '0')).join('');
+  });
+}
+const art = (id, size = 60) => `<svg class="art" viewBox="0 0 60 60" width="${size}" height="${size}" aria-hidden="true">${calm(ART[id] || ART.plan)}</svg>`;
 
 // Small signs for what a helper can do and what a problem needs.
 const SIGNS = {

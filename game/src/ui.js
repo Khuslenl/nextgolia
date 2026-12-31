@@ -53,7 +53,8 @@ function numberEndings(text) {
 }
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const money = (n) => '$' + Math.round(n).toString().replace(/\B(?=(\d{3})+$)/g, ',');
-const show = (k, v) => (k === 'income' ? money(v) : Math.round(v));
+const SHARE = { jobs: 1, skills: 1, grass: 1, variety: 1 }; // these four are real shares, in percent. Clean air and government are the game's own scales, 0 to 100.
+const show = (k, v) => (k === 'income' ? money(v) : `${Math.round(v)}${SHARE[k] ? '%' : ''}`);
 const brief = (k, v) => (k === 'income' && innerWidth < 1200 ? '$' + (v / 1000).toFixed(1) + 'k' : show(k, v)); // fits in a narrow bar
 const btn = (act, label, cls = 'big', extra = '') => `<button class="${cls}" data-act="${act}" ${extra}>${label}</button>`;
 const year = (i) => engine.eco.turns[i];
@@ -104,7 +105,7 @@ function meters(shown) {
       const income = k === 'income', diff = income ? speedOf(old[k], v, engine.YEARS * (app.step === 'end' ? engine.LAST : 1)) : Math.round(v) - Math.round(old[k]);
       if (Math.abs(diff) >= 0.05) d = `<i class="${diff > 0 ? 'good' : 'poor'}">${signed(diff, income ? 1 : 0)}${income ? t('perYear') : ''}</i>`;
     }
-    return `<button class="meter ${k !== 'income' && v < 35 ? 'low' : ''}" data-act="metric" data-k="${k}"><b>${brief(k, v)}</b>${d}<span>${sign(METER_SIGN[k])}<em class="long">${t(k)}</em><em class="short">${t(TEXT[k + '_s'] ? k + '_s' : k)}</em></span><u style="--w:${w}%">${pledge ? `<s style="left:${target}%"></s>` : ''}</u></button>`;
+    return `<button class="meter ${k !== 'income' && v < 35 ? 'low' : ''}" data-act="metric" data-k="${k}"><b>${brief(k, v)}${k === 'income' || SHARE[k] ? '' : '<small>/100</small>'}</b>${d}<span>${sign(METER_SIGN[k])}<em class="long">${t(k)}</em><em class="short">${t(TEXT[k + '_s'] ? k + '_s' : k)}</em></span><u style="--w:${w}%">${pledge ? `<s style="left:${target}%"></s>` : ''}</u></button>`;
   }).join('');
 }
 const LOGO = `/*LOGO*/`, logo = (id) => LOGO.replace(/(["#])ar([")])/g, `$1ar${id}$2`); // each copy needs its own color name
@@ -238,7 +239,7 @@ const screens = {
     const g = app.game, p = app.plan, y = year(g.turn), sum = sums();
     const purse = `<div class="purse"><p class="left" aria-live="polite"><b>${cash(sum.left)}</b><span>${t('coinsLeft')}</span></p>
       <button class="hire ${sum.crews ? '' : 'spent'}" data-act="hire" aria-label="${t('hireCrew')}"><b class="crews">${Array.from({ length: sum.allCrews }, (_, i) => crew.replace('"crew"', `"crew ${i < sum.crews ? '' : 'used'}"`)).join('')}<i>+</i></b><span>${t('crews')}</span></button>
-      ${knows('power') ? `<p class="${sum.power < 0 ? 'warn' : ''}"><b>${sum.power < 0 ? '−' + -sum.power : sum.power}</b><span>${t('power')}</span></p>` : ''}${hallOn() ? votesTile() : ''}</div>`;
+      ${knows('power') ? `<p class="${sum.power < 0 ? 'warn' : ''}"><b>${watts(sum.power)}</b><span>${t('power')}</span></p>` : ''}${hallOn() ? votesTile() : ''}</div>`;
     if (app.at) return regionScreen(app.at, sum, purse);
     if (app.arm) return `<div class="say quiet"><h2 tabindex="-1" class="plain">${t('whereTo')}</h2></div>` + dock(`<div class="arm">${pic(app.arm)}<div><h3>${t(app.arm)} <span class="cost">${cash(engine.costOf(sum.trial, app.arm))}</span></h3><p>${t('whereHint')}</p></div></div>`, 'build', btn('disarm', t('cancel'), 'big alt'));
     const queue = p.builds.map((b, i) => `<button class="chip" data-act="drop" data-i="${i}" aria-label="${t('remove')}: ${placed(b.id, b.at)}">${b.up ? '★ ' : b.swap || b.buyout ? '⇄ ' : ''}${t(b.id)} ${engine.PROJECTS[b.id].program ? '' : `<small>${t(b.at)}</small>`} ×</button>`).join('');
@@ -253,10 +254,10 @@ const screens = {
     const r = app.report, g = app.game, y = year(r.turn), crisis = r.kind === 'crisis', done = r.answer ? r.answer.stopped.filter(Boolean).length : 0, E = engine.EVENTS[r.event];
     // At most four things, in the order they led to each other. New ones and bad news go first.
     const rank = (x) => (/later|moment|ask_|offer_|pact_|squeezed/.test(x.key) ? -2 : 0) + (r.newLinks.includes(x.key) ? 0 : 2) + (x.good ? 1 : 0), best = r.tale.map((x, i) => [rank(x), i]).sort((p, q) => p[0] - q[0] || p[1] - q[1]).slice(0, app.mode === 'learn' ? 3 : 4).map((x) => x[1]);
-    const tale = r.tale.map((x, i) => [x, i]).map(([x, i]) => `<li class="${x.good ? 'good' : 'poor'} ${best.includes(i) ? '' : 'rest'}">${x.at && world ? `<button data-act="look" data-k="${x.at}" aria-pressed="false">${PIN}` : ''}${x.at ? `<b>${t(x.at)}</b>` : ''}<span>${x.key === 'moment' ? `<em>${t('ch_moment', { event: t('ph_' + x.id.split('_')[0]) })}</em> ${t(`ph_${x.id}_l`)}` : x.key === 'later' ? `<em>${t('ch_later', { event: t('ev_' + x.id.split('_')[0]) })}</em> ${t(`w_${x.id}_l`)}` : x.key.startsWith('ask_') ? `<em>${t('ch_ask', { what: t('q_' + x.id) })}</em> ${t(`q_${x.id}_${x.key === 'ask_lost' ? 'n' : 'l'}`)}` : x.key.startsWith('offer_') ? `<em>${t('ch_later', { event: t('o_' + x.id) })}</em> ${t(`o_${x.id}_${x.key === 'offer_lost' ? 'lost' : x.how === 'talk' && TEXT[`o_${x.id}_kl`] ? 'kl' : 'l'}`)}` : x.key.startsWith('pair_') ? `${pairName(x.key.slice(5))}: ${t(x.key)}` : t('ch_' + x.key + (r.turn % 2 && TEXT[`ch_${x.key}_b`] ? '_b' : ''), { name: x.id ? t(x.key.startsWith('pact_') ? 'o_' + x.id : x.key === 'squeezed' ? 'who_' + x.id : x.id) : '' })}</span>${x.at && world ? '</button>' : ''}</li>`), top = best.slice().sort((a, b) => a - b).map((i) => tale[i]).join(''), rest = tale.filter((_, i) => !best.includes(i)).join('');
-    return say(t('happened', y)) + dock(`<div class="stack">${hopeLine()}${changeRows(r)}</div>
+    const tale = r.tale.map((x, i) => [x, i]).map(([x, i]) => `<li class="${x.good ? 'good' : 'poor'} ${best.includes(i) ? '' : 'rest'}"><time>${y.from + Math.min(2, Math.floor(i / r.tale.length * 3))}</time>${x.at && world ? `<button data-act="look" data-k="${x.at}" aria-pressed="false">${PIN}` : ''}${x.at ? `<b>${t(x.at)}</b>` : ''}<span>${x.key === 'moment' ? `<em>${t('ch_moment', { event: t('ph_' + x.id.split('_')[0]) })}</em> ${t(`ph_${x.id}_l`)}` : x.key === 'later' ? `<em>${t('ch_later', { event: t('ev_' + x.id.split('_')[0]) })}</em> ${t(`w_${x.id}_l`)}` : x.key.startsWith('ask_') ? `<em>${t('ch_ask', { what: t('q_' + x.id) })}</em> ${t(`q_${x.id}_${x.key === 'ask_lost' ? 'n' : 'l'}`)}` : x.key.startsWith('offer_') ? `<em>${t('ch_later', { event: t('o_' + x.id) })}</em> ${t(`o_${x.id}_${x.key === 'offer_lost' ? 'lost' : x.how === 'talk' && TEXT[`o_${x.id}_kl`] ? 'kl' : 'l'}`)}` : x.key.startsWith('pair_') ? `${pairName(x.key.slice(5))}: ${t(x.key)}` : t('ch_' + x.key + (r.turn % 2 && TEXT[`ch_${x.key}_b`] ? '_b' : ''), { name: x.id ? t(x.key.startsWith('pact_') ? 'o_' + x.id : x.key === 'squeezed' ? 'who_' + x.id : x.id) : '' })}</span>${x.at && world ? '</button>' : ''}</li>`), top = best.slice().sort((a, b) => a - b).map((i) => tale[i]).join(''), rest = tale.filter((_, i) => !best.includes(i)).join('');
+    return say(t('report', y)) + dock(`<div class="stack">${hopeLine()}${changeRows(r)}</div>
       <div class="stack">${crisis ? `<p class="verdict ${done === 3 ? '' : 'no'}">${t('ev_' + r.event)}: ${done === 3 ? t(E.good ? 'allTaken' : 'allStopped') : t((E.good ? ['noneTaken', 'someTaken'] : ['noneStopped', 'someStopped'])[+!!done], { n: done })}</p>` : ''}${r.promise === null ? '' : `<p class="verdict ${r.promise ? '' : 'no'}">${t(r.promise ? 'promiseKept' : 'promiseBroken', { year: engine.C.promise.years[r.due] })}</p>`}${r.forced ? `<p><b>${t('forced', { n: r.forced })}</b></p>` : ''}${app.mode === 'vision' ? progress() : ''}
-      ${top ? `<h3>${t('whyTitle')}</h3><ol class="tale">${top}</ol>${rest ? `<details><summary>${t('more')}</summary><ol class="tale">${rest}</ol></details>` : ''}` : ''}${stateNews(r, g)}${app.line ? nomin(app.line, y.age) : ''}${clue(r.turn + 1)}</div>`, 'two',
+      ${top ? `<h3>${t('theYears')}</h3><ol class="tale">${top}</ol>${rest ? `<details><summary>${t('more')}</summary><ol class="tale">${rest}</ol></details>` : ''}` : ''}${stateNews(r, g)}${app.line ? nomin(app.line, y.age) : ''}${clue(r.turn + 1)}</div>`, 'two',
       `${g.turn < engine.LAST ? btn('next', t('nextTurn', { year: year(g.turn).from, what: t('kind_' + engine.kindOf(g)) })) : btn('end', t('toEnd'))}`);
   },
 };
@@ -293,12 +294,13 @@ function need([kind, ...x], at) {
     case 'share': return t('c_share', { who: t('who_' + x[0]), n: x[1] });
     case 'nohas': return t('c_nohas', { list: real(x) });
     case 'chose': return t('c_chose', { who: t(`q_${x[0]}_who`), what: t('quote', { x: t(`q_${x[0]}_${x[1]}`) }) });
+    case 'spare': case 'power': return t('c_' + kind, { n: watts(x[0]) });
     case 'count': return t('c_count', { n: x[0], list: real(x.slice(1)) });
     default: return t('c_' + kind, { n: x[0] });
   }
 }
 // The number you really have, for conditions about a number.
-const haveNow = ([kind, ...x], g) => { const n = { m: () => Math.round(g.m[x[0]]), power: () => engine.spare({ ...g, answer: null }), debt: () => cash(g.debt + g.soft), friend: () => Math.round(g.trust[x[0]]), share: () => Math.round(engine.influence(g)[x[0]]) + '%', count: () => engine.countOf(g, x.slice(1)), buyers: () => new Set(engine.live(g).map((b) => b.who && b.who.buy).filter(Boolean)).size }[kind]; return n ? t('youHave', { n: n() }) : ''; };
+const haveNow = ([kind, ...x], g) => { const n = { m: () => show(x[0], g.m[x[0]]), power: () => watts(engine.spare({ ...g, answer: null })), debt: () => cash(g.debt + g.soft), friend: () => Math.round(g.trust[x[0]]), share: () => Math.round(engine.influence(g)[x[0]]) + '%', count: () => engine.countOf(g, x.slice(1)), buyers: () => new Set(engine.live(g).map((b) => b.who && b.who.buy).filter(Boolean)).size }[kind]; return n ? t('youHave', { n: n() }) : ''; };
 // Up or down: who likes it and who doesn't.
 const face = (n) => (n > 35 && n < 65 ? '<svg class="mood" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 8h16v4H2z"/></svg>' : `<svg class="mood ${n >= 50 ? 'up' : 'dip'}" viewBox="0 0 20 20" aria-hidden="true"><path d="${n >= 50 ? 'M10 3l8 14H2z' : 'M10 17L2 3h16z'}"/></svg>`);
 // Who has a say in the country, as one bar. old: how it was before, to show what a choice would do.
@@ -418,8 +420,9 @@ function regionScreen(at, sum, purse) {
 // waiting project fits. One region: every building, empty place and missing line.
 function tags() {
   const box = $('tags');
-  box.hidden = app.step !== 'plan';
+  const colored = layerOn(); box.hidden = app.step !== 'plan' && !colored;
   if (box.hidden) { box.innerHTML = ''; return; }
+  if (colored) { box.innerHTML = layerTags(); return; }
   const g = planned(), away = engine.leaving(g), sum = sums();
   if (app.at) {
     const at = app.at, here = g.built.filter((b) => b.at === at && !engine.free(b.id)), run = engine.running(g, g.built, true);
@@ -449,7 +452,7 @@ function paintCountry(view) {
   if (app.step !== 'plan' || !app.arm) world.float(null);
   const look = app.step === 'moment' ? app.mo.kind === 'phone' && MOMENTS.calls[app.mo.id].look : ev && engine.EVENTS[ev].look;
   world.animals(app.step === 'start' ? Object.keys(MOMENTS.animals) : animalsNow(g));
-  world.update(s, engine, look || null, s.turn, app.step === 'plan' ? app.at : null, app.step === 'plan' && app.arm && !app.at ? engine.PLACES.filter((at) => fit(app.arm, at).is !== 'no') : null);
+  world.update(s, engine, look || null, s.turn, app.step === 'plan' ? app.at : null, app.step === 'plan' && app.arm && !app.at ? engine.PLACES.filter((at) => fit(app.arm, at).is !== 'no') : null, layerPaint());
   if (view) world.focus(view);
 }
 // Where the camera belongs on this screen.
@@ -565,7 +568,7 @@ function render(focus) {
   ($('land') || $('map')).setAttribute('aria-label', t('mapLabel'));
   $('panel').innerHTML = `${seam()}<div id="now">${turnSteps()}${screens[app.step]()}</div>`; $('score').innerHTML = climb(); sideMenu();
   meters(); showPushes(app.step === 'plan' ? app.arm : null); lookButtons();
-  tags();
+  document.body.classList.toggle('layered', !!layerOn()); tags(); layerBox();
   paintCountry(focus ? viewNow() : null);
   measure(); edges();
   if (focus) {
@@ -646,7 +649,7 @@ const act = {
   },
   about() {
     sheet(`<h2>${t('numbers')}</h2><p>${t('aboutText')}</p><p>${t('aboutRules')}</p><p>${t('aboutMining')}</p><h3>${t('realNumbers')}</h3>
-      <ul class="sources">${Object.keys(SOURCES).filter((id) => TEXT['src_' + id]).map((id) => `<li>${t('src_' + id)}<br>${sourceLine(id)}</li>`).join('')}</ul>${btn('realPage', t('realPage'), 'pill')}`);
+      <ul class="sources">${Object.keys(SOURCES).filter((id) => TEXT['src_' + id]).map((id) => `<li>${t('src_' + id)}<br>${sourceLine(id)}</li>`).join('')}</ul><h3>${t('mapData')}</h3><p>${t('mapDataText')}</p>${btn('realPage', t('realPage'), 'pill')}`);
   },
   begin(d, b) {
     play('start');
@@ -683,14 +686,7 @@ const act = {
     sheet(`<h2>${t('peopleTitle')}</h2><p>${t('peopleText', { low: P.low, high: P.high })}</p><ul class="crowd">${engine.GROUPS.map((k) => { const { mood, why } = felt[k], big = why.filter((w) => Math.abs(w[1]) >= 2).slice(0, 4); return `<li class="${mood < P.low ? 'sad' : mood > P.high ? 'glad' : ''}">${face(mood)}<div><h3>${t('p_' + k)} <b>${mood}</b></h3><u style="--w:${mood}%"><s style="left:${P.low}%"></s><s style="left:${P.high}%"></s></u><p class="small">${t(`p_${k}_text`)}</p>${big.length ? `<ul class="facts">${big.map((w) => `<li class="${w[1] > 0 ? 'yes' : 'no'}">${cap(name(w[0]))} ${signed(Math.round(w[1]))}</li>`).join('')}</ul>` : ''}</div></li>`; }).join('')}</ul>`, false, 'people');
   },
   plan() { app.plan = { ...emptyPlan(app.game), focus: app.focus }; app.at = null; app.desk2 = 'build'; go('plan'); },
-  // Everything that is true today, in one place. It doesn't say which ways will work.
-  country() {
-    const g = app.game, at = ['news', 'outcome'].includes(app.step) && engine.placeOf(g), run = engine.live(g), here = run.filter((b) => b.at === at), names = (list) => [...new Set(list.map((b) => placed(b.id, b.at)))].map((x) => `<li>${x}</li>`).join('') || `<li>${t('nothingBuilt')}</li>`;
-    const line = (at2) => ['rail', 'grid', 'water'].map((x) => { const ok = engine.has(g, x, at2); return `<li class="${ok ? 'yes' : 'no'}">${t((ok ? 'yes_' : 'no_') + x)}</li>`; }).join('') + (at2 === engine.CITY ? '' : `<li class="${grassWord(g.land[at2].grass) === 'good' ? 'yes' : 'no'}">${t('grass_' + grassWord(g.land[at2].grass))}</li>`);
-    sheet(`<h2>${t('countryNow')}</h2><p>${t('countryText')}</p>${at ? `<h3>${t('herePlace', { place: t(at) })}</h3><ul class="facts">${line(at)}${here.length ? names(here) : ''}</ul>` : ''}
-      <h3>${t(at ? 'elsewhere' : 'everyRegion')}</h3>${engine.PLACES.filter((x) => x !== at).map((x) => `<div class="spotline"><b>${t(x)}</b><ul class="facts">${line(x)}${run.some((b) => b.at === x) ? names(run.filter((b) => b.at === x && !['rail', 'grid', 'water'].includes(b.id))).replace(`<li>${t('nothingBuilt')}</li>`, '') : ''}</ul></div>`).join('')}
-      <ul class="bill">${['delivery', 'skills', 'jobs', 'variety'].map((k) => `<li><span>${t(k)}</span><b>${Math.round(g.m[k])}</b></li>`).join('')}<li><span>${t('sparePowerNow')}</span><b>${engine.spare(g)}</b></li><li><span>${t('debt')}</span><b>${cash(g.debt + g.soft)}</b></li><li><span>${t('lawsButton')}</span><b>${g.laws.map((l) => t('law_' + l)).join(', ') || '0'}</b></li></ul>${knows('world') ? `${sayBar(engine.influence(g))}<ul class="facts">${engine.PARTNERS.map((k) => `<li>${t('who_' + k)}. ${t('trustOf', { n: Math.round(g.trust[k]) })}</li>`).join('')}</ul>` : ''}`, false, 'country');
-  },
+  country() { countryPage(); }, // nation.js
   // Tapping a region opens it, or puts the waiting project there.
   region(d) {
     if (!app.arm) { app.at = d.k; return go('plan', 'open'); }
@@ -725,7 +721,7 @@ const act = {
   money() {
     const g = app.game, p = planNow(), sum = sums(), debt = g.debt + g.soft + p.borrow;
     // What the next turn starts with, line by line. The engine works it out from the plan as it is now.
-    const r = engine.resolve(g, p).report, bill = {}; for (const [k, n] of r.bill) bill[k] = (bill[k] || 0) + n;
+    const r = engine.resolve(g, { ...p, guess: true }).report, bill = {}; for (const [k, n] of r.bill) bill[k] = (bill[k] || 0) + n;
     const line = (k, n) => `<li><span>${t('bill_' + k)}</span><b class="${n < 0 ? 'no' : 'yes'}">${cash(n, true)}</b></li>`;
     sheet(`<h2>${t('moneyButton')}</h2><h3>${t('nextCoins')}</h3><ul class="bill">${line('left', sum.left)}${Object.entries(bill).filter(([, n]) => Math.abs(n) >= 0.05).map(([k, n]) => line(k, n)).join('')}<li class="sum"><span>${t('bill_total')}</span><b>${cash(Math.max(0, sum.left + r.coins))}</b></li></ul>${knows('money') || g.debt + g.soft ? `<p>${t('moneyText', { max: engine.eco.borrowLimit })} ${t('moneyWarn', { n: engine.eco.tooMuchDebt })}</p><div class="oreline"><span>${t('debt')}</span><b>${cash(debt)}</b></div>` : ''}${engine.gov && knows('gov') ? btn('gov', t('toBudget'), 'pill', 'data-k="budget"') : ''}`, false, 'money');
   },
@@ -771,7 +767,7 @@ const act = {
     const canUp = old && app.step === 'plan' && !engine.free(id) && !old.up && old.from <= g.turn, upCost = canUp && engine.upCost(g, id), sum = sums();
     const nums = Object.entries({ ...p.fx, coins: p.coins }).filter(([, v]) => v).map(([k, v]) => `<li>${k === 'coins' ? t('coinsWord') : k === 'growth' ? t('growthPoints') : name(k)} <b>${k === 'coins' ? cash(v, true) : `${v > 0 ? '+' : '−'}${Math.abs(v)}`}</b></li>`).join('');
     const own = app.step === 'plan' && !old && !on && !no ? caseOf(id, at) : null;
-    sheet(`<div class="head">${pic(id)}<div><h2>${t(id)}</h2>${p.program ? '' : `<p class="who">${t(at)}</p>`}<p>${t(id + '_text')}</p></div></div>
+    sheet(`<div class="head">${pic(id)}<div><h2>${t(id)}</h2>${p.program ? '' : `<p class="who">${t(at)}${provinceOf(id, at)}</p>`}<p>${t(id + '_text')}</p></div></div>
       ${own ? caseTable(own, engine.costOf(sum.trial, id)) : ''}
       ${state ? `<h3>${old || p.program ? t(p.program ? 'program' : at) : `${t('ifHere')}: ${t(at)}`}</h3><ul class="here">${state}</ul>` : ''}
       ${old && old.who ? dealLine(old, sum) : ''}
@@ -833,7 +829,7 @@ const act = {
   next() { fx.wipe(enter); },
   end() { finish(); fx.wipe(() => go('end', engine.score(app.game).total >= outOf() * 0.45 ? 'end_high' : 'end_low')); },
 };
-Object.assign(act, extraActs, handActs, doorActs, billActs, stateActs, budgetActs, numberActs, realActs);
+Object.assign(act, extraActs, handActs, doorActs, billActs, stateActs, budgetActs, numberActs, realActs, nationActs);
 // The deal page again after a small change, without losing the place.
 function again2(selector) { const y = $('sheet').scrollTop; act.deal(); $('sheet').scrollTop = y; const el = $('sheet').querySelector(selector); if (el) el.focus({ preventScroll: true }); }
 // The first suggestion for a deal: the plainest choice that is possible here.
@@ -920,8 +916,9 @@ addEventListener('resize', () => { measure(); edges(); if (app.tour !== null) po
 if (document.fonts) document.fonts.ready.then(() => measure());
 // Tap a region on the map. The labels follow the map as it moves.
 // On the planning screen a tap opens a region. Everywhere else, what you touch answers.
-const openRegion = (at, e) => {
+const openRegion = (at, e, province) => {
   if ($('sheet').open || document.body.classList.contains('racing')) return;
+  if (layerOn()) return province ? act.prov({ k: province }) : view.at && act.prov({ k: view.at });
   if (app.step !== 'plan' || peek !== null || (app.at && at === app.at)) return touch(at, e);
   if (app.arm && !at) return; if (at) act.region({ k: at }); else if (app.at) act.back();
 };

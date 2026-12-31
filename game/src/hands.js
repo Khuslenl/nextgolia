@@ -45,7 +45,7 @@ function showPushes(id) { if (id === aimed && id === null) return; aimed = id; c
 function hover(at) { if (world) world.float(app.arm && at && fit(app.arm, at).is !== 'no' ? app.arm : null, at); }
 
 // ---------- The map's own buttons ----------
-const LOOK = { bigMap: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', turnLeft: 'M19 12a7 7 0 1 1-2.500-5.400M17 3v4.500h-4.500', turnRight: 'M5 12a7 7 0 1 0 2.500-5.400M7 3v4.500h4.500', zoomIn: 'M12 5v14M5 12h14', zoomOut: 'M5 12h14', lookHome: 'M4 11l8-7 8 7M6.500 9.500V20h11V9.500' };
+const LOOK = { layersOpen: 'M12 3l9 5-9 5-9-5zM3 12.500l9 5 9-5M3 17l9 5 9-5', bigMap: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', turnLeft: 'M19 12a7 7 0 1 1-2.500-5.400M17 3v4.500h-4.500', turnRight: 'M5 12a7 7 0 1 0 2.500-5.400M7 3v4.500h4.500', zoomIn: 'M12 5v14M5 12h14', zoomOut: 'M5 12h14', lookHome: 'M4 11l8-7 8 7M6.500 9.500V20h11V9.500' };
 const lookButtons = () => { $('look').innerHTML = Object.keys(LOOK).map((k) => `<button data-act="${k}" aria-label="${t(k)}" title="${t(k)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${LOOK[k]}"/></svg>${k === 'bigMap' ? `<b>${t('smallMap')}</b>` : ''}</button>`).join(''); };
 // The map on the whole screen, without the panel. Pressing the button again, or going on, brings the panel back.
 function wideMap(on) { if (!world || document.body.classList.contains('wide') === on) return; document.body.classList.toggle('wide', on); measure(); sizes = { at: 0 }; for (const el of $('tags').children) el.near = null; if (on) world.zoom(innerWidth < innerHeight * 0.9 ? 0.6 : 0.9); }
@@ -67,7 +67,7 @@ const handActs = {
     if (peek !== null) lookNow(true); const on = b.getAttribute('aria-pressed') === 'true'; $('panel').querySelectorAll('.tale [data-act=look]').forEach((x) => x.setAttribute('aria-pressed', 'false'));
     b.setAttribute('aria-pressed', String(!on)); play(on ? 'close' : 'open'); if (!world) return; world.focus(on ? 'all' : d.k); if (!on) setTimeout(() => world.ripple(d.k), 700);
   },
-  bigMap() { const on = !document.body.classList.contains('wide'); play(on ? 'open' : 'close'); wideMap(on); if (!on) act.lookHome(); },
+  bigMap() { const on = !document.body.classList.contains('wide'); if (!on && !SIDED.matches && layerOn()) return act.layerOff(); play(on ? 'open' : 'close'); wideMap(on); if (!on) act.lookHome(); },
   turnLeft() { world.turn(-0.5); play('tap'); lookChanged(); }, turnRight() { world.turn(0.5); play('tap'); lookChanged(); },
   zoomIn() { world.zoom(0.75); play('tap'); lookChanged(); }, zoomOut() { world.zoom(1.34); play('tap'); lookChanged(); },
   lookHome() { flown = null; world.home(); play('close'); lookChanged(); },

@@ -43,7 +43,7 @@ const backWord = (c) => (c.back === null ? t('neverBack', { n: cash(c.total) }) 
 // On a card: what it does for the number you are looking at, and when it has paid for itself.
 function caseLine(id, k = caseTab()) {
   const best = bestCase(id); if (!best) return ''; const c = best[1], n = k === 'score' ? c.share : k === 'power' ? c.power : c.m[k];
-  const text = k === 'score' ? points1(n) : k === 'income' ? `${n < 0 ? '−' : '+'}${money(Math.abs(n))}` : signed(Math.round(n));
+  const text = k === 'score' ? points1(n) : k === 'income' ? `${n < 0 ? '−' : '+'}${money(Math.abs(n))}` : k === 'power' ? watts(Math.round(n), true) : `${signed(Math.round(n))}${SHARE[k] ? '%' : ''}`;
   return `<b class="${n > 0.04 ? 'yes' : n < -0.04 ? 'no' : ''}">${text}</b><span class="${c.back === null ? 'no' : ''}">${c.back === null ? `${cash(c.total)} ${t('by2050')}` : t('backShort', { year: year(c.back).to })}</span>`;
 }
 const caseTab = () => { const k = app.mode === 'vision' || app.mode === 'learn' && app.game.turn < 2 ? 'score' : app.fix; return !k || k === 'for' || k === 'all' ? 'score' : k; };
@@ -98,7 +98,7 @@ const trend = (k) => { const n = priceNext(k); if (!n) return ''; const d = (n[0
 const promiseNo = (g = app.game) => (g.promise && g.dates.length < g.promise.length ? g.dates.length : -1);
 const promiseTurn = (i) => Array.from({ length: engine.LAST }, (_, n) => n).find((n) => engine.promiseAt(n) === i);
 function condNow([kind, ...x], g) {
-  const n = { m: () => Math.round(g.m[x[0]]), debt: () => cash(g.debt + g.soft), greens: () => engine.LANDS.filter((r) => g.land[r].grass >= engine.fac.healthy).length, rural: () => engine.LANDS.reduce((a, r) => a + g.land[r].people, 0), spare: () => engine.powerOf(g, engine.live(g), true).pool }[kind];
+  const n = { m: () => Math.round(g.m[x[0]]), debt: () => cash(g.debt + g.soft), greens: () => engine.LANDS.filter((r) => g.land[r].grass >= engine.fac.healthy).length, rural: () => engine.LANDS.reduce((a, r) => a + g.land[r].people, 0), spare: () => watts(engine.powerOf(g, engine.live(g), true).pool) }[kind];
   return n ? n() : '';
 }
 // The next date: what was promised, where it stands, and what the forecast says.
@@ -133,7 +133,7 @@ function economyDesk() {
 function caseTable(c, cost) {
   const row = (k, v, cls = '') => `<li><span>${t(k)}</span><b class="${cls}">${v}</b></li>`, m = Object.entries(c.m).filter(([k, v]) => (k === 'income' ? Math.abs(v) >= 100 : Math.abs(v) >= 0.8)).sort((a, b) => Math.abs(b[1]) / (b[0] === 'income' ? 300 : 1) - Math.abs(a[1]) / (a[0] === 'income' ? 300 : 1)).slice(0, 4);
   return `<div class="case"><h3>${t('caseTitle')}</h3><ul class="bill">${row('caseCost', cash(cost))}${row('caseEach', cash(c.each, true), c.each < 0 ? 'no' : 'yes')}${row('caseBack', c.back === null ? t('caseNever') : year(c.back).to, c.back === null ? 'no' : 'yes')}${row(app.mode === 'vision' ? 'caseShare9' : 'caseShare', points1(c.share), c.share > 0 ? 'yes' : 'no')}</ul>
-    ${m.length ? `<p class="small">${t('caseIn2050')} ${m.map(([k, v]) => `<b class="${v > 0 ? 'yes' : 'no'}">${t(k)} ${k === 'income' ? `${v < 0 ? '−' : '+'}${money(Math.abs(v))}` : signed(Math.round(v))}</b>`).join(', ')}${Math.abs(c.power) >= 1 ? `, <b class="${c.power > 0 ? 'yes' : 'no'}">${t('power')} ${signed(c.power)}</b>` : ''}.</p>` : ''}<p class="small">${t('caseNote')}</p></div>`;
+    ${m.length ? `<p class="small">${t('caseIn2050')} ${m.map(([k, v]) => `<b class="${v > 0 ? 'yes' : 'no'}">${t(k)} ${k === 'income' ? `${v < 0 ? '−' : '+'}${money(Math.abs(v))}` : signed(Math.round(v))}</b>`).join(', ')}${Math.abs(c.power) >= 1 ? `, <b class="${c.power > 0 ? 'yes' : 'no'}">${t('power')} ${watts(Math.round(c.power), true)}</b>` : ''}.</p>` : ''}<p class="small">${t('caseNote')}</p></div>`;
 }
 
 // ---------- Every choice in the same two numbers: money by 2050, and percent points for the goals ----------
@@ -163,7 +163,7 @@ function hopeLine() {
 // The numbers that moved, the biggest first, each with its main reason.
 function changeRows(r) {
   const size = (k) => Math.abs(r.after[k] - r.before[k]) / (k === 'income' ? 250 : 1), all = engine.METRICS.filter((k) => knows(k) && Math.round(r.after[k]) !== Math.round(r.before[k])).sort((a, b) => (b === 'income') - (a === 'income') || size(b) - size(a));
-  const row = (k) => { const up = r.after[k] > r.before[k], why = mainCause(r, k); return `<li class="${up ? 'good' : 'poor'}"><span>${t(k)}</span><b><s>${show(k, r.before[k])}</s> ${show(k, r.after[k])}</b>${why ? `<small>${t('mostly', { cause: why })}</small>` : ''}</li>`; }, most = app.mode === 'learn' ? 3 : 4;
+  const row = (k) => { const up = r.after[k] > r.before[k], why = mainCause(r, k); return `<li class="${up ? 'good' : 'poor'}"><span>${t(k)}</span><b><s>${show(k, r.before[k])}</s> ${show(k, r.after[k])}</b>${k === 'jobs' || k === 'income' ? `<small class="real">${inPeople(k, r)}</small>` : ''}${why ? `<small>${t('mostly', { cause: why })}</small>` : ''}</li>`; }, most = app.mode === 'learn' ? 3 : 4;
   const more = `${all.slice(most).map(row).join('')}${knows('inflation') ? `<li class="${r.inflation[1] > r.inflation[0] ? 'poor' : 'good'}"><span>${t('inflation')}</span><b><s>${r.inflation[0].toFixed(1)}%</s> ${r.inflation[1].toFixed(1)}%</b></li>` : ''}<li class="${r.coins >= 0 ? 'good' : 'poor'}"><span>${t('moneyCame')}</span><b>${cash(r.coins, true)}</b></li>`;
   return `<h3>${t('whatChanged')}</h3><ul class="changes">${all.slice(0, most).map(row).join('')}</ul><details><summary>${t('allNumbers')}</summary><ul class="changes">${more}</ul></details>`;
 }

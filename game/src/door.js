@@ -40,9 +40,9 @@ function onePerson(p, seed = 0) {
     ${p.tie ? `<path d="M33 59l7 6 7-6 3 25H30z" fill="#fff"/><path d="M38 65h4l2 14-4 5-4-5z" fill="${p.trim}"/>` : p.apron ? `<path d="M28 66h24v18H28z" fill="${p.trim}"/>` : `<path d="M40 59q-13 6-14 25M40 59l15 6" stroke="${p.trim}" stroke-width="3" fill="none"/>`}${p.badge ? '<path d="M54 70h4v4h4v4h-4v4h-4v-4h-4v-4h4z" fill="#ff5a4d"/>' : ''}</g>`;
 }
 function portrait(kind, seed = 0) {
-  const p = FACES[kind] || FACES.father, sky = ['#3f55e8', '#e0366f', '#1f8f8a', '#ff8a3c', '#6a3fb0'][seed % 5];
+  const p = FACES[kind] || FACES.father, sky = ['#33456b', '#5b4a4f', '#38555a', '#6a573f', '#484a69'][seed % 5];
   const inside = p.two ? `<g transform="translate(-9 8) scale(.82)">${onePerson({ coat: '#2f7bff', trim: '#ffc93d', hair: 'side' }, 1)}</g><g transform="translate(24 12) scale(.78)">${onePerson({ coat: '#ff5a4d', trim: '#ffe98a', hair: 'long' }, 0)}</g>` : onePerson(p, seed);
-  return `<svg class="portrait" viewBox="0 0 80 80" aria-hidden="true"><path d="M0 0h80v80H0z" fill="${sky}"/><path d="M0 0l80 46V0z" fill="#fff" opacity=".16"/><path d="M0 80l34-46L80 80z" fill="#0b1030" opacity=".16"/>${inside}</svg>`;
+  return `<svg class="portrait" viewBox="0 0 80 80" aria-hidden="true"><path d="M0 0h80v80H0z" fill="${sky}"/><path d="M0 0l80 46V0z" fill="#fff" opacity=".07"/>${calm(inside)}</svg>`;
 }
 const lookOf = (id) => portrait(engine.ASKS[id].who, seedOf(id) % 15);
 

@@ -24,12 +24,13 @@ const passedDial = () => (app.step === 'plan' && app.plan.dial) || {};
 const withLine = (l, n) => { const dial = { ...passedDial(), [l]: n }; if (n === (app.game.rule.dial[l] || 0)) delete dial[l]; return Object.keys(dial).length ? dial : null; };
 const lineEffect = (id, n) => (n ? moodsOf({ mood: engine.gov.lines[id][n].like }) : '');
 const REST = { in: 12.4, out: 12 }; // the real budget of 2025 without the lines above: 36.3 in, 34.8 out (percent of the economy, source: budget)
+const ofGdp = (n) => { const bn = gdpOf(app.game) * n / 100; return bn < 1 ? cash(bn * 1000 / engine.C.unit) : `$${bn.toFixed(1)}${prefs.lang === 'mn' ? ' тэрбум' : 'bn'}`; }; // a share of the economy in dollars
 function budgetPart() {
   const g = app.game, plan = app.step === 'plan', rows = engine.budgetOf(g, passedDial());
   const total = (tax) => REST[tax ? 'in' : 'out'] + rows.filter((x) => x.tax === tax).reduce((a, x) => a + (x.real || 0) + (tax ? x.coins : -x.coins), 0), into = total(true), out = total(false);
   const row = (x) => {
     const was = g.rule.dial[x.id] || 0, key = (k) => (k < 0 ? 'm' : k), changed = x.n !== was;
-    return `<li class="${changed ? 'changed' : ''}"><div class="linehead"><b>${t('line_' + x.id)}</b><span>${x.real ? t('whole', { n: oneDigit(x.share) }) : `<i>${t('noReal')}</i>`}${x.coins ? ` <em class="${x.coins > 0 ? 'yes' : 'no'}">${cash(x.coins, true)}</em>` : ''}</span></div>
+    return `<li class="${changed ? 'changed' : ''}"><div class="linehead"><b>${t('line_' + x.id)}</b><span>${x.real ? `<b class="sum0">${ofGdp(x.share)}</b> ${oneDigit(x.share)}%` : `<i>${t('noReal')}</i>`}${x.coins ? ` <em class="${x.coins > 0 ? 'yes' : 'no'}">${cash(x.coins, true)}</em>` : ''}</span></div>
       <div class="switch dial" role="group" aria-label="${t('line_' + x.id)}">${[-1, 0, 1].map((k) => `<button data-act="line" data-p="${x.id}" data-k="${k}" aria-pressed="${k === x.n}" ${plan ? '' : 'disabled'}>${t('dial_' + key(k))}</button>`).join('')}</div>${x.n ? `<p class="small">${t(`line_${x.id}_${key(x.n)}`)}</p>${lineEffect(x.id, x.n)}` : ''}</li>`;
   };
   const raised = rows.filter((x) => x.tax && x.n > 0).length, group = (post) => { const list = rows.filter((x) => x.post === post); return `<h3>${post === 'money' ? t('taxesTitle') : t('spendTitle', { post: t('post_' + post) })}</h3>${post === engine.POSTS[1] && officeOn() ? `<p class="small">${t('deskEffect', { n: Math.round(engine.gov.work.more.power * 100) })}</p>` : ''}<ul class="lines">${list.map(row).join('')}</ul>${post === 'money' && raised ? `<p class="small">${t('collectNote', { n: Math.round(engine.collected(g) * 100) })}${raised > engine.gov.taxed.most ? ` <b class="no">${t('taxedNote')}</b>` : ''}</p>` : ''}${post !== 'money' && g.thin[post] > 1 ? `<p class="small no">${t('thinWarn', { n: g.thin[post] })}</p>` : ''}`; };
@@ -38,9 +39,9 @@ function budgetPart() {
     const d = rows.reduce((a, x) => a + x.coins, 0) - engine.budgetOf(g).reduce((a, x) => a + x.coins, 0), v = hallOn() && hallNow();
     foot = `<div class="stick draft"><p><b>${t('draftIs')}</b> ${t('draftCoins', { n: cash(d, true) })}${v ? ` · <span class="${v.ok ? 'yes' : 'no'}">${t('draftVotes', { yes: v.yes })}</span>` : ''}</p><div class="pair">${btn('undraft', t('draftUndo'), 'pill')}${v ? btn('hall', t('hallSee'), 'big') : btn('close', t('close'), 'big')}</div></div>`;
   }
-  const bar = (key, n, rest, cls) => `<div class="flow f-${cls}"><span>${t(key)}</span><u style="--w:${Math.min(100, n * 2)}%"></u><b>${oneDigit(n)}%</b></div>`;
-  return `<p class="small">${t('budgetText')}</p><div class="flows">${bar('moneyIn', into, 0, 'in')}${bar('moneyOut', out, 0, 'out')}<p class="small">${t('budgetLeft')}: <b class="${into >= out ? 'yes' : 'no'}">${signed(into - out, 1)}%</b>. ${t('budgetBase')}</p></div>
-    ${engine.POSTS.map(group).join('')}<ul class="lines rest"><li><div class="linehead"><b>${t('restIn')}</b><span>${t('whole', { n: oneDigit(REST.in) })}</span></div></li><li><div class="linehead"><b>${t('restOut')}</b><span>${t('whole', { n: oneDigit(REST.out) })}</span></div></li></ul>
+  const bar = (key, n, rest, cls) => `<div class="flow f-${cls}"><span>${t(key)}</span><u style="--w:${Math.min(100, n * 2)}%"></u><b>${ofGdp(n)}</b></div>`;
+  return `<p class="small">${t('budgetText')}</p><div class="flows">${bar('moneyIn', into, 0, 'in')}${bar('moneyOut', out, 0, 'out')}<p class="small">${t('budgetLeft')}: <b class="${into >= out ? 'yes' : 'no'}">${into < out ? '−' : '+'}${ofGdp(Math.abs(into - out))}</b> (${signed(into - out, 1)}%). ${t('budgetBase')}</p></div>
+    ${engine.POSTS.map(group).join('')}<ul class="lines rest"><li><div class="linehead"><b>${t('restIn')}</b><span><b class="sum0">${ofGdp(REST.in)}</b> ${oneDigit(REST.in)}%</span></div></li><li><div class="linehead"><b>${t('restOut')}</b><span><b class="sum0">${ofGdp(REST.out)}</b> ${oneDigit(REST.out)}%</span></div></li></ul>
     <p class="small">${t('budgetSources')} ${['budget', 'education', 'healthspend'].map(sourceLine).join(' ')}</p><p class="fact"><b>${t('taxFacts')}.</b> ${t('realTax_a')} ${t('realTax_b')} ${sourceLine('taxrates')} ${t('realTax_c')} ${sourceLine('tax2027')}</p>${foot}`;
 }
 

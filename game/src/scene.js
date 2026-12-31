@@ -1,7 +1,6 @@
-// THE 3D COUNTRY, in the style of the logo: bright triangles in front of a night sky.
-// Mongolia is about 4,000 six-sided blocks. The state of the game sets
+// THE 3D COUNTRY. The real land comes from terrain.js. The state of the game sets
 // everything here: grass color, smog, the city, the mine, what is built and the weather.
-// It uses LAND from map.js. If a phone can't do 3D, makeWorld returns null and the flat
+// If a phone can't do 3D, makeWorld returns null and the flat
 // map from map.js is shown instead.
 const SCALE = 4.6; // map units in one 3D unit. A smaller number makes a bigger country with smaller buildings.
 const BIG = 7 / SCALE; // how much bigger than the first map. Distances that were set by eye there are multiplied by it.
@@ -9,45 +8,44 @@ const wx = (x) => (x - 400) / SCALE, wz = (y) => (y - 205) / SCALE; // map units
 
 // Where things stand: the middle of each region, and the map position of each building slot.
 // The short game uses the first few slots of each region, the Vision 2050 mode uses more.
-const REGION_AT = { west: [150, 214], north: [322, 128], center: [478, 176], east: [662, 182], south: [440, 306] };
+// The towns are the real centers of the provinces (country/mongolia-land.js), and every place to build is in a real province.
+const REGION_AT = { west: [172, 186], north: [356, 126], center: [476, 172], east: [628, 180], south: [446, 280] };
 const SITES = {
-  west: [[122, 186], [194, 206], [238, 250], [150, 212], [126, 240], [174, 240]],
-  north: [[256, 116], [352, 98], [390, 142], [322, 128], [298, 156], [346, 156], [294, 104]],
-  center: [[418, 150], [540, 142], [416, 206], [546, 208], [448, 242], [484, 108], [510, 220], [506, 132], [454, 216]],
-  east: [[632, 164], [696, 184], [610, 236], [658, 188], [666, 144], [662, 232]],
-  south: [[404, 318], [342, 290], [544, 338], [580, 272], [438, 296], [398, 284]],
+  west: [[128, 186], [242, 236], [118, 112], [88, 150], [254, 184], [196, 254]],
+  north: [[430, 110], [296, 124], [414, 144], [352, 168], [476, 106], [374, 130], [270, 100]],
+  center: [[444, 162], [506, 166], [448, 190], [498, 194], [474, 142], [430, 178], [478, 204], [522, 180], [456, 208]],
+  east: [[584, 182], [676, 178], [638, 226], [548, 170], [700, 150], [602, 224]],
+  south: [[434, 326], [566, 266], [386, 222], [474, 256], [528, 312], [316, 246]],
 };
-const CITY = [478, 176], MINE = [476, 330];
-// The old railway runs north to south. The other two are built by the player.
+const CITY = [473, 170], MINE = [472, 339];
+// The railway from Russia to China, and the coal line in the south, are there from the start. The other two are built by the player.
 const RAILS = [
-  [[455, 96], [446, 122], [456, 150], [462, 196], [498, 236], [540, 278], [586, 308]],
-  [[478, 178], [540, 176], [586, 200], [650, 208], [708, 220]],
-  [[450, 178], [400, 178], [330, 186], [262, 178], [190, 178], [98, 172]],
+  [[463, 84], [456, 92], [450, 116], [462, 137], [474, 171], [488, 192], [507, 223], [549, 274], [591, 315]],
+  [[488, 192], [526, 196], [562, 194], [612, 184], [653, 168], [674, 122]],
+  [[453, 122], [424, 136], [382, 158], [344, 187], [327, 226], [274, 232], [222, 220], [164, 204], [114, 170]],
+  [[439, 316], [452, 336], [472, 354], [487, 360]],
 ];
-const RAIL_TO = [null, 'east', 'west'];
+const RAIL_TO = [null, 'east', 'west', null];
 // Lines of power poles from the city, and the water pipe to the south.
-const POLES = { west: [[440, 190], [340, 214], [160, 232]], east: [[510, 170], [580, 180], [664, 200]], south: [[470, 200], [440, 262], [436, 300]] };
-const PIPE = [[322, 100], [350, 190], [384, 262], [420, 310]];
+const POLES = { west: [[456, 178], [375, 222], [327, 233], [222, 227], [118, 174]], east: [[492, 172], [562, 187], [653, 160]], south: [[472, 184], [458, 240], [414, 314]] };
+const PIPE = [[376, 194], [418, 232], [440, 280], [440, 312]];
 // Where the label of each railway, power line and pipe floats.
-const LINE_AT = { 'rail-west': [262, 178], 'rail-east': [586, 200], 'grid-west': [206, 228], 'grid-east': [612, 186], 'grid-south': [450, 248], 'water-south': [374, 250] };
-// Rivers, lakes besides the big one in the north, and the town of each region. The land is real, simplified.
-const RIVERS = [[[190, 150], [236, 140], [276, 135], [322, 143], [372, 128], [410, 114], [436, 84]], [[566, 130], [574, 160], [604, 184], [630, 185], [648, 169], [682, 165], [736, 154]]];
-const LAKES = [[322, 78, 8.5, 22], [142, 138, 13, 10], [104, 208, 9, 7]]; // middle and size
-const TOWNS = { west: [214, 232], north: [374, 104], east: [634, 262], south: [476, 272] };
+const LINE_AT = { 'rail-west': [274, 232], 'rail-east': [612, 184], 'grid-west': [290, 236], 'grid-east': [600, 176], 'grid-south': [452, 250], 'water-south': [418, 232] };
+const TOWNS = Object.fromEntries(Object.entries(TERRAIN.provinces).filter(([k]) => k !== 'ub').map(([k, p]) => [k, p.town]));
 // What the camera looks at: [map x, map y, half of the width that must fit].
 const VIEWS = {
-  all: [404, 212, 50, 29], plan: [404, 214, 50, 45], start: [412, 212, 57, 36], city: [478, 178, 15, 11], mine: [476, 322, 16, 11], steppe: [316, 254, 16, 11], camel: [338, 222, 16, 11],
-  end: [432, 214, 52, 38], drought: [220, 220, 24, 14], border: [540, 290, 18, 12], trend: [240, 230, 18, 12],
-  west: [180, 216, 17, 13], north: [326, 128, 17, 13], center: [480, 174, 17, 13], east: [654, 192, 17, 13], south: [460, 304, 20, 14],
+  all: [402, 204, 51, 30], plan: [402, 206, 51, 44], start: [410, 206, 56, 36], city: [476, 172, 12, 9], mine: [472, 334, 13, 9], steppe: [316, 254, 16, 11], camel: [338, 236, 14, 10],
+  end: [420, 210, 55, 36], drought: [220, 220, 24, 14], border: [556, 290, 17, 12], trend: [240, 230, 18, 12],
+  west: [168, 190, 21, 15], north: [372, 126, 20, 14], center: [476, 174, 13, 10], east: [632, 186, 19, 14], south: [440, 282, 25, 16],
 };
-const INK = { oxide: '#cf3266', copper: '#ff8a3c', yellow: '#ffc93d', white: '#ffffff', dark: '#252c78', steel: '#626fff', steel2: '#b9b4ec', brick: '#ff5a4d', green: '#1fce96', blue: '#2f7bff', wood: '#a04a7c', fur: '#ffae5b', cream: '#e6e0f7', glass: '#51dcee' };
+const INK = { oxide: '#8e3f45', copper: '#cc7a43', yellow: '#dfa948', white: '#f1efea', dark: '#2c3247', steel: '#7486ad', steel2: '#b3b8c8', brick: '#b4533f', green: '#4a9272', blue: '#4775b5', wood: '#7b5d4c', fur: '#c9955c', cream: '#e6dccb', glass: '#8fc3dc' };
 // The colors of the logo's arrow, from its start to its tip.
 const DAWN = ['#cf3266', '#e54572', '#f45662', '#ff6854', '#ff7f4b', '#ff9746', '#ffb047', '#ffc93d', '#ffe98a'];
 // The night sky: top, middle, and the glow at the horizon. Clean air gives a clear dawn.
 const SKIES = {
-  clean: ['#0b1030', '#26309a', '#ff7a5c'], dirty: ['#0b1030', '#33265e', '#a8505e'], dzud: ['#101a4a', '#4667c4', '#d8ecff'], blackout: ['#03061a', '#070c2a', '#141b4a'], crash: ['#0b1030', '#3a1a4c', '#cf3266'],
-  boom: ['#1a1040', '#8a2f5c', '#ffc93d'], drought: ['#1f1236', '#8f3f3c', '#ffb047'], border: ['#0b1030', '#2c3365', '#8a86b8'], trend: ['#120f3c', '#5a2a8a', '#ff8fa0'], video: ['#0e1140', '#3b3bc0', '#ff9a6a'],
-  dust: ['#4a2430', '#b8602f', '#ffb65c'], flood: ['#0a1230', '#27407c', '#6f9fd8'], fire: ['#1a0a1e', '#7a2030', '#ff6a2c'], gray: ['#0b1030', '#30365f', '#8f7fa8'],
+  clean: ['#070b1c', '#101a3c', '#22305e'], dirty: ['#070b1c', '#1a1b38', '#383048'], dzud: ['#101a4a', '#3a56a8', '#a9c0e8'], blackout: ['#03061a', '#060a24', '#0c1238'], crash: ['#0a0e2a', '#24163e', '#5e2348'],
+  boom: ['#0c1030', '#30234e', '#7c4a44'], drought: ['#120f2a', '#4a2c3a', '#a06a4c'], border: ['#0a0f2c', '#1f2752', '#4d517e'], trend: ['#0a0e30', '#2a2360', '#6b4a78'], video: ['#0a0e30', '#242b74', '#6e5a80'],
+  dust: ['#2a1a26', '#6e4630', '#b98a5c'], flood: ['#0a1230', '#1f3260', '#4d6f9f'], fire: ['#140a1a', '#4a1c26', '#a5522f'], gray: ['#0a0f2c', '#232a50', '#4c4f78'],
 };
 
 // How the map is drawn, from prettiest to fastest. The game moves along this list by itself.
@@ -71,8 +69,8 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
 
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28, 1, 1, 400);
   gl.shadowMap.enabled = true; gl.shadowMap.type = 0; /* hard edges: far cheaper, and they suit the flat shapes */ gl.shadowMap.autoUpdate = false;
-  const sky = new THREE.HemisphereLight('#e8ecff', '#7a5ab8', 1.9), sun = new THREE.DirectionalLight('#ffe9cf', 2.7);
-  sun.position.set(-44 * BIG, 57 * BIG, 34 * BIG); sun.castShadow = LOOKS[level].shade; sun.shadow.mapSize.set(2048, 2048);
+  const sky = new THREE.HemisphereLight('#dfe8ff', '#5a5470', 1.75), sun = new THREE.DirectionalLight('#ffe6c4', 2.9);
+  sun.position.set(-52 * BIG, 46 * BIG, 30 * BIG); sun.castShadow = LOOKS[level].shade; sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -64 * BIG, right: 64 * BIG, top: 48 * BIG, bottom: -48 * BIG, near: 1, far: 175 * BIG });
   sun.shadow.bias = -0.0007; sun.shadow.normalBias = 0.09;
   scene.add(sky, sun);
@@ -206,133 +204,74 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
   }
 
   // ---------- The land ----------
-  const pts = []; { const n = document.createElementNS('http://www.w3.org/2000/svg', 'path'); n.setAttribute('d', LAND); const L = n.getTotalLength(); for (let i = 0; i < 420; i++) { const p = n.getPointAtLength(L * i / 420); pts.push([p.x, p.y]); } }
-  const inside = (x, y) => { let r = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [a, b] = pts[i], [c, d] = pts[j]; if ((b > y) !== (d > y) && x < (c - a) * (y - b) / (d - b) + a) r = !r; } return r; };
   const hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
-  const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, s = (t) => t * t * (3 - 2 * t); return lerp(lerp(hash(i, j), hash(i + 1, j), s(u)), lerp(hash(i, j + 1), hash(i + 1, j + 1), s(u)), s(v)); };
-  const curves = RAILS.map((r) => new THREE.CatmullRomCurve3(r.map(([x, y]) => V(wx(x), 0, wz(y)))));
-  const railPts = curves.flatMap((c) => c.getSpacedPoints(90).map((p) => [p.x * SCALE + 400, p.z * SCALE + 205]));
-  const flat = [[...CITY, 44], [...MINE, 42], [330, 262, 22], ...Object.values(SITES).flat().map(([x, y]) => [x, y, 21]), ...Object.values(TOWNS).map(([x, y]) => [x, y, 19]), ...railPts.map(([x, y]) => [x, y, 9])];
-  const segment = (x, y, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], t = clamp(((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy)); return [Math.hypot(x - a[0] - dx * t, y - a[1] - dy * t), t]; };
-  function ground(x, y) {
-    const rough = noise(x / 16, y / 16) * 0.65 + noise(x / 6 + 9, y / 6) * 0.35;
-    const [d1, t1] = segment(x, y, [48, 142], [212, 268]), [d2, t2] = segment(x, y, [212, 268], [392, 362]);
-    let m = 5.4 * Math.exp(-((d1 / 36) ** 2)) * (1 - 0.15 * t1) + 1.9 * Math.exp(-((d2 / 24) ** 2)) * (1 - 0.4 * t2);
-    m += 2.8 * Math.exp(-(((x - 300) / 62) ** 2 + ((y - 170) / 34) ** 2)) + 2.6 * Math.exp(-(((x - 572) / 50) ** 2 + ((y - 128) / 30) ** 2)) + 3 * Math.exp(-(((x - 288) / 36) ** 2 + ((y - 62) / 28) ** 2));
-    m *= 1.45; const dune = clamp((y - 288) / 40) * Math.max(0, Math.sin((x * 0.8 + y * 1.9 + noise(x / 20, y / 20) * 26) / 8)) * 1.15; // sand hills in the Gobi
-    let f = 1; for (const [a, b, r] of flat) { const d = Math.hypot(x - a, y - b); if (d < r * 1.5) f = Math.min(f, clamp((d - r * 0.75) / (r * 0.75))); }
-    return (0.25 + rough * 0.7 + dune + m * (0.35 + rough * 0.95)) * f + 0.18 * (1 - f);
-  }
-  // Every place belongs to the region whose middle is nearest. The mine is in the south.
-  const regionAt = (x, y) => { let b = null, d = 1e9; for (const k in REGION_AT) { const [a, c] = REGION_AT[k], e = Math.hypot((x - a) * (k === 'center' ? 1.7 : 1), (y - c) * 1.5); if (e < d) { d = e; b = k; } } return b; };
-  const R = level < 3 ? 1 : 1.3, DEEP = 6.6, tiles = [], streams = RIVERS.map((r) => new THREE.CatmullRomCurve3(r.map(([x, y]) => V(x, 0, y))).getSpacedPoints(60));
-  for (let row = 0, y = 20; y < 392; row++, y += R * 1.5 * SCALE) for (let x = 14 + (row % 2) * R * 0.866 * SCALE; x < 790; x += R * 1.732 * SCALE) {
-    if (!inside(x, y)) continue;
-    const lake = LAKES.some(([a, b, c, d]) => ((x - a) / c) ** 2 + ((y - b) / d) ** 2 < 1) || streams.some((r) => r.some((p) => Math.hypot(p.x - x, p.z - y) < R * SCALE * 0.88)), pit = Math.hypot(x - MINE[0], (y - MINE[1]) * 1.25);
-    tiles.push({ x, y, at: regionAt(x, y), h: lake ? 0.02 : ground(x, y), lake, pit: pit < 36 ? 1 - pit / 36 : 0, r: hash(x, y), c: C('#999'), a: C('#999'), b: C('#999'), y0: 0, y1: 0, now: 0 });
-  }
-  const heightAt = (x, y) => { let b = tiles[0], d = 1e9; for (const t of tiles) { const e = (t.x - x) ** 2 + (t.y - y) ** 2; if (e < d) { d = e; b = t; } } return b.h; };
-  // The top of each block is six triangles with their own shades, like the facets in the logo.
-  const hexGeo = new THREE.CylinderGeometry(R * 1.005, R * 1.005, 1, 6).toNonIndexed(); hexGeo.translate(0, 0.5, 0);
-  { const a = hexGeo.attributes.position, c = new Float32Array(a.count * 3).fill(1), light = [1.13, 0.99, 0.86, 0.92, 1.03, 1.08]; let n = 0;
-    for (let i = 0; i < a.count; i += 3) if (a.getY(i) > 0.9 && a.getY(i + 1) > 0.9 && a.getY(i + 2) > 0.9) { const f = light[n++ % 6]; for (let k = i; k < i + 3; k++) { c.fill(f, k * 3, k * 3 + 3); if (Math.hypot(a.getX(k), a.getZ(k)) < 0.01) a.setY(k, 1.035); } }
-    hexGeo.setAttribute('color', new THREE.BufferAttribute(c, 3)); }
-  hexGeo.computeVertexNormals();
-  const uSeam = { value: 1 }, hexMat = new THREE.MeshLambertMaterial({ vertexColors: true });
-  // Below the surface, blocks show layers of rock and the copper that is left.
-  hexMat.onBeforeCompile = (s) => {
-    s.uniforms.uSeam = uSeam;
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = (instanceMatrix * vec4(position, 1.)).xyz;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt; uniform float uSeam;').replace('#include <color_fragment>', `#include <color_fragment>
-      if (vAt.y < -.12) {
-        // The ground runs through the arrow's colors, from magenta in the west to gold in the east.
-        float t = clamp((vAt.x + 76.) / 152., 0., 1.);
-        vec3 k = t < .35 ? mix(vec3(.62,.03,.13), vec3(.92,.09,.12), t/.35) : t < .7 ? mix(vec3(.92,.09,.12), vec3(1.,.25,.05), (t-.35)/.35) : mix(vec3(1.,.25,.05), vec3(1.,.52,.05), (t-.7)/.3);
-        vec2 g = vec2(vAt.x*.42 + vAt.z*.17, vAt.y*.62); vec2 c = floor(g), f = fract(g);
-        float up = step(f.x, mod(c.x + c.y, 2.) < .5 ? f.y : 1. - f.y), n = fract(sin(dot(c + up*.37, vec2(12.99,78.23)))*43758.5);
-        k *= .62 + n*.62; k *= mix(1., .22, smoothstep(-.6, -6.6, vAt.y));
-        float half_ = .12 + .75*uSeam; if (abs(vAt.y + 3.4 + (n - .5)*.18) < half_) k = mix(vec3(1.,.5,.04), vec3(1.,.8,.22), n);
-        diffuseColor.rgb = k; }`);
-  };
-  const land = new THREE.InstancedMesh(hexGeo, hexMat, tiles.length); land.castShadow = land.receiveShadow = true; land.frustumCulled = false; scene.add(land);
-  const M = new THREE.Matrix4();
-  function place(t, i, y) { t.now = y; const a = Math.floor(t.r * 6) * Math.PI / 3, c = Math.cos(a), n = Math.sin(a); M.set(c, 0, n, wx(t.x), 0, y + DEEP, 0, -DEEP, -n, 0, c, wz(t.y), 0, 0, 0, 1); land.setMatrixAt(i, M); }
-
-  const P = Object.fromEntries(Object.entries({ snow: '#ffffff', forest: '#0f9a80', forestBad: '#8a6a7a', good: '#2bdc9c', mid: '#e0cc4c', bad: '#c97650', sand: '#ffbe42', sand2: '#ff9d45', rock: '#6d7bff', rock2: '#3f59ea', lake: '#26d3e6', pit: '#d8386c' }).map(([k, v]) => [k, C(v)]));
-  const tmp = C('#fff');
-  function tint(t, grass, snow, out) {
-    if (t.lake) return out.copy(P.lake).lerp(P.snow, snow * 0.6);
-    if (t.pit > 0.05) return out.copy(P.pit).multiplyScalar(0.8 + t.r * 0.3);
-    grass < 0.5 ? out.copy(P.bad).lerp(P.mid, grass * 2) : out.copy(P.mid).lerp(P.good, grass * 2 - 1);
-    const n = t.y + (noise(t.x / 30, t.y / 30) - 0.5) * 60;
-    out.lerp(tmp.copy(P.forestBad).lerp(P.forest, clamp(grass * 1.4)), clamp((150 - n) / 34) * 0.9);
-    out.lerp(t.r > 0.5 ? P.sand : P.sand2, clamp((n - 236) / 60));
-    if (t.h > 2.4 && n < 262) out.lerp(t.r > 0.5 ? P.rock : P.rock2, clamp((t.h - 2.4) * 1.1));
-    if (t.h > 5.7 + t.r * 0.8) out.copy(P.snow);
-    out.multiplyScalar(0.9 + t.r * 0.18);
-    return out.lerp(P.snow, snow * (0.72 + t.r * 0.28));
-  }
+  const flats = [[...CITY, 17], [...MINE, 24], ...Object.values(SITES).flat().map(([x, y]) => [x, y, 9]), ...Object.values(TOWNS).map(([x, y]) => [x, y, 7])];
+  const country = makeLand({ flats, mine: MINE, coarse: level >= 3, wx, wz }), { heightAt } = country; scene.add(country.group);
+  const regionAt = (x, y) => { const k = provinceAt(x, y); return k && TERRAIN.provinces[k].r; };
+  // Railways follow the ground.
+  const curves = RAILS.map((r) => { const flat = new THREE.CatmullRomCurve3(r.map(([x, y]) => V(wx(x), 0, wz(y)))), pts = flat.getSpacedPoints(Math.round(flat.getLength() / 1.6)); pts.forEach((p) => { p.y = heightAt(p.x * SCALE + 400, p.z * SCALE + 205); }); for (let n = 0; n < 3; n++) pts.forEach((p, i) => { if (i && i < pts.length - 1) p.y = Math.max(p.y, (pts[i - 1].y + pts[i + 1].y) / 2); }); return new THREE.CatmullRomCurve3(pts); });
+  const M = new THREE.Matrix4(), tmp = C('#fff');
 
   // ---------- The city, the mine, the rails and the animals ----------
   const put = (obj, x, y, lift = 0) => { obj.position.set(wx(x), heightAt(x, y) + lift, wz(y)); scene.add(obj); return obj; };
   const windows = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 32, 32); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if (hash(i, j + 3) > 0.3) { g.fillStyle = hash(j, i) > 0.5 ? '#ffd45a' : '#ffb03a'; g.fillRect(i * 8 + 2, j * 8 + 2, 4, 5); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace; return t; })();
   const towers = [];
   // Streets with room for the two landmarks and the building places. The middle is built first.
-  const taken = [[6, 2, 9], [-16, 14, 10], [24, 20, 9], ...SITES.center.map(([x, y]) => [x - CITY[0], y - CITY[1], 15])], spots = [];
-  for (let i = -5; i <= 5; i++) for (let j = -3; j <= 3; j++) { const x = i * 6.8 + (j % 2) * 1.6, z = j * 7; if ((x / 33) ** 2 + (z / 21) ** 2 < 1 && !taken.some(([a, b, r]) => Math.hypot(x - a, z - b) < r)) spots.push([x, z, 2 + hash(i, j) * 2.6 + 1.6 * Math.exp(-((x / 15) ** 2)), Math.hypot(x, z * 1.4) + hash(j, i) * 9]); }
+  const taken = [[3, 1, 4.5], [-8, 6, 5], ...SITES.center.map(([x, y]) => [x - CITY[0], y - CITY[1], 10])], spots = [];
+  for (let i = -5; i <= 5; i++) for (let j = -3; j <= 3; j++) { const x = i * 3.5 + (j % 2) * 0.9, z = j * 3.5; if ((x / 17.5) ** 2 + (z / 10.5) ** 2 < 1 && !taken.some(([a, b, r]) => Math.hypot(x - a, z - b) < r)) spots.push([x, z, 1.1 + hash(i, j) * 1.5 + 1.1 * Math.exp(-((x / 8) ** 2)), Math.hypot(x, z * 1.4) + hash(j, i) * 5]); }
   spots.sort((a, b) => a[3] - b[3]);
-  const shades = ['#c9bfe6', '#2f7bff', '#ff7a45', '#626fff', '#26a8e6', '#ece8fa'];
+  const shades = ['#d6d0c8', '#8fa0bd', '#c78e6c', '#a9adc4', '#7d97b5', '#ece8e2'];
   spots.forEach(([x, z, h], i) => {
-    const g = new THREE.BoxGeometry(0.95, h, 0.95); g.translate(0, h / 2, 0); const uv = g.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * (k >= 8 && k < 16 ? 0 : 0.75), uv.getY(k) * (k >= 8 && k < 16 ? 0 : h * 0.8));
+    const g = new THREE.BoxGeometry(0.52, h, 0.52); g.translate(0, h / 2, 0); const uv = g.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * (k >= 8 && k < 16 ? 0 : 0.75), uv.getY(k) * (k >= 8 && k < 16 ? 0 : h * 0.8));
     const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: shades[i % 6], emissive: '#ffffff', emissiveMap: windows, emissiveIntensity: 0.6 })); m.castShadow = m.receiveShadow = true;
     put(m, CITY[0] + x, CITY[1] + z); m.userData = { at: i / spots.length, grow: 0, to: 0 }; towers.push(m);
   });
   // The two landmarks from the logo: the glass sail and the temple.
   function sail() {
-    const rows = [[-1.48, -0.25, 0], [-1.43, -0.23, 1.24], [-1.28, -0.15, 2.48], [-1, 0, 3.72], [-0.52, 0.23, 4.96], [0.1, 0.4, 5.9]], colors = ['#3b4bff', '#2f7bff', '#1fa8ff', '#26d3e6', '#8df5c4'], pos = [], col = [];
+    const rows = [[-1.48, -0.25, 0], [-1.43, -0.23, 1.24], [-1.28, -0.15, 2.48], [-1, 0, 3.72], [-0.52, 0.23, 4.96], [0.1, 0.4, 5.9]], colors = ['#3d5f8c', '#4c79a6', '#6496ba', '#82b2cc', '#b3d6dc'], pos = [], col = [];
     const face = (hex, f, ...q) => { const c = C(hex); for (const v of q) { pos.push(...v); col.push(c.r * f, c.g * f, c.b * f); } };
     for (let i = 0; i < 5; i++) { const [a, b, y] = rows[i], [c, d, z] = rows[i + 1], L = [a, y, 0], N = [b, y, 0.6], E = [0.62, y, 0], l = [c, z, 0], n = [d, z, 0.6 - (i === 4 ? 0.5 : 0)], e = [0.62, z, 0], B = [0, y, -0.55], m = [0.1, z, -0.55];
       face(colors[i], 1, L, N, l); face(colors[i], 1.35, l, N, n); face(colors[i], 0.72, N, E, e); face(colors[i], 0.8, N, e, n); face(colors[i], 0.6, E, B, m); face(colors[i], 0.6, E, m, e); face(colors[i], 0.7, B, L, l); face(colors[i], 0.7, B, l, m); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals();
-    const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, emissive: '#1c3cff', emissiveIntensity: 0.22 })); m.castShadow = true; return m;
+    const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, emissive: '#123a66', emissiveIntensity: 0.2 })); m.castShadow = true; return m;
   }
-  const tall = put(sail(), CITY[0] + 6, CITY[1] + 2); tall.scale.setScalar(1.5);
-  const temple = put(build([['tube', 'white', [1, 1.25, 1.1, 4], [0, 0.55, 0], [0, Math.PI / 4, 0]], ['box', 'brick', [0.5, 0.65, 0.1], [0, 0.32, 0.85]], ['tube', 'yellow', [0.75, 1.5, 0.3, 4], [0, 1.2, 0], [0, Math.PI / 4, 0]], ['box', 'brick', [1.15, 0.6, 1.15], [0, 1.6, 0]], ['tube', 'green', [0.6, 1.35, 0.4, 4], [0, 2.05, 0], [0, Math.PI / 4, 0]], ['box', 'brick', [0.8, 0.45, 0.8], [0, 2.4, 0]], ['tube', 'green', [0.05, 1.15, 0.75, 4], [0, 2.95, 0], [0, Math.PI / 4, 0]], ['tube', 'yellow', [0.01, 0.09, 0.5, 5], [0, 3.5, 0]]]), CITY[0] - 16, CITY[1] + 14); temple.scale.setScalar(1.3);
-  const gers = []; { const list = []; for (let i = 0; i < 34; i++) { const a = 1.9 + i * 0.137 + (i % 2) * 0.06, r = 34 + (i % 4) * 7, x = CITY[0] + Math.cos(a) * r, y = CITY[1] + 6 + Math.sin(-a) * r * 0.7, h = heightAt(x, y); if (SITES.center.some(([p, q]) => Math.hypot(p - x, q - y) < 15)) continue; list.push(...gerParts(wx(x), wz(y), 1.15).map(([k, c, z, at]) => [k, c, z, [at[0], at[1] + h, at[2]]])); gers.push([wx(x), wz(y), h]); } scene.add(build(list)); }
-  // A town in every other region. It has more homes when more people stay there.
+  const tall = put(sail(), CITY[0] + 3, CITY[1] + 1); tall.scale.setScalar(0.72);
+  const temple = put(build([['tube', 'white', [1, 1.25, 1.1, 4], [0, 0.55, 0], [0, Math.PI / 4, 0]], ['box', 'brick', [0.5, 0.65, 0.1], [0, 0.32, 0.85]], ['tube', 'yellow', [0.75, 1.5, 0.3, 4], [0, 1.2, 0], [0, Math.PI / 4, 0]], ['box', 'brick', [1.15, 0.6, 1.15], [0, 1.6, 0]], ['tube', 'green', [0.6, 1.35, 0.4, 4], [0, 2.05, 0], [0, Math.PI / 4, 0]], ['box', 'brick', [0.8, 0.45, 0.8], [0, 2.4, 0]], ['tube', 'green', [0.05, 1.15, 0.75, 4], [0, 2.95, 0], [0, Math.PI / 4, 0]], ['tube', 'yellow', [0.01, 0.09, 0.5, 5], [0, 3.5, 0]]]), CITY[0] - 8, CITY[1] + 6.5); temple.scale.setScalar(0.62);
+  const gers = []; { const list = []; for (let i = 0; i < 46; i++) { const a = 1.9 + i * 0.101 + (i % 2) * 0.06, r = 18 + (i % 4) * 3.4, x = CITY[0] + Math.cos(a) * r, y = CITY[1] + 1 + Math.sin(-a) * r * 0.62, h = heightAt(x, y); if (SITES.center.some(([p, q]) => Math.hypot(p - x, q - y) < 8)) continue; list.push(...gerParts(wx(x), wz(y), 0.6).map(([k, c, z, at]) => [k, c, z, [at[0], at[1] + h, at[2]]])); gers.push([wx(x), wz(y), h]); } scene.add(build(list)); }
+  // A town in the middle of every province, bigger where more people live. It grows and shrinks with the region.
   const towns = { ger: build(gerParts(0, 0, 1.05, 'brick')), house: build([['box', 'white', [1.3, 0.8, 1], [0, 0.4, 0]], ['roof', 'brick', [1.6, 0.6, 1.3], [0, 0.8, 0]], ['box', 'blue', [0.28, 0.45, 0.06], [0, 0.23, 0.52]]]) }, homes = [];
-  for (const at in TOWNS) for (let i = 0; i < 16; i++) { const a = i * 2.4, q = 6.4 * Math.sqrt(i + 0.3), x = TOWNS[at][0] + Math.cos(a) * q, y = TOWNS[at][1] + Math.sin(a) * q * 0.85; homes.push({ at, i, x, y, h: heightAt(x, y), kind: i % 3 === 1 ? 'house' : 'ger' }); }
+  for (const at in TOWNS) for (let i = 0; i < 18; i++) { const a = i * 2.4, q = 2.1 * Math.sqrt(i + 0.3), x = TOWNS[at][0] + Math.cos(a) * q, y = TOWNS[at][1] + Math.sin(a) * q * 0.85; homes.push({ at, i, x, y, h: heightAt(x, y), kind: i % 3 === 1 ? 'house' : 'ger' }); }
   for (const k in towns) { const m = new THREE.InstancedMesh(towns[k].geometry, paint, homes.length); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; scene.add(m); towns[k] = m; }
   function settle(full) { // full: how many homes each town shows
-    for (const k in towns) { let n = 0; for (const o of homes) if (o.kind === k && o.i < full[o.at]) towns[k].setMatrixAt(n++, M.makeRotationY(hash(o.i, 5) * 0.8 - 0.4).setPosition(wx(o.x), o.h, wz(o.y))); towns[k].count = n; towns[k].instanceMatrix.needsUpdate = true; }
+    for (const k in towns) { let n = 0; for (const o of homes) if (o.kind === k && o.i < full[o.at]) towns[k].setMatrixAt(n++, M.makeRotationY(hash(o.i, 5) * 0.8 - 0.4).scale(V(0.5, 0.5, 0.5)).setPosition(wx(o.x), o.h, wz(o.y))); towns[k].count = n; towns[k].instanceMatrix.needsUpdate = true; }
   }
   // The forests of the north. Where the grass dies, the forest gets thinner too.
   const woods = (() => {
-    const free = tiles.filter((t) => { const n = t.y + (noise(t.x / 30, t.y / 30) - 0.5) * 60; return !t.lake && n < 136 && t.h < 4.6 && t.x > 190 && !flat.some(([a, b, r]) => Math.hypot(t.x - a, t.y - b) < r * 0.8); }).sort((a, b) => a.r - b.r), list = free.flatMap((t) => (level < 3 ? [0, 1] : [0]).map((k) => ({ t, k }))).sort((a, b) => hash(a.t.x, a.k) - hash(b.t.x, b.k)).slice(0, level < 3 ? 520 : 170);
-    const m = new THREE.InstancedMesh(build([['tube', 'wood', [0.09, 0.12, 0.5, 4], [0, 0.25, 0]], ['tube', '#12a886', [0.02, 0.58, 1.2, 5], [0, 1.05, 0]], ['tube', '#1fc79a', [0.01, 0.4, 0.95, 5], [0, 1.7, 0]]]).geometry, paint, list.length); m.castShadow = true; m.frustumCulled = false;
-    list.forEach(({ t, k }, i) => { const z = 0.75 + hash(t.y, k) * 0.65; m.setMatrixAt(i, M.makeRotationY(t.r * 6).scale(V(z, z * 1.1, z)).setPosition(wx(t.x) + (k - 0.5) * 0.9, t.h, wz(t.y) + (hash(k, t.x) - 0.5) * 1.1)); }); scene.add(m); m.userData.all = list.length; return m;
+    const each = level < 3 ? 2 : 1, list = country.wooded.flatMap((f) => Array.from({ length: each }, (_, k) => ({ f, k }))).sort((a, b) => hash(a.f.x, a.k) - hash(b.f.x, b.k)).slice(0, level < 3 ? 3600 : 700);
+    const m = new THREE.InstancedMesh(build([['tube', '#2c6a50', [0.01, 0.3, 0.95, 5], [0, 0.45, 0]]]).geometry, paint, list.length); m.castShadow = level < 2; m.receiveShadow = true; m.frustumCulled = false;
+    list.forEach(({ f, k }, i) => { const x = f.x + (hash(f.x, k) - 0.5) * 2.4, y = f.y + (hash(k, f.y) - 0.5) * 2.4, z = 0.55 + hash(f.y, k) * 0.5; m.setMatrixAt(i, M.makeScale(z, z * 1.1, z).setPosition(wx(x), heightAt(x, y), wz(y))); }); scene.add(m); m.userData.all = list.length; return m;
   })();
   // A few clouds high above, so the country looks as big as it is.
   const CLOUDS = [[90, 96, 1.1], [236, 60, 0.9], [420, 58, 1], [560, 92, 1.2], [730, 120, 0.9], [60, 262, 1], [250, 330, 1.1], [640, 320, 1.2], [776, 236, 0.8]];
-  const clouds = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshLambertMaterial({ color: '#e9ecff', flatShading: true, transparent: true, opacity: 0.9 }), CLOUDS.length * 4); clouds.frustumCulled = false; scene.add(clouds);
-  const pitTruck = build([['box', 'yellow', [1.5, 0.6, 1], [-0.2, 0.75, 0]], ['box', 'yellow', [0.5, 0.75, 0.9], [0.8, 0.75, 0]], ['box', 'glass', [0.08, 0.32, 0.7], [1.06, 0.9, 0]], ['box', 'copper', [1.2, 0.35, 0.8], [-0.25, 1.15, 0]], ...[[-0.6, 0.45], [-0.6, -0.45], [0.7, 0.45], [0.7, -0.45]].map(([x, z]) => ['tube', 'dark', [0.34, 0.34, 0.26, 10], [x, 0.34, z], [Math.PI / 2, 0, 0]])]); scene.add(pitTruck);
-  // The blocks under the truck's road around the mine, so it drives on the ground.
-  const road = Array.from({ length: 48 }, (_, i) => { const a = i * Math.PI / 24, x = MINE[0] + Math.cos(a) * 4.6 * SCALE, y = MINE[1] + Math.sin(a) * 4.6 * 0.8 * SCALE; return tiles.reduce((b, t) => ((t.x - x) ** 2 + (t.y - y) ** 2 < (b.x - x) ** 2 + (b.y - y) ** 2 ? t : b)); });
-  put(build([['box', 'yellow', [0.24, 3.4, 0.24], [0, 1.7, 0]], ['box', 'yellow', [3.4, 0.22, 0.22], [1, 3.3, 0], [0, 0, 0.35]], ['box', 'dark', [1, 0.7, 0.9], [-0.2, 0.5, 0]], ['box', 'copper', [0.6, 0.5, 0.5], [2.5, 2.7, 0]], ['box', 'dark', [0.05, 1.1, 0.05], [2.5, 3.4, 0]]]), 512, 318).scale.setScalar(1.25);
+  const soft_ = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 2, 32, 32, 31); r.addColorStop(0, 'rgba(255,255,255,.9)'); r.addColorStop(0.45, 'rgba(255,255,255,.42)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+  const mist = (color, opacity) => new THREE.Sprite(new THREE.SpriteMaterial({ map: soft_, color, opacity, transparent: true, depthWrite: false }));
+  const clouds = new THREE.Group(); for (let i = 0; i < CLOUDS.length * 4; i++) clouds.add(mist('#cfd8f2', 0.34)); scene.add(clouds);
+  const pitTruck = build([['box', 'yellow', [1.5, 0.6, 1], [-0.2, 0.75, 0]], ['box', 'yellow', [0.5, 0.75, 0.9], [0.8, 0.75, 0]], ['box', 'glass', [0.08, 0.32, 0.7], [1.06, 0.9, 0]], ['box', 'copper', [1.2, 0.35, 0.8], [-0.25, 1.15, 0]], ...[[-0.6, 0.45], [-0.6, -0.45], [0.7, 0.45], [0.7, -0.45]].map(([x, z]) => ['tube', 'dark', [0.34, 0.34, 0.26, 10], [x, 0.34, z], [Math.PI / 2, 0, 0]])]); pitTruck.scale.setScalar(0.6); scene.add(pitTruck);
+  put(build([['box', 'yellow', [0.24, 3.4, 0.24], [0, 1.7, 0]], ['box', 'yellow', [3.4, 0.22, 0.22], [1, 3.3, 0], [0, 0, 0.35]], ['box', 'dark', [1, 0.7, 0.9], [-0.2, 0.5, 0]], ['box', 'copper', [0.6, 0.5, 0.5], [2.5, 2.7, 0]], ['box', 'dark', [0.05, 1.1, 0.05], [2.5, 3.4, 0]]]), 494, 330).scale.setScalar(0.8);
 
   const rails = curves.map((c, i) => {
     const n = Math.round(c.getLength() / 0.75), parts = [];
-    for (let k = 0; k <= n; k++) { const u = k / n, p = c.getPointAt(u), d = c.getTangentAt(u), a = Math.atan2(-d.z, d.x); parts.push(['box', 'wood', [0.2, 0.07, 0.95], [p.x, 0.27, p.z], [0, a, 0]], ['box', i ? 'yellow' : 'steel2', [0.8, 0.1, 0.1], [p.x + Math.sin(a) * 0.27, 0.33, p.z + Math.cos(a) * 0.27], [0, a, 0]], ['box', i ? 'yellow' : 'steel2', [0.8, 0.1, 0.1], [p.x - Math.sin(a) * 0.27, 0.33, p.z - Math.cos(a) * 0.27], [0, a, 0]]); }
+    for (let k = 0; k <= n; k++) { const u = k / n, p = c.getPointAt(u), d = c.getTangentAt(u), a = Math.atan2(-d.z, d.x); parts.push(['box', 'wood', [0.2, 0.07, 0.8], [p.x, p.y + 0.1, p.z], [0, a, 0]], ['box', i % 3 ? 'yellow' : 'steel2', [0.8, 0.1, 0.1], [p.x + Math.sin(a) * 0.27, p.y + 0.16, p.z + Math.cos(a) * 0.27], [0, a, 0]], ['box', i % 3 ? 'yellow' : 'steel2', [0.8, 0.1, 0.1], [p.x - Math.sin(a) * 0.27, p.y + 0.16, p.z - Math.cos(a) * 0.27], [0, a, 0]]); }
     const track = build(parts); track.castShadow = false; scene.add(track);
-    const cars = [engineCar(), ...Array.from({ length: 6 }, wagon)]; cars.forEach((m) => { m.castShadow = false; m.scale.setScalar(1.3); scene.add(m); });
-    return { c, len: c.getLength(), track, cars, on: i === 0, speed: 3.4 + i * 0.7 };
+    const cars = [engineCar(), ...Array.from({ length: i === 3 ? 3 : 6 }, wagon)]; cars.forEach((m) => { m.castShadow = false; m.scale.setScalar(0.85); scene.add(m); });
+    return { c, len: c.getLength(), track, cars, on: i % 3 === 0, speed: 3.4 + i * 0.7 };
   });
   // Animals: eight in each region, shown as the herds grow.
   const goats = []; for (const at of ['west', 'north', 'east', 'south']) for (let i = 0; i < 14; i++) {
-    const [cx, cy] = REGION_AT[at], m = build(animal('white', i % 4 ? 'cream' : 'wood', 0, 0, 1.6)), a = i * 2.4, q = 22 + hash(i, cx) * 34; let x = cx + Math.cos(a) * q * 1.3, y = cy + Math.sin(a) * q * 0.7; if (Math.hypot(x - MINE[0], (y - MINE[1]) * 1.25) < 42) x -= 84; // not in the mine
+    const [cx, cy] = REGION_AT[at], m = build(animal('white', i % 4 ? 'cream' : 'wood', 0, 0, 0.8)), a = i * 2.4 + 0.4, q = 14 + hash(i, cx) * 34; let x = cx + Math.cos(a) * q * 1.7, y = cy + Math.sin(a) * q * 0.75; if (regionAt(x, y) !== at || Math.hypot(x - MINE[0], y - MINE[1]) < 26) { x = cx + Math.cos(a) * q * 0.5; y = cy + Math.sin(a) * q * 0.35; } // inside the region, not in the mine
     m.userData = { at, i, p: hash(i, 3) * 6 }; put(m, x, y); m.userData.y = m.position.y; m.rotation.y = hash(i, 4) * 6; goats.push(m);
   }
-  const star = put(camel(true), 330, 262); star.scale.setScalar(2); star.rotation.y = 0.35; star.visible = false;
+  const star = put(camel(true), 330, 262); star.scale.setScalar(1.4); star.rotation.y = 0.35; star.visible = false;
   const crates = [0, 1, 2].map((i) => { const m = build([['box', 'copper', [1.1, 0.5, 0.6], [0, 0.25, 0]], ['box', '#ffa56a', [0.9, 0.08, 0.4], [0, 0.52, 0]]]); put(m, 444 + i * 9, 304 + (i % 2) * 6); m.rotation.y = i; return m; });
 
   const wild = {};
@@ -354,8 +293,8 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
     const m = build(list); m.visible = false; scene.add(m); return m; })();
 
   // Smoke: solid little balls that rise, swell and shrink away.
-  const puffGeo = new THREE.IcosahedronGeometry(1, 1), puffs = new THREE.InstancedMesh(puffGeo, new THREE.MeshLambertMaterial({ color: '#7a6d9c', flatShading: true, transparent: true, opacity: 0.8 }), 140); puffs.frustumCulled = false; scene.add(puffs);
-  const smog = new THREE.InstancedMesh(puffGeo, new THREE.MeshLambertMaterial({ color: '#6b5674', flatShading: true, transparent: true, opacity: 0.62 }), 34); smog.frustumCulled = false; scene.add(smog);
+  const puffGeo = new THREE.IcosahedronGeometry(1, 1), puffs = new THREE.InstancedMesh(puffGeo, new THREE.MeshLambertMaterial({ color: '#9a8f92', flatShading: true, transparent: true, opacity: 0.5 }), 140); puffs.frustumCulled = false; scene.add(puffs);
+  const smog = new THREE.Group(), cityHigh = heightAt(...CITY); for (let i = 0; i < 22; i++) smog.add(mist('#6d5a52', 0.5)); scene.add(smog); // soft brown smoke over the city
   const chip = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(16, 3); g.lineTo(30, 28); g.lineTo(3, 24); g.fill(); return new THREE.CanvasTexture(c); })();
   const flakes = (() => { const n = 1800, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = (hash(i, 1) - 0.5) * 184; a[i * 3 + 1] = hash(i, 2) * 26; a[i * 3 + 2] = (hash(i, 3) - 0.5) * 106; } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3)); const p = new THREE.Points(g, new THREE.PointsMaterial({ color: '#ffffff', size: 0.55, map: chip, transparent: true, alphaTest: 0.4 })); p.visible = false; p.frustumCulled = false; scene.add(p); return p; })();
   const nuggets = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.42), new THREE.MeshLambertMaterial({ color: '#ffc93d', emissive: '#a04a00', flatShading: true }), 60); nuggets.visible = false; nuggets.frustumCulled = false; scene.add(nuggets);
@@ -363,7 +302,7 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
   // ---------- Effects ----------
   // Behind everything: a night sky of triangles that glimmer, with small stars.
   const back = new THREE.Scene(), flatCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  const skyU = { uTop: { value: C('#0b1030') }, uMid: { value: C('#26309a') }, uLow: { value: C('#ff7a5c') }, uTime: { value: 0 }, uFlash: { value: 0 }, uEdge: { value: -0.3 } }, skyTo = [C('#0b1030'), C('#26309a'), C('#ff7a5c')];
+  const skyU = { uTop: { value: C('#0b1030') }, uMid: { value: C('#26309a') }, uLow: { value: C('#ff7a5c') }, uTime: { value: 0 }, uFlash: { value: 0 }, uEdge: { value: -0.3 }, uStars: { value: 1 } }, skyTo = [C('#0b1030'), C('#26309a'), C('#ff7a5c')];
   { const nx = 13, ny = 11, pos = [], mid = [], seed = [], at = (i, j) => [-1.02 + (i + (j % 2) * 0.5 - 0.25 + (hash(i, j) - 0.5) * 0.7) / (nx - 0.5) * 2.04, j === 0 ? -1.02 : j === ny ? 1.02 : -1 + (j + (hash(j, i) - 0.5) * 0.6) / ny * 2];
     const edge = (p, i) => (i === 0 ? [-1.05, p[1]] : i === nx ? [1.05, p[1]] : p), add = (a, b, c, k) => { const x = (a[0] + b[0] + c[0]) / 3, y = (a[1] + b[1] + c[1]) / 3; for (const p of [a, b, c]) { pos.push(p[0], p[1], 0); mid.push(x, y); seed.push(k); } };
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = edge(at(i, j), i), b = edge(at(i + 1, j), i + 1), c = edge(at(i, j + 1), i), d = edge(at(i + 1, j + 1), i + 1); if (j % 2) { add(a, b, c, hash(i, j)); add(b, d, c, hash(i + 40, j)); } else { add(a, d, c, hash(i, j)); add(a, b, d, hash(i + 40, j)); } }
@@ -371,10 +310,10 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('mid', new THREE.Float32BufferAttribute(mid, 2)); g.setAttribute('seed', new THREE.Float32BufferAttribute(seed, 1));
     const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: skyU, depthTest: false, depthWrite: false, side: THREE.DoubleSide,
       vertexShader: 'attribute vec2 mid; attribute float seed; varying vec2 vMid; varying float vSeed; void main() { vMid = mid; vSeed = seed; gl_Position = vec4(position.xy, 0., 1.); }',
-      fragmentShader: `varying vec2 vMid; varying float vSeed; uniform vec3 uTop, uMid, uLow; uniform float uTime, uFlash, uEdge;
-        void main() { float s = fract(vSeed), h = clamp((vMid.y - uEdge) / (1.05 - uEdge), 0., 1.), glim = sin(uTime*(.35 + s*.5) + s*40.);
+      fragmentShader: `varying vec2 vMid; varying float vSeed; uniform vec3 uTop, uMid, uLow; uniform float uTime, uFlash, uEdge, uStars;
+        void main() { if (vSeed > 1.5 && uStars < .5) discard; float s = fract(vSeed), h = clamp((vMid.y - uEdge) / (1.05 - uEdge), 0., 1.), glim = sin(uTime*(.35 + s*.5) + s*40.);
           h = clamp(h + (s - .5)*.16, 0., 1.); vec3 c = h < .4 ? mix(uLow, uMid, smoothstep(0., .4, h)) : mix(uMid, uTop, smoothstep(.4, .85, h));
-          c *= .84 + s*.34 + glim*.05; if (vSeed > 1.5) c = mix(c, vec3(1., .93, .8), (.35 + .65*(.5 + .5*sin(uTime*(1. + s*2.) + s*50.)))*smoothstep(.3, .6, h));
+          c = mix(vec3(.012, .02, .06), c, smoothstep(uEdge - .5, uEdge - .05, vMid.y)); c *= .84 + s*.34 + glim*.05; if (vSeed > 1.5) c = mix(c, vec3(1., .93, .8), (.35 + .65*(.5 + .5*sin(uTime*(1. + s*2.) + s*50.)))*smoothstep(.3, .6, h));
           c += uFlash*vec3(.35, .4, .8)*(.4 + s); gl_FragColor = vec4(c, 1.);
           #include <colorspace_fragment>
         }` })); m.frustumCulled = false; back.add(m); }
@@ -415,22 +354,18 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
 
   // ---------- Changing with the game ----------
   let ghost = null, picked = null, hop = null, wave = null, dirty = 0.5, dirtyTo = 0.5, snowTo = 0, night = 0, nightTo = 0, grey = 0, greyTo = 0, event = null, last = '', shadowFor = 2;
-  // The blocks around a point go up and down like water. Only the ones in this region, if it is named.
-  function ripple(x, y, far = 46, at = null) {
-    if (hop) for (const [i] of hop.list) place(tiles[i], i, tiles[i].y1);
-    const list = []; tiles.forEach((t, i) => { const d = Math.hypot(t.x - x, t.y - y); if (d < far && (!at || t.at === at)) list.push([i, d]); });
-    hop = { list, t: 0, high: far < 100 ? 0.8 : 1 }; wake();
-  }
+  // The ground around a point moves like water.
+  function ripple(x, y, high = 0.5) { if (!still) country.ripple(x, y, high); hop = 1.6; wake(); }
   const reach = (v, to, dt, s = 2.5) => (still ? to : v + (to - v) * Math.min(1, dt * s));
   // glow: when a project waits to be placed, the regions where it could go stay bright.
-  function update(s, engine, ev, turn, chosen = null, glow = null) {
+  function update(s, engine, ev, turn, chosen = null, glow = null, layer = null) {
     event = ev; snowTo = ev === 'dzud' ? 1 : 0; nightTo = ev === 'blackout' ? 1 : 0; greyTo = ['crash', 'border', 'gray', 'flood'].includes(ev) ? 1 : 0;
     const grass = Object.fromEntries(Object.keys(s.land).map((r) => [r, clamp((s.land[r].grass - 15) / 60) * (ev === 'drought' || ev === 'fire' ? 0.55 : ev === 'dust' ? 0.75 : 1)]));
     dirtyTo = clamp((78 - s.m.air) / 62);
     (SKIES[ev] || SKIES.clean).forEach((c, i) => { skyTo[i].set(c); if (!SKIES[ev]) skyTo[i].lerp(tmp.set(SKIES.dirty[i]), dirtyTo); });
     if (still) [skyU.uTop, skyU.uMid, skyU.uLow].forEach((u, i) => u.value.copy(skyTo[i]));
-    if (chosen !== picked) { picked = chosen; if (chosen) ripple(...REGION_AT[chosen], 400, chosen); }
-    const seam = clamp(s.ore / engine.eco.ore), key = [...Object.values(grass).map((g) => Math.round(g * 40)), snowTo, Math.round(seam * 20), chosen, glow && glow.join('+')].join();
+    if (chosen !== picked) { picked = chosen; }
+    const seam = clamp(s.ore / engine.eco.ore), key = [...Object.values(grass).map((g) => Math.round(g * 40)), snowTo, Math.round(seam * 20), chosen, glow && glow.join('+'), layer && Object.keys(TERRAIN.provinces).map(layer).join('')].join();
     let origin = null;
     for (const slot of sites) {
       const b = s.built.filter((x) => x.at === slot.at && !engine.free(x.id))[slot.i], id = b ? b.id : null, st = !b ? 'off' : (b.from < s.turn || (b.from <= s.turn && !b.isNew)) ? 'on' : 'site';
@@ -444,30 +379,31 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
     pipe.visible = line('water', 'south');
     if (key !== last) {
       const first = !last; last = key;
-      const from = ev === 'dzud' ? [90, 120] : origin || CITY, dug = clamp(1 - s.ore / engine.eco.ore) * 5;
-      tiles.forEach((t) => { t.a.copy(t.c); tint(t, grass[t.at], snowTo, t.b); if (glow ? !glow.includes(t.at) : chosen && t.at !== chosen) t.b.multiplyScalar(0.4); t.y0 = t.now; t.y1 = t.pit ? -0.05 - (Math.ceil(t.pit * 6) / 6) * (2.4 + dug * 0.6) : t.h; t.d = chosen || glow ? 0 : Math.hypot(t.x - from[0], t.y - from[1]) / 620; });
-      wave = { t: first || still ? 9 : 0, seam0: uSeam.value, seam, calm: !!chosen || !!glow || !origin };
+      const from = ev === 'dzud' ? [90, 120] : origin || CITY, calmly = first || still || !!chosen || !!glow || !!layer;
+      country.dig(clamp(1 - s.ore / engine.eco.ore) * 1.4);
+      country.paint({ grass: Object.fromEntries(Object.entries(TERRAIN.provinces).map(([k, p]) => [k, clamp(grass[p.r] + (hash(p.town[0], p.town[1]) - 0.5) * 0.16)])), snow: snowTo, layer, quick: first || still, start: calmly ? null : from,
+        on: glow ? (k) => glow.includes(TERRAIN.provinces[k].r) : chosen ? (k) => TERRAIN.provinces[k].r === chosen : undefined }); wave = 2.6;
     }
     const rich = clamp(0.42 + Math.log(s.m.income / 7000) / 2.6);
     towers.forEach((m) => { m.userData.to = m.userData.at <= rich ? 1 : 0; });
     goats.forEach((m) => { m.visible = m.userData.i < s.land[m.userData.at].herd * 1.8 + (ev === 'trend' ? 3 : 0) && ev !== 'video'; });
-    settle(Object.fromEntries(Object.keys(TOWNS).map((at) => [at, Math.round(s.land[at].people / engine.regions[at].people * 11)]))); woods.count = Math.round(woods.userData.all * clamp(0.35 + grass.north * 0.8));
+    settle(Object.fromEntries(Object.keys(TOWNS).map((k) => { const at = TERRAIN.provinces[k].r, who = PROVINCES[k].people; return [k, Math.round((2 + who / 11) * (at in s.land ? s.land[at].people / engine.regions[at].people : 1))]; }))); woods.count = Math.round(woods.userData.all * clamp(0.35 + grass.north * 0.8));
     star.visible = ev === 'video'; nuggets.visible = ev === 'boom'; crates.forEach((m, i) => { m.visible = ev === 'crash' || ev === 'boom' || ev === 'border' || i < 1; });
     shadowFor = Math.max(shadowFor, 1.6); wake();
   }
 
   // ---------- Things to touch ----------
   // Everything on the map that answers a tap: what it is, where it stands, and how big it is for a finger.
-  const jumps = [], LAKE = [322, 78], PEAK = [96, 178];
+  const jumps = [], LAKE = [322, 60], PEAK = [108, 205];
   function things() {
-    const list = [], add = (kind, o, high, r, x = {}) => list.push({ kind, o, p: V(o.position.x, o.position.y + high, o.position.z), r, ...x }), spotOf = (kind, [x, y], h, r, z = {}) => list.push({ kind, p: V(wx(x), h, wz(y)), r, ...z });
+    const list = [], add = (kind, o, high, r, x = {}) => list.push({ kind, o, p: V(o.position.x, o.position.y + high, o.position.z), r, ...x }), spotOf = (kind, [x, y], h, r, z = {}) => list.push({ kind, p: V(wx(x), h + heightAt(x, y), wz(y)), r, ...z });
     goats.forEach((o) => { if (o.visible) add('goat', o, 0.7, 1.4, { at: o.userData.at, lives: true }); });
     for (const id in wild) if (wild[id].visible) add('wild', wild[id], 1.7, 3, { id, lives: true });
     for (const s of sites) if (s.state !== 'off') add('site', s.state === 'on' ? s.done : s.site, 1.8, 3.4, { id: s.id, at: s.at, slot: s.i, done: s.state === 'on' });
     rails.forEach((r, i) => { if (r.on && r.cars[0].visible) add('train', r.cars[1], 0.6, 2.4, { id: i, lives: true }); });
-    add('truck', pitTruck, 0.5, 1.4, { lives: true }); spotOf('mine', MINE, -0.6, 5); add('sail', tall, 4, 2.4); add('temple', temple, 2, 2.2);
-    spotOf('tower', [CITY[0] - 6, CITY[1] - 6], 2, 3.4); gers.forEach(([x, z, h], i) => { if (i % 2) list.push({ kind: 'ger', p: V(x, 0.7 + h, z), r: 1.5 }); });
-    spotOf('lake', LAKE, 0.2, 3.6); spotOf('peak', PEAK, 6, 5); if (star.visible) add('camel', star, 2, 3);
+    add('truck', pitTruck, 0.5, 1.2, { lives: true }); spotOf('mine', MINE, -0.6, 4); add('sail', tall, 2, 1.4); add('temple', temple, 1, 1.2);
+    spotOf('tower', [CITY[0] - 3, CITY[1] - 3], 1.2, 1.8); gers.forEach(([x, z, h], i) => { if (i % 2) list.push({ kind: 'ger', p: V(x, 0.7 + h, z), r: 1.5 }); });
+    spotOf('lake', LAKE, 0.2, 3); spotOf('peak', PEAK, 0.4, 4); if (star.visible) add('camel', star, 2, 3);
     return list;
   }
   // The thing nearest to a point of the screen, or null.
@@ -487,7 +423,7 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
   function float(id, at) {
     if (ghost && ghost.id === id && ghost.at === at) return; if (ghost) { scene.remove(ghost.model); ghost = null; }
     const slot = id && MODELS[id] && sites.find((s) => s.at === at && s.state === 'off'); wake(); if (!slot) return;
-    const model = MODELS[id](); model.traverse((o) => { if (o.isMesh) { o.material = glass; o.castShadow = false; } }); put(model, slot.x, slot.y); model.scale.setScalar(1.6); ghost = { id, at, model, y: model.position.y }; ripple(slot.x, slot.y, 34);
+    const model = MODELS[id](); model.traverse((o) => { if (o.isMesh) { o.material = glass; o.castShadow = false; } }); put(model, slot.x, slot.y); model.scale.setScalar(1.1); ghost = { id, at, model, y: model.position.y }; ripple(slot.x, slot.y);
   }
 
   // ---------- The camera ----------
@@ -499,7 +435,8 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
     if (!visit) viewName = name; away = visit;
     const tall = W < H * 0.9; let v = VIEWS[name];
     if (!v) v = VIEWS.all;
-    Object.assign(goal, { x: wx(v[0]) + (tall && v[2] > 48 ? 3 : 0), z: wz(v[1]), r: (tall ? v[3] : v[2]) * BIG * (v[2] > 40 ? 1 : 0.86), el: name === 'mine' ? 0.72 : v[2] > 40 ? (tall ? (v[3] > 45 ? 0.98 : 0.74) : 0.62) : 0.56, az: v[2] > 40 ? 0 : (v[0] - 400) / 1400 });
+    skyU.uStars.value = name === 'start' || name === 'end' ? 1 : 0;
+    Object.assign(goal, { x: wx(v[0]) + (tall && v[2] > 48 ? 3 : 0), z: wz(v[1]), r: (tall ? v[3] : v[2]) * BIG * (v[2] > 40 ? 1 : 0.86), el: name === 'start' ? 0.66 : v[2] > 40 ? (tall ? 1.04 : 1) : 0.74, az: v[2] > 40 ? 0 : (v[0] - 400) / 1400 });
     pan.x = pan.z = 0; pan.zoom = 1; pan.turn = 0;
     trip = still || quick ? null : { t: 0, from: { ...eye }, len: Math.abs(eye.r - goal.r) + Math.hypot(eye.x - goal.x, eye.z - goal.z) > 14 * BIG ? 1.5 : 0.95 };
     if (!trip) Object.assign(eye, goal); if (still || quick) { soft.zoom = 1; soft.turn = 0; } wake();
@@ -525,17 +462,17 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
     fingers.set(e.pointerId, [e.clientX, e.clientY]);
     if (fingers.size === 2) { const [a, b] = [...fingers.values()], g = Math.hypot(a[0] - b[0], a[1] - b[1]); if (gap) zoom(gap / g); gap = g; const w = Math.atan2(a[1] - b[1], a[0] - b[0]); if (slant !== null) { const d = Math.atan2(Math.sin(w - slant), Math.cos(w - slant)); turn(d); } slant = w; } wake();
   });
-  // Which region is under this point of the screen.
-  function pick(px, py) {
+  // Which region is under this point of the screen. exact: which province.
+  function pick(px, py, exact) {
     const box = canvas.getBoundingClientRect(), ray = new THREE.Raycaster(), hit = V(0, 0, 0);
     ray.setFromCamera(new THREE.Vector2((px - box.left) / W * 2 - 1, 1 - (py - box.top) / H * 2), cam);
-    if (!ray.ray.intersectPlane(new THREE.Plane(V(0, 1, 0), 0), hit)) return null;
-    const x = hit.x * SCALE + 400, y = hit.z * SCALE + 205; return inside(x, y) ? regionAt(x, y) : null;
+    let x = 0, y = 0, high = 1; for (let i = 0; i < 4; i++) { if (!ray.ray.intersectPlane(new THREE.Plane(V(0, 1, 0), -high), hit)) return null; x = hit.x * SCALE + 400; y = hit.z * SCALE + 205; if (inCountry(x, y)) high = heightAt(x, y); }
+    return inCountry(x, y) ? (exact ? provinceAt(x, y) : regionAt(x, y)) : null;
   }
   // A tap on the land picks that region.
   canvas.addEventListener('pointerup', (e) => {
     if (!tap || !onTap || Math.hypot(e.clientX - tap[0], e.clientY - tap[1]) > 9) return;
-    if (e.button === 0) onTap(pick(e.clientX, e.clientY), e);
+    if (e.button === 0) onTap(pick(e.clientX, e.clientY), e, pick(e.clientX, e.clientY, true));
   });
   for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, (e) => { fingers.delete(e.pointerId); gap = 0; slant = null; });
   const turn = (d) => { pan.turn = clamp(pan.turn + d, -Math.PI * 0.75, Math.PI * 0.75); wake(); };
@@ -543,34 +480,29 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
   canvas.addEventListener('wheel', (e) => { e.preventDefault(); zoom(Math.exp(e.deltaY * 0.0012)); }, { passive: false });
 
   // Points on the land that labels hold on to.
-  const PINS = [...Object.entries(REGION_AT).map(([k, [x, y]]) => [k, x, y, k === 'center' ? 9 : 5]), ['mine', ...MINE, 1.2],
-    ...Object.entries(SITES).flatMap(([at, list]) => list.map(([x, y], i) => [`${at}-${i}`, x, y, 0.6])), ...Object.entries(LINE_AT).map(([k, [x, y]]) => [k, x, y, 0.8]), ...Object.entries(MOMENTS.animals).map(([k, { at }]) => ['wild-' + k, ...at, 4.4])];
+  const PINS = [...Object.entries(REGION_AT).map(([k, [x, y]]) => [k, x, y, k === 'center' ? 5 : 3]), ['mine', ...MINE, 1.2],
+    ...Object.entries(SITES).flatMap(([at, list]) => list.map(([x, y], i) => [`${at}-${i}`, x, y, 0.6])), ...Object.entries(LINE_AT).map(([k, [x, y]]) => [k, x, y, 0.8]), ...Object.entries(MOMENTS.animals).map(([k, { at }]) => ['wild-' + k, ...at, 3]),
+    ...Object.entries(TERRAIN.provinces).map(([k, p]) => ['prov-' + k, ...p.town, 0.9])].map(([k, x, y, h]) => [k, x, y, h + heightAt(x, y)]);
 
   // ---------- Every frame ----------
   function frame(time, dt) {
     if (trip) { trip.t += dt / trip.len; const k = trip.t >= 1 ? 1 : trip.t < 0.5 ? 8 * trip.t ** 4 : 1 - (-2 * trip.t + 2) ** 4 / 2; for (const n in eye) eye[n] = lerp(trip.from[n], goal[n], k); if (trip.t >= 1) trip = null; }
     for (const n of ['zoom', 'turn']) soft[n] = reach(soft[n], pan[n], dt, 12); for (const n of ['x', 'y']) soft[n] = reach(soft[n], leanTo[n], dt, 3);
     shown.top = reach(shown.top, inset.top, dt, 6); shown.bottom = reach(shown.bottom, inset.bottom, dt, 6); shown.left = reach(shown.left, inset.left, dt, 6);
-    if (wave) {
-      wave.t += dt; let busy = false;
-      tiles.forEach((t, i) => { const k = clamp((wave.t - t.d * 1.3) / 0.55), e = k * k * (3 - 2 * k); if (k < 1) busy = true; t.c.copy(t.a).lerp(t.b, e); land.setColorAt(i, t.c); place(t, i, lerp(t.y0, t.y1, e) + (!wave.calm && k > 0 && k < 1 ? Math.sin(k * Math.PI) * 0.42 : 0)); });
-      uSeam.value = lerp(wave.seam0, wave.seam, clamp(wave.t / 1.4)); land.instanceMatrix.needsUpdate = true; land.instanceColor.needsUpdate = true; shadowFor = Math.max(shadowFor, 0.1); if (!busy) wave = null;
-    }
-    // The place you touch answers with a ripple.
-    if (hop && !wave) { hop.t += dt; const busy = hop.t < 1.1 && !still; for (const [i, d] of hop.list) { const t = tiles[i], k = clamp((hop.t - d / 240) / 0.4); place(t, i, t.y1 + (busy ? Math.sin(k * Math.PI) * 0.55 * hop.high : 0)); } land.instanceMatrix.needsUpdate = true; if (!busy) hop = null; }
+    if (country.tick(dt)) shadowFor = Math.max(shadowFor, 0.05); if (wave && (wave -= dt) <= 0) wave = null; if (hop && (hop -= dt) <= 0) hop = null;
     [skyU.uTop, skyU.uMid, skyU.uLow].forEach((u, i) => u.value.lerp(skyTo[i], still ? 1 : Math.min(1, dt * 2.2)));
     skyU.uTime.value = time; skyU.uEdge.value = Math.max(-0.9, (shown.bottom / H) * 2 - 1 + 0.12);
     skyU.uFlash.value = still || event !== 'blackout' ? 0 : Math.max(0, skyU.uFlash.value - dt * 3); if (!still && event === 'blackout' && Math.random() < dt * 0.35) skyU.uFlash.value = 0.7;
     if (!still && event === 'crash' && Math.random() < dt * 5) burst(wx(MINE[0]) + (Math.random() - 0.5) * 8, 6, wz(MINE[1]) + (Math.random() - 0.5) * 6, 3, ['#ff5a4d', '#cf3266'], 0.35);
     growArrow(dt); flyBits(dt);
     dirty = reach(dirty, dirtyTo, dt, 1.6); night = reach(night, nightTo, dt); grey = reach(grey, greyTo, dt);
-    sky.intensity = lerp(1.9, 0.9, night); sun.intensity = lerp(2.7, 0.4, night) * (1 - grey * 0.35); sky.color.set('#e8ecff').lerp(tmp.set('#5a78d8'), night);
+    sky.intensity = lerp(1.75, 0.8, night); sun.intensity = lerp(2.9, 0.4, night) * (1 - grey * 0.35); sky.color.set('#dfe8ff').lerp(tmp.set('#5a78d8'), night);
     towers.forEach((m, i) => { const u = m.userData; u.grow = reach(u.grow, u.to, dt, 2); m.scale.set(1.25, Math.max(0.02, u.grow * 1.25), 1.25); m.visible = u.grow > 0.03; m.material.emissiveIntensity = night > 0.5 ? (Math.sin(time * 9 + i * 7) > (i % 3 ? 0.6 : -0.7) || still ? (i % 3 ? 0.08 : 1.3) : 0) : 0.42; });
-    for (const s of sites) if (s.state !== 'off') { s.at0 += dt; const o = s.state === 'on' ? s.done : s.site, k = still ? 1 : clamp((s.at0 - s.wait) / 0.55); if (o) { const b = k === 1 ? 1 : k === 0 ? 0.001 : 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2, z = s.state === 'on' ? 1.55 : 1.25; o.scale.set(z * (0.5 + 0.5 * b), z * b, z * (0.5 + 0.5 * b)); } }
+    for (const s of sites) if (s.state !== 'off') { s.at0 += dt; const o = s.state === 'on' ? s.done : s.site, k = still ? 1 : clamp((s.at0 - s.wait) / 0.55); if (o) { const b = k === 1 ? 1 : k === 0 ? 0.001 : 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2, z = s.state === 'on' ? 1.02 : 0.85; o.scale.set(z * (0.5 + 0.5 * b), z * b, z * (0.5 + 0.5 * b)); } }
     if (!still) spinners.forEach((b) => { b.rotation.z = -time * b.userData.speed * (event === 'blackout' ? 0.3 : 1); });
     const slow = event === 'blackout' || event === 'crash' ? 0.35 : event === 'boom' ? 2 : 1;
-    rails.forEach((r) => { if (!r.on) return; const L = r.len - 14, trip = still ? L * 0.6 : (time * r.speed) % (L * 2), back = trip > L, d = back ? L * 2 - trip : trip; r.cars.forEach((c, i) => { const u = clamp((back ? d + i * 1.95 : d + 12 - i * 1.95) / r.len, 0, 1), p = r.c.getPointAt(u), g = r.c.getTangentAt(u); c.position.set(p.x, 0.38, p.z); c.rotation.y = Math.atan2(-g.z, g.x) + (back ? Math.PI : 0); }); });
-    { const a = still ? 0.6 : time * 0.35 * slow, rr = 4.6, x = Math.cos(a) * rr, z = Math.sin(a) * rr * 0.8, step = road[((Math.round(a / Math.PI * 24) % 48) + 48) % 48]; pitTruck.position.set(wx(MINE[0]) + x, reach(pitTruck.position.y, step ? step.now : 0, dt, 5), wz(MINE[1]) + z); pitTruck.rotation.y = -a - Math.PI / 2; }
+    rails.forEach((r) => { if (!r.on) return; const L = r.len - 9, trip = still ? L * 0.6 : (time * r.speed) % (L * 2), back = trip > L, d = back ? L * 2 - trip : trip; r.cars.forEach((c, i) => { const u = clamp((back ? d + i * 1.28 : d + 8 - i * 1.28) / r.len, 0, 1), p = r.c.getPointAt(u), g = r.c.getTangentAt(u); c.position.set(p.x, p.y + 0.16, p.z); c.rotation.y = Math.atan2(-g.z, g.x) + (back ? Math.PI : 0); }); });
+    { const a = still ? 0.6 : time * 0.35 * slow, x = MINE[0] + Math.cos(a) * 12, y = MINE[1] + Math.sin(a) * 12; pitTruck.position.set(wx(x), reach(pitTruck.position.y, country.floor(x, y), dt, 5), wz(y)); pitTruck.rotation.y = -a - Math.PI / 2; }
     if (!still) goats.forEach((g) => { g.rotation.x = Math.max(0, Math.sin(time * 0.8 + g.userData.p)) * 0.16; g.position.y = g.userData.y + Math.max(0, Math.sin(time * 6 + g.userData.p) - 0.94) * 2; });
     if (!still) for (const k in wild) { const m = wild[k], u = m.userData; if (m.visible) { m.position.y = u.y + Math.max(0, Math.sin(time * 3 + u.p) - 0.8) * 1.6; m.rotation.y = u.turn + Math.sin(time * 0.4 + u.p) * 0.5; } }
     for (let i = jumps.length - 1; i >= 0; i--) {
@@ -579,16 +511,15 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
       if (k >= 1 || still) { if (!j.lives) o.position.y = j.y; jumps.splice(i, 1); }
     }
     if (ghost) ghost.model.position.y = ghost.y + 0.7 + (still ? 0 : Math.sin(time * 4) * 0.22);
-    if (star.visible && !still) { star.position.y = 0.25 + Math.abs(Math.sin(time * 2.2)) * 0.35; star.rotation.z = Math.sin(time * 2.2) * 0.05; }
+    if (star.visible && !still) { star.position.y = heightAt(330, 262) + Math.abs(Math.sin(time * 2.2)) * 0.35; star.rotation.z = Math.sin(time * 2.2) * 0.05; }
 
-    { let n = 0; const open = event && event !== 'trend' && event !== 'video' && event !== 'boom' ? 0.6 : 1, high = clamp((eye.r * pan.zoom - 34) / 16); clouds.visible = high > 0; CLOUDS.forEach(([x, y, z], i) => { const far = still ? 0 : ((time * 1.1 + i * 40) % 60) - 30; for (let k = 0; k < 4; k++) { const q = z * (k === 1 ? 2.7 : 1.9 - k * 0.15) * open * high; M.makeScale(q * 1.6, q * 0.62, q).setPosition(wx(x) + far + (k - 1.4) * 2.7 * z, 13 + (i % 3) * 1.4, wz(y) + (k % 2) * 1.2); clouds.setMatrixAt(n++, M); } }); clouds.instanceMatrix.needsUpdate = true; }
+    { const open = event && event !== 'trend' && event !== 'video' && event !== 'boom' ? 0.6 : 1, high = clamp((eye.r * pan.zoom - 34) / 16); clouds.visible = high > 0; clouds.children.forEach((c, n) => { const i = n >> 2, k = n % 4, [x, y, z] = CLOUDS[i], far = still ? 0 : ((time * 0.8 + i * 40) % 60) - 30, q = z * (k === 1 ? 10 : 7.4 - k * 0.6) * open; c.position.set(wx(x) + far + (k - 1.4) * 3.4 * z, 10 + (i % 3) * 1.2 + (k % 2) * 0.4, wz(y) + (k % 2) * 1.6); c.scale.set(q * 1.7, q * 0.62, 1); c.material.opacity = 0.3 * high; }); }
     smokers.length = 0; const heat = clamp(dirty * 1.3);
-    gers.forEach((g, i) => { if (i % 2 === 0) smokers.push([g[0], 1.3 + g[2], g[1], heat, i]); });
-    sites.forEach((s, i) => { if (s.state === 'on' && s.id === 'copper') smokers.push([wx(s.x) - 1.5, 6.4, wz(s.y) - 0.9, 2, 3 + i], [wx(s.x) + 0.15, 7.6, wz(s.y) - 1, 2, 8 + i]); });
+    gers.forEach((g, i) => { if (i % 2 === 0) smokers.push([g[0], 0.7 + g[2], g[1], heat * 0.6, i]); });
+    sites.forEach((s, i) => { if (s.state === 'on' && s.id === 'copper') { const h = heightAt(s.x, s.y); smokers.push([wx(s.x) - 1, 4.2 + h, wz(s.y) - 0.6, 1.4, 3 + i], [wx(s.x) + 0.1, 5 + h, wz(s.y) - 0.7, 1.4, 8 + i]); } });
     for (let i = 0; i < 140; i++) { const s = smokers[i % smokers.length], n = Math.floor(i / smokers.length), k = ((still ? 0 : time * 0.16) + n / 7 + s[4] * 0.13) % 1, z = n < 7 ? s[3] * 0.62 * Math.sin(k * Math.PI) ** 0.7 : 0; M.makeScale(z, z, z).setPosition(s[0] + k * k * 2.2, s[1] + k * 3.4, s[2] + Math.sin(k * 5 + i) * 0.2); puffs.setMatrixAt(i, M); }
     puffs.instanceMatrix.needsUpdate = true;
-    for (let i = 0; i < 34; i++) { const a = i * 2.4, q = Math.sqrt((i + 0.5) / 34), z = (1.4 + hash(i, 5) * 1.7) * clamp(dirty * 1.75 - i / 34 * 0.75) * (1 + (still ? 0 : Math.sin(time * 0.5 + i) * 0.06)); M.makeScale(z * 1.5, z * 0.72, z).setPosition(wx(CITY[0]) + Math.cos(a) * q * 9.8, 4.6 + hash(i, 6) * 2.6, wz(CITY[1]) + Math.sin(a) * q * 5.4); smog.setMatrixAt(i, M); }
-    smog.instanceMatrix.needsUpdate = true; smog.visible = dirty > 0.03;
+smog.children.forEach((c, i) => { const a = i * 2.4, q = Math.sqrt((i + 0.5) / 22), z = 3.2 + hash(i, 5) * 2.4 + dirty * 2.4; c.position.set(wx(CITY[0]) + Math.cos(a) * q * 5.4 + (still ? 0 : Math.sin(time * 0.2 + i) * 0.4), cityHigh + 0.9 + hash(i, 6) * 1.5, wz(CITY[1]) + Math.sin(a) * q * 3); c.scale.set(z * 1.6, z * 0.7, 1); c.material.opacity = 0.5 * clamp(dirty * 1.6 - i / 22 * 0.7); }); smog.visible = dirty > 0.03;
     // Drifting chips: snow, dust, rain or sparks from a fire. On other days a few sparks rise.
     { const snow = event === 'dzud', storm = event === 'dust', rain = event === 'flood', fire = event === 'fire', dust = event === 'drought' || storm, g = flakes.geometry, a = g.attributes.position, n = snow || storm || rain ? 1800 : fire ? 800 : dust ? 520 : 90; g.setDrawRange(0, n); flakes.visible = event !== 'blackout';
       flakes.material.color.set(snow ? '#ffffff' : rain ? '#9fd0ff' : fire ? '#ff7a2c' : dust ? '#ffb65c' : '#ffc93d'); flakes.material.size = snow ? 0.7 : dust ? 0.65 : 0.5;
@@ -641,9 +572,10 @@ function makeWorld(canvas, level = 0, learned = () => {}) {
   // The page gave the map more or less room.
   const fit = () => { if (canvas.clientWidth && (canvas.clientWidth !== W || canvas.clientHeight !== H)) resize(); };
   return { fit, update, focus, pictures, pick, thingAt, poke, float, turn, zoom, moved,
-    home() { focus(viewName); }, visit(at) { focus(at, false, true); }, ripple: (at) => ripple(...(REGION_AT[at] || MINE), 70),
+    home() { focus(viewName); }, visit(at) { focus(at, false, true); }, ripple: (at) => ripple(...(REGION_AT[at] || MINE)),
     // The mouse makes the country lean a little. It never asks for more pictures by itself.
     lean(x, y) { leanTo.x = still ? 0 : x; leanTo.y = still ? 0 : y; },
+    siteProvince: (at, i) => (SITES[at] && SITES[at][i] ? provinceAt(...SITES[at][i]) : null), wake,
     look: () => level, listen(tapped, moved) { onTap = tapped; onMove = moved; wake(); }, inset(top, bottom, left = 0, quick = false) { inset = { top, bottom, left }; if (quick) Object.assign(shown, inset); wake(); }, still(v) { still = v; wake(); },
     // Send the arrow to a height from 0 to 1, in some seconds. tall: less than 1 makes it lower, to keep it clear of a headline.
     arrow(to, len = 1.6, from, tall = 1) { Object.assign(arrow, { from: from ?? arrow.now, to, t: 0, len }); arrow.tall = tall; if (from !== undefined) arrow.now = from; wake(); },
