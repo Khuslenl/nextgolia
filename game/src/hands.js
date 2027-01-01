@@ -26,9 +26,10 @@ function pastCountry(i) {
   const x = s.seed === g.seed && s.mode === app.mode && s.level === app.level && s.list[i + 1]; return x && x.game.turn === i + 1 ? x.game : null;
 }
 function lookAt(i) {
-  const g = pastCountry(i); if (!g || i === peek) return; peek = i; play('tap');
+  const g = pastCountry(i); if (!g || i === peek) return; peek = i; play('tap'); if ($('sheet').open) $('sheet').close();
   document.body.classList.add('peeking'); $('panel').querySelectorAll('.seam [data-i]').forEach((b) => b.classList.toggle('seen', +b.dataset.i === i));
   $('then').innerHTML = `<b>${year(i).to}</b><span>${t('climb')} ${ofAll(points(g))}</span><em>${t('thenBack')}</em>`; $('then').hidden = false; meters(g.m);
+  if (world && onPhone()) world.inset(barTop(), 90);
   if (world) { world.focus(app.step === 'end' ? 'end' : 'all'); world.animals(animalsNow(g)); world.update(g, engine, null, g.turn); } else updateMap(g, engine);
 }
 // Back to now. quiet: the screen is about to be drawn again anyway.

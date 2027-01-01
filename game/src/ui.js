@@ -432,9 +432,9 @@ function tags() {
     box.innerHTML = spots.concat(lines).join('');
     return;
   }
-  const arm = app.arm, mine = !arm && knows('mine') ? `<button class="tag minetag" data-act="mineHelp" data-pin="mine"><b>${t(innerWidth < 900 ? 'mineTagShort' : 'mineTag')}</b><span>${t(app.plan.speed)} ${cash(engine.mine(g, app.plan.speed).coins, true)}</span></button>` : '';
+  const arm = app.arm, phone = onPhone(), mine = !arm && !phone && knows('mine') ? `<button class="tag minetag" data-act="mineHelp" data-pin="mine"><b>${t(innerWidth < 900 ? 'mineTagShort' : 'mineTag')}</b><span>${t(app.plan.speed)} ${cash(engine.mine(g, app.plan.speed).coins, true)}</span></button>` : '';
   box.innerHTML = engine.PLACES.map((at) => {
-    if (arm) { const f = fit(arm, at, sum); return `<button class="tag fit-${f.is}" data-act="region" data-k="${at}" data-pin="${at}"><b>${t(at)}</b><small>${f.is === 'no' ? f.no : placeCase(arm, at) || t('fit_' + f.is)}</small></button>`; }
+    if (arm) { const f = fit(arm, at, sum); return `<button class="tag fit-${f.is}" data-act="region" data-k="${at}" data-pin="${at}"><b>${t(at)}</b>${phone ? '' : `<small>${f.is === 'no' ? f.no : placeCase(arm, at) || t('fit_' + f.is)}</small>`}</button>`; }
     const n = engine.slotsUsed(g, at), fresh = app.plan.builds.filter((b) => b.at === at && !engine.free(b.id)).length;
     return `<button class="tag ${at === engine.CITY ? '' : grassWord(g.land[at].grass)}" data-act="region" data-k="${at}" data-pin="${at}"><b>${t(at)}</b>${app.mode === 'vision' ? `<span class="count">${n}/${engine.regions[at].slots}</span>` : `<span class="dots">${Array.from({ length: engine.regions[at].slots }, (_, i) => `<i class="${i < n - fresh ? 'full' : i < n ? 'new' : ''}"></i>`).join('')}</span>`}${away === at ? `<small class="gone">${t('leavingTag')}</small>` : ''}</button>`;
   }).join('') + mine;
@@ -463,7 +463,7 @@ const SIDED = matchMedia('(min-width:900px),(min-width:640px) and (max-height:48
 const barTop = () => (SIDED.matches ? 0 : $('top').offsetHeight);
 function measure(quick) {
   const big = document.body.classList.contains('wide'), side = SIDED.matches, find = (q) => { const e = $('panel').querySelector(q); return e && e.offsetHeight ? e : null; }, free = !big && find('.free'), root = document.documentElement.style;
-  const solid = big ? null : side ? find('.seam') : find('.seam') || find('.steps') || find('.say:not(.free)') || find('.dock'), low = solid ? innerHeight - solid.getBoundingClientRect().top : 0;
+  const full = !big && document.body.classList.contains('full'), solid = big ? null : side ? find('.seam') : find('.seam') || find('.steps') || find('.say:not(.free)') || find('.dock'), low = full ? innerHeight * 0.4 : solid ? innerHeight - solid.getBoundingClientRect().top : 0;
   root.setProperty('--bar', `${$('top').offsetHeight}px`); root.setProperty('--low', `${Math.round(low)}px`);
   if (!world) return;
   world.fit();
@@ -517,21 +517,22 @@ const TOUR = [
   { step: 'plan', at: '[data-act=build]', key: 'e', until: () => app.step !== 'plan' },
   { step: 'results', at: '.hope', key: 'f' },
 ];
+const tour = () => (onPhone() ? PHONE_TOUR : TOUR);
 let tourSpot = 0;
 function showTour() {
   clearInterval(tourSpot);
   if (app.tour === null) { $('tour').hidden = true; return; }
   if (app.game.turn > 1 || ['start', 'end'].includes(app.step)) { app.tour = null; $('tour').hidden = true; return; }
-  while (TOUR[app.tour] && (TOUR[app.tour].until ? TOUR[app.tour].until() : false)) app.tour++;
+  while (tour()[app.tour] && (tour()[app.tour].until ? tour()[app.tour].until() : false)) app.tour++;
   // The player may be ahead of the tour: go on from the screen they are on.
-  const next = TOUR.findIndex((x, i) => i >= app.tour && x.step === app.step); if (next < 0) { $('tour').hidden = true; if (app.step === 'results') { app.tour = null; } return; }
+  const next = tour().findIndex((x, i) => i >= app.tour && x.step === app.step); if (next < 0) { $('tour').hidden = true; if (app.step === 'results') { app.tour = null; } return; }
   app.tour = next;
-  const x = TOUR[app.tour];
-  $('bubble').innerHTML = `<small>${app.tour + 1}/${TOUR.length}</small><p>${t('tour_' + x.key)}</p><div>${x.until ? '' : btn('tourNext', t(TOUR[app.tour + 1] ? 'next' : 'gotIt'), 'big')}${TOUR[app.tour + 1] ? btn('tourSkip', t('skipTour'), 'skip') : ''}</div>`;
+  const x = tour()[app.tour];
+  $('bubble').innerHTML = `<small>${app.tour + 1}/${tour().length}</small><p>${t('tour_' + x.key)}</p><div>${x.until ? '' : btn('tourNext', t(tour()[app.tour + 1] ? 'next' : 'gotIt'), 'big')}${tour()[app.tour + 1] ? btn('tourSkip', t('skipTour'), 'skip') : ''}</div>`;
   $('tour').hidden = false; pointTour(); tourSpot = setInterval(pointTour, 200);
 }
 function pointTour() {
-  const x = TOUR[app.tour], list = x && !$('sheet').open && !document.body.classList.contains('racing') ? [...document.querySelectorAll(x.at)].filter((e) => e.offsetParent || e.id === 'meters') : [];
+  const x = tour()[app.tour], list = x && !$('sheet').open && !document.body.classList.contains('racing') ? [...document.querySelectorAll(x.at)].filter((e) => e.offsetParent || e.id === 'meters') : [];
   $('tour').style.visibility = list.length ? '' : 'hidden'; if (!list.length) return;
   const area = document.querySelector('.in'), box = list.map((e) => e.getBoundingClientRect()), pad = 7, frame = area && area.contains(list[0]) ? area.getBoundingClientRect() : { top: 0, bottom: innerHeight };
   const left = Math.max(4, Math.min(...box.map((b) => b.left)) - pad), right = Math.min(innerWidth - 4, Math.max(...box.map((b) => b.right)) + pad), top = Math.max(4, frame.top, Math.min(...box.map((b) => b.top)) - pad), bottom = Math.min(innerHeight - 4, frame.bottom, Math.max(...box.map((b) => b.bottom)) + pad);
@@ -567,9 +568,11 @@ function render(focus) {
   $('when').textContent = `${year(0).from}–${year(engine.eco.turns.length - 1).to}`; // always the whole game, 2027–2050
   $('when').title = t('turnOf', { n: at + 1, all: engine.LAST });
   ($('land') || $('map')).setAttribute('aria-label', t('mapLabel'));
-  $('panel').innerHTML = `${seam()}<div id="now">${turnSteps()}${screens[app.step]()}</div>`; $('score').innerHTML = climb(); sideMenu();
+  const phone = onPhone(); document.body.classList.toggle('onphone', phone); document.body.classList.toggle('in-region', app.step === 'plan' && !!app.at); if (!phone) document.body.classList.remove('full');
+  $('panel').innerHTML = phone ? phonePanel() : `${seam()}<div id="now">${turnSteps()}${screens[app.step]()}</div>`; $('score').innerHTML = phone ? phoneScore() : climb(); sideMenu(); $('turn').innerHTML = phone ? phoneYears() : '';
   meters(); showPushes(app.step === 'plan' ? app.arm : null); lookButtons();
   document.body.classList.toggle('layered', !!layerOn()); tags(); layerBox();
+  if (phone) phoneShape();
   paintCountry(focus ? viewNow() : null);
   measure(); edges();
   if (focus) {
@@ -604,7 +607,7 @@ function moment() {
 // The sound that belongs to each screen. The plan is quiet: there the player makes the sounds.
 const newsSound = () => { const e = engine.eventOf(app.game); return engine.EVENTS[e].good ? 'news_good' : NEWS_SOUND[e] ? 'news_' + NEWS_SOUND[e] : 'news'; };
 function go(step, sound) {
-  app.step = step; if (step === 'plan') speaker.quiet(0.5);
+  app.step = step; app.flip = 0; app.openWay = null; if (step === 'plan') speaker.quiet(0.5);
   play(sound || (step === 'news' ? newsSound() : { offer: 'offer', summit: 'offer', door: 'door' }[step] || 'open')); render(true);
 }
 
@@ -612,14 +615,14 @@ function muteButton() { $('mute').innerHTML = sign(prefs.mute ? 'mute' : 'sound'
 // page: which page of the country menu this is.
 function sheet(html, stay, page) {
   if (page) app.hub = page;
-  $('sheet').innerHTML = `<div class="stack">${page ? `<nav class="pagemenu" aria-label="${t('hubTitle')}">${pageButtons(page)}</nav>` : ''}${html}${btn('close', t('close'), 'big alt')}</div>`;
+  $('sheet').innerHTML = `<div class="stack">${page ? onPhone() ? btn('menu', `${BACK}${t('menu')}`, 'pill tomenu') : `<nav class="pagemenu" aria-label="${t('hubTitle')}">${pageButtons(page)}</nav>` : ''}${html}${btn('close', t('close'), 'big alt')}</div>`;
   $('sheet').classList.toggle('wide', !!page);
   if (!$('sheet').open) $('sheet').showModal();
   if (stay && $('sheet').querySelector('[aria-pressed=true]')) return;
   const head = $('sheet').querySelector('h2'); head.tabIndex = -1; head.focus({ preventScroll: true });
   $('sheet').scrollTop = 0;
 }
-const menuSheet = () => sheet(`<h2>${t('menu')}</h2>${btn('sound', `${t('sound')}: ${t(prefs.mute ? 'off' : 'on')}`, 'pill')}${btn('still', `${t('motion')}: ${t(prefs.still ? 'on' : 'off')}`, 'pill')}${btn('realPage', t('realPage'), 'pill')}${btn('about', t('numbers'), 'pill')}${btn('book', t('bookButton'), 'pill')}${app.step === 'start' ? '' : btn('again', t('toStart'), 'pill')}`);
+const menuSheet = () => (onPhone() ? phoneMenu() : sheet(`<h2>${t('menu')}</h2>${btn('sound', `${t('sound')}: ${t(prefs.mute ? 'off' : 'on')}`, 'pill')}${btn('still', `${t('motion')}: ${t(prefs.still ? 'on' : 'off')}`, 'pill')}${btn('realPage', t('realPage'), 'pill')}${btn('about', t('numbers'), 'pill')}${btn('book', t('bookButton'), 'pill')}${app.step === 'start' ? '' : btn('again', t('toStart'), 'pill')}`));
 
 // ---------- What the buttons do ----------
 const act = {
@@ -635,7 +638,7 @@ const act = {
       <h3>${t('numbersTop')}</h3><ul class="gloss">${engine.METRICS.map((k) => `<li>${sign(METER_SIGN[k])}<div><b>${t(k)}</b><p>${t('gloss_' + k)}</p></div></li>`).join('')}</ul>
       <h3>${t('otherWords')}</h3><ul class="gloss">${words.map(([k, icon]) => `<li>${sign(icon)}<div><b>${t('word_' + k)}</b><p>${t('gloss_' + k)}</p></div></li>`).join('')}</ul>`);
   },
-  lang() { prefs.lang = prefs.lang === 'en' ? 'mn' : 'en'; prefs.chosen = true; redraw(); },
+  lang() { prefs.lang = prefs.lang === 'en' ? 'mn' : 'en'; prefs.chosen = true; if ($('sheet').open) $('sheet').close(); redraw(); },
   menu: menuSheet,
   close() { $('sheet').close(); },
   sound() { act.mute(); menuSheet(); },
@@ -665,7 +668,7 @@ const act = {
   },
   same() { const { battle } = app; startGame(app.game.seed, app.mode, app.level, { battle }); },
   // Answering the problem of this turn. Once it is done, it is done.
-  way(d) { app.draft = app.draft.includes(d.k) ? app.draft.filter((k) => k !== d.k) : [...app.draft, d.k].slice(0, engine.help.picks); play(!app.draft.includes(d.k) ? 'drop' : app.draft.length > 1 ? 'pick2' : 'pick'); redraw(`[data-act=way][data-k="${d.k}"]`); },
+  way(d) { app.openWay = null; app.draft = app.draft.includes(d.k) ? app.draft.filter((k) => k !== d.k) : [...app.draft, d.k].slice(0, engine.help.picks); play(!app.draft.includes(d.k) ? 'drop' : app.draft.length > 1 ? 'pick2' : 'pick'); redraw(`[data-act=way][data-k="${d.k}"]`); },
   solve() {
     app.game = engine.chooseEvent(app.game, { ways: app.draft }); app.draft = [];
     const n = app.game.answer.stopped.filter(Boolean).length; go('outcome', 'open'); showdown(app.game.answer.stopped, n === 3 ? 'all' : n ? 'some' : 'none');
@@ -686,7 +689,7 @@ const act = {
     const felt = engine.feelings({ ...engine.withPlan(app.game, planNow()) }), P = engine.ties.people, name = (k) => (TEXT['why_' + k] ? t('why_' + k) : t(k));
     sheet(`<h2>${t('peopleTitle')}</h2><p>${t('peopleText', { low: P.low, high: P.high })}</p><ul class="crowd">${engine.GROUPS.map((k) => { const { mood, why } = felt[k], big = why.filter((w) => Math.abs(w[1]) >= 2).slice(0, 4); return `<li class="${mood < P.low ? 'sad' : mood > P.high ? 'glad' : ''}">${face(mood)}<div><h3>${t('p_' + k)} <b>${mood}</b></h3><u style="--w:${mood}%"><s style="left:${P.low}%"></s><s style="left:${P.high}%"></s></u><p class="small">${t(`p_${k}_text`)}</p>${big.length ? `<ul class="facts">${big.map((w) => `<li class="${w[1] > 0 ? 'yes' : 'no'}">${cap(name(w[0]))} ${signed(Math.round(w[1]))}</li>`).join('')}</ul>` : ''}</div></li>`; }).join('')}</ul>`, false, 'people');
   },
-  plan() { app.plan = { ...emptyPlan(app.game), focus: app.focus }; app.at = null; app.desk2 = 'build'; go('plan'); },
+  plan() { app.plan = { ...emptyPlan(app.game), focus: app.focus }; app.at = app.pane = null; app.desk2 = 'build'; go('plan'); },
   country() { countryPage(); }, // nation.js
   // Tapping a region opens it, or puts the waiting project there.
   region(d) {
@@ -782,7 +785,7 @@ const act = {
     const at = d.at || app.at; if (cannot(d.k, at)) return;
     if (engine.rows(d.k).length && !d.who) { app.deal = { id: d.k, at, who: firstDeal(d.k, at), fix: false, open: null }; return act.deal(); }
     const one = { id: d.k, at, ...(d.who && { who: d.who }), ...(d.fix && { fix: true }) };
-    app.plan.builds.push(one); app.arm = app.deal = null;
+    app.plan.builds.push(one); app.arm = app.deal = app.pane = null;
     if ($('sheet').open) $('sheet').close();
     play(d.who ? 'sign' : BUILD_SOUND[d.k] ? 'build_' + BUILD_SOUND[d.k] : 'build'); if (d.who) setTimeout(play, 450, BUILD_SOUND[d.k] ? 'build_' + BUILD_SOUND[d.k] : 'build'); redraw(`[data-k=${d.k}]`); if (world && !app.at) world.focus('plan');
   },
@@ -823,14 +826,14 @@ const act = {
     const old = app.game, { state, report } = engine.resolve(answered(old), { ...app.plan, focus: engine.kindOf(old) === 'review' ? app.focus : null });
     report.age = year(report.turn).age;
     app.had = app.mode === 'vision' ? Object.values(engine.objectives(old)).filter((o) => o.done).map((o) => o.id) : null;
-    app.before = old.m; app.report = report; app.game = state; app.focus = null; app.at = app.arm = null;
+    app.pane = null; app.before = old.m; app.report = report; app.game = state; app.focus = null; app.at = app.arm = null;
     const n = nominNext(state, report); app.line = n.line; state.abroad = n.abroad; app.idea = 0; note('chains', state.links);
     showYears();
   },
   next() { fx.wipe(enter); },
   end() { finish(); fx.wipe(() => go('end', engine.score(app.game).total >= outOf() * 0.45 ? 'end_high' : 'end_low')); },
 };
-Object.assign(act, extraActs, handActs, doorActs, billActs, stateActs, budgetActs, numberActs, realActs, nationActs);
+Object.assign(act, extraActs, handActs, doorActs, billActs, stateActs, budgetActs, numberActs, realActs, nationActs, phoneActs);
 // The deal page again after a small change, without losing the place.
 function again2(selector) { const y = $('sheet').scrollTop; act.deal(); $('sheet').scrollTop = y; const el = $('sheet').querySelector(selector); if (el) el.focus({ preventScroll: true }); }
 // The first suggestion for a deal: the plainest choice that is possible here.
@@ -848,7 +851,7 @@ function newSeed(mode, start) {
   return seed;
 }
 function startGame(seed, mode, level, extra = {}) { app = { ...fresh(), ...extra }; app.mode = mode || 'full'; app.level = level || 'normal'; app.tour = app.mode === 'learn' ? 0 : null; useMode(app.mode, app.level); app.game = engine.newGame(seed); if (app.mode === 'learn') { app.game.short = true; if (engine.gov) for (const p of engine.POSTS) app.game.rule.team[p] = { id: engine.gov.start[p], from: 0 }; } fx.wipe(() => go('brief', 'open')); }
-function showYears() { app.step = 'results'; store.set({ app, prefs }); $('panel').innerHTML = `${seam()}<div id="now">${turnSteps()}</div>`; sideMenu(); tags(); paintCountry('all'); playYears(() => { play(howItWent()); render(true); }); }
+function showYears() { app.step = 'results'; store.set({ app, prefs }); document.body.classList.remove('full'); $('panel').innerHTML = onPhone() ? '<div id="now"></div>' : `${seam()}<div id="now">${turnSteps()}</div>`; sideMenu(); tags(); paintCountry('all'); playYears(() => { play(howItWent()); render(true); }); }
 // The sound of the results: did the country do better or worse in these years?
 function howItWent() {
   const r = app.report, sum = engine.METRICS.filter((k) => k !== 'income').reduce((n, k) => n + r.after[k] - r.before[k], 0);
@@ -913,7 +916,8 @@ if (world) { world.still(prefs.still); $('mapbox').remove(); } else { canvas.rem
 render(true);
 measure(true);
 if (world) for (const n of ['pointerup', 'wheel']) canvas.addEventListener(n, () => setTimeout(lookChanged, 30));
-addEventListener('resize', () => { measure(); edges(); if (app.tour !== null) pointTour(); });
+PHONE.addEventListener('change', () => { if (app.step !== 'start') redraw(); });
+addEventListener('resize', () => { measure(); edges(); phoneResize(); if (app.tour !== null) pointTour(); });
 if (document.fonts) document.fonts.ready.then(() => measure());
 // Tap a region on the map. The labels follow the map as it moves.
 // On the planning screen a tap opens a region. Everywhere else, what you touch answers.
@@ -961,7 +965,7 @@ $('panel').addEventListener('wheel', (e) => { const row = e.target.closest('.car
 
 // Drag a project from the panel onto the map. Moving sideways scrolls the row instead.
 let drag = null, dragged = false;
-document.addEventListener('pointerdown', (e) => { dragged = false; const b = e.target.closest('.thumb[data-act=arm],.pick'); drag = b && e.isPrimary && app.step === 'plan' ? { id: b.dataset.k, x: e.clientX, y: e.clientY, img: b.querySelector('.pic'), on: false } : null; });
+document.addEventListener('pointerdown', (e) => { dragged = false; const b = e.target.closest('.thumb[data-act=arm],.pick'); drag = b && e.isPrimary && app.step === 'plan' && !onPhone() ? { id: b.dataset.k, x: e.clientX, y: e.clientY, img: b.querySelector('.pic'), on: false } : null; });
 document.addEventListener('pointermove', (e) => {
   if (!drag) return;
   if (!drag.on) {

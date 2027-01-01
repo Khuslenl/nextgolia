@@ -1,4 +1,4 @@
-# The game: version 22
+# The game: version 23
 
 Open `index.html` in a browser to play. It is one file and works offline. It is built from the files in `src/`, so change those, never `index.html` itself.
 
@@ -30,6 +30,7 @@ Open `index.html` in a browser to play. It is one file and works offline. It is 
 | Regions and starting conditions | `src/country/mongolia-regions.js` | Both |
 | Sound effects, and which problem or project gets which sound | `src/sound.js` | Both |
 | Start screen, end screens, collection, moments, picture card, result code | `src/extras.js` | Both |
+| How the game is laid out on phones (windows up to 639 px wide) | `src/phone.js`, end of `src/style.css` | Both |
 | Tapping things on the map, the full-screen map, looking back in time, map buttons, keyboard | `src/hands.js` | Both |
 | The door screens, the faces, the list of decisions, every way to finish an objective | `src/door.js` | Both |
 | The desk, story scenes, ministers, elections, "How it all happened" | `src/state.js` | Both |
@@ -209,7 +210,7 @@ Each turn from 2027 to 2050 copies the same number of real years from 2001 to 20
 
 ## Help for new players
 
-- The first turn of the guided game is shown in six short steps (`TOUR` in `src/ui.js`). It can be skipped.
+- The first turn of the guided game is shown in six short steps (`TOUR` in `src/ui.js`; on phones `PHONE_TOUR` in `src/phone.js`, seven steps). It can be skipped.
 - The Help button explains the screen the player is on, and every word the game uses.
 - A strip at the top shows where the player is in the turn: for example Visitors, Plan, Results. The first step depends on the kind of turn.
 - Tapping a number on top shows how good it is and what raises it.

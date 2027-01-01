@@ -548,7 +548,7 @@ smog.children.forEach((c, i) => { const a = i * 2.4, q = Math.sqrt((i + 0.5) / 2
   }
   function loop(ms) {
     raf = requestAnimationFrame(loop); const real = ms - before; before = ms; if (real > 0) watch(real);
-    const moving = ms < busyTo || trip || wave || hop || bits.length || beams.length || arrow.t < 1, covered = document.querySelector('dialog[open]');
+    const moving = ms < busyTo || trip || wave || hop || bits.length || beams.length || arrow.t < 1, covered = document.querySelector('dialog[open],body.full');
     if (still && !moving && calm <= 0) { cancelAnimationFrame(raf); raf = 0; return; }
     // When nothing big moves, or a page covers the map, draw less often. It keeps the device cool.
     if (ms - drawn < 1000 / (covered ? 4 : moving ? 200 : LOOKS[level].idle) - 4) return;

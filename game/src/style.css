@@ -906,3 +906,70 @@ body[data-step=plan] .say.quiet{position:absolute;width:1px;height:1px;overflow:
 @media(max-width:899px){.meter b small{display:none}}
 @media(max-width:480px){.pagemenu button{letter-spacing:-.035em}.pagemenu span{font-size:12px}.purse b{font-size:18px}.purse .left b{font-size:22px;white-space:nowrap}:lang(mn) .purse .left b{font-size:19px}:lang(mn) .purse b{font-size:16.5px}:lang(mn) .purse span{font-size:11.5px}.purse p,.purse button{flex:0 1 auto}}
 @media(max-width:359px){.minetag span{display:none}}
+
+/* ---------- Version 23: phones, one thing at a time (phone.js). Everything here needs .onphone on the page ---------- */
+#turn{display:none}
+.off{display:none!important}
+.onphone #top{grid-template-columns:auto minmax(0,1fr) auto auto;gap:0 12px;min-height:50px;border-bottom:1px solid var(--line)}
+.onphone #meters,.onphone #mute,.onphone #help,.onphone #lang,.onphone #layers:not(:has(.laybar)){display:none}
+.onphone #brand{min-height:50px}.onphone #brand .logo{height:28px}
+.onphone #turn{display:grid;justify-items:start;align-content:center;gap:5px;grid-area:1/2;font:750 14px/1 var(--num);font-variant-numeric:tabular-nums;white-space:nowrap}
+.beads{display:flex;gap:3px}.beads i{width:7px;height:4px;background:#ffffff38}.beads .past{background:#a8b9e6}.beads .now{background:var(--gold);width:13px}
+[data-mode=vision] .beads i{width:5px;gap:2px}[data-mode=vision] .beads .now{width:9px}
+.onphone #score{grid-area:1/3}.onphone .climb{display:grid;justify-items:end;align-content:center;gap:3px;padding:0;min-height:50px;grid-template-columns:auto auto;column-gap:5px}
+.onphone .climb span{display:block;grid-column:1/-1;font-size:12px;line-height:1;margin:0}.onphone .climb b{font-size:17px;grid-column:1/-1}.onphone .climb:has(i) b{grid-column:1}.onphone .climb s{text-decoration:none;color:var(--soft);font-weight:700;margin-right:2px}.onphone .climb s::after{content:"→";margin-left:5px;font-weight:600}
+.onphone .climb i{display:block;font-size:12px;padding:3px 4px}
+.onphone #menu{min-width:46px;min-height:50px}
+/* The panel: as high as it needs, or the whole screen. Never a thin strip of map above it. */
+.onphone #now#now{max-height:100%}.full #now{height:100%;background:var(--panel)}.full .dock{flex:1 1 auto}.full .dock .in{flex:1 1 auto}
+.full:not(.wide) #tags,.full:not(.wide) #look,.full:not(.wide) #layers{display:none}
+.onphone.peeking #panel{visibility:hidden}
+.onphone.onphone .say,.onphone.onphone[data-step=plan] .say{position:static;width:auto;height:auto;overflow:visible;clip-path:none;padding:16px var(--pad) 2px}
+.onphone .say h2{font-size:22px;line-height:1.18}.onphone .over{display:flex;align-items:center;gap:10px}
+.pg{display:flex;gap:4px;margin-left:auto}.pg u{width:16px;height:4px;background:#ffffff38;text-decoration:none}.pg .on{background:var(--gold)}
+.onphone .in{padding-top:12px;gap:13px}.onphone .in>.stack,.onphone .in>.lead1,.onphone .in .lead1 .stack{display:contents}
+.onphone .foot .big{min-height:54px}
+.prev{display:grid;place-items:center;min-width:54px}.prev svg{width:20px;height:20px}.prev svg,.tomenu svg{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+/* The plan: map, what is left, one big button */
+.home .foot{display:grid;gap:8px}.under2{display:flex;gap:8px}.under2 .big{flex:1 1 0;min-height:48px;font-size:15.5px;padding-inline:8px;clip-path:none}
+.home .queue{display:flex;gap:6px;overflow-x:auto;margin:0 calc(var(--pad)*-1);padding:0 var(--pad);scrollbar-width:none}
+.onphone .purse{justify-content:space-between}
+.onphone .home .coach{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:9px 10px 9px 12px}.onphone .home .coach .pill{position:static;width:auto;height:auto;min-height:44px;font-size:14px;background:var(--panel3);color:#fff;max-width:96px}
+.onphone .tag{min-width:0;min-height:38px;padding:5px 7px}.onphone .arming .tag{min-height:34px}
+.onphone #look [data-act=layersOpen]{display:none!important}
+/* Projects: a list to read down */
+.plist .shelf:not(:has(.ob)){display:grid;gap:1px;margin:0 calc(var(--pad)*-1);padding:0;background:var(--line);border-block:1px solid var(--line);overflow:visible}
+.plist .shelf:not(:has(.ob)) .thumb{display:grid;grid-template-columns:78px minmax(0,1fr) auto;align-items:center;gap:0 12px;padding:0 var(--pad) 0 0;min-height:64px;background:var(--panel);touch-action:manipulation}
+.plist .shelf:not(:has(.ob)) .thumb .pic{height:64px;grid-row:1/3}.plist .shelf:not(:has(.ob)) .thumb>b{padding:8px 0 0;align-self:end;font-size:15.5px}
+.plist .shelf:not(:has(.ob)) .thumb>small,.plist .shelf:not(:has(.ob)) .thumb .caseline{grid-column:2;padding:2px 0 8px;min-height:24px;align-self:start;margin:0;font-size:13px;line-height:1.25}
+.plist .shelf:not(:has(.ob)) .thumb .price{position:static;grid-column:3;grid-row:1/3;height:auto;padding:0;background:none;font-size:15px;color:var(--gold)}
+.plist .shelf:not(:has(.ob)) .thumb.another{grid-template-columns:78px minmax(0,1fr)}.plist .another .sign{justify-self:center;width:24px;height:24px;grid-row:1/3}.plist .another>b{grid-row:1/3;align-self:center!important;padding:0!important}
+.plist .shelf:not(:has(.ob)) .fresh{left:6px;top:6px}
+.plist .shelf:has(.ob){display:grid;grid-template-columns:1fr 1fr;overflow:visible}
+/* Where to build */
+.places{display:grid;grid-template-columns:1fr 1fr;gap:6px}.place1{display:grid;gap:3px;width:100%;height:100%;min-height:58px;align-content:center;padding:9px 12px;background:var(--panel2);border-left:4px solid var(--mint);text-align:left}.place1.slow{border-color:var(--gold)}.place1.no{border-color:#ffffff2b;background:#222a3f}
+.place1 b{font:750 16px/1.15 var(--num)}.place1 span{font-size:13px;line-height:1.25;color:var(--soft)}.place1 em{font:800 15px/1 var(--num)}.places li:first-child:nth-last-child(odd){grid-column:1/-1}
+/* Choices: names first, the one you tap opens */
+.onphone .way[data-act=lean]:not(.on)>:not(b):not(.nums2),.onphone .way[data-act=focus]:not(.on)>:not(b):not(.meta),.onphone .way[data-act=openWay]:not(.open)>:not(b):not(.meta),.onphone .way[data-act=focus]:not(.on) .meta small,.folded .way.on>:not(b):not(.nums2):not(.meta),.folded .way.open>:not(b):not(.meta),.folded .way.open+.big{display:none}
+.onphone .way[data-act=lean],.onphone .way[data-act=focus],.onphone .way[data-act=openWay]{position:relative;min-height:54px;height:auto;padding-right:40px;align-content:center}
+.onphone .way[data-act=lean]::after,.onphone .way[data-act=focus]::after,.onphone .way[data-act=openWay]::after{content:"";position:absolute;right:17px;top:21px;width:8px;height:8px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.onphone .way[data-act=openWay].open::after{transform:rotate(-135deg);top:25px}
+.onphone .way.on[data-act]::after{border-color:var(--ink);width:7px;height:13px;border-width:0 3px 3px 0;top:17px;transform:rotate(45deg)}
+.onphone .way[data-act=openWay]+.big{margin-top:2px}.way.dim>b,.way.dim>.meta{opacity:.6}
+.onphone .ways{gap:6px}
+.parts.less{display:grid;gap:5px}.parts.less li{padding:6px 10px;min-height:0;align-items:center}.parts.less b{font-size:14px;line-height:1.2}
+.onphone .offer .yes,.onphone .offer .no:not(b){display:none}.onphone .offer .nums2 b{display:inline}
+/* The economy, one row at a time */
+.desk .levers{gap:0}.desk details.lever{padding:0;border-top:1px solid var(--line);display:block}.desk details.lever[open]{padding-bottom:16px}.desk details.lever>*+*{margin-top:9px}
+.desk .lever summary{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 14px;min-height:60px;padding:8px 26px 8px 0;position:relative;text-decoration:none;list-style:none;color:#fff}.desk .lever summary::-webkit-details-marker{display:none}.desk .lever summary span{font-size:14px;color:var(--soft)}.desk .lever summary b{color:#fff}
+.desk .lever summary::after{content:"";position:absolute;right:5px;top:24px;width:8px;height:8px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg)}.desk .lever[open] summary::after{transform:rotate(-135deg);top:28px}
+/* The two pages behind the buttons at the top */
+.meters2{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line)}.meters2 .meter{min-height:66px;padding:10px 12px;background:var(--panel);align-content:center}.meters2 .meter:first-child{grid-column:1/-1}.meters2 .meter b{font-size:22px}.meters2 .meter span{font-size:13.5px;letter-spacing:0;white-space:normal}.meters2 .long{display:inline}.meters2 .short{display:none}.meters2 .meter i{font-size:13px}.meters2 .meter b small{display:inline}
+dialog .seam button{min-height:44px;font-size:13px}
+.mrows{display:grid;gap:1px;background:var(--line);border-block:1px solid var(--line);margin:0 -18px}.mrow{display:flex;align-items:center;gap:14px;min-height:50px;padding:6px 18px;background:var(--panel);font-weight:650;font-size:16px;text-align:left}.mrow .sign{width:21px;height:21px;color:var(--gold);flex:none}.mrow span{flex:1}.mrow b{font-size:14.5px;color:var(--soft)}
+.tomenu.tomenu{display:flex;align-items:center;gap:6px;width:auto;justify-self:start;margin:-8px 0 0 -8px;background:none;color:var(--soft);padding-inline:8px}.tomenu svg{width:18px;height:18px}
+.onphone.in-region .purse,.onphone.in-region #look,.onphone .urgent span>i{display:none}.onphone .foot [data-act=back]{background:var(--panel3);color:var(--text)}
+.onphone .tale button:disabled{opacity:1;color:inherit}.onphone .tale button:disabled .pin{display:none}.onphone .tale button:disabled b{text-decoration:none}
+@media(max-width:359px){.onphone #top{gap:0 8px}.onphone #brand .logo{height:22px}.onphone #turn{font-size:13px}.onphone .beads i{width:5px}.onphone .climb b{font-size:15px}.onphone .climb span{font-size:11px;letter-spacing:-.03em}.onphone #menu{min-width:40px}}
+.onphone #then{top:auto;bottom:24px}
+.onphone .home .in{padding-block:8px 12px;gap:10px}.onphone .home .foot{padding-block:8px 10px}

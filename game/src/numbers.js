@@ -216,7 +216,7 @@ function afterDoor() {
 const numberActs = {
   takeOffice() { play('promise'); fx.wipe(enter); },
   focus(d) { app.focus = app.focus === d.k ? null : d.k; play(app.focus ? 'pick' : 'drop'); redraw(`[data-act=focus][data-k=${d.k}]`); },
-  desk2(d) { app.desk2 = d.k; if (d.k === 'eco') { app.saw.eco = true; if (app.game.turn > 2) app.saw.eco3 = true; } play('pick'); redraw(`[data-act=desk2][data-k=${d.k}]`); const box = $('panel').querySelector('.in'), at = box.querySelector('.halves'); if (at) box.scrollTop += at.getBoundingClientRect().top - box.getBoundingClientRect().top - 8; },
+  desk2(d) { if (onPhone()) { if (app.step === 'plan') { app.pane = d.k === 'eco' ? 'eco' : null; app.at = app.arm = null; app.saw.eco = true; if (app.game.turn > 2) app.saw.eco3 = true; go('plan', 'pick'); } return; } app.desk2 = d.k; if (d.k === 'eco') { app.saw.eco = true; if (app.game.turn > 2) app.saw.eco3 = true; } play('pick'); redraw(`[data-act=desk2][data-k=${d.k}]`); const box = $('panel').querySelector('.in'), at = box.querySelector('.halves'); if (at) box.scrollTop += at.getBoundingClientRect().top - box.getBoundingClientRect().top - 8; },
   bank(d) { app.plan.bank = d.k; play('pick'); redraw(`[data-act=bank][data-k=${d.k}]`); },
   envoy(d) { app.offer = d.k; app.pick = app.told = null; go('offer', 'open'); },
   back2table() { app.offer = app.pick = app.told = null; go('summit', 'close'); },

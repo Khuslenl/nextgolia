@@ -143,6 +143,7 @@ Object.assign(TEXT, {
   chron_hire: ['{who} joined your government. {post}.', '{who} засгийн газарт орлоо. {post}.'],
   chron_vote: ['Election: {n} of 126 seats.', 'Сонгууль: 126-аас {n} суудал.'],
   bill_state: ['Ministers and budgets', 'Сайд нар, төсөв'],
+  cause_focus: ['your ten-year focus', 'сонгосон арван жилийн чиглэл'],
   cause_state: ['your government and its stories', 'засгийн газрын шийдвэр, үйл явдал'],
   tab_story: ['Our story', 'Түүх'],
   how_door_d: ['The stories at the top can’t wait. If you skip one, your minister decides.', 'Дээд талын асуудлууд хүлээхгүй. Алгасвал сайд тань өөрөө шийднэ.'],
