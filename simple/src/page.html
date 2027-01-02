@@ -2,15 +2,24 @@
 <html lang="mn">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nextgolia хялбар</title>
-<meta name="claude:search" content="Nextgolia simple version, a short browser game about Mongolia from 2027 to 2050, in Mongolian and English. The player answers eight questions with three answers each and tries to bring income, daily life and nature to their Vision 2050 goals. A bright picture of the steppe and the city, made of flat triangles, changes with every answer. Choice game, economy game, educational game.">
+<meta name="claude:search" content="Nextgolia simple version, a short strategy game about Mongolia from 2027 to 2050, in Mongolian and English. On a 3D map of the country the player builds two projects a turn, such as railways, wind farms, schools and factories, answers big questions, gets ready for the dzud, the copper crash and the drought, and tries to bring income, daily life and nature to their Vision 2050 goals. Strategy game, economy game, educational game.">
 <style>/*STYLE*/</style>
 </head>
-<body>
-<header><button id="home" data-act="home">/*LOGO*/</button><p id="when"></p><p id="steps" role="img"></p><button id="lang" data-act="lang"></button></header>
-<div id="view"><ul id="meters"></ul><div id="scene" role="img"></div></div>
+<body data-step="start">
+<div id="world"><canvas id="land" role="img"></canvas></div>
+<header id="top">
+  <button id="home" data-act="home">/*LOGO*/</button><p id="when"></p>
+  <div id="tools"><button data-act="mute" id="mute"></button><button data-act="help" id="help"></button><button data-act="lang" id="lang"></button></div>
+  <ol id="road"></ol>
+  <ul id="meters"></ul>
+</header>
 <main id="panel" tabindex="-1"></main>
+<button id="years" hidden></button>
+<dialog id="sheet"></dialog>
+<canvas id="fx" aria-hidden="true"></canvas>
+<script>/*THREE*/</script>
 <script>
 {
 /*SCRIPT*/

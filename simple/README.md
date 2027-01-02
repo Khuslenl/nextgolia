@@ -1,35 +1,55 @@
 # Nextgolia, the simple version
 
-A separate, much smaller game than the one in `game/`. Nothing here changes that game.
+A short strategy game on the full game's 3D map: eight turns, two projects a turn, three numbers to bring to the 2050 goals. It is separate from the full game in `game/` and changes nothing there.
 
-**How it works:** eight questions from 2027 to 2048, three answers each. Three numbers: income, daily life, nature. Bring all three to their goal by 2050. There is no luck, so the same answers always give the same country.
+Open `index.html` in a browser. After a change, run `node simple/build.mjs`.
 
-| To change | Open |
+## How it works
+
+- **Three goals**: income, daily life, nature. **Two limits**: money and power.
+- A project works every turn until 2050, so early ones give more. Income grows by percent.
+- Without enough power, everything that uses power runs at half speed. Some projects also need a partner (meat needs a railway).
+- Six moments with three answers each. Three are dangers whose years are shown from the start: dzud 2036, copper crash 2042, drought 2045.
+- The last turn is a budget: the money that is left goes to the three goals.
+- There is no luck. The same plan always gives the same country.
+- The bars show where the country will be in 2050 if nothing more is built, and what the project or answer you are looking at would change.
+
+## Which file to change
+
+| To change | File |
 |---|---|
-| Any word, in English or Mongolian | `src/text.js` |
-| What an answer does, the goals, the bad years, the sources | `src/mongolia.js` |
-| The rules that work for any country | `src/engine.js` |
-| The picture | `src/art.js` |
-| The screens and the look | `src/ui.js`, `src/style.css` |
+| Prices, effects, moments, goals, sources | `src/mongolia.js` |
+| Any word, in English and Mongolian | `src/text.js` |
+| The rules | `src/engine.js` |
+| What the map shows for our numbers | `src/world.js` |
+| Screens and look | `src/ui.js`, `src/style.css` |
+| 3D map, effects, sounds | `src/main/`: exact copies from the full game (version 25). Don't edit them here, copy them again |
 
-After a change, run `node simple/build.mjs`. It makes `simple/index.html`, the one file players open.
+## Numbers
 
-## Which numbers are real
+Real data: income today ($7,101 per person, 2025), the income goal ($38,359, Vision 2050) and every "real fact" (sources in `src/mongolia.js`, links in the game). **Everything else is a game rule**: the points for daily life and nature, prices, power, growth, and the years of the dangers.
 
-- **Real data:** income today ($7,101, World Bank, 2025) and the fact after each question. The links are in `src/mongolia.js`.
-- **Policy target:** the income goal of $38,359 (Vision 2050).
-- **Estimate:** "about 7% a year" is the yearly growth from 7,101 to 38,359 over 25 years. "About 45%" is the fall in the copper price from $8,823 (2011) to $4,868 (2016) a ton.
-- **Game rule:** everything else, including the points for daily life and nature and what each answer changes. Income grows 17% in each period by itself.
+## Is it fair?
 
-## How answers connect
+`node simple/tools/balance.mjs` plays thousands of games. Result for this version:
 
-- Without enough electricity, factories run at half speed.
-- The railway helps factories and smaller cities.
-- Engineers help the copper factory and technology companies.
-- Tourists come only if nature has 55 points or more.
-- Stored hay saves the herds in the dzud of 2035. The savings fund softens the copper crash of 2041.
-- A loan in 2042 has to be paid back in 2050.
+```
+goals reached                 0      1      2      3
+clicks anything          40.2%  43.5%  16.1%   0.2%   score 76
+follows the forecast      0.0%   1.5%  95.3%   3.3%   score 95
+after 12 changes         28.3%  46.7%  23.3%   1.7%   score 82
+after 100 changes         3.0%  17.3%  36.7%  43.0%   score 97
+after 1,500 changes       0.0%   0.0%   0.0% 100.0%   score 100
 
-## Balance
-
-`node simple/tools/balance.mjs` plays all 6,561 possible games. Now 161 of them (2.5%) reach all three goals, 43% reach two, 50% one and 5% none. Every answer is part of at least one winning game.
+Out of 300 different players who won, how many percent used:
+  coal 59  wind 31  reservoir 19  cashmere 56  rail 48  meat 47  tourism 55  copper 33  techpark 53  schools 65  hospital 58  housing 60  startup 59  pasture 90  insulation 99  water 73  park 85
+  boom: fund 40  spend 38  share 22
+  investor: sell 32  teach 33  own 35
+  dzud: feed 33  city 23  fewer 44
+  youth: wages 56  home 18  leave 26
+  crash: cut 51  mine 25  wait 24
+  dry: herders 49  plants 21  reuse 30
+  borrowed 59  projects built 9.9  nature 61  life 76
+  different sets of projects: 296; countries: steppe 52, guestland 55, copperland 89, mixed 19, tech 65, caring 7, green 13
+  first turn: insulation+pasture 142, insulation+schools 74, cashmere+insulation 43, pasture 13, coal+pasture 6, cashmere+pasture 6, cashmere 5, schools 3, coal+insulation 2
+```
