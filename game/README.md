@@ -302,31 +302,29 @@ Every open building costs a little each turn. Money can go to projects, upgrades
 
 ## Balance test
 
-**This table is from version 12 and has not been run in full for version 15.** The numbers under Five difficulty levels are new.
-
-Measured for version 12. In version 13 the order is about the same and most scores are up to a third lower (Plans ahead 440, City first 257, Random clicking 108), because these players never pick ministers and the game now starts without any effect from them.
+**Measured for version 24, in the full mode (8 turns).** The scores are not objectives: for those, see the Vision 2050 mode test below. No fixed plan passes about $17,000 income here, because the game is four turns shorter than the Vision 2050 mode and these players ignore visitors, ministers and upgrades.
 
 These players don't talk to visitors and leave the stories to their ministers, so the table shows what building alone does. On Normal. Add a level's name (`easy`, `hard`, `real`, `impossible`) to test another one. Scored out of 900, thinking points left out. 300 games for each strategy, 40 for the two that think.
 
 | Strategy | Average | Income in 2050 |
 |---|---|---|
-| Plans ahead | 520 | $20,500 |
-| City first | 316 | $15,800 |
-| Countryside first | 234 | $12,100 |
-| Balanced | 231 | $17,600 |
-| Balanced, signs every offer | 225 | $17,700 |
-| Only education | 213 | $14,500 |
-| Only factories | 203 | $23,000 |
-| Balanced, ignores problems | 195 | $15,400 |
-| Balanced, guesses at problems | 188 | $15,700 |
-| Copper giant | 143 | $17,300 |
-| Random clicking | 134 | $12,700 |
-| Turn by turn | 74 | $11,200 |
-| Do nothing | 33 | $7,100 |
-| Only mining | 30 | $14,700 |
-| Borrow and build | 23 | $18,700 |
+| Plans ahead | 441 | $16,900 |
+| City first | 248 | $12,600 |
+| Only education | 220 | $14,000 |
+| Balanced | 210 | $14,900 |
+| Balanced, signs every offer | 208 | $14,900 |
+| Balanced, ignores problems | 187 | $13,700 |
+| Balanced, guesses at problems | 186 | $14,000 |
+| Countryside first | 183 | $9,900 |
+| Only factories | 163 | $16,800 |
+| Random clicking | 119 | $11,300 |
+| Copper giant | 116 | $12,300 |
+| Turn by turn | 104 | $7,800 |
+| Only mining | 42 | $11,700 |
+| Do nothing | 39 | $7,200 |
+| Borrow and build | 12 | $14,200 |
 
-- **Planning wins:** the planner beat every other strategy in all 40 games.
+- **Planning wins:** the planner had the best score in 33 of 40 games, and City first in the other 7.
 - **Guessing doesn't pay:** a player who guesses at problems does a little worse than one who leaves them alone.
 - **Are the choices worth it? (10.2)** A search looked for the best plan in 20 countries, then again with one project forced in or left out. Forcing in a weak project now costs 11 to 39 points of about 600: copper plant 11, fashion house 15, tech park 22, battery factory 32, cold trains 39. Before 10.2 it cost 25 to 82. The measurement can be off by about 20 points.
 - **Which plans for problems do strong players pick?** Before 10.2 some plans were picked almost every time, for example lending rates and warmer gers. Now no plan is picked more than about 8 times out of 10. About ten plans are still almost never the best.
