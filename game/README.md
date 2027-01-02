@@ -1,4 +1,4 @@
-# The game: version 24
+# The game: version 25
 
 Open `index.html` in a browser to play. It is one file and works offline. It is built from the files in `src/`, so change those, never `index.html` itself.
 
@@ -40,7 +40,7 @@ Open `index.html` in a browser to play. It is one file and works offline. It is 
 | The government page: budget, ministers, members, charts | `src/budget.js` | Both |
 | 3D map, pictures, the other screens, colors | `src/scene.js`, `src/art.js`, `src/ui.js`, `src/style.css` | Both |
 
-After a change, Claude runs `node game/build.mjs` to rebuild the page and `node game/tools/balance.mjs` to check the balance.
+After a change, Claude runs `node game/build.mjs` to rebuild the page and `node game/tools/balance.mjs` to check the balance. After a change to the Vision 2050 rules, `node game/tools/players.mjs` shows how hard they are and `node game/tools/possible.mjs` checks that all 47 objectives can still be finished.
 
 ## Numbers you decide with (new in version 15)
 
@@ -190,15 +190,26 @@ In all of them, the player picks a project and then taps or drags it to a place 
 
 The levels change numbers only. All of them are game rules, except the real years listed below.
 
-| Level | What is different | A careful simulated player, standard game | Same player, objectives of 47 |
-|---|---|---|---|
-| Easy | Marks what the country has, gives tips, more money, problems hurt 40% less | 76% | 44 |
-| Normal | The player checks for themselves | 71% | 43 |
-| Hard | Less money, problems hurt 40% more, people expect more, partners make demands sooner | 68% | 43 |
-| Real life | Replays 2001 to 2024, see below | 73% | 42 |
-| Impossible | Much less money, problems hurt 70% more, big projects cost a unit more | 65% | 42 |
+| Level | What is different | Careful player, standard game | 47 objectives: knows the game | 47 objectives: first game |
+|---|---|---|---|---|
+| Easy | Marks what the country has, gives tips, more money, problems hurt 40% less | 76% | 45 | 34 |
+| Normal | The player checks for themselves | 71% | 44 | 26 |
+| Hard | Less money, problems hurt 40% more, people expect more, partners make demands sooner | 68% | 42 | 18 |
+| Real life | Replays 2001 to 2024, see below | 73% | 42 | 18 |
+| Impossible | Much less money, problems hurt 70% more, big projects cost a unit more | 65% | 40 | 15 |
 
-Measured for version 15 (21 games each). This player follows a good fixed list. One who picks everything blindly reaches 32% on Easy, 27% on Normal and 20% on Impossible, or about 25, 24 and 19 of the 47. One who does nothing reaches 4%. The guided game: 61% for the careful player, 33% blind. The seven starts are not equally hard: on Normal the careful player gets 61% with the smoke and the emptying countryside, and 78% with the copper.
+All numbers come from simulated players. The percentages are from version 15 (21 games each), the objectives from version 25 (70 games each, `game/tools/players.mjs`). In the standard game, one who picks everything blindly reaches 32% on Easy, 27% on Normal and 20% on Impossible, and one who does nothing 4%. The guided game: 61% for the careful player, 33% blind. The seven starts are not equally hard: on Normal the careful player gets 61% with the smoke and the emptying countryside, and 78% with the copper.
+
+### Harder objectives from Normal up (version 25)
+
+The economics owner chose this on 2027-01-01. It only changes the Vision 2050 mode, and Easy stays as it was. The numbers are in `HARDER` in `src/country/mongolia-vision.js`. All of them are game rules.
+
+- **A building is often not enough.** 15 objectives that needed one building now also ask for the result it stands for: the hospital needs cleaner air, the tech park needs skills, the savings fund needs little debt. Each one says why on its page (`why_...` in `text-campaign.js`).
+- **Six objectives ask for a higher number:** education, labor market, priority sectors, smart structure, clean city and nomadic civilization.
+- **The numbers rise with the level:** Normal, then Hard and Real life, then Impossible.
+- **Every project costs 25% more on Hard, Real life and Impossible**, factories and power plants too.
+- An answer at the door that finishes an objective works as before.
+- A Vision 2050 game saved before version 25 keeps its old rules (`rulesFor` in `ui.js`).
 
 From Normal up, plans for problems ask for more as the years pass: by 2050 up to 14 more points of Government or Skills, and less for the others. The Vision 2050 mode asks for more still, and from 2039 plans that cost coins cost one more.
 
@@ -330,6 +341,18 @@ These players don't talk to visitors and leave the stories to their ministers, s
 - **Which plans for problems do strong players pick?** Before 10.2 some plans were picked almost every time, for example lending rates and warmer gers. Now no plan is picked more than about 8 times out of 10. About ten plans are still almost never the best.
 
 ## Vision 2050 mode test
+
+**Version 25 (estimate, from simulated players).** `node game/tools/players.mjs` plays 70 games on each level with three kinds of players and counts the finished objectives out of 47 (average, then fewest to most):
+
+| Level | Careful player who knows the game | First game, follows the list but guesses | Never looks at the list |
+|---|---|---|---|
+| Easy | 45 (42 to 47) | 34 (22 to 41) | 25 (17 to 32) |
+| Normal | 44 (40 to 47) | 26 (12 to 41) | 20 (11 to 32) |
+| Hard | 42 (39 to 47) | 18 (9 to 28) | 14 (4 to 24) |
+| Real life | 42 (38 to 45) | 18 (6 to 29) | 14 (6 to 26) |
+| Impossible | 40 (33 to 45) | 15 (8 to 27) | 12 (5 to 20) |
+
+**All 47 can be finished on every level.** `node game/tools/possible.mjs` improves the careful player's best games by small changes. It found all 47 on Normal, on Hard after about 1,100 tries, on Real life after about 2,700, and on Impossible in two of five searches, the quickest after about 1,000. On Easy the careful player gets there alone.
 
 **Version 24 (estimate, from simulated players).** `node game/tools/players.mjs` plays 70 games on each level with three kinds of players and counts the finished objectives out of 47 (average, then fewest to most):
 

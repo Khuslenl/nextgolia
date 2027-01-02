@@ -107,6 +107,33 @@ The game's Vision 2050 mode uses every goal and every objective, with none merge
 | Ulaanbaatar | Good governance of the city | Law: raw coal ban |
 | Ulaanbaatar | Satellite cities | Satellite city |
 
+### From Normal up, some objectives ask for more
+
+The table above is the Easy level. Since version 25, these objectives ask for more on the other levels. All of it is a game rule.
+
+| Objective | Also needed | Normal | Hard, Real life | Impossible |
+|---|---|---|---|---|
+| Health; Affordable housing | Clean air | 70 | 75 | 78 |
+| Science, technology and innovation; Academic research | Skills | 82 | 84 | 85 |
+| Family | Jobs | 70 | 71 | 72 |
+| Employment and start-up business; E-Mongolia | Government | 80 | 85 | 90 |
+| Competent and ethical civil service | Government | 85 | 90 | 93 |
+| Funding for the middle class; World Mongolians | Income | $25,000 | $28,000 | $30,000 |
+| Competitive brand products | Industries | 72 | 74 | 76 |
+| Smart financial market | Debt at most, in units of $200 million | 6 | 4 | 3 |
+| National wealth fund | Debt at most, in units of $200 million | 4 | 2 | 1 |
+| Nature as the primary ecosystem | Regions with healthy grass | 4 | 4 | 4 |
+| Benefits of natural resources | Regions with healthy grass | 3 | 4 | 4 |
+
+| Objective | Easy | Normal | Hard, Real life | Impossible |
+|---|---|---|---|---|
+| Education (skills) | 78 | 82 | 84 | 85 |
+| Labor market (jobs) | 67 | 71 | 72 | 72 |
+| Priority economic sectors (industries) | 65 | 72 | 75 | 77 |
+| Smart structure (government) | 80 | 85 | 90 | 93 |
+| Environment-focused solutions (clean air) | 65 | 75 | 80 | 83 |
+| Mongolia as a nomadic civilization (regions) | 3 | 4 | 4 | 4 |
+
 ### Official numbers shown next to each goal
 
 The game shows these as the real plan's targets, with a link. A program read them from the site, so someone should compare them with the pages before launch.

@@ -1,13 +1,14 @@
 // THE SCREENS. This connects the engine, the text and the map.
 // Two sets of rules, the normal game and the long Vision 2050 mode, and four levels of each.
 const ENGINES = {};
-function rulesFor(mode, level) {
-  const key = mode + '_' + level;
-  if (!ENGINES[key]) ENGINES[key] = makeEngine(...rulesOf(mode, level));
+// A Vision 2050 game that was saved before the objectives got harder (version 25) keeps its old rules.
+function rulesFor(mode, level, game) {
+  const old = mode === 'vision' && !!game && !(game.rules >= 25), key = mode + '_' + level + (old ? '_old' : '');
+  if (!ENGINES[key]) ENGINES[key] = makeEngine(...rulesOf(mode, level, old));
   return ENGINES[key];
 }
 let engine = rulesFor('full', 'normal');
-const useMode = (mode, level) => { engine = rulesFor(mode, level); };
+const useMode = (mode, level, game) => { engine = rulesFor(mode, level, game); };
 const SAVE = 'nextgolia-v19'; // change this when the rules change, so old saved games don't break
 const $ = (id) => document.getElementById(id);
 
@@ -26,7 +27,7 @@ const fresh = () => ({ guest: null, told: null, crowd: false, mode: 'full', leve
 const saved = store.get();
 let app = fresh();
 if (saved && saved.app && saved.app.game && saved.app.game.m) app = { ...app, ...saved.app };
-useMode(app.mode, app.level);
+useMode(app.mode, app.level, app.game);
 const prefs = { lang: 'mn', mute: false, still: wantsStill(), ...(saved && saved.prefs) }; // the game is made in Mongolian first; English is one tap away
 if (!prefs.chosen) prefs.lang = 'mn';
 
@@ -730,7 +731,7 @@ const act = {
   },
   objective(d) {
     const o = engine.objectives(app.step === 'plan' ? planned() : app.game)[d.k], ids = o.done || app.step !== 'plan' ? [] : helpers(o);
-    sheet(`<p class="over">${t('g_' + o.goal)}</p><h2>${t('ob_' + o.id)}</h2>${waysTo(o)}${ids.length ? `<h3>${t('couldHelp')}</h3>${suggest(ids)}` : ''}${app.step === 'plan' && o.parts.some((x) => x.kind === 'law' && !x.ok) ? btn('laws', t('lawsButton'), 'pill') : ''}
+    sheet(`<p class="over">${t('g_' + o.goal)}</p><h2>${t('ob_' + o.id)}</h2>${whyMore(o)}${waysTo(o)}${ids.length ? `<h3>${t('couldHelp')}</h3>${suggest(ids)}` : ''}${app.step === 'plan' && o.parts.some((x) => x.kind === 'law' && !x.ok) ? btn('laws', t('lawsButton'), 'pill') : ''}
       <p class="fact"><b>${t('realPlan')}</b> ${t('real_' + o.goal)} ${sourceLine('goal_' + o.goal)}</p>`);
   },
   goals() {

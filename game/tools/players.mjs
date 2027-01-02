@@ -7,6 +7,7 @@
 //   clicks   never looks at the list.
 import fs from 'node:fs';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
+import { fileURLToPath } from 'node:url';
 const read = (f) => fs.readFileSync(new URL('../src/' + f, import.meta.url), 'utf8');
 const make = new Function(['economics', 'factories', 'vision', 'regions', 'problems', 'world', 'history', 'choices', 'government', 'stories', 'campaign'].map((x) => read('country/mongolia-' + x + '.js')).join('\n') + read('engine.js') +
   'return (mode, level) => makeEngine(...rulesOf(mode, level));')();
@@ -65,14 +66,15 @@ function play(G, seed, who) {
   return s;
 }
 
-if (isMainThread) {
+export { make, play, guesses, any };
+if (isMainThread && process.argv[1] === fileURLToPath(import.meta.url)) {
   const games = Number(process.argv[2]) || 70, levels = ['easy', 'normal', 'hard', 'real', 'impossible'];
   const rows = await Promise.all(levels.map((level) => new Promise((ok, bad) => new Worker(new URL(import.meta.url), { workerData: { level, games } }).on('message', ok).on('error', bad))));
   console.log(`Objectives finished out of 47, average of ${games} games (fewest to most):`);
   console.table(Object.fromEntries(rows.map((r) => [r.level, r.cells])));
   console.log('Which objectives the players miss (percent of games, Normal):');
   console.table(rows[1].misses);
-} else {
+} else if (workerData && workerData.games) {
   const { level, games } = workerData, G = make('vision', level), cells = {}, misses = {};
   for (const who of ['careful', 'first', 'clicks']) {
     const done = []; let income = 0;

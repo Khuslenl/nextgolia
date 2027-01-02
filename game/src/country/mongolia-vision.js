@@ -65,8 +65,37 @@ const VISION = {
     city: { citizens: [['kinds', ['culture', 'schools', 'hospital', 'sports'], 3]], nature2: [['metric', 'air', 65]], planning: [['built', 'buses', 1]], cityrule: [['law', 'coal']], towns: [['built', 'satellite', 1]] },
   },
 };
-// The rules of the Vision 2050 mode: the normal rules plus the ones above.
-const visionRules = (eco, regions) => {
-  const { slots, projects, laws, ...rest } = VISION;
-  return [{ ...eco, ...rest, projects: { ...eco.projects, ...projects }, laws: { ...eco.laws, ...laws } }, Object.fromEntries(Object.entries(regions).map(([k, r]) => [k, { ...r, slots: slots[k] }]))];
+// From Normal up the objectives ask for more, and from Hard up every project costs more. Easy stays as above. (all rule)
+// also: next to the building, the result it stands for. The last three numbers are for Normal, for Hard and
+// Real life, and for Impossible. more: the objectives that ask for a number ask for a higher one.
+const HARDER = {
+  also: {
+    health:   ['metric', 'air', 70, 75, 78],            housing: ['metric', 'air', 70, 75, 78],
+    science:  ['metric', 'skills', 82, 84, 85],         study:   ['metric', 'skills', 82, 84, 85],
+    family:   ['metric', 'jobs', 70, 71, 72],
+    business: ['metric', 'delivery', 80, 85, 90],       digital: ['metric', 'delivery', 80, 85, 90], service: ['metric', 'delivery', 85, 90, 93],
+    middle:   ['metric', 'income', 25000, 28000, 30000], world:  ['metric', 'income', 25000, 28000, 30000],
+    brands:   ['metric', 'variety', 72, 74, 76],
+    finance:  ['max', 'debt', 6, 4, 3],                 fund:    ['max', 'debt', 4, 2, 1],
+    nature:   ['grass', null, 4, 4, 4],                 benefit: ['grass', null, 3, 4, 4],
+  },
+  more: { education: [82, 84, 85], work: [71, 72, 72], sectors: [72, 75, 77], structure: [85, 90, 93], nature2: [75, 80, 83], nomad: [4, 4, 4] },
+  cost: { hard: 1.25, real: 1.25, impossible: 1.25 }, // times the usual, for every project, factories and power plants too
+};
+function harder(objectives, level) {
+  const n = { normal: 0, hard: 1, real: 1, impossible: 2 }[level]; if (n === undefined) return objectives;
+  return Object.fromEntries(Object.entries(objectives).map(([goal, list]) => [goal, Object.fromEntries(Object.entries(list).map(([id, conds]) => {
+    const x = HARDER.also[id], up = HARDER.more[id];
+    if (up) return [id, [[...conds[0].slice(0, -1), up[n]]]];
+    return [id, x ? [...conds, x[1] ? [x[0], x[1], x[2 + n]] : [x[0], x[2 + n]]] : conds];
+  }))]));
+}
+const pricier = (projects, times) => (times ? Object.fromEntries(Object.entries(projects).map(([id, p]) => [id, { ...p, cost: p.cost * times }])) : projects);
+
+// The rules of the Vision 2050 mode: the normal rules plus the ones above. Returns [economics, places, factories].
+// old: a game that was saved before version 25 keeps the rules it began with.
+const visionRules = (eco, regions, fac, level, old) => {
+  const { slots, projects, laws, objectives, ...rest } = VISION, times = old ? 0 : HARDER.cost[level];
+  return [{ ...eco, ...rest, objectives: old ? objectives : harder(objectives, level), projects: pricier({ ...eco.projects, ...projects }, times), laws: { ...eco.laws, ...laws } },
+    Object.fromEntries(Object.entries(regions).map(([k, r]) => [k, { ...r, slots: slots[k] }])), { ...fac, projects: pricier(fac.projects, times) }];
 };

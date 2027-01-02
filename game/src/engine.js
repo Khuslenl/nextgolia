@@ -43,6 +43,7 @@ function makeEngine(eco, fac, regions, help, ties, choices = { asks: {}, roads: 
     const land = {}, away = from.move || 0; // move: people who already left every region for the city
     for (const p of PLACES) land[p] = { people: regions[p].people + (p === CITY ? away * LANDS.length : -away), grass: regions[p].grass + (p === CITY ? 0 : from.land || 0), herd: regions[p].herd + (p === CITY ? 0 : from.herd || 0) };
     return {
+      rules: 25, // the version of the rules, for saved games
       seed, start, kinds, order, where, turn: 0, promise: from.promise, dates: [], promiseKept: null, focus: null, inflation: C.inflation.start, bank: 'normal', table: [],
       coins: eco.startCoins, debt: (from.start || {}).debt || 0, saved: 0, ready: 0,
       ore: Math.round(eco.ore * (1 + (from.ore || 0) / 40)), stoves: fac.stoves + (from.stoves || 0) + away,

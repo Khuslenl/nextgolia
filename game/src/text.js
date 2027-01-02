@@ -1571,7 +1571,6 @@ const TEXT = {
   level_normal_text: ['You check for yourself what will work.', 'Юу бүтэх, юу бүтэхгүйг өөрөө бодож олно.'],
   level_hard_text: ['Problems hurt more, money is short, and people expect more.', 'Мөнгө бага, хохирол их, ард түмэн ч ихийг хүлээнэ.'],
   level_real_text: ['2027 to 2050 follows what really happened from 2001 to 2024: copper prices, crises and killing winters. Money is short and big projects run late. You can’t see what’s coming.', '2001–2024 онд үнэхээр болсон явдал 2027–2050 онд давтагдана: зэсийн үнэ, хямрал, зуд. Мөнгө бага, том төсөл хойшилно, урьдчилсан тооцоо харагдахгүй.'],
-  levelTested: ['A careful test player gets about {a} of 900 points, or {b} of the 47 objectives.', 'Сайн бодож тоглодог туршилтын тоглогч 900 онооноос {a} орчим, 47 зорилтоос {b} орчмыг авдаг.'],
   real_rule_a: ['Copper prices and growth copy the real years 2001 to 2024.', 'Зэсийн үнэ, эдийн засгийн өсөлт 2001–2024 оны бодит тоог дагана.'],
   real_rule_b: ['You only see this turn’s problem. An old headline hints at the next one.', 'Зөвхөн энэ ээлжийн асуудал харагдана. Мэдээний гарчгаас дараа нь юу болохыг таана.'],
   real_rule_c: ['There is less money, and every problem hits half as hard again.', 'Мөнгө бага, асуудал бүрийн хохирол их.'],
@@ -1691,7 +1690,7 @@ const TEXT = {
   climbTitle: ['How close you are to Vision 2050', '«Алсын хараа-2050»-д хэр ойртсон бэ'],
   climbText: ['Nine goals give up to 100 points each. Good thinking gives up to 100 more. Debt takes points away.', 'Зорилго бүр 100 хүртэл оноотой. Шийдвэрээ сайн гаргавал дахиад 100 хүртэл оноо нэмэгдэнэ. Өртэй бол оноо хасагдана.'],
   level_impossible: ['Impossible', 'Бараг боломжгүй'],
-  level_impossible_text: ['Little money, hard hits, impatient people. Can you still finish the whole plan? Our computer couldn’t in its short try.', 'Мөнгө бага, хохирол маш их, хүмүүс тэвчээргүй. Ийм үед төлөвлөгөөг бүтнээр нь биелүүлж чадах уу? Манай компьютер богино хугацаанд оролдоод чадаагүй.'],
+  level_impossible_text: ['Little money, hard hits, impatient people. Can you still finish the whole plan? Our computer found a way, but only after about a thousand tries.', 'Мөнгө бага, хохирол маш их, хүмүүс тэвчээргүй. Ийм үед төлөвлөгөөг бүтнээр нь биелүүлж чадах уу? Манай компьютер мянга орчим удаа оролдож байж л чадсан.'],
 
   // ---------- What do you want to fix? ----------
   fixAsk: ['What do you want to fix?', 'Юуг түрүүлж шийдэх вэ?'],

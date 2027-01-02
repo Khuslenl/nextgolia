@@ -245,7 +245,7 @@ const extraScreens = {
     // Three of the real goals, with today's real number next to each. Only wide screens have room for them.
     const plan = ['income', 'lifetime', 'poverty'].map((k) => `<li><span>${t('rl_' + k)}</span><b>${REAL[k].now}<i></i><em>${REAL[k].goal}</em></b><small>${SOURCES[REAL[k].from].year}<em>2050</em></small></li>`).join('');
     return `<div class="say free first"><div class="hero">${logo('h')}<span class="years">${$('when').textContent}</span></div><h1 tabindex="-1">${t('question').split(/(?<=\.) /).map((x) => `<span class="line">${words(x).replace(/\d{4}/g, '<span class="digits">$&</span>')}</span>`).join(' ')}</h1></div>
-      ${dock(`${p ? '' : `<p class="lead">${t('introShort')}</p>`}${p ? btn('resume', t('goOn', { year: rulesFor(p.mode, p.level).eco.turns[Math.min(p.game.turn, rulesFor(p.mode, p.level).LAST - 1)].from }), 'big') : ''}
+      ${dock(`${p ? '' : `<p class="lead">${t('introShort')}</p>`}${p ? btn('resume', t('goOn', { year: rulesFor(p.mode, p.level, p.game).eco.turns[Math.min(p.game.turn, rulesFor(p.mode, p.level, p.game).LAST - 1)].from }), 'big') : ''}
       <button class="big play ${p ? 'second' : ''}" data-act="${last ? 'more' : 'play'}"><b>${t(last ? 'playAnew' : 'play')}</b><small>${t(last ? 'playNewSub' : 'playFirst')}</small></button>
       <div class="links">${last ? '' : btn('more', t('skipGuide'), 'pill')}${btn('daily', best === undefined ? t('daily') : `${t('daily')}: ${best}%`, 'pill')}${last ? btn('book', t('bookButton'), 'pill') : ''}</div>
       <p class="small fine">${t('modelNote')} ${t('version')}.</p>`, 'begin')}<section class="realplan"><h2>${t('realTitle')}</h2><ul>${plan}</ul>${btn('realPage', t('realPage'), 'pill')}</section>`;
@@ -261,14 +261,14 @@ const extraScreens = {
 const extraActs = {
   // The start
   play() { act.begin({ k: 'learn', level: 'easy' }); },
-  resume() { app = { ...fresh(), ...app.parked, parked: null }; useMode(app.mode, app.level); fx.wipe(() => go(app.step)); },
+  resume() { app = { ...fresh(), ...app.parked, parked: null }; useMode(app.mode, app.level, app.game); fx.wipe(() => go(app.step)); },
   daily() { const day = today(); play('start'); startGame(seedOf(day), 'full', 'normal', { daily: day }); },
   // Setting up a game: where it begins, how long it is, and how hard.
   more(d) {
     const s = app.set = { start: '', mode: 'full', ...app.set }, y = $('sheet').scrollTop, card = (k) => `<button class="startcard" data-act="setStart" data-k="${k}" aria-pressed="${s.start === k}"><b>${t(k ? 'st_' + k : 'st_any')}</b><span>${t(k ? `st_${k}_s` : 'st_any_s')}</span></button>`;
     sheet(`<h2>${t('newGame')}</h2><h3>${t('startAsk')}</h3><div class="starts">${['', ...engine.STARTS].map(card).join('')}</div>
       <h3>${t('modeAsk')}</h3><div class="modes">${['full', 'vision', 'learn'].map((k) => `<button class="startcard" data-act="setMode" data-k="${k}" aria-pressed="${s.mode === k}"><b>${t('mode_' + k)}</b><span>${t(`mode_${k}_sub`)}</span></button>`).join('')}</div>
-      ${s.mode === 'learn' ? '' : `<h3>${t('levelAsk')}</h3><div class="switch levels">${Object.keys(LEVELS).map((k) => `<button data-act="level" data-k="${k}" aria-pressed="${k === app.level}">${t('level_' + k)}</button>`).join('')}</div><p class="small about-level">${t(`level_${app.level}_text`)} <b>${t('levelTested', { a: LEVELS[app.level].tested[0], b: LEVELS[app.level].tested[1] })}</b></p>`}
+      ${s.mode === 'learn' ? '' : `<h3>${t('levelAsk')}</h3><div class="switch levels">${Object.keys(LEVELS).map((k) => `<button data-act="level" data-k="${k}" aria-pressed="${k === app.level}">${t('level_' + k)}</button>`).join('')}</div><p class="small about-level">${t(`level_${app.level}_text`)} ${s.mode === 'vision' && app.level !== 'easy' ? `${t(app.level === 'normal' ? 'visionNormal' : 'visionHard')} ` : ''}<b>${((x) => (s.mode === 'vision' ? t('levelTested47', { b: x[1], c: x[2] }) : t('levelTested', { a: x[0] })))(LEVELS[app.level].tested)}</b></p>`}
       <details><summary>${t('moreWays')}</summary><label class="codeline">${t('codeText')} <input id="codebox" inputmode="numeric" maxlength="5" size="5" placeholder="${t('code')}"></label>${btn('battle', `${t('battle')}. ${t('battleSub')}`, 'pill')}</details><div class="stick">${btn('beginSet', t('beginGame'))}</div>`, true);
     if (d && d.keep) $('sheet').scrollTop = y;
   },

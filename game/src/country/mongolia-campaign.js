@@ -67,7 +67,7 @@ const LEARN = {
 // The rules of a mode, from the usual ones.
 const campaignRules = (eco, mode) => ({ ...eco, ...(mode === 'learn' ? LEARN : {}), campaign: { ...CAMPAIGN, kinds: CAMPAIGN.kinds[mode], hours: mode === 'learn' ? { ...CAMPAIGN.hours, people: 2, summit: 1 } : CAMPAIGN.hours, room: CAMPAIGN.inflation.room[mode] } });
 // Everything makeEngine needs for one mode and one level.
-function rulesOf(mode, level) {
-  const [base, places] = mode === 'vision' ? visionRules(ECONOMICS, REGIONS) : [ECONOMICS, REGIONS], [eco, ties] = levelRules(campaignRules(base, mode), WORLD, level);
-  return [eco, FACTORIES, places, HELP, ties, CHOICES, GOVERNMENT, STORIES];
+function rulesOf(mode, level, old) {
+  const [base, places, factories] = mode === 'vision' ? visionRules(ECONOMICS, REGIONS, FACTORIES, level, old) : [ECONOMICS, REGIONS, FACTORIES], [eco, ties] = levelRules(campaignRules(base, mode), WORLD, level);
+  return [eco, factories, places, HELP, ties, CHOICES, GOVERNMENT, STORIES];
 }

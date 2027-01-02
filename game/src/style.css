@@ -77,7 +77,7 @@ em{font-style:normal}
 #side button,.pagemenu button{position:relative;display:grid;align-content:center;justify-items:center;gap:5px;min-height:54px;padding:6px 3px;font-weight:650;font-size:12.5px;line-height:1.1;text-align:center;color:var(--soft)}
 #side span,.pagemenu span{max-width:100%;overflow-wrap:anywhere}
 #side .sign,.pagemenu .sign{width:22px;height:22px}
-#side b,.pagemenu b{position:absolute;left:calc(50% + 8px);top:3px;padding:2px 4px;font:800 11px/1 var(--num);background:var(--panel3);color:#fff}
+#side b,.pagemenu b{position:absolute;left:min(calc(50% + 8px),calc(100% - 27px));top:3px;padding:2px 4px;font:800 11px/1 var(--num);background:var(--panel3);color:#fff}
 .pagemenu [aria-current]{background:var(--panel);color:var(--gold)}.pagemenu [aria-current]::after{content:"";position:absolute;inset:0 0 auto;height:3px;background:var(--gold)}
 #side button:disabled{opacity:.4;cursor:default}
 .pill.hub{display:grid;justify-items:center;gap:3px;padding:6px 10px;font-size:12.5px;min-width:62px}.hub .sign{width:21px;height:21px;color:var(--gold)}
@@ -904,7 +904,7 @@ body[data-step=plan] .say.quiet{position:absolute;width:1px;height:1px;overflow:
 .flow{grid-template-columns:auto minmax(0,1fr) auto}.flow b{white-space:nowrap}
 .wide #layers{inset:var(--bar,64px) 0 0 0}.wide.layered .provbox{margin-bottom:76px}
 @media(max-width:899px){.meter b small{display:none}}
-@media(max-width:480px){.pagemenu button{letter-spacing:-.035em}.pagemenu span{font-size:12px}.purse b{font-size:18px}.purse .left b{font-size:22px;white-space:nowrap}:lang(mn) .purse .left b{font-size:19px}:lang(mn) .purse b{font-size:16.5px}:lang(mn) .purse span{font-size:11.5px}.purse p,.purse button{flex:0 1 auto}}
+@media(max-width:480px){.pagemenu button{letter-spacing:-.035em}.pagemenu span{font-size:12px}.purse b{font-size:18px}.purse .left b{font-size:22px;white-space:nowrap}:lang(mn) .purse .left b{font-size:19px}:lang(mn) .purse b{font-size:16.5px}:lang(mn) .purse span{font-size:11.5px}.purse p,.purse button{flex:0 1 auto}.purse .left{flex:none}}
 @media(max-width:359px){.minetag span{display:none}}
 
 /* ---------- Version 23: phones, one thing at a time (phone.js). Everything here needs .onphone on the page ---------- */

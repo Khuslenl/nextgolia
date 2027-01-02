@@ -91,7 +91,7 @@ em{font-style:normal}
 #side button,.pagemenu button{position:relative;display:grid;align-content:center;justify-items:center;gap:5px;min-height:54px;padding:6px 3px;font-weight:650;font-size:12.5px;line-height:1.1;text-align:center;color:var(--soft)}
 #side span,.pagemenu span{max-width:100%;overflow-wrap:anywhere}
 #side .sign,.pagemenu .sign{width:22px;height:22px}
-#side b,.pagemenu b{position:absolute;left:calc(50% + 8px);top:3px;padding:2px 4px;font:800 11px/1 var(--num);background:var(--panel3);color:#fff}
+#side b,.pagemenu b{position:absolute;left:min(calc(50% + 8px),calc(100% - 27px));top:3px;padding:2px 4px;font:800 11px/1 var(--num);background:var(--panel3);color:#fff}
 .pagemenu [aria-current]{background:var(--panel);color:var(--gold)}.pagemenu [aria-current]::after{content:"";position:absolute;inset:0 0 auto;height:3px;background:var(--gold)}
 #side button:disabled{opacity:.4;cursor:default}
 .pill.hub{display:grid;justify-items:center;gap:3px;padding:6px 10px;font-size:12.5px;min-width:62px}.hub .sign{width:21px;height:21px;color:var(--gold)}
@@ -918,7 +918,7 @@ body[data-step=plan] .say.quiet{position:absolute;width:1px;height:1px;overflow:
 .flow{grid-template-columns:auto minmax(0,1fr) auto}.flow b{white-space:nowrap}
 .wide #layers{inset:var(--bar,64px) 0 0 0}.wide.layered .provbox{margin-bottom:76px}
 @media(max-width:899px){.meter b small{display:none}}
-@media(max-width:480px){.pagemenu button{letter-spacing:-.035em}.pagemenu span{font-size:12px}.purse b{font-size:18px}.purse .left b{font-size:22px;white-space:nowrap}:lang(mn) .purse .left b{font-size:19px}:lang(mn) .purse b{font-size:16.5px}:lang(mn) .purse span{font-size:11.5px}.purse p,.purse button{flex:0 1 auto}}
+@media(max-width:480px){.pagemenu button{letter-spacing:-.035em}.pagemenu span{font-size:12px}.purse b{font-size:18px}.purse .left b{font-size:22px;white-space:nowrap}:lang(mn) .purse .left b{font-size:19px}:lang(mn) .purse b{font-size:16.5px}:lang(mn) .purse span{font-size:11.5px}.purse p,.purse button{flex:0 1 auto}.purse .left{flex:none}}
 @media(max-width:359px){.minetag span{display:none}}
 
 /* ---------- Version 23: phones, one thing at a time (phone.js). Everything here needs .onphone on the page ---------- */
@@ -5169,10 +5169,39 @@ const VISION = {
     city: { citizens: [['kinds', ['culture', 'schools', 'hospital', 'sports'], 3]], nature2: [['metric', 'air', 65]], planning: [['built', 'buses', 1]], cityrule: [['law', 'coal']], towns: [['built', 'satellite', 1]] },
   },
 };
-// The rules of the Vision 2050 mode: the normal rules plus the ones above.
-const visionRules = (eco, regions) => {
-  const { slots, projects, laws, ...rest } = VISION;
-  return [{ ...eco, ...rest, projects: { ...eco.projects, ...projects }, laws: { ...eco.laws, ...laws } }, Object.fromEntries(Object.entries(regions).map(([k, r]) => [k, { ...r, slots: slots[k] }]))];
+// From Normal up the objectives ask for more, and from Hard up every project costs more. Easy stays as above. (all rule)
+// also: next to the building, the result it stands for. The last three numbers are for Normal, for Hard and
+// Real life, and for Impossible. more: the objectives that ask for a number ask for a higher one.
+const HARDER = {
+  also: {
+    health:   ['metric', 'air', 70, 75, 78],            housing: ['metric', 'air', 70, 75, 78],
+    science:  ['metric', 'skills', 82, 84, 85],         study:   ['metric', 'skills', 82, 84, 85],
+    family:   ['metric', 'jobs', 70, 71, 72],
+    business: ['metric', 'delivery', 80, 85, 90],       digital: ['metric', 'delivery', 80, 85, 90], service: ['metric', 'delivery', 85, 90, 93],
+    middle:   ['metric', 'income', 25000, 28000, 30000], world:  ['metric', 'income', 25000, 28000, 30000],
+    brands:   ['metric', 'variety', 72, 74, 76],
+    finance:  ['max', 'debt', 6, 4, 3],                 fund:    ['max', 'debt', 4, 2, 1],
+    nature:   ['grass', null, 4, 4, 4],                 benefit: ['grass', null, 3, 4, 4],
+  },
+  more: { education: [82, 84, 85], work: [71, 72, 72], sectors: [72, 75, 77], structure: [85, 90, 93], nature2: [75, 80, 83], nomad: [4, 4, 4] },
+  cost: { hard: 1.25, real: 1.25, impossible: 1.25 }, // times the usual, for every project, factories and power plants too
+};
+function harder(objectives, level) {
+  const n = { normal: 0, hard: 1, real: 1, impossible: 2 }[level]; if (n === undefined) return objectives;
+  return Object.fromEntries(Object.entries(objectives).map(([goal, list]) => [goal, Object.fromEntries(Object.entries(list).map(([id, conds]) => {
+    const x = HARDER.also[id], up = HARDER.more[id];
+    if (up) return [id, [[...conds[0].slice(0, -1), up[n]]]];
+    return [id, x ? [...conds, x[1] ? [x[0], x[1], x[2 + n]] : [x[0], x[2 + n]]] : conds];
+  }))]));
+}
+const pricier = (projects, times) => (times ? Object.fromEntries(Object.entries(projects).map(([id, p]) => [id, { ...p, cost: p.cost * times }])) : projects);
+
+// The rules of the Vision 2050 mode: the normal rules plus the ones above. Returns [economics, places, factories].
+// old: a game that was saved before version 25 keeps the rules it began with.
+const visionRules = (eco, regions, fac, level, old) => {
+  const { slots, projects, laws, objectives, ...rest } = VISION, times = old ? 0 : HARDER.cost[level];
+  return [{ ...eco, ...rest, objectives: old ? objectives : harder(objectives, level), projects: pricier({ ...eco.projects, ...projects }, times), laws: { ...eco.laws, ...laws } },
+    Object.fromEntries(Object.entries(regions).map(([k, r]) => [k, { ...r, slots: slots[k] }])), { ...fac, projects: pricier(fac.projects, times) }];
 };
 
 // MONGOLIA: the problems, and the ways to answer them. Looked after by both owners.
@@ -5559,17 +5588,18 @@ const HISTORY = {
 };
 
 // What each level changes. All rule. Nothing here means the normal game.
-// tested: how our simulated careful player does, in percent of the way and objectives of 47 (game/README.md).
+// tested: how our simulated players do (game/README.md): the careful one in percent of the way, then the objectives of 47
+// for one who knows the game well and for one in a first game.
 // damage: how hard a problem hits. rise: how much more a plan asks for by 2050, in points. hope: how fast people expect more. coins, taxes: times the usual.
 // room: how much can be spent before prices rise, times the usual.
 // drift: how fast things get worse by themselves. heavy: from which share a partner starts making demands.
 // hints: the screens show which plans would work. past: follow the real years. bigWait, bigCost: for projects that need a deal.
 const LEVELS = {
-  easy: { room: 1.4, tested: [76, 44], hints: true, damage: 0.6, hope: 0.6, coins: 1.7, taxes: 1.6, drift: 0.8 },
-  normal: { tested: [71, 43], rise: 14 },
-  hard: { room: 0.8, tested: [68, 43], damage: 1.4, rise: 14, hope: 1.3, coins: 0.75, taxes: 0.75, drift: 1.2, heavy: -5 },
-  real: { room: 0.75, tested: [73, 42], coins: 0.65, taxes: 0.6, damage: 1.6, rise: 16, hope: 1.3, past: true, bigWait: 1, bigCost: 1 },
-  impossible: { room: 0.6, tested: [65, 42], damage: 1.7, rise: 18, hope: 1.5, coins: 0.7, taxes: 0.65, drift: 1.35, heavy: -8, bigCost: 1 },
+  easy: { room: 1.4, tested: [76, 45, 34], hints: true, damage: 0.6, hope: 0.6, coins: 1.7, taxes: 1.6, drift: 0.8 },
+  normal: { tested: [71, 44, 26], rise: 14 },
+  hard: { room: 0.8, tested: [68, 42, 18], damage: 1.4, rise: 14, hope: 1.3, coins: 0.75, taxes: 0.75, drift: 1.2, heavy: -5 },
+  real: { room: 0.75, tested: [73, 42, 18], coins: 0.65, taxes: 0.6, damage: 1.6, rise: 16, hope: 1.3, past: true, bigWait: 1, bigCost: 1 },
+  impossible: { room: 0.6, tested: [65, 40, 15], damage: 1.7, rise: 18, hope: 1.5, coins: 0.7, taxes: 0.65, drift: 1.35, heavy: -8, bigCost: 1 },
 };
 
 // The rules of one level: [economics, world], changed as above.
@@ -6649,9 +6679,9 @@ const LEARN = {
 // The rules of a mode, from the usual ones.
 const campaignRules = (eco, mode) => ({ ...eco, ...(mode === 'learn' ? LEARN : {}), campaign: { ...CAMPAIGN, kinds: CAMPAIGN.kinds[mode], hours: mode === 'learn' ? { ...CAMPAIGN.hours, people: 2, summit: 1 } : CAMPAIGN.hours, room: CAMPAIGN.inflation.room[mode] } });
 // Everything makeEngine needs for one mode and one level.
-function rulesOf(mode, level) {
-  const [base, places] = mode === 'vision' ? visionRules(ECONOMICS, REGIONS) : [ECONOMICS, REGIONS], [eco, ties] = levelRules(campaignRules(base, mode), WORLD, level);
-  return [eco, FACTORIES, places, HELP, ties, CHOICES, GOVERNMENT, STORIES];
+function rulesOf(mode, level, old) {
+  const [base, places, factories] = mode === 'vision' ? visionRules(ECONOMICS, REGIONS, FACTORIES, level, old) : [ECONOMICS, REGIONS, FACTORIES], [eco, ties] = levelRules(campaignRules(base, mode), WORLD, level);
+  return [eco, factories, places, HELP, ties, CHOICES, GOVERNMENT, STORIES];
 }
 
 // MONGOLIA: Nomin's life. Looked after by both owners. Nomin, her mother and Temuulen are made up.
@@ -8299,7 +8329,6 @@ const TEXT = {
   level_normal_text: ['You check for yourself what will work.', 'Юу бүтэх, юу бүтэхгүйг өөрөө бодож олно.'],
   level_hard_text: ['Problems hurt more, money is short, and people expect more.', 'Мөнгө бага, хохирол их, ард түмэн ч ихийг хүлээнэ.'],
   level_real_text: ['2027 to 2050 follows what really happened from 2001 to 2024: copper prices, crises and killing winters. Money is short and big projects run late. You can’t see what’s coming.', '2001–2024 онд үнэхээр болсон явдал 2027–2050 онд давтагдана: зэсийн үнэ, хямрал, зуд. Мөнгө бага, том төсөл хойшилно, урьдчилсан тооцоо харагдахгүй.'],
-  levelTested: ['A careful test player gets about {a} of 900 points, or {b} of the 47 objectives.', 'Сайн бодож тоглодог туршилтын тоглогч 900 онооноос {a} орчим, 47 зорилтоос {b} орчмыг авдаг.'],
   real_rule_a: ['Copper prices and growth copy the real years 2001 to 2024.', 'Зэсийн үнэ, эдийн засгийн өсөлт 2001–2024 оны бодит тоог дагана.'],
   real_rule_b: ['You only see this turn’s problem. An old headline hints at the next one.', 'Зөвхөн энэ ээлжийн асуудал харагдана. Мэдээний гарчгаас дараа нь юу болохыг таана.'],
   real_rule_c: ['There is less money, and every problem hits half as hard again.', 'Мөнгө бага, асуудал бүрийн хохирол их.'],
@@ -8419,7 +8448,7 @@ const TEXT = {
   climbTitle: ['How close you are to Vision 2050', '«Алсын хараа-2050»-д хэр ойртсон бэ'],
   climbText: ['Nine goals give up to 100 points each. Good thinking gives up to 100 more. Debt takes points away.', 'Зорилго бүр 100 хүртэл оноотой. Шийдвэрээ сайн гаргавал дахиад 100 хүртэл оноо нэмэгдэнэ. Өртэй бол оноо хасагдана.'],
   level_impossible: ['Impossible', 'Бараг боломжгүй'],
-  level_impossible_text: ['Little money, hard hits, impatient people. Can you still finish the whole plan? Our computer couldn’t in its short try.', 'Мөнгө бага, хохирол маш их, хүмүүс тэвчээргүй. Ийм үед төлөвлөгөөг бүтнээр нь биелүүлж чадах уу? Манай компьютер богино хугацаанд оролдоод чадаагүй.'],
+  level_impossible_text: ['Little money, hard hits, impatient people. Can you still finish the whole plan? Our computer found a way, but only after about a thousand tries.', 'Мөнгө бага, хохирол маш их, хүмүүс тэвчээргүй. Ийм үед төлөвлөгөөг бүтнээр нь биелүүлж чадах уу? Манай компьютер мянга орчим удаа оролдож байж л чадсан.'],
 
   // ---------- What do you want to fix? ----------
   fixAsk: ['What do you want to fix?', 'Юуг түрүүлж шийдэх вэ?'],
@@ -9601,7 +9630,7 @@ Object.assign(TEXT, {
 // key: ['English', 'Mongolian'],   {$n} is money: the game writes it as dollars.
 // A row here wins over a row with the same name in the other text files.
 Object.assign(TEXT, {
-  version: ['Test version 24', 'Туршилтын хувилбар 24'],
+  version: ['Test version 25', 'Туршилтын хувилбар 25'],
 
   // ---------- First screens ----------
   question: ['What will Mongolia be like in 2050?', '2050 онд Монгол ямар болох вэ?'],
@@ -9614,7 +9643,26 @@ Object.assign(TEXT, {
   mode_learn: ['Guided game', 'Заавартай тоглоом'], mode_learn_sub: ['6 turns. One new thing at a time, always on Easy.', '6 ээлж, хялбар түвшин. Ээлж бүрд нэг шинэ зүйл зааж өгнө.'],
   mode_full: ['Standard game', 'Үндсэн тоглоом'], mode_full_sub: ['8 turns. How near can you bring Mongolia to its nine goals?', '8 ээлж. Есөн зорилгодоо хэр ойртох вэ?'],
   mode_vision: ['All 47 objectives', '47 зорилт'], mode_vision_sub: ['12 turns. Every objective of the real plan, one by one.', '12 ээлж. Жинхэнэ төлөвлөгөөний зорилтуудыг нэг бүрчлэн биелүүлнэ.'],
-  levelTested: ['A careful test player gets about {a}%, or {b} of the 47 objectives.', 'Сайн бодож тоглодог туршилтын тоглогч {a}% орчимд хүрч, 47 зорилтоос {b} орчмыг биелүүлдэг.'],
+levelTested: ['A careful test player gets about {a}%.', 'Сайн бодож тоглодог туршилтын тоглогч {a}% орчимд хүрдэг.'],
+  levelTested47: ['A test player who knows the game well finishes about {b} of the 47 objectives. In a first game it is about {c}.', 'Тоглоомыг сайн мэддэг туршилтын тоглогч 47 зорилтоос {b} орчмыг биелүүлдэг. Анх удаа тоглоход {c} орчим биелдэг.'],
+  visionNormal: ['A building is often not enough: its result has to show too. With the hospital, for example, the air has to get cleaner.', 'Барилга барих нь дангаараа хангалтгүй, үр дүн нь гарсан байх ёстой. Жишээ нь, эмнэлэг барихаас гадна агаараа цэвэр болгоно.'],
+  visionHard: ['A building is often not enough: its result has to show too. The numbers you need are higher, and every project costs 25% more.', 'Барилга барих нь дангаараа хангалтгүй, үр дүн нь гарсан байх ёстой. Шаардах тоо нь өндөр, бүх төсөл 25%-иар үнэтэй.'],
+  // Why the building alone is not enough, on the page of an objective (from Normal up).
+  why_health: ['Even with a hospital, people keep falling ill in the smoke.', 'Эмнэлэгтэй ч утаа ихтэй бол хүмүүс өвдсөөр л байна.'],
+  why_housing: ['New homes help little if the air around them is full of smoke.', 'Шинэ байранд орсон ч гадаа нь утаатай бол амьдрахад хэцүү.'],
+  why_science: ['Without skilled people, a tech park stands empty.', 'Чадвартай хүн байхгүй бол технологийн парк хоосон зогсоно.'],
+  why_study: ['Research needs people with a good education.', 'Судалгаа хийхэд сайн боловсролтой хүн хэрэгтэй.'],
+  why_family: ['A place in kindergarten helps most when the parents have work.', 'Хүүхэд нь цэцэрлэгт орсон ч эцэг эх нь ажилгүй бол айлд амаргүй.'],
+  why_business: ['A new business can’t start if a permit takes months.', 'Зөвшөөрөл авах гэж олон сар хүлээвэл шинэ бизнес эхэлж чадахгүй.'],
+  why_digital: ['A slow service stays slow, even online.', 'Төрийн ажил өөрөө удаан бол цахим болгоод ч нэмэргүй.'],
+  why_service: ['The school counts once the government really works better.', 'Албан хаагчид сургуульд суугаад зогсохгүй, ажлаа сайн хийдэг болсон байх ёстой.'],
+  why_middle: ['On a low income, even a fair loan is hard to pay back.', 'Орлого бага бол хөнгөлөлттэй зээлийг ч төлөхөд хэцүү.'],
+  why_world: ['People abroad won’t come home if the pay is too low.', 'Цалин бага бол гадаадад байгаа хүмүүс эргэж ирэхгүй.'],
+  why_brands: ['A country that lives from one industry rarely builds a strong brand.', 'Ганц салбараар амьдардаг оронд хүчтэй брэнд төрөхөд хэцүү.'],
+  why_finance: ['Investors don’t trust a country that is deep in debt.', 'Өр ихтэй оронд хөрөнгө оруулагч итгэдэггүй.'],
+  why_fund: ['It is hard to save while you still owe a lot. Pay that back first.', 'Өртэй байж хуримтлал үүсгэхэд хэцүү. Эхлээд өрөө дарна.'],
+  why_nature: ['One protected place isn’t enough if the grass everywhere else is worn out.', 'Нэг газрыг хамгаалаад бусад бэлчээр нь талхлагдсан бол байгаль сэргэхгүй.'],
+  why_benefit: ['Healing the mine land helps herders only if the pasture around it is healthy too.', 'Уурхайн газрыг нөхөн сэргээсэн ч бусад бэлчээр нь муу бол малчдад нэмэр бага.'],
 
   // ---------- The seven starts ----------
   briefOver: ['{year}. The situation', '{year} он. Өнөөдрийн байдал'], toSpend: ['to spend now', 'гарт байгаа мөнгө'], noDebt: ['No debt', 'Өргүй'], goalOf: ['Goal for 2050: {n}', '2050 оны зорилго: {n}'],
@@ -10281,6 +10329,7 @@ function makeEngine(eco, fac, regions, help, ties, choices = { asks: {}, roads: 
     const land = {}, away = from.move || 0; // move: people who already left every region for the city
     for (const p of PLACES) land[p] = { people: regions[p].people + (p === CITY ? away * LANDS.length : -away), grass: regions[p].grass + (p === CITY ? 0 : from.land || 0), herd: regions[p].herd + (p === CITY ? 0 : from.herd || 0) };
     return {
+      rules: 25, // the version of the rules, for saved games
       seed, start, kinds, order, where, turn: 0, promise: from.promise, dates: [], promiseKept: null, focus: null, inflation: C.inflation.start, bank: 'normal', table: [],
       coins: eco.startCoins, debt: (from.start || {}).debt || 0, saved: 0, ready: 0,
       ore: Math.round(eco.ore * (1 + (from.ore || 0) / 40)), stoves: fac.stoves + (from.stoves || 0) + away,
@@ -13362,7 +13411,7 @@ const extraScreens = {
     // Three of the real goals, with today's real number next to each. Only wide screens have room for them.
     const plan = ['income', 'lifetime', 'poverty'].map((k) => `<li><span>${t('rl_' + k)}</span><b>${REAL[k].now}<i></i><em>${REAL[k].goal}</em></b><small>${SOURCES[REAL[k].from].year}<em>2050</em></small></li>`).join('');
     return `<div class="say free first"><div class="hero">${logo('h')}<span class="years">${$('when').textContent}</span></div><h1 tabindex="-1">${t('question').split(/(?<=\.) /).map((x) => `<span class="line">${words(x).replace(/\d{4}/g, '<span class="digits">$&</span>')}</span>`).join(' ')}</h1></div>
-      ${dock(`${p ? '' : `<p class="lead">${t('introShort')}</p>`}${p ? btn('resume', t('goOn', { year: rulesFor(p.mode, p.level).eco.turns[Math.min(p.game.turn, rulesFor(p.mode, p.level).LAST - 1)].from }), 'big') : ''}
+      ${dock(`${p ? '' : `<p class="lead">${t('introShort')}</p>`}${p ? btn('resume', t('goOn', { year: rulesFor(p.mode, p.level, p.game).eco.turns[Math.min(p.game.turn, rulesFor(p.mode, p.level, p.game).LAST - 1)].from }), 'big') : ''}
       <button class="big play ${p ? 'second' : ''}" data-act="${last ? 'more' : 'play'}"><b>${t(last ? 'playAnew' : 'play')}</b><small>${t(last ? 'playNewSub' : 'playFirst')}</small></button>
       <div class="links">${last ? '' : btn('more', t('skipGuide'), 'pill')}${btn('daily', best === undefined ? t('daily') : `${t('daily')}: ${best}%`, 'pill')}${last ? btn('book', t('bookButton'), 'pill') : ''}</div>
       <p class="small fine">${t('modelNote')} ${t('version')}.</p>`, 'begin')}<section class="realplan"><h2>${t('realTitle')}</h2><ul>${plan}</ul>${btn('realPage', t('realPage'), 'pill')}</section>`;
@@ -13378,14 +13427,14 @@ const extraScreens = {
 const extraActs = {
   // The start
   play() { act.begin({ k: 'learn', level: 'easy' }); },
-  resume() { app = { ...fresh(), ...app.parked, parked: null }; useMode(app.mode, app.level); fx.wipe(() => go(app.step)); },
+  resume() { app = { ...fresh(), ...app.parked, parked: null }; useMode(app.mode, app.level, app.game); fx.wipe(() => go(app.step)); },
   daily() { const day = today(); play('start'); startGame(seedOf(day), 'full', 'normal', { daily: day }); },
   // Setting up a game: where it begins, how long it is, and how hard.
   more(d) {
     const s = app.set = { start: '', mode: 'full', ...app.set }, y = $('sheet').scrollTop, card = (k) => `<button class="startcard" data-act="setStart" data-k="${k}" aria-pressed="${s.start === k}"><b>${t(k ? 'st_' + k : 'st_any')}</b><span>${t(k ? `st_${k}_s` : 'st_any_s')}</span></button>`;
     sheet(`<h2>${t('newGame')}</h2><h3>${t('startAsk')}</h3><div class="starts">${['', ...engine.STARTS].map(card).join('')}</div>
       <h3>${t('modeAsk')}</h3><div class="modes">${['full', 'vision', 'learn'].map((k) => `<button class="startcard" data-act="setMode" data-k="${k}" aria-pressed="${s.mode === k}"><b>${t('mode_' + k)}</b><span>${t(`mode_${k}_sub`)}</span></button>`).join('')}</div>
-      ${s.mode === 'learn' ? '' : `<h3>${t('levelAsk')}</h3><div class="switch levels">${Object.keys(LEVELS).map((k) => `<button data-act="level" data-k="${k}" aria-pressed="${k === app.level}">${t('level_' + k)}</button>`).join('')}</div><p class="small about-level">${t(`level_${app.level}_text`)} <b>${t('levelTested', { a: LEVELS[app.level].tested[0], b: LEVELS[app.level].tested[1] })}</b></p>`}
+      ${s.mode === 'learn' ? '' : `<h3>${t('levelAsk')}</h3><div class="switch levels">${Object.keys(LEVELS).map((k) => `<button data-act="level" data-k="${k}" aria-pressed="${k === app.level}">${t('level_' + k)}</button>`).join('')}</div><p class="small about-level">${t(`level_${app.level}_text`)} ${s.mode === 'vision' && app.level !== 'easy' ? `${t(app.level === 'normal' ? 'visionNormal' : 'visionHard')} ` : ''}<b>${((x) => (s.mode === 'vision' ? t('levelTested47', { b: x[1], c: x[2] }) : t('levelTested', { a: x[0] })))(LEVELS[app.level].tested)}</b></p>`}
       <details><summary>${t('moreWays')}</summary><label class="codeline">${t('codeText')} <input id="codebox" inputmode="numeric" maxlength="5" size="5" placeholder="${t('code')}"></label>${btn('battle', `${t('battle')}. ${t('battleSub')}`, 'pill')}</details><div class="stick">${btn('beginSet', t('beginGame'))}</div>`, true);
     if (d && d.keep) $('sheet').scrollTop = y;
   },
@@ -13591,6 +13640,8 @@ function decisionsSheet() {
   return sheet(`<h2>${t('myDecisions')}</h2><p class="small">${t('roadsText')}</p><ul class="roads">${roads}</ul><h3>${t('decided', { n: Object.keys(g.facts).length })}</h3>${plan && made ? `<p class="small">${t('growText')}</p>` : ''}<ul class="made">${made || `<li><p>${t('decidedNone')}</p></li>`}</ul>`, false, 'mine47');
 }
 
+// Why a building alone isn't enough here. Only where the level asks for its result too.
+const whyMore = (o) => (TEXT['why_' + o.id] && engine.eco.objectives[o.goal][o.id].length > VISION.objectives[o.goal][o.id].length ? `<p class="small">${t('why_' + o.id)}</p>` : '');
 // Every way to finish an objective: by building, by an answer, or by the kind of country it becomes.
 function waysTo(o) {
   const g = app.game, now = app.step === 'end' ? [] : engine.doors(g, o.id), build = o.ways.find((w) => !['chose', 'became'].includes(w.parts[0].kind)) || o, mine = o.ways.filter((w) => w !== build), roads = engine.gains(g).roads;
@@ -14355,13 +14406,14 @@ function phoneResize() { if (!onPhone() || Math.abs(innerHeight - tallness) < 50
 // THE SCREENS. This connects the engine, the text and the map.
 // Two sets of rules, the normal game and the long Vision 2050 mode, and four levels of each.
 const ENGINES = {};
-function rulesFor(mode, level) {
-  const key = mode + '_' + level;
-  if (!ENGINES[key]) ENGINES[key] = makeEngine(...rulesOf(mode, level));
+// A Vision 2050 game that was saved before the objectives got harder (version 25) keeps its old rules.
+function rulesFor(mode, level, game) {
+  const old = mode === 'vision' && !!game && !(game.rules >= 25), key = mode + '_' + level + (old ? '_old' : '');
+  if (!ENGINES[key]) ENGINES[key] = makeEngine(...rulesOf(mode, level, old));
   return ENGINES[key];
 }
 let engine = rulesFor('full', 'normal');
-const useMode = (mode, level) => { engine = rulesFor(mode, level); };
+const useMode = (mode, level, game) => { engine = rulesFor(mode, level, game); };
 const SAVE = 'nextgolia-v19'; // change this when the rules change, so old saved games don't break
 const $ = (id) => document.getElementById(id);
 
@@ -14380,7 +14432,7 @@ const fresh = () => ({ guest: null, told: null, crowd: false, mode: 'full', leve
 const saved = store.get();
 let app = fresh();
 if (saved && saved.app && saved.app.game && saved.app.game.m) app = { ...app, ...saved.app };
-useMode(app.mode, app.level);
+useMode(app.mode, app.level, app.game);
 const prefs = { lang: 'mn', mute: false, still: wantsStill(), ...(saved && saved.prefs) }; // the game is made in Mongolian first; English is one tap away
 if (!prefs.chosen) prefs.lang = 'mn';
 
@@ -15084,7 +15136,7 @@ const act = {
   },
   objective(d) {
     const o = engine.objectives(app.step === 'plan' ? planned() : app.game)[d.k], ids = o.done || app.step !== 'plan' ? [] : helpers(o);
-    sheet(`<p class="over">${t('g_' + o.goal)}</p><h2>${t('ob_' + o.id)}</h2>${waysTo(o)}${ids.length ? `<h3>${t('couldHelp')}</h3>${suggest(ids)}` : ''}${app.step === 'plan' && o.parts.some((x) => x.kind === 'law' && !x.ok) ? btn('laws', t('lawsButton'), 'pill') : ''}
+    sheet(`<p class="over">${t('g_' + o.goal)}</p><h2>${t('ob_' + o.id)}</h2>${whyMore(o)}${waysTo(o)}${ids.length ? `<h3>${t('couldHelp')}</h3>${suggest(ids)}` : ''}${app.step === 'plan' && o.parts.some((x) => x.kind === 'law' && !x.ok) ? btn('laws', t('lawsButton'), 'pill') : ''}
       <p class="fact"><b>${t('realPlan')}</b> ${t('real_' + o.goal)} ${sourceLine('goal_' + o.goal)}</p>`);
   },
   goals() {

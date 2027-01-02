@@ -2,7 +2,7 @@
 // key: ['English', 'Mongolian'],   {$n} is money: the game writes it as dollars.
 // A row here wins over a row with the same name in the other text files.
 Object.assign(TEXT, {
-  version: ['Test version 24', 'Туршилтын хувилбар 24'],
+  version: ['Test version 25', 'Туршилтын хувилбар 25'],
 
   // ---------- First screens ----------
   question: ['What will Mongolia be like in 2050?', '2050 онд Монгол ямар болох вэ?'],
@@ -15,7 +15,26 @@ Object.assign(TEXT, {
   mode_learn: ['Guided game', 'Заавартай тоглоом'], mode_learn_sub: ['6 turns. One new thing at a time, always on Easy.', '6 ээлж, хялбар түвшин. Ээлж бүрд нэг шинэ зүйл зааж өгнө.'],
   mode_full: ['Standard game', 'Үндсэн тоглоом'], mode_full_sub: ['8 turns. How near can you bring Mongolia to its nine goals?', '8 ээлж. Есөн зорилгодоо хэр ойртох вэ?'],
   mode_vision: ['All 47 objectives', '47 зорилт'], mode_vision_sub: ['12 turns. Every objective of the real plan, one by one.', '12 ээлж. Жинхэнэ төлөвлөгөөний зорилтуудыг нэг бүрчлэн биелүүлнэ.'],
-  levelTested: ['A careful test player gets about {a}%, or {b} of the 47 objectives.', 'Сайн бодож тоглодог туршилтын тоглогч {a}% орчимд хүрч, 47 зорилтоос {b} орчмыг биелүүлдэг.'],
+levelTested: ['A careful test player gets about {a}%.', 'Сайн бодож тоглодог туршилтын тоглогч {a}% орчимд хүрдэг.'],
+  levelTested47: ['A test player who knows the game well finishes about {b} of the 47 objectives. In a first game it is about {c}.', 'Тоглоомыг сайн мэддэг туршилтын тоглогч 47 зорилтоос {b} орчмыг биелүүлдэг. Анх удаа тоглоход {c} орчим биелдэг.'],
+  visionNormal: ['A building is often not enough: its result has to show too. With the hospital, for example, the air has to get cleaner.', 'Барилга барих нь дангаараа хангалтгүй, үр дүн нь гарсан байх ёстой. Жишээ нь, эмнэлэг барихаас гадна агаараа цэвэр болгоно.'],
+  visionHard: ['A building is often not enough: its result has to show too. The numbers you need are higher, and every project costs 25% more.', 'Барилга барих нь дангаараа хангалтгүй, үр дүн нь гарсан байх ёстой. Шаардах тоо нь өндөр, бүх төсөл 25%-иар үнэтэй.'],
+  // Why the building alone is not enough, on the page of an objective (from Normal up).
+  why_health: ['Even with a hospital, people keep falling ill in the smoke.', 'Эмнэлэгтэй ч утаа ихтэй бол хүмүүс өвдсөөр л байна.'],
+  why_housing: ['New homes help little if the air around them is full of smoke.', 'Шинэ байранд орсон ч гадаа нь утаатай бол амьдрахад хэцүү.'],
+  why_science: ['Without skilled people, a tech park stands empty.', 'Чадвартай хүн байхгүй бол технологийн парк хоосон зогсоно.'],
+  why_study: ['Research needs people with a good education.', 'Судалгаа хийхэд сайн боловсролтой хүн хэрэгтэй.'],
+  why_family: ['A place in kindergarten helps most when the parents have work.', 'Хүүхэд нь цэцэрлэгт орсон ч эцэг эх нь ажилгүй бол айлд амаргүй.'],
+  why_business: ['A new business can’t start if a permit takes months.', 'Зөвшөөрөл авах гэж олон сар хүлээвэл шинэ бизнес эхэлж чадахгүй.'],
+  why_digital: ['A slow service stays slow, even online.', 'Төрийн ажил өөрөө удаан бол цахим болгоод ч нэмэргүй.'],
+  why_service: ['The school counts once the government really works better.', 'Албан хаагчид сургуульд суугаад зогсохгүй, ажлаа сайн хийдэг болсон байх ёстой.'],
+  why_middle: ['On a low income, even a fair loan is hard to pay back.', 'Орлого бага бол хөнгөлөлттэй зээлийг ч төлөхөд хэцүү.'],
+  why_world: ['People abroad won’t come home if the pay is too low.', 'Цалин бага бол гадаадад байгаа хүмүүс эргэж ирэхгүй.'],
+  why_brands: ['A country that lives from one industry rarely builds a strong brand.', 'Ганц салбараар амьдардаг оронд хүчтэй брэнд төрөхөд хэцүү.'],
+  why_finance: ['Investors don’t trust a country that is deep in debt.', 'Өр ихтэй оронд хөрөнгө оруулагч итгэдэггүй.'],
+  why_fund: ['It is hard to save while you still owe a lot. Pay that back first.', 'Өртэй байж хуримтлал үүсгэхэд хэцүү. Эхлээд өрөө дарна.'],
+  why_nature: ['One protected place isn’t enough if the grass everywhere else is worn out.', 'Нэг газрыг хамгаалаад бусад бэлчээр нь талхлагдсан бол байгаль сэргэхгүй.'],
+  why_benefit: ['Healing the mine land helps herders only if the pasture around it is healthy too.', 'Уурхайн газрыг нөхөн сэргээсэн ч бусад бэлчээр нь муу бол малчдад нэмэр бага.'],
 
   // ---------- The seven starts ----------
   briefOver: ['{year}. The situation', '{year} он. Өнөөдрийн байдал'], toSpend: ['to spend now', 'гарт байгаа мөнгө'], noDebt: ['No debt', 'Өргүй'], goalOf: ['Goal for 2050: {n}', '2050 оны зорилго: {n}'],

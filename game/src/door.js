@@ -116,6 +116,8 @@ function decisionsSheet() {
   return sheet(`<h2>${t('myDecisions')}</h2><p class="small">${t('roadsText')}</p><ul class="roads">${roads}</ul><h3>${t('decided', { n: Object.keys(g.facts).length })}</h3>${plan && made ? `<p class="small">${t('growText')}</p>` : ''}<ul class="made">${made || `<li><p>${t('decidedNone')}</p></li>`}</ul>`, false, 'mine47');
 }
 
+// Why a building alone isn't enough here. Only where the level asks for its result too.
+const whyMore = (o) => (TEXT['why_' + o.id] && engine.eco.objectives[o.goal][o.id].length > VISION.objectives[o.goal][o.id].length ? `<p class="small">${t('why_' + o.id)}</p>` : '');
 // Every way to finish an objective: by building, by an answer, or by the kind of country it becomes.
 function waysTo(o) {
   const g = app.game, now = app.step === 'end' ? [] : engine.doors(g, o.id), build = o.ways.find((w) => !['chose', 'became'].includes(w.parts[0].kind)) || o, mine = o.ways.filter((w) => w !== build), roads = engine.gains(g).roads;
