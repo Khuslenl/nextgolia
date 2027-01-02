@@ -4,7 +4,7 @@ A free browser game about Mongolia's economy, in English and Mongolian. You lead
 
 The game is based on Vision 2050, Mongolia's real long-term development policy.
 
-**Status:** planning. There is no game code yet. Nextgolia is a working name.
+**Status:** version 2 is ready to test. It has 8 turns and five regions, and lives in [game/](game/README.md). Nextgolia is a working name.
 
 ## Where things are
 
@@ -14,6 +14,7 @@ The game is based on Vision 2050, Mongolia's real long-term development policy.
 | [content/factories-energy-pollution.md](content/factories-energy-pollution.md) | Factories, power, air, grassland | Factories owner |
 | [docs/game-plan.md](docs/game-plan.md) | How the game works | Both |
 | [docs/vision-2050.md](docs/vision-2050.md) | The real policy goals and targets | Both |
+| [game/](game/README.md) | The game itself | Both |
 | [CLAUDE.md](CLAUDE.md) | Rules that both of our Claudes follow | Both |
 
 ## How to change something
