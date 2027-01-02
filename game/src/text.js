@@ -994,26 +994,6 @@ const TEXT = {
   // ---------- Links ----------
 
 
-  // ---------- Nomin. She is made up. ----------
-  nominMeet: ['This is Nomin. She is 10 in 2027 and 33 in 2050. Your choices shape her life.', 'Номинтой танилцаарай. 2027 онд 10 настай, 2050 онд 33 настай болно. Түүний амьдрал таны шийдвэрээс шалтгаална.'],
-  nominAge: ['Nomin, {age}', 'Номин, {age} настай'],
-  n13_smoke: ['Missed two weeks of school with a cough. Half of her class is sick too.', 'Ханиагаад хичээлээ хоёр долоо хоног тасаллаа. Ангийнх нь хүүхдүүдийн тал нь бас өвчтэй байна.'],
-  n13_clear: ['Can see the mountain from her classroom now. She says it is “bigger than expected”.', 'Ангиасаа уулаа хардаг болсон. Өмнө нь утаанаас болоод харагддаггүй байжээ.'],
-  n18_school: ['Got a place at the new engineering school. The paint is still wet.', 'Шинэ инженерийн сургуульд элслээ. Гэртээ ойрхон сурах боломжтой болсон.'],
-  n18_away: ['The good courses at home were full. She is packing for a university abroad.', 'Эндээ сурах гэсэн ч элсэлт нь дүүрчихжээ. Гадаадын их сургууль руу явахаар бэлдэж байна.'],
-  n23_job: ['First real job, first real salary. She bought her mother a very loud vacuum cleaner.', 'Анхны ажилтай боллоо. Анхны цалингаараа ээждээ бэлэг авч өгчээ.'],
-  n23_nojob: ['Has an engineering degree and drives a taxi. Her passengers get free advice about bridges.', 'Инженерийн дипломтой ч такси барьж байна. Мэргэжлээрээ ажил олдохгүй байгаа.'],
-  n23_back: ['Saw a job advert from home, and took the next flight back.', 'Монголд ажлын зар гарсныг хараад, шууд нутагтаа ирлээ.'],
-  n23_stay: ['Still abroad. She calls on Sundays and asks if there are any jobs yet.', 'Гадаадад байгаа хэвээр. Ням гараг бүр гэр лүүгээ залгаад «Ажил гарсан уу?» гэж асуудаг.'],
-  n28_lead: ['Runs a team of twelve. Three of them came back from abroad.', 'Арван хоёр хүнтэй багийг ахалдаг боллоо. Гурав нь гадаадаас буцаж ирсэн.'],
-  n28_leave: ['Work dried up, so she took a job abroad. She left her plants with a neighbor.', 'Энд ажил олдохгүй болохоор гадагшаа явлаа.'],
-  n28_back: ['Moved home at last. Her first stop was her mother’s kitchen.', 'Олон жилийн дараа нутагтаа буцаж ирлээ. Ээж нь онгоцны буудал дээр тосож авчээ.'],
-  n28_stay: ['Has a good life abroad. She still checks the Ulaanbaatar weather every morning.', 'Гадаадад сайхан амьдарч байна. Гэхдээ өглөө бүр Улаанбаатарын цаг агаарыг хардаг.'],
-  n33_home: ['Lives in Mongolia, likes her work, and is showing her daughter the mountain.', 'Монголдоо амьдарч, ажилдаа дуртай. Амралтын өдөр охиноо дагуулаад ууланд гардаг.'],
-  n33_homeSmog: ['Stayed, and has good work. Her daughter thinks the mountain is a story grown-ups made up.', 'Монголдоо үлдсэн, сайн ажилтай. Харин охин нь утаанаас болж өвөл бүр ханиалгадаг.'],
-  n33_hard: ['Stayed in Mongolia. Two part-time jobs, and a plan for a better one.', 'Монголдоо үлдсэн. Хоёр ажил давхар хийж, илүү сайн ажил хайж байна.'],
-  n33_away: ['Lives abroad. Her daughter speaks Mongolian with an accent.', 'Гадаадад амьдардаг. Охин нь монголоор бараг ярьдаггүй.'],
-
   // ---------- Ending ----------
   endTitle: ['Your Mongolia in 2050', 'Таны 2050 оны Монгол'],
   band_high: ['Mongolia had a plan. You made it happen.', 'Та Монголын төлөвлөгөөг бодит ажил болголоо.'],

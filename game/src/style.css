@@ -973,3 +973,21 @@ dialog .seam button{min-height:44px;font-size:13px}
 @media(max-width:359px){.onphone #top{gap:0 8px}.onphone #brand .logo{height:22px}.onphone #turn{font-size:13px}.onphone .beads i{width:5px}.onphone .climb b{font-size:15px}.onphone .climb span{font-size:11px;letter-spacing:-.03em}.onphone #menu{min-width:40px}}
 .onphone #then{top:auto;bottom:24px}
 .onphone .home .in{padding-block:8px 12px;gap:10px}.onphone .home .foot{padding-block:8px 10px}
+
+/* ---------- Version 24: Nomin's life ---------- */
+.story.nomin{grid-template-columns:auto minmax(0,1fr);align-items:start;padding:12px;background:var(--panel2);border-left:3px solid var(--gold)}.story.nomin .portrait{width:76px;height:76px}.story.nomin div{display:grid;gap:7px;justify-items:start}.story.nomin h3{margin:0}.story.nomin p{font-size:15px;line-height:1.35}
+.pill.gold{background:var(--gold);color:var(--ink);font-weight:750}
+.letter{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start}.letter .portrait{width:112px;height:112px}.letter>div{display:grid;gap:8px}.letter p{font-size:16.5px;line-height:1.45}.letter small,.lifeline small{color:var(--gold);font-weight:700;font-size:13.5px}
+.letter .asks,.lifeline .asks{font-weight:750}
+.tells{display:grid;gap:8px}#sheet.wide .tells{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}.tells .pickone{align-content:start;min-height:44px}.tells .pickone:disabled em{color:var(--poor);font-style:normal;font-weight:650}
+.reply{padding:12px 14px;background:var(--sel);color:var(--ink);font-size:16px;line-height:1.4}
+.wants{display:grid;gap:0;list-style:none;padding:0}.wants li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid #ffffff14;font-size:15px;line-height:1.35}.wants i{width:20px;height:20px;align-self:center;display:grid;place-items:center;box-shadow:inset 0 0 0 2px #ffffff40;font:800 13px/1 var(--num)}.wants .yes i{background:var(--good);color:#0b1030;box-shadow:none}.wants .yes span{color:var(--soft)}.wants b{font-size:14px;color:var(--gold);white-space:nowrap}
+.lifeline{display:grid;gap:16px;list-style:none;padding:0}.lifeline li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start}.lifeline .portrait{width:54px;height:54px}.lifeline div{display:grid;gap:4px}.lifeline p{font-size:15px;line-height:1.4}.lifeline .told{color:var(--soft)}
+.other{display:flex!important;flex-wrap:wrap;gap:6px!important;margin-top:4px}.other button{min-height:44px;padding:6px 11px;background:var(--panel2);color:var(--soft);font-size:14px;font-weight:650;line-height:1.2;text-align:left}.other [aria-pressed=true]{background:var(--sel);color:var(--ink)}.other button:disabled{opacity:.45;cursor:default}
+.her50{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start}.her50 .portrait{width:104px;height:104px}.her50>div{display:grid;gap:5px}.her50 h3,.stuck h3{font:800 20px/1.2 var(--num);margin:0}.her50 p{font-size:15.5px;line-height:1.4}.her50 .small{font-size:14px}
+.final50{padding:14px;background:var(--panel2);border-left:3px solid var(--gold)}.stuck{position:sticky;top:-22px;z-index:2;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;padding:10px 12px;background:#1c2747;border-left:3px solid var(--gold);box-shadow:0 8px 14px #0006}.stuck .portrait{width:64px;height:64px}.endtext{display:grid;gap:8px;justify-items:start}.endtext p{font-size:16px;line-height:1.45}.endtext .small{font-size:14.5px}
+.foundrow{display:grid;gap:8px;justify-items:start}.foundrow .oreline{width:100%}
+.lives{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.lives button{display:grid;gap:7px;justify-items:center;align-content:start;padding:10px 6px;background:var(--panel2);color:var(--soft);font-size:13px;line-height:1.2;text-align:center}.lives .portrait{width:60px;height:60px}.lives button:not(.got) .portrait{filter:grayscale(1) brightness(.35)}.lives .got{color:#fff;box-shadow:inset 0 0 0 2px var(--gold)}
+@media(max-width:480px){.letter{gap:12px}.letter .portrait,.her50 .portrait{width:72px;height:72px}.lifeline .portrait{width:44px;height:44px}.lives{grid-template-columns:repeat(3,minmax(0,1fr))}}
+[data-step=results] .in .story.nomin{order:0}
+@media(min-width:760px){.stuck{top:-26px}}

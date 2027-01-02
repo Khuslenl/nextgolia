@@ -1,4 +1,4 @@
-# The game: version 23
+# The game: version 24
 
 Open `index.html` in a browser to play. It is one file and works offline. It is built from the files in `src/`, so change those, never `index.html` itself.
 
@@ -25,7 +25,7 @@ Open `index.html` in a browser to play. It is one file and works offline. It is 
 | Real projects and companies: status, price, source | `src/country/mongolia-projects.js` | Both |
 | Their names and facts in words | `src/text-real.js` | Both |
 | Any other words, English or Mongolian | `src/text.js` | Both |
-| Nomin's story | `src/story.js` | Both |
+| Nomin's life: rules and 35 endings, steps, screens, words | `src/country/mongolia-nomin.js`, `src/story.js`, `src/nomin.js`, `src/text-nomin.js` | Both |
 | How a turn is worked out | `src/engine.js` | Both |
 | Regions and starting conditions | `src/country/mongolia-regions.js` | Both |
 | Sound effects, and which problem or project gets which sound | `src/sound.js` | Both |
@@ -90,6 +90,10 @@ Nothing here changes the rules or the score.
 - In the results, tap a line with a pin to fly there.
 - Before a project is placed, it floats over the map, and arrows on the top numbers show which ones it pushes up or down, never by how much.
 - Keys: 1 to 9 choose, Enter goes on, Esc goes back, arrows turn the map, + and - zoom, 0 whole view, F full-screen map, H help, M sound.
+
+## Nomin's life
+
+Nomin is made up. She writes seven letters while she grows up (five in the guided game) and asks what to do. The player answers, or she decides herself. Some answers open only when the country has what they need: 60% of people with work, an engineering school, or two projects in one countryside region. Her 2050 follows from the answers and the country: 35 endings, and about 960 versions with her family. Nothing is left to chance, and her story never changes the country's numbers. All her rules are game rules. After 2050 the player can change any answer and see her other life in the same country; those endings don't go into the collection.
 
 ## Sound
 

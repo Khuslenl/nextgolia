@@ -154,7 +154,6 @@ const sourceLine = (id) => {
   return `<small>${cap(t(s.kind))}, ${t(s.year)}. <a href="${s.url}" target="_blank" rel="noopener">${t(s.who)}</a></small>`;
 };
 const FACTS = { o_coalrail: ['coalrail', 'r_coalrail'], o_hydro: ['hydro', 'r_hydro'], o_cheapfuel: 'refinery', o_powerlink: 'power', o_eaeu: 'eaeu', o_gas: 'gas', o_engineers: 'kosen', o_uranium: 'uranium', o_clothes: 'gsp', o_cleanwater: 'say', o_reformloan: 'publicdebt', refinery: 'refinery', cashmere: 'cashmere', copper: 'exports', meat: 'herd', wind: 'power', heating: 'smoke', solar: 'solar', insulation: 'package', pasture: 'pasture', schools: 'engineers', rail: 'railgoal', tourism: 'tourists', grid: 'power', office: 'bti', culture: 'goal', rescue: 'dzud', dzud: 'dzud', crash: 'exports', boom: 'exports', blackout: 'power', video: 'tourists', drought: 'pasture', border: 'exports', trend: 'cashmere', flood: 'flood', dust: 'dust', fuel: 'fuel', thaw: 'thaw', fire: 'fire', dino: 'dino', prices: 'prices', fmd: 'fmd', youth: 'youth' };
-const nomin = (line, age) => `<div class="story">${nominArt(age)}<div><h3>${t('nominAge', { age })}</h3><p>${t(line)}</p></div></div>`;
 // A headline in the sky, and the choices underground.
 const words = (s) => s.split(' ').map((w, i) => `<span class="w"><span style="--i:${i}">${w}</span></span>`).join(' ');
 const say = (title, over = '', under = '', cls = '') => `<div class="say ${cls}">${over ? `<p class="over">${over}</p>` : ''}<h2 tabindex="-1">${words(title)}</h2>${under}</div>`;
@@ -257,8 +256,8 @@ const screens = {
     const rank = (x) => (/later|moment|ask_|offer_|pact_|squeezed/.test(x.key) ? -2 : 0) + (r.newLinks.includes(x.key) ? 0 : 2) + (x.good ? 1 : 0), best = r.tale.map((x, i) => [rank(x), i]).sort((p, q) => p[0] - q[0] || p[1] - q[1]).slice(0, app.mode === 'learn' ? 3 : 4).map((x) => x[1]);
     const tale = r.tale.map((x, i) => [x, i]).map(([x, i]) => `<li class="${x.good ? 'good' : 'poor'} ${best.includes(i) ? '' : 'rest'}"><time>${y.from + Math.min(2, Math.floor(i / r.tale.length * 3))}</time>${x.at && world ? `<button data-act="look" data-k="${x.at}" aria-pressed="false">${PIN}` : ''}${x.at ? `<b>${t(x.at)}</b>` : ''}<span>${x.key === 'moment' ? `<em>${t('ch_moment', { event: t('ph_' + x.id.split('_')[0]) })}</em> ${t(`ph_${x.id}_l`)}` : x.key === 'later' ? `<em>${t('ch_later', { event: t('ev_' + x.id.split('_')[0]) })}</em> ${t(`w_${x.id}_l`)}` : x.key.startsWith('ask_') ? `<em>${t('ch_ask', { what: t('q_' + x.id) })}</em> ${t(`q_${x.id}_${x.key === 'ask_lost' ? 'n' : 'l'}`)}` : x.key.startsWith('offer_') ? `<em>${t('ch_later', { event: t('o_' + x.id) })}</em> ${t(`o_${x.id}_${x.key === 'offer_lost' ? 'lost' : x.how === 'talk' && TEXT[`o_${x.id}_kl`] ? 'kl' : 'l'}`)}` : x.key.startsWith('pair_') ? `${pairName(x.key.slice(5))}: ${t(x.key)}` : t('ch_' + x.key + (r.turn % 2 && TEXT[`ch_${x.key}_b`] ? '_b' : ''), { name: x.id ? t(x.key.startsWith('pact_') ? 'o_' + x.id : x.key === 'squeezed' ? 'who_' + x.id : x.id) : '' })}</span>${x.at && world ? '</button>' : ''}</li>`), top = best.slice().sort((a, b) => a - b).map((i) => tale[i]).join(''), rest = tale.filter((_, i) => !best.includes(i)).join('');
     return say(t('report', y)) + dock(`<div class="stack">${hopeLine()}${changeRows(r)}</div>
-      <div class="stack">${crisis ? `<p class="verdict ${done === 3 ? '' : 'no'}">${t('ev_' + r.event)}: ${done === 3 ? t(E.good ? 'allTaken' : 'allStopped') : t((E.good ? ['noneTaken', 'someTaken'] : ['noneStopped', 'someStopped'])[+!!done], { n: done })}</p>` : ''}${r.promise === null ? '' : `<p class="verdict ${r.promise ? '' : 'no'}">${t(r.promise ? 'promiseKept' : 'promiseBroken', { year: engine.C.promise.years[r.due] })}</p>`}${r.forced ? `<p><b>${t('forced', { n: r.forced })}</b></p>` : ''}${app.mode === 'vision' ? progress() : ''}
-      ${top ? `<h3>${t('theYears')}</h3><ol class="tale">${top}</ol>${rest ? `<details><summary>${t('more')}</summary><ol class="tale">${rest}</ol></details>` : ''}` : ''}${stateNews(r, g)}${app.line ? nomin(app.line, y.age) : ''}${clue(r.turn + 1)}</div>`, 'two',
+      <div class="stack">${crisis ? `<p class="verdict ${done === 3 ? '' : 'no'}">${t('ev_' + r.event)}: ${done === 3 ? t(E.good ? 'allTaken' : 'allStopped') : t((E.good ? ['noneTaken', 'someTaken'] : ['noneStopped', 'someStopped'])[+!!done], { n: done })}</p>` : ''}${r.promise === null ? '' : `<p class="verdict ${r.promise ? '' : 'no'}">${t(r.promise ? 'promiseKept' : 'promiseBroken', { year: engine.C.promise.years[r.due] })}</p>`}${r.forced ? `<p><b>${t('forced', { n: r.forced })}</b></p>` : ''}${app.mode === 'vision' ? progress() : ''}${nominCard()}
+      ${top ? `<h3>${t('theYears')}</h3><ol class="tale">${top}</ol>${rest ? `<details><summary>${t('more')}</summary><ol class="tale">${rest}</ol></details>` : ''}` : ''}${stateNews(r, g)}${clue(r.turn + 1)}</div>`, 'two',
       `${g.turn < engine.LAST ? btn('next', t('nextTurn', { year: year(g.turn).from, what: t('kind_' + engine.kindOf(g)) })) : btn('end', t('toEnd'))}`);
   },
 };
@@ -546,10 +545,10 @@ function pointTour() {
 
 // ---------- The country menu ----------
 // Seven pages about the whole country, always in the same place: at the left on wide screens, behind one button on phones.
-const COUNTRY = { ahead: ['goals', 'forecastWord'], country: ['country', 'pageNow'], gov: ['capital', 'govButton'], laws: ['laws', 'lawsButton'], world: ['world', 'worldButton'], people: ['people', 'peopleButton'], mine47: ['fork', 'myDecisions'], money: ['money', 'moneyButton'], realPage: ['factory', 'realPage'] };
+const COUNTRY = { ahead: ['goals', 'forecastWord'], country: ['country', 'pageNow'], gov: ['capital', 'govButton'], laws: ['laws', 'lawsButton'], world: ['world', 'worldButton'], people: ['people', 'peopleButton'], nomin: ['letter', 'nomin'], mine47: ['fork', 'myDecisions'], money: ['money', 'moneyButton'], realPage: ['factory', 'realPage'] };
 const countryPages = () => Object.keys(COUNTRY).filter((k) => ({ ahead: app.game.turn > 0 || app.mode !== 'learn', gov: knows('gov') && engine.gov, laws: knows('laws'), world: knows('world'), people: knows('people'), mine47: knows('asks') })[k] ?? true);
 const menuOpen = () => !['start', 'brief', 'moment', 'end'].includes(app.step) && app.game.turn < engine.LAST;
-const pageCount = (k) => (k === 'laws' ? `${planNow().laws.length}/${engine.eco.maxLaws}` : k === 'mine47' ? Object.keys(app.game.facts).length || '' : '');
+const pageCount = (k) => (k === 'laws' ? `${planNow().laws.length}/${engine.eco.maxLaws}` : k === 'mine47' ? Object.keys(app.game.facts).length || '' : k === 'nomin' && letterWaits() ? '1' : '');
 const pageButtons = (now) => countryPages().map((k) => `<button data-act="${k}" ${now === k ? 'aria-current="page"' : ''} ${menuOpen() ? '' : 'disabled'}>${sign(COUNTRY[k][0])}<span>${t(COUNTRY[k][1])}</span>${pageCount(k) ? `<b>${pageCount(k)}</b>` : ''}</button>`).join('');
 function sideMenu() { $('side').hidden = ['start', 'brief', 'end'].includes(app.step); $('side').innerHTML = $('side').hidden ? '' : pageButtons(); $('side').setAttribute('aria-label', t('hubTitle')); }
 const lookOnly = () => (app.step === 'plan' ? '' : `<p class="stop">${t('lookOnly')}</p>`);
@@ -827,13 +826,13 @@ const act = {
     report.age = year(report.turn).age;
     app.had = app.mode === 'vision' ? Object.values(engine.objectives(old)).filter((o) => o.done).map((o) => o.id) : null;
     app.pane = null; app.before = old.m; app.report = report; app.game = state; app.focus = null; app.at = app.arm = null;
-    const n = nominNext(state, report); app.line = n.line; state.abroad = n.abroad; app.idea = 0; note('chains', state.links);
+    app.letter = nominWrites(engine, state, report.turn); app.idea = 0; note('chains', state.links);
     showYears();
   },
   next() { fx.wipe(enter); },
   end() { finish(); fx.wipe(() => go('end', engine.score(app.game).total >= outOf() * 0.45 ? 'end_high' : 'end_low')); },
 };
-Object.assign(act, extraActs, handActs, doorActs, billActs, stateActs, budgetActs, numberActs, realActs, nationActs, phoneActs);
+Object.assign(act, extraActs, handActs, doorActs, billActs, stateActs, budgetActs, numberActs, realActs, nationActs, phoneActs, nominActs);
 // The deal page again after a small change, without losing the place.
 function again2(selector) { const y = $('sheet').scrollTop; act.deal(); $('sheet').scrollTop = y; const el = $('sheet').querySelector(selector); if (el) el.focus({ preventScroll: true }); }
 // The first suggestion for a deal: the plainest choice that is possible here.

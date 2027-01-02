@@ -11,15 +11,15 @@ const keeper = (key, empty) => {
     set(v) { now = v; try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* fine */ } },
   };
 };
-const book = keeper('nextgolia-book', () => ({ endings: [], animals: [], calls: [], chains: [], best: {}, daily: {}, last: null }));
+const book = keeper('nextgolia-book', () => ({ endings: [], animals: [], calls: [], chains: [], nomin: [], best: {}, daily: {}, last: null }));
 const turns = keeper('nextgolia-turns', () => ({ seed: 0, mode: '', level: '', list: [] })); // the country at the start of every turn of this game
 const note = (kind, ids) => { const b = book.get(), add = ids.filter((x) => !b[kind].includes(x)); if (add.length) book.set({ ...b, [kind]: [...b[kind], ...add] }); return add.length > 0; };
 const FINDS = ['endings', 'animals', 'calls'];
-const foundCount = () => FINDS.reduce((n, k) => n + book.get()[k].length, 0), findable = () => FINDS.reduce((n, k) => n + Object.keys(MOMENTS[k]).length, 0);
+const foundCount = () => FINDS.reduce((n, k) => n + book.get()[k].length, foundNomin()), findable = () => FINDS.reduce((n, k) => n + Object.keys(MOMENTS[k]).length, allNomin());
 const chainKeys = () => Object.keys(TEXT).filter((k) => /^(ch_|pair_)/.test(k));
 function saveTurn() {
   const g = app.game, old = turns.get(), same = old.seed === g.seed && old.mode === app.mode && old.level === app.level;
-  turns.set({ seed: g.seed, mode: app.mode, level: app.level, list: [...(same ? old.list.slice(0, g.turn) : []), { game: g, line: app.line }] });
+  turns.set({ seed: g.seed, mode: app.mode, level: app.level, list: [...(same ? old.list.slice(0, g.turn) : []), { game: g, letter: app.letter }] });
 }
 const savedTurns = () => { const s = turns.get(); return s.seed === app.game.seed && s.mode === app.mode && s.level === app.level && s.list.length === engine.LAST + 1 ? s.list : null; };
 
@@ -146,7 +146,7 @@ function theEnding(g) {
 // Runs once, when the last year is over.
 function finish() {
   const g = app.game, end = theEnding(g), n = points(g), slot = app.mode + '_' + app.level, b = book.get();
-  saveTurn(); app.fin = { ...end, fresh: note('endings', [end.id]) }; note('chains', g.links);
+  saveTurn(); app.fin = { ...end, fresh: note('endings', [end.id]), freshLife: !!herEnd() && note('nomin', [herEnd().end]) }; note('chains', g.links);
   const c = book.get(), next = { ...c, last: { mode: app.mode === 'learn' ? 'full' : app.mode, level: app.level } };
   if (!app.rewound) { next.best = { ...c.best, [slot]: Math.max(b.best[slot] || 0, n) }; if (app.daily) next.daily = { [app.daily]: Math.max(b.daily[app.daily] || 0, n) }; }
   book.set(next); app.page = app.battle ? 'score' : 'paper';
@@ -160,7 +160,7 @@ const endPages = {
     const g = app.game, f = app.fin, s = engine.score(g), order = Object.entries(s.goals).sort((a, b) => b[1] - a[1]), url = photo();
     return `<article class="news50"><header><b>${t('paperName')}</b><span>2050.12.31</span></header><h3>${t('end_' + f.id)}</h3><p class="stand">${t(`end_${f.id}_t`)}</p>${url ? `<img class="shot" src="${url}" alt="">` : ''}
         <p><b>${t('np_best')}</b> ${t('g_' + order[0][0])}. <b>${t('np_todo')}</b> ${t('g_' + order.at(-1)[0])}.</p>${becoming(g).length ? `<p><b>${t('np_became')}</b> ${list(becoming(g).map((k) => t('road_' + k)))}</p>` : ''}</article>
-      <div class="stack">${f.fresh ? `<p class="verdict">${t('endNew')}</p>` : ''}${nomin(app.line, 33)}<div class="pair">${btn('picture', t('savePicture'), 'pill')}${savedTurns() ? btn('replay', t('replayButton'), 'pill') : ''}</div>${btn('book', `${sign('any')} ${t('bookButton')} · ${foundCount()}/${findable()}`, 'pill')}${Object.keys(g.facts).length ? btn('mine47', `${sign('people')} ${t('myDecisions')} ${Object.keys(g.facts).length}`, 'pill') : ''}</div>`;
+      <div class="stack">${f.fresh ? `<p class="verdict">${t('endNew')}</p>` : ''}${nominFinal()}<div class="pair">${btn('picture', t('savePicture'), 'pill')}${savedTurns() ? btn('replay', t('replayButton'), 'pill') : ''}</div>${btn('book', `${sign('any')} ${t('bookButton')} · ${foundCount()}/${findable()}`, 'pill')}${Object.keys(g.facts).length ? btn('mine47', `${sign('people')} ${t('myDecisions')} ${Object.keys(g.facts).length}`, 'pill') : ''}</div>`;
   },
   score() {
     const vision = app.mode === 'vision', g = app.game, s = engine.score(g), first = { ...engine.eco.start, ...engine.fac.start }, goal = engine.eco.incomeGoal, part = s.total / outOf(), band = vision && s.total === s.of ? 'band_all' : part >= 0.85 ? 'band_top' : part >= 0.6 ? 'band_high' : part >= 0.35 ? 'band_mid' : 'band_low', kept = g.dates.filter(Boolean).length;
@@ -181,19 +181,30 @@ function onlyMining() { const g = app.game; if (ghost.of !== g) { const s = engi
 let looked = { of: null, html: '', keep: '', change: '' }; // what lookBack found, for the page and the picture
 
 // ---------- A picture to keep ----------
-async function drawCard() {
-  const c = document.createElement('canvas'), x = c.getContext('2d'), W = 1080, H = 1350, pad = 64, f = app.fin, n = points(); c.width = W; c.height = H;
-  if (document.fonts) await Promise.all(['800 40px Dawn', '600 30px Onest', '800 30px Onest'].map((q) => document.fonts.load(q, 'AбӨ').catch(() => 0)));
-  const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0b1030'); bg.addColorStop(0.55, '#26309a'); bg.addColorStop(1, '#8a3a6a'); x.fillStyle = bg; x.fillRect(0, 0, W, H);
-  const pic = (url) => new Promise((done) => { if (!url) return done(null); const i = new Image(); i.onload = () => done(i); i.onerror = () => done(null); i.src = url; });
-  const [land, mark] = await Promise.all([pic(photo()), pic('data:image/svg+xml,' + encodeURIComponent(logo('p').replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300"').replace(/xmlns="http:\/\/www\.w3\.org\/2000\/svg"(.*?)xmlns="http:\/\/www\.w3\.org\/2000\/svg"/, 'xmlns="http://www.w3.org/2000/svg"$1')))]);
-  // Writes a text in rows, at most `rows` of them, and gives back where the next one can start.
-  const line = (text, y, size, weight, color, { family = 'Onest', most = W - pad * 2, high = 1.2, left = pad, rows = 9 } = {}) => {
+const cardFonts = async () => { if (document.fonts) await Promise.all(['800 40px Dawn', '600 30px Onest', '800 30px Onest'].map((q) => document.fonts.load(q, 'AбӨ').catch(() => 0))); };
+const loadPicture = (url) => new Promise((done) => { if (!url) return done(null); const i = new Image(); i.onload = () => done(i); i.onerror = () => done(null); i.src = url; });
+const logoPicture = () => 'data:image/svg+xml,' + encodeURIComponent(logo('p').replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300"').replace(/xmlns="http:\/\/www\.w3\.org\/2000\/svg"(.*?)xmlns="http:\/\/www\.w3\.org\/2000\/svg"/, 'xmlns="http://www.w3.org/2000/svg"$1'));
+// Writes a text in rows, at most `rows` of them, and gives back where the next one can start.
+const pen = (x, W, pad) => (text, y, size, weight, color, { family = 'Onest', most = W - pad * 2, high = 1.2, left = pad, rows = 9 } = {}) => {
     x.fillStyle = color; const long = Math.max(...text.split(' ').map((w) => { x.font = `${weight} ${size}px ${family}`; return x.measureText(w).width; })); if (long > most) size = Math.floor(size * most / long);
     x.font = `${weight} ${size}px ${family}`; const out = ['']; for (const w of text.split(' ')) { const next = out.at(-1) ? `${out.at(-1)} ${w}` : w; if (out.at(-1) && x.measureText(next).width > most) out.push(w); else out[out.length - 1] = next; }
     if (out.length > rows) { out.length = rows; out[rows - 1] += '…'; }
     out.forEach((row) => { x.fillText(row, left, y); y += size * high; }); return y;
   };
+// Shows a finished picture. Only some viewers may download from this page. The others press and hold the picture.
+async function saveSheet(c, title, alt, name) {
+  sheet(`<h2>${title}</h2><img class="card" src="${c.toDataURL('image/jpeg', 0.9)}" alt="${alt}"><p>${t('saveHow')}</p><div id="canSave"></div>`);
+  const files = window.claude && window.claude.use ? await window.claude.use('downloads').catch(() => null) : null;
+  if (!files || !$('canSave')) return;
+  $('canSave').innerHTML = `<button class="big">${t('saveButton')}</button>`;
+  $('canSave').firstChild.onclick = () => c.toBlob((b) => files.save({ filename: `${name}.jpg`, data: b }).catch(() => 0), 'image/jpeg', 0.92);
+}
+async function drawCard() {
+  const c = document.createElement('canvas'), x = c.getContext('2d'), W = 1080, H = 1350, pad = 64, f = app.fin, n = points(); c.width = W; c.height = H;
+  await cardFonts();
+  const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0b1030'); bg.addColorStop(0.55, '#26309a'); bg.addColorStop(1, '#8a3a6a'); x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  const [land, mark] = await Promise.all([loadPicture(photo()), loadPicture(logoPicture())]);
+  const line = pen(x, W, pad);
   if (land) { x.drawImage(land, 0, 0, W, 605); const fade = x.createLinearGradient(0, 0, 0, 606); fade.addColorStop(0, '#0b1030cc'); fade.addColorStop(0.3, '#0b103000'); fade.addColorStop(0.72, '#1c236600'); fade.addColorStop(1, '#1c2366'); x.fillStyle = fade; x.fillRect(0, 0, W, 607); }
   if (mark) x.drawImage(mark, pad - 10, 34, 330, 330 * mark.height / mark.width);
   x.textAlign = 'right'; x.font = '700 30px Onest'; x.fillStyle = '#c3c8f2'; x.fillText('2027–2050', W - pad, 86); x.textAlign = 'left';
@@ -305,15 +316,7 @@ const extraActs = {
   },
   // The end
   page(d) { app.page = d.k; play('open'); redraw(`[data-act=page][data-k=${d.k}]`); $('panel').querySelector('.in').scrollTop = 0; },
-  async picture() {
-    const c = await drawCard(), url = c.toDataURL('image/jpeg', 0.9); play('better');
-    sheet(`<h2>${t('savePicture')}</h2><img class="card" src="${url}" alt="${t('end_' + app.fin.id)}, ${points()}"><p>${t('saveHow')}</p><div id="canSave"></div>`);
-    // Only some viewers may download from this page. The others press and hold the picture.
-    const files = window.claude && window.claude.use ? await window.claude.use('downloads').catch(() => null) : null;
-    if (!files || !$('canSave')) return;
-    $('canSave').innerHTML = `<button class="big">${t('saveButton')}</button>`;
-    $('canSave').firstChild.onclick = () => c.toBlob((b) => files.save({ filename: `nextgolia-2050-${points()}.jpg`, data: b }).catch(() => 0), 'image/jpeg', 0.92);
-  },
+  async picture() { const c = await drawCard(); play('better'); saveSheet(c, t('savePicture'), `${t('end_' + app.fin.id)}, ${points()}`, `nextgolia-2050-${points()}`); },
   // The whole game once more, one turn after the other, on the map.
   replay() {
     const old = savedTurns(), el = $('years'); if (!old || !el.hidden) return;
@@ -333,13 +336,14 @@ const extraActs = {
   rewind(d) {
     const old = savedTurns(), i = +d.k; if (!old) return;
     const { mode, level } = app, x = JSON.parse(JSON.stringify(old[i]));
-    app = { ...fresh(), mode, level, game: x.game, line: x.line, rewound: year(i).from }; play('ride'); fx.wipe(enter);
+    app = { ...fresh(), mode, level, game: x.game, letter: x.letter, rewound: year(i).from }; play('ride'); fx.wipe(enter);
   },
   // The collection
   book() {
     const b = book.get(), sect = (k, html, n, all) => `<h3>${t('book_' + k)} <b class="count">${n}/${all}</b></h3>${html}`;
     const endings = Object.keys(MOMENTS.endings), beasts = Object.keys(MOMENTS.animals), calls = Object.keys(MOMENTS.calls), chains = chainKeys(), best = Object.entries(b.best).filter(([k]) => TEXT['mode_' + k.split('_')[0]]);
     sheet(`<h2>${t('bookButton')}</h2><p class="small">${t('bookText')}</p>${sect('endings', `<ul class="album">${endings.map((k) => `<li class="${b.endings.includes(k) ? 'got' : ''}">${b.endings.includes(k) ? `<b>${t('end_' + k)}</b>` : '?'}</li>`).join('')}</ul>`, b.endings.length, endings.length)}
+      ${sect('nomin', btn('nominBook', t('nm_book'), 'pill'), foundNomin(), allNomin())}
       ${sect('animals', `<div class="album beasts">${beasts.map((k) => { const got = b.animals.includes(k); return `<button data-act="${got ? 'animal' : 'hint'}" data-k="${k}">${animalPic(k, !got)}<b>${got ? t('an_' + k) : '?'}</b></button>`; }).join('')}</div><p class="small">${t('animalGone')}</p>`, b.animals.length, beasts.length)}
       ${sect('calls', `<ul class="album">${calls.map((k) => `<li class="${b.calls.includes(k) ? 'got' : ''}">${b.calls.includes(k) ? `<b>${t('ph_' + k)}</b>` : '?'}</li>`).join('')}</ul>`, b.calls.length, calls.length)}
       ${sect('chains', `<div class="oreline"><u style="--w:${b.chains.length / chains.length * 100}%"></u></div>`, b.chains.length, chains.length)}

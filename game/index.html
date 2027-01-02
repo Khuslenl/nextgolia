@@ -987,6 +987,24 @@ dialog .seam button{min-height:44px;font-size:13px}
 @media(max-width:359px){.onphone #top{gap:0 8px}.onphone #brand .logo{height:22px}.onphone #turn{font-size:13px}.onphone .beads i{width:5px}.onphone .climb b{font-size:15px}.onphone .climb span{font-size:11px;letter-spacing:-.03em}.onphone #menu{min-width:40px}}
 .onphone #then{top:auto;bottom:24px}
 .onphone .home .in{padding-block:8px 12px;gap:10px}.onphone .home .foot{padding-block:8px 10px}
+
+/* ---------- Version 24: Nomin's life ---------- */
+.story.nomin{grid-template-columns:auto minmax(0,1fr);align-items:start;padding:12px;background:var(--panel2);border-left:3px solid var(--gold)}.story.nomin .portrait{width:76px;height:76px}.story.nomin div{display:grid;gap:7px;justify-items:start}.story.nomin h3{margin:0}.story.nomin p{font-size:15px;line-height:1.35}
+.pill.gold{background:var(--gold);color:var(--ink);font-weight:750}
+.letter{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start}.letter .portrait{width:112px;height:112px}.letter>div{display:grid;gap:8px}.letter p{font-size:16.5px;line-height:1.45}.letter small,.lifeline small{color:var(--gold);font-weight:700;font-size:13.5px}
+.letter .asks,.lifeline .asks{font-weight:750}
+.tells{display:grid;gap:8px}#sheet.wide .tells{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}.tells .pickone{align-content:start;min-height:44px}.tells .pickone:disabled em{color:var(--poor);font-style:normal;font-weight:650}
+.reply{padding:12px 14px;background:var(--sel);color:var(--ink);font-size:16px;line-height:1.4}
+.wants{display:grid;gap:0;list-style:none;padding:0}.wants li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid #ffffff14;font-size:15px;line-height:1.35}.wants i{width:20px;height:20px;align-self:center;display:grid;place-items:center;box-shadow:inset 0 0 0 2px #ffffff40;font:800 13px/1 var(--num)}.wants .yes i{background:var(--good);color:#0b1030;box-shadow:none}.wants .yes span{color:var(--soft)}.wants b{font-size:14px;color:var(--gold);white-space:nowrap}
+.lifeline{display:grid;gap:16px;list-style:none;padding:0}.lifeline li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start}.lifeline .portrait{width:54px;height:54px}.lifeline div{display:grid;gap:4px}.lifeline p{font-size:15px;line-height:1.4}.lifeline .told{color:var(--soft)}
+.other{display:flex!important;flex-wrap:wrap;gap:6px!important;margin-top:4px}.other button{min-height:44px;padding:6px 11px;background:var(--panel2);color:var(--soft);font-size:14px;font-weight:650;line-height:1.2;text-align:left}.other [aria-pressed=true]{background:var(--sel);color:var(--ink)}.other button:disabled{opacity:.45;cursor:default}
+.her50{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start}.her50 .portrait{width:104px;height:104px}.her50>div{display:grid;gap:5px}.her50 h3,.stuck h3{font:800 20px/1.2 var(--num);margin:0}.her50 p{font-size:15.5px;line-height:1.4}.her50 .small{font-size:14px}
+.final50{padding:14px;background:var(--panel2);border-left:3px solid var(--gold)}.stuck{position:sticky;top:-22px;z-index:2;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;padding:10px 12px;background:#1c2747;border-left:3px solid var(--gold);box-shadow:0 8px 14px #0006}.stuck .portrait{width:64px;height:64px}.endtext{display:grid;gap:8px;justify-items:start}.endtext p{font-size:16px;line-height:1.45}.endtext .small{font-size:14.5px}
+.foundrow{display:grid;gap:8px;justify-items:start}.foundrow .oreline{width:100%}
+.lives{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.lives button{display:grid;gap:7px;justify-items:center;align-content:start;padding:10px 6px;background:var(--panel2);color:var(--soft);font-size:13px;line-height:1.2;text-align:center}.lives .portrait{width:60px;height:60px}.lives button:not(.got) .portrait{filter:grayscale(1) brightness(.35)}.lives .got{color:#fff;box-shadow:inset 0 0 0 2px var(--gold)}
+@media(max-width:480px){.letter{gap:12px}.letter .portrait,.her50 .portrait{width:72px;height:72px}.lifeline .portrait{width:44px;height:44px}.lives{grid-template-columns:repeat(3,minmax(0,1fr))}}
+[data-step=results] .in .story.nomin{order:0}
+@media(min-width:760px){.stuck{top:-26px}}
 </style>
 </head>
 <body>
@@ -6636,6 +6654,78 @@ function rulesOf(mode, level) {
   return [eco, FACTORIES, places, HELP, ties, CHOICES, GOVERNMENT, STORIES];
 }
 
+// MONGOLIA: Nomin's life. Looked after by both owners. Nomin, her mother and Temuulen are made up.
+// Everything here is a game rule. Her story never changes the country's numbers: the country changes her story.
+// The words are in text-nomin.js, the steps in story.js, the screens in nomin.js.
+const NOMIN = {
+  // Where she grows up depends on how the game starts. at: her home region.
+  homes: {
+    ger:    { starts: ['smoke', 'debt', 'dark'], at: 'center', dream: 'heal' },
+    steppe: { starts: ['steppe', 'empty'], at: 'west', dream: 'land' },
+    gobi:   { starts: ['open', 'copper'], at: 'south', dream: 'build' },
+  },
+  // What has to be true in the country before something goes well for her. All rule.
+  needs: { jobs: 60, air: 50, fair: 50, near: 2, town: 3 }, // near: projects in one countryside region before she can work there. town: before her town grows
+  // At least one of these must be open before her kind of work has a place in Mongolia.
+  field: {
+    build: ['grid', 'heating', 'rail', 'wind', 'solar', 'refinery', 'battery', 'techpark'],
+    heal:  ['schools', 'rescue', 'hospital'],
+    land:  ['pasture', 'water', 'park', 'cashmere', 'brand', 'meat', 'farm'],
+    art:   ['culture', 'tourism', 'script', 'exchange'],
+  },
+  // Her letters, in order. from: her age. long: left out of the short guided game.
+  letters: [
+    { id: 'dream', from: 11, ways: ['build', 'heal', 'land', 'art'] },
+    { id: 'mom',   from: 15, ways: ['go', 'stay', 'work'], long: true },
+    { id: 'study', from: 17, ways: ['home', 'abroad', 'trade'] },
+    { id: 'way',   from: 21, ways: ['start', 'safe', 'help'] },
+    { id: 'place', from: 24, ways: ['ub', 'land', 'away'] },
+    { id: 'love',  from: 27, ways: ['yes', 'wait', 'no'], long: true },
+    { id: 'test',  from: 29, ways: ['wait', 'tell', 'pay'], away: ['back', 'afar', 'stay'] }, // away: the question when she lives abroad
+    { id: 'end',   from: 33 },
+  ],
+  // Her 2050. The first one that fits is hers. x: her answers, and ok (work in her field), jobs, fair, skills, village.
+  // hint: the answers that lead there, shown in the collection.
+  endings: {
+    court:      { look: 'office', hint: ['test_pay'], if: (x) => x.test === 'pay' && x.fair },
+    uneasy:     { look: 'office', hint: ['test_pay'], if: (x) => x.test === 'pay' },
+    member:     { look: 'office', hint: ['way_help', 'test_tell'], if: (x) => x.test === 'tell' && x.fair && x.way === 'help' },
+    brave:      { look: 'office', hint: ['test_tell'], if: (x) => x.test === 'tell' && x.fair },
+    alone:      { look: 'plain', hint: ['test_tell'], if: (x) => x.test === 'tell' },
+    bridge:     { look: 'away', hint: ['place_away', 'test_afar'], if: (x) => x.place === 'away' && x.test === 'afar' },
+    twenty:     { look: 'office', hint: ['place_away', 'test_back'], if: (x) => x.back && x.jobs },
+    abroadshop: { look: 'work', hint: ['study_trade', 'place_away', 'test_stay'], if: (x) => x.place === 'away' && x.study === 'trade' && x.dream !== 'art' },
+    awaybuild:  { look: 'build', hint: ['dream_build', 'place_away', 'test_stay'], if: (x) => x.place === 'away' && x.dream === 'build' },
+    awayheal:   { look: 'heal', hint: ['dream_heal', 'place_away', 'test_stay'], if: (x) => x.place === 'away' && x.dream === 'heal' },
+    awayland:   { look: 'science', hint: ['dream_land', 'place_away', 'test_stay'], if: (x) => x.place === 'away' && x.dream === 'land' },
+    awayart:    { look: 'art', hint: ['dream_art', 'place_away', 'test_stay'], if: (x) => x.place === 'away' },
+    teacher:    { look: 'teach', hint: ['way_help', 'place_land'], if: (x) => x.way === 'help' && x.place === 'land' },
+    khoroo:     { look: 'office', hint: ['way_help', 'place_ub'], if: (x) => x.way === 'help' && !x.back },
+    space:      { look: 'science', hint: ['dream_build', 'study_home', 'way_start'], if: (x) => x.way === 'start' && x.ok && x.dream === 'build' && x.study === 'home' && x.skills },
+    village:    { look: 'office', hint: ['way_start', 'place_land'], if: (x) => x.way === 'start' && x.ok && x.place === 'land' },
+    cobuild:    { look: 'build', hint: ['dream_build', 'way_start'], if: (x) => x.way === 'start' && x.ok && x.dream === 'build' },
+    coheal:     { look: 'heal', hint: ['dream_heal', 'way_start'], if: (x) => x.way === 'start' && x.ok && x.dream === 'heal' },
+    coland:     { look: 'land', hint: ['dream_land', 'way_start'], if: (x) => x.way === 'start' && x.ok && x.dream === 'land' },
+    coart:      { look: 'art', hint: ['dream_art', 'way_start'], if: (x) => x.way === 'start' && x.ok },
+    again:      { look: 'plain', hint: ['way_start'], if: (x) => x.way === 'start' },
+    taxi:       { look: 'taxi', hint: ['way_safe'], if: (x) => !x.ok && x.study !== 'trade' },
+    twojobs:    { look: 'work', hint: ['study_trade', 'way_safe'], if: (x) => !x.ok },
+    master:     { look: 'build', hint: ['dream_build', 'study_trade', 'place_ub'], if: (x) => x.study === 'trade' && x.dream === 'build' && x.place === 'ub' },
+    ambulance:  { look: 'heal', hint: ['dream_heal', 'study_trade'], if: (x) => x.study === 'trade' && x.dream === 'heal' },
+    drone:      { look: 'land', hint: ['dream_land', 'study_trade', 'place_land'], if: (x) => x.study === 'trade' && x.dream === 'land' && x.place === 'land' },
+    garden:     { look: 'land', hint: ['dream_land', 'study_trade', 'place_ub'], if: (x) => x.study === 'trade' && x.dream === 'land' },
+    landbuild:  { look: 'build', hint: ['dream_build', 'place_land'], if: (x) => x.place === 'land' && x.dream === 'build' },
+    landheal:   { look: 'heal', hint: ['dream_heal', 'place_land'], if: (x) => x.place === 'land' && x.dream === 'heal' },
+    landland:   { look: 'land', hint: ['dream_land', 'place_land'], if: (x) => x.place === 'land' && x.dream === 'land' },
+    landart:    { look: 'art', hint: ['dream_art', 'place_land'], if: (x) => x.place === 'land' },
+    ubbuild:    { look: 'build', hint: ['dream_build', 'study_home', 'place_ub'], if: (x) => x.dream === 'build' },
+    ubheal:     { look: 'heal', hint: ['dream_heal', 'study_home', 'place_ub'], if: (x) => x.dream === 'heal' },
+    ubland:     { look: 'science', hint: ['dream_land', 'study_home', 'place_ub'], if: (x) => x.dream === 'land' },
+    ubart:      { look: 'art', hint: ['dream_art', 'place_ub'], if: () => true },
+  },
+  space: 75, // skills before a team in Mongolia can build a satellite
+};
+
 // ALL GAME TEXT LIVES HERE. Each line is  name: ['English', 'Монгол'].
 // {curly words} are filled in by the game: keep them exactly as they are.
 // [CHECK MN] marks Mongolian that a native speaker should check. Players never see the
@@ -7631,26 +7721,6 @@ const TEXT = {
 
   // ---------- Links ----------
 
-
-  // ---------- Nomin. She is made up. ----------
-  nominMeet: ['This is Nomin. She is 10 in 2027 and 33 in 2050. Your choices shape her life.', 'Номинтой танилцаарай. 2027 онд 10 настай, 2050 онд 33 настай болно. Түүний амьдрал таны шийдвэрээс шалтгаална.'],
-  nominAge: ['Nomin, {age}', 'Номин, {age} настай'],
-  n13_smoke: ['Missed two weeks of school with a cough. Half of her class is sick too.', 'Ханиагаад хичээлээ хоёр долоо хоног тасаллаа. Ангийнх нь хүүхдүүдийн тал нь бас өвчтэй байна.'],
-  n13_clear: ['Can see the mountain from her classroom now. She says it is “bigger than expected”.', 'Ангиасаа уулаа хардаг болсон. Өмнө нь утаанаас болоод харагддаггүй байжээ.'],
-  n18_school: ['Got a place at the new engineering school. The paint is still wet.', 'Шинэ инженерийн сургуульд элслээ. Гэртээ ойрхон сурах боломжтой болсон.'],
-  n18_away: ['The good courses at home were full. She is packing for a university abroad.', 'Эндээ сурах гэсэн ч элсэлт нь дүүрчихжээ. Гадаадын их сургууль руу явахаар бэлдэж байна.'],
-  n23_job: ['First real job, first real salary. She bought her mother a very loud vacuum cleaner.', 'Анхны ажилтай боллоо. Анхны цалингаараа ээждээ бэлэг авч өгчээ.'],
-  n23_nojob: ['Has an engineering degree and drives a taxi. Her passengers get free advice about bridges.', 'Инженерийн дипломтой ч такси барьж байна. Мэргэжлээрээ ажил олдохгүй байгаа.'],
-  n23_back: ['Saw a job advert from home, and took the next flight back.', 'Монголд ажлын зар гарсныг хараад, шууд нутагтаа ирлээ.'],
-  n23_stay: ['Still abroad. She calls on Sundays and asks if there are any jobs yet.', 'Гадаадад байгаа хэвээр. Ням гараг бүр гэр лүүгээ залгаад «Ажил гарсан уу?» гэж асуудаг.'],
-  n28_lead: ['Runs a team of twelve. Three of them came back from abroad.', 'Арван хоёр хүнтэй багийг ахалдаг боллоо. Гурав нь гадаадаас буцаж ирсэн.'],
-  n28_leave: ['Work dried up, so she took a job abroad. She left her plants with a neighbor.', 'Энд ажил олдохгүй болохоор гадагшаа явлаа.'],
-  n28_back: ['Moved home at last. Her first stop was her mother’s kitchen.', 'Олон жилийн дараа нутагтаа буцаж ирлээ. Ээж нь онгоцны буудал дээр тосож авчээ.'],
-  n28_stay: ['Has a good life abroad. She still checks the Ulaanbaatar weather every morning.', 'Гадаадад сайхан амьдарч байна. Гэхдээ өглөө бүр Улаанбаатарын цаг агаарыг хардаг.'],
-  n33_home: ['Lives in Mongolia, likes her work, and is showing her daughter the mountain.', 'Монголдоо амьдарч, ажилдаа дуртай. Амралтын өдөр охиноо дагуулаад ууланд гардаг.'],
-  n33_homeSmog: ['Stayed, and has good work. Her daughter thinks the mountain is a story grown-ups made up.', 'Монголдоо үлдсэн, сайн ажилтай. Харин охин нь утаанаас болж өвөл бүр ханиалгадаг.'],
-  n33_hard: ['Stayed in Mongolia. Two part-time jobs, and a plan for a better one.', 'Монголдоо үлдсэн. Хоёр ажил давхар хийж, илүү сайн ажил хайж байна.'],
-  n33_away: ['Lives abroad. Her daughter speaks Mongolian with an accent.', 'Гадаадад амьдардаг. Охин нь монголоор бараг ярьдаггүй.'],
 
   // ---------- Ending ----------
   endTitle: ['Your Mongolia in 2050', 'Таны 2050 оны Монгол'],
@@ -9531,7 +9601,7 @@ Object.assign(TEXT, {
 // key: ['English', 'Mongolian'],   {$n} is money: the game writes it as dollars.
 // A row here wins over a row with the same name in the other text files.
 Object.assign(TEXT, {
-  version: ['Test version 23', 'Туршилтын хувилбар 23'],
+  version: ['Test version 24', 'Туршилтын хувилбар 24'],
 
   // ---------- First screens ----------
   question: ['What will Mongolia be like in 2050?', '2050 онд Монгол ямар болох вэ?'],
@@ -9976,6 +10046,194 @@ Object.assign(TEXT, {
   tour_p3: ['The same project does more in some places than in others. The best place comes first.', 'Нэг төслийг өөр өөр газар барихад өөр өөр үр дүн гарна. Хамгийн тохиромжтой газар нь эхэндээ байгаа.'],
   tour_p5: ['Today’s result, and the result by 2050 with this plan. Tap here to see every number.', 'Өнөөдрийн биелэлт, энэ төлөвлөгөөгөөр 2050 онд хүрэх биелэлт хоёр энд байна. Дарвал бүх тоог харуулна.'],
   tour_p7: ['This is what came true. Press Continue to see why. Good luck!', 'Дөрвөн жил ингэж өнгөрлөө. «Цааш» дээр дарвал яагаад ийм болсныг харуулна. Амжилт хүсье!'],
+});
+
+// NOMIN'S WORDS. Each line: ['English', 'Монгол']. Mongolian is written first. Nomin, her mother and Temuulen are made up.
+// nl_: how a letter begins. nq_: what she asks. na_: the answers, _t what it means, _r what she writes back. ne_: her 2050.
+Object.assign(TEXT, {
+  nomin: ['Nomin', 'Номин'],
+  nm_title: ['Nomin’s life', 'Номины амьдрал'],
+  nm_new: ['A letter from Nomin', 'Номиноос захидал ирлээ'],
+  nm_read: ['Read and answer', 'Уншаад хариулах'],
+  nm_open: ['See her life', 'Амьдралыг нь харах'],
+  nm_age: ['Nomin, {age}', 'Номин, {age} настай'],
+  nm_meet: ['Nomin is 10 in 2027 and 33 in 2050. She writes to you as she grows up. Your advice and the country you build both change her life.', 'Номин 2027 онд 10 настай, 2050 онд 33 настай болно. Өсөх хугацаандаа танд захидал бичнэ. Таны зөвлөгөө, таны удирдсан улс хоёр түүний амьдралыг өөрчилнө.'],
+  nm_made: ['Nomin is made up. Her story does not change the country’s numbers.', 'Номин бол зохиосон дүр. Түүний түүх улсын тоо баримтад нөлөөлөхгүй.'],
+  nm_first: ['Her first letter comes when these years are over.', 'Анхны захидал нь энэ ээлж дуусахад ирнэ.'],
+  nm_waits: ['Her next letter comes around {year}.', 'Дараагийн захидал нь {year} оны орчим ирнэ.'],
+  nm_last: ['Her last news comes in 2050.', 'Сүүлчийн мэдээ нь 2050 онд ирнэ.'],
+  nm_ask: ['What do you tell her?', 'Та юу гэж зөвлөх вэ?'],
+  nm_self: ['You can also say nothing. Then she decides herself.', 'Хариулахгүй байж болно. Тэгвэл Номин өөрөө шийднэ.'],
+  nm_you: ['You said', 'Таны зөвлөгөө'],
+  nm_alone: ['She decided', 'Өөрөө шийдсэн'],
+  nm_changed: ['It wasn’t possible in the end', 'Сүүлдээ боломжгүй болсон'],
+  nm_past: ['Her letters so far', 'Өмнөх захидлууд'],
+  nm_needs: ['What would help her?', 'Номинд юу тус болох вэ?'],
+  nm_need_jobs: ['More people with work: {n}%', 'Ажилтай хүн {n}% болох'],
+  nm_need_air: ['Cleaner air: {n}', 'Цэвэр агаар {n} болох'],
+  nm_need_fair: ['Good government: {n}', 'Засаглал {n} болох'],
+  nm_need_near: ['{n} projects in one countryside region', 'Хөдөөгийн нэг бүсэд {n} төсөл'],
+  nm_need_field: ['Work in her field. One of: {list}', 'Мэргэжлээрээ ажиллах газар. Аль нэг нь: {list}'],
+  nm_now: ['now {n}', 'одоо {n}'],
+  nm_closed: ['Not possible yet. Needed: {what}', 'Одоохондоо болохгүй. Хэрэгтэй зүйл: {what}'],
+  nm_money: ['money for it. Her mother needs better work', 'сурах мөнгө. Ээж нь сайн ажилтай болох ёстой'],
+  nm_2050: ['Nomin in 2050', '2050 оны Номин'],
+  nm_fresh: ['New ending for your collection', 'Цуглуулгад шинэ төгсгөл нэмэгдлээ'],
+  nm_found: ['Endings found: {n} of {all}', 'Олсон төгсгөл: {all}-аас {n}'],
+  nm_book: ['Nomin’s endings', 'Номины төгсгөлүүд'],
+  nm_unknown: ['Not found yet', 'Олоогүй төгсгөл'],
+  nm_hint: ['You haven’t found this ending yet. Try this advice:', 'Та энэ төгсгөлийг олоогүй байна. Ингэж зөвлөөд үзээрэй:'],
+  nm_hintLand: ['The country matters too. The same advice can end differently in a different Mongolia.', 'Улс ямар байх нь бас чухал. Ижил зөвлөгөө өөр Монголд өөрөөр төгсөж болно.'],
+  nm_if: ['What if you had said something else?', 'Өөрөөр зөвлөсөн бол яах байсан бэ?'],
+  nm_ifText: ['Change an answer and see her other life. The country stays the same. Endings you see here don’t go into the collection.', 'Хариултаа сольж, өөр амьдралыг нь хараарай. Улс яг энэ хэвээр байна. Эндээс харсан төгсгөл цуглуулгад орохгүй.'],
+  nm_real: ['Back to what happened', 'Болсон явдал руу буцах'],
+  nm_would: ['Then, in 2050', 'Тэгвэл 2050 онд'],
+  nm_picture: ['Save her picture', 'Зургийг нь хадгалах'],
+  nm_cardAsk: ['How would her life go in your Mongolia?', 'Таны Монголд Номин яаж амьдрах бол?'],
+
+  book_nomin: ['Nomin’s endings', 'Номины төгсгөлүүд'],
+  nh_ger: ['Ger district, Ulaanbaatar', 'Улаанбаатар, гэр хороолол'],
+  nh_steppe: ['A herding family in the west', 'Баруун аймгийн малчин айл'],
+  nh_gobi: ['A mining town in the Gobi', 'Говийн уурхайн суурин'],
+
+  // ---------- 1. What to learn ----------
+  nl_ger_n: ['I’m Nomin. I live in a ger district with my mother. The smoke made me cough this winter and I missed two weeks of school.', 'Сайн байна уу? Би Номин байна. Гэр хороололд ээжтэйгээ амьдардаг. Энэ өвөл утаанаас болоод ханиаж, хоёр долоо хоног хичээлдээ явсангүй.'],
+  nl_ger_y: ['I’m Nomin. I live in a ger district with my mother. There was less smoke this winter. I can see the mountain from my classroom now.', 'Сайн байна уу? Би Номин байна. Гэр хороололд ээжтэйгээ амьдардаг. Энэ өвөл утаа багассан. Одоо ангийн цонхоор уул харагддаг болсон.'],
+  nl_steppe_n: ['I’m Nomin. We are herders. The grass was thin this summer, and my mother had to sell some sheep.', 'Сайн байна уу? Би Номин байна. Манайх малчин айл. Энэ зун өвс муу ургасан болохоор ээж хэдэн хонио зарсан.'],
+  nl_steppe_y: ['I’m Nomin. We are herders. The grass was good this summer. I looked after the lambs every day.', 'Сайн байна уу? Би Номин байна. Манайх малчин айл. Энэ зун өвс сайхан ургасан. Би өдөр бүр хурга хариулсан.'],
+  nl_gobi_n: ['I’m Nomin. We live next to a mine in the Gobi. My mother cooks for the miners. They dig day and night now, so she comes home late.', 'Сайн байна уу? Би Номин байна. Говьд уурхайн хажууд амьдардаг. Ээж уурхайн гал тогоонд ажилладаг. Одоо уурхай өдөр шөнөгүй ажиллаж байгаа болохоор ээж орой ирдэг.'],
+  nl_gobi_y: ['I’m Nomin. We live next to a mine in the Gobi. My mother cooks for the miners. On Sundays we walk in the dunes.', 'Сайн байна уу? Би Номин байна. Говьд уурхайн хажууд амьдардаг. Ээж уурхайн гал тогоонд ажилладаг. Ням гарагт хоёулаа элсэн манхан дээр зугаалдаг.'],
+  nq_dream: ['What should I learn after school?', 'Би хичээлээ тараад юу сурвал дээр вэ?'],
+  na_dream_build: ['Join the robot club', 'Робот угсарч сураарай'], na_dream_build_t: ['She may become an engineer.', 'Том болоод инженер болж магадгүй.'], na_dream_build_r: ['I connected my first motor today. It turned the wrong way, but it turned!', 'Өнөөдөр анхны моторынхоо утсыг холболоо. Буруу тийшээ эргэсэн ч эргэсэн шүү!'],
+  na_dream_heal: ['Learn first aid', 'Анхны тусламж сураарай'], na_dream_heal_t: ['She may become a doctor.', 'Том болоод эмч болж магадгүй.'], na_dream_heal_r: ['Mom cut her finger and I bandaged it. She says it was a bit too big.', 'Ээж хуруугаа зүсчихсэн. Би өөрөө боож өгсөн. Ээж «Арай том боолоо» гээд инээсэн.'],
+  na_dream_land: ['Learn from your grandfather', 'Өвөөгөөсөө мал, ургамал таньж сураарай'], na_dream_land_t: ['She may work with animals and nature.', 'Том болоод мал, байгальтай ажиллаж магадгүй.'], na_dream_land_r: ['Grandpa taught me ten kinds of grass. I can name four.', 'Өвөө арван өвсний нэр зааж өгсөн. Би одоохондоо дөрвийг нь таньдаг.'],
+  na_dream_art: ['Make short films', 'Богино кино хийж сураарай'], na_dream_art_t: ['She may work in film and art.', 'Том болоод кино, урлагт ажиллаж магадгүй.'], na_dream_art_r: ['My first film is ready. Our cat has the main role.', 'Анхны кино маань бэлэн боллоо. Манай муур гол дүрд нь тоглосон.'],
+
+  // ---------- 2. Her mother ----------
+  nl_mom_build_y: ['Our robot team came third in the country. My teacher says I should become an engineer.', 'Манай робот улсын тэмцээнд гуравдугаар байр эзэллээ. Багш намайг инженер болоорой гэсэн.'],
+  nl_mom_build_n: ['The robot club closed because nobody can use robots here. I build mine in the kitchen now.', 'Роботын дугуйлан маань хаагдсан. Багш маань ажил олж чадалгүй явчихсан. Би одоо гэртээ угсардаг.'],
+  nl_mom_heal_y: ['I help at the hospital on Saturdays. A nurse taught me to take blood pressure.', 'Би бямба гарагт эмнэлэгт тусалдаг болсон. Сувилагч эгч даралт үзэж сургасан.'],
+  nl_mom_heal_n: ['Our hospital has one doctor and a very long line. I write down the names of the people waiting.', 'Манай эмнэлэгт ганц эмчтэй. Дараалал нь их урт. Би хүлээж байгаа хүмүүсийн нэрийг бичиж тусалдаг.'],
+  nl_mom_land_y: ['Grandpa and I planted thirty trees. Twenty-five of them are growing.', 'Өвөөтэйгөө гучин мод тарьсан. Хорин тав нь ургаж байна.'],
+  nl_mom_land_n: ['Grandpa lost half of his animals this winter. The pasture is worn out. He hardly talks.', 'Энэ өвөл өвөө малынхаа талыг алдсан. Бэлчээр нь муудсан. Өвөө одоо бараг ярихгүй байгаа.'],
+  nl_mom_art_y: ['We showed my film in public. Sixty people came, and my teacher cried.', 'Миний киног олны өмнө гаргасан. Жаран хүн ирж үзлээ. Багш маань уйлсан.'],
+  nl_mom_art_n: ['I made a new film, but there is nowhere to show it. My classmates watched it on my phone.', 'Би шинэ кино хийсэн. Гэхдээ гаргах газар байхгүй болохоор ангийнхандаа утсаараа үзүүлсэн.'],
+  nq_mom: ['My mother wants to go and work in Korea. What should I tell her?', 'Ээж Солонгост ажиллахаар явъя гэж байна. Би юу гэж хэлэх вэ?'],
+  na_mom_go: ['Let her go', 'Явахыг нь дэмжээрэй'], na_mom_go_t: ['There will be money for your studies, but she will be far away.', 'Номин сурах мөнгөтэй болно. Гэхдээ ээж нь хол байна.'], na_mom_go_r: ['I took her to the airport. I said I wouldn’t cry. I did, a little.', 'Ээжийгээ онгоцны буудал дээр үдээд ирлээ. Уйлахгүй гэсэн ч жаахан уйлсан.'],
+  na_mom_stay: ['Ask her to stay', '«Битгий яваач» гэж хэлээрэй'], na_mom_stay_t: ['You will be together, but money will be short.', 'Хамтдаа байна. Гэхдээ мөнгө хүрэлцэхгүй.'], na_mom_stay_r: ['She is staying. We made buuz together tonight.', 'Ээж явахаа больсон. Орой хоёулаа бууз хийж идлээ.'],
+  na_mom_work: ['Help her find work here', 'Эндээс ажил олоход нь туслаарай'], na_mom_work_t: ['She stays, and there is money too.', 'Ээж нь хажууд нь байна, мөнгө ч бий болно.'], na_mom_work_r: ['Mom got a job! She starts tomorrow and has already ironed her shirt twice.', 'Ээж ажилд орлоо! Маргааш эхэлнэ. Цамцаа хоёр удаа индүүдсэн.'],
+
+  // ---------- 3. Where to study ----------
+  nl_study_go: ['Mom sends money from Korea every month. We talk on video every Sunday.', 'Ээж Солонгосоос сар бүр мөнгө явуулдаг. Ням гараг бүр видеогоор ярьдаг.'],
+  nl_study_stay: ['Mom and I are still together. Money is short, so I work in a shop in the evenings.', 'Ээжтэйгээ хамт амьдарсаар байгаа. Мөнгө хүрэлцэхгүй болохоор би оройд дэлгүүрт ажилладаг.'],
+  nl_study_work: ['Mom likes her work. Some days she comes home later than me.', 'Ээж ажилдаа дуртай. Заримдаа надаас ч орой ирдэг.'],
+  nl_study_none: ['I finish school this year. Everybody in my class talks about where they will go.', 'Би энэ жил сургуулиа төгсөнө. Ангийнхан маань бүгд хаашаа явахаа ярьж байна.'],
+  nq_study: ['Where should I study next?', 'Би цааш хаана сурвал дээр вэ?'],
+  na_study_home: ['At a university in Mongolia', 'Монголдоо их сургуульд сураарай'], na_study_home_t: ['Close to family and friends.', 'Гэр бүл, найзуудтайгаа ойр байна.'], na_study_home_r: ['I got in! Classes start in September.', 'Би тэнцлээ! Хичээл есдүгээр сард эхэлнэ.'],
+  na_study_abroad: ['At a university abroad', 'Гадаадад их сургуульд сураарай'], na_study_abroad_t: ['She will see a lot. Nobody knows if she will come back.', 'Их юм үзэж сурна. Гэхдээ буцаж ирэх эсэхийг хэн ч мэдэхгүй.'], na_study_abroad_r: ['My visa is here. Half of my suitcase is dried curds.', 'Виз маань гарлаа. Чемоданы тал нь ааруул болчихсон.'],
+  na_study_trade: ['At a trade school', 'Мэргэжлийн сургуульд сураарай'], na_study_trade_t: ['She learns by doing and works in two years.', 'Гараараа хийж сурна. Хоёр жилийн дараа ажилд орно.'], na_study_trade_r: ['First day done. My hands hurt, and I like it.', 'Эхний өдөр дууслаа. Гар өвдөж байгаа ч надад таалагдсан.'],
+
+  // ---------- 4. Temuulen's idea ----------
+  nl_way_home: ['I’m in my third year at university. Before exams I sleep four hours a night.', 'Би их сургуулийн гуравдугаар курст сурч байна. Шалгалтын үеэр дөрвөн цаг л унтдаг.'],
+  nl_way_abroad: ['I’m used to life here now. I still check the weather in Ulaanbaatar every morning.', 'Би эндхийн амьдралд дассан. Гэхдээ өглөө бүр Улаанбаатарын цаг агаарыг хардаг.'],
+  nl_way_trade: ['I’ve been working for half a year. I bought Mom boots with my first salary.', 'Ажилд ороод хагас жил боллоо. Анхны цалингаараа ээждээ гутал авч өгсөн.'],
+  nq_way: ['My classmate Temuulen wants us to start something together. What should I do?', 'Ангийн найз Тэмүүлэн «Хоёулаа юм эхлүүлье» гэж байна. Би яах вэ?'],
+  na_way_start: ['Start it together', 'Хамтдаа эхлүүлээрэй'],
+  na_way_start_build: ['A company that makes heaters without smoke. It can also fail.', 'Утаагүй халаагуур хийдэг компани байгуулна. Бүтэлгүйтэж ч магадгүй.'],
+  na_way_start_heal: ['An app that connects people in the countryside with a doctor. It can also fail.', 'Хөдөөний хүн эмчтэй видеогоор ярьдаг апп хийнэ. Бүтэлгүйтэж ч магадгүй.'],
+  na_way_start_land: ['A company that makes wool clothes. It can also fail.', 'Ноосон хувцас хийдэг компани байгуулна. Бүтэлгүйтэж ч магадгүй.'],
+  na_way_start_art: ['A film studio. It can also fail.', 'Кино студи байгуулна. Бүтэлгүйтэж ч магадгүй.'],
+  na_way_start_r: ['We registered the company. Our office is Temuulen’s garage.', 'Компаниа бүртгүүлчихлээ. Оффис маань Тэмүүлэнгийн гараж.'],
+  na_way_safe: ['Get experience first', 'Эхлээд туршлага хуримтлуулаарай'], na_way_safe_t: ['Less risk. She learns on the job.', 'Эрсдэл бага. Ажил дээрээ сурна.'], na_way_safe_r: ['Temuulen was a little sad, but understood.', 'Тэмүүлэн жаахан гомдсон ч ойлгосон.'],
+  na_way_help: ['Volunteer for a year', 'Нэг жил сайн дурын ажил хийгээрэй'], na_way_help_t: ['No pay, but many people will know her.', 'Цалингүй. Гэхдээ олон хүнтэй танилцана.'], na_way_help_r: ['I teach the neighborhood children after school now.', 'Одоо хөршийн хүүхдүүдэд хичээл зааж байгаа.'],
+
+  // ---------- 5. Where to live ----------
+  nl_place_start_y: ['The company earns money now. There are eight of us.', 'Манай компани ашигтай ажиллаж эхэллээ. Одоо наймуулаа болсон.'],
+  nl_place_start_n: ['The company is close to shutting down. We haven’t paid rent for two months.', 'Манай компани хаагдах дөхөж байна. Хоёр сар түрээсээ төлөөгүй.'],
+  nl_place_safe_y: ['I found work in my own field. The pay is good enough.', 'Мэргэжлээрээ ажилд орлоо. Цалин нь болж байна.'],
+  nl_place_safe_n: ['I can’t find work in my field. I drive a taxi for now.', 'Мэргэжлээрээ ажил олдохгүй байна. Одоохондоо такси барьж байгаа.'],
+  nl_place_help_: ['I have taught two hundred children. They all say hello when they see me.', 'Би хоёр зуун хүүхдэд хичээл заасан. Гудамжинд таарвал бүгд мэндэлдэг.'],
+  nq_place: ['Where should I live now?', 'Одоо хаана амьдарвал дээр вэ?'],
+  na_place_ub: ['In Ulaanbaatar', 'Улаанбаатарт амьдраарай'], na_place_ub_t: ['The most jobs, and the most traffic.', 'Ажил хамгийн олон. Замын түгжрэл ч их.'], na_place_ub_r: ['I rented a small flat. The window looks at a traffic jam.', 'Жижигхэн байр түрээслэв. Цонхоор нь замын түгжрэл харагддаг.'],
+  na_place_land: ['In the countryside', 'Хөдөө, орон нутагт амьдраарай'], na_place_land_t: ['People with skills are needed most there.', 'Мэргэжилтэй хүн тэнд хамгийн их дутдаг.'], na_place_land_r: ['We’ve moved in. The neighbors brought milk on the first day.', 'Нүүгээд ирлээ. Хөршүүд эхний өдөр л сүү авчирч өгсөн.'],
+  na_place_away: ['Abroad', 'Гадаадад амьдраарай'], na_place_away_t: ['Higher pay, far from home.', 'Цалин өндөр. Гэхдээ гэрээсээ хол.'], na_place_away_r: ['I got the work visa. Mom told me to dress warmly. Three times.', 'Ажлын виз маань гарлаа. Ээж «Дулаан хувцаслаарай» гэж гурван удаа хэлсэн.'],
+
+  // ---------- 6. Temuulen asks ----------
+  nl_love_ub_y: ['The air in the city is clean. I go running every morning.', 'Улаанбаатарын агаар цэвэр болсон. Би өглөө бүр гүйдэг.'],
+  nl_love_ub_n: ['Smoke again this winter. I go to work in a mask.', 'Энэ өвөл бас л утаатай байна. Ажилдаа маск зүүгээд явдаг.'],
+  nl_love_land_y: ['Our town is growing. We even got a coffee shop this year.', 'Манай сум томорч байна. Энэ жил кофе шоп хүртэл нээгдсэн.'],
+  nl_love_land_n: ['Young people keep leaving, and our town has gone quiet. I’m still here.', 'Залуучууд нүүгээд манай сум чимээгүй болсон. Би л үлдсэн.'],
+  nl_love_away_y: ['There are many job ads from Mongolia now. I saved a few.', 'Монголд ажлын зар олон гардаг болсон байна. Би хэдийг нь хадгалсан.'],
+  nl_love_away_n: ['They have everything here, except Mom’s tea.', 'Энд бүх юм бий. Зөвхөн ээжийн цай л алга.'],
+  nq_love: ['Temuulen asked me to get married! What do I say?', 'Тэмүүлэн надад гэрлэх санал тавилаа! Би юу гэж хэлэх вэ?'],
+  na_love_yes: ['Say yes', 'Зөвшөөрөөрэй'], na_love_yes_t: ['They start a family.', 'Хоёулаа айл болно.'], na_love_yes_r: ['I said yes. You are invited to the wedding!', 'Би «Тэгье» гэсэн. Таныг хуримандаа урина шүү!'],
+  na_love_wait: ['Ask for time', '«Жаахан хүлээгээч» гэж хэлээрэй'], na_love_wait_t: ['Work comes first for now.', 'Одоохондоо ажлаа бодно.'], na_love_wait_r: ['Temuulen said, “I’m not in a hurry.”', 'Тэмүүлэн «Би яарахгүй ээ» гэсэн.'],
+  na_love_no: ['Stay friends', 'Найзаараа үлдээрэй'], na_love_no_t: ['She keeps a good friend.', 'Сайн найзаа алдахгүй.'], na_love_no_r: ['It was hard to say. We still had lunch together afterward.', 'Хэлэхэд хэцүү байсан. Гэхдээ дараа нь хоёулаа хамт хоол идсэн.'],
+
+  // ---------- 7. The test ----------
+  nl_test_build: ['I lead a new factory project now, with a team of forty.', 'Би шинэ үйлдвэрийн төсөл ахалж байна. Манай баг дөчин хүнтэй.'],
+  nl_test_heal: ['I lead the project for a new hospital. People from three districts will use it.', 'Би шинэ эмнэлгийн төсөл ахалж байна. Гурван сумын хүн ирж үзүүлнэ.'],
+  nl_test_land: ['I lead a project to bring back a thousand hectares of pasture.', 'Би мянган га бэлчээр сэргээх төсөл ахалж байна.'],
+  nl_test_art: ['I lead the project for a children’s film center.', 'Би хүүхдийн кино төв нээх төсөл ахалж байна.'],
+  nl_test_hard: ['Work is hard to find, so I’m opening my own small workshop.', 'Ажил олдохгүй болохоор өөрөө жижиг газар нээх гэж байна.'],
+  nq_test: ['An official says my permit will be quick if I pay. What should I do?', 'Нэг дарга «Мөнгө өгвөл зөвшөөрлийг чинь хурдан гаргаж өгье» гэлээ. Би яах вэ?'],
+  na_test_wait: ['Say no and wait in line', 'Татгалзаад дарааллаа хүлээгээрэй'], na_test_wait_t: ['Slow, but nothing to hide.', 'Удаан. Гэхдээ хэнээс ч нуух юм байхгүй.'], na_test_wait_r: ['I said no. I’m number 87 in the line.', 'Би татгалзсан. Одоо дараалалд наян долоод явж байна.'],
+  na_test_tell: ['Report the official', 'Тэр даргыг мэдээлээрэй'], na_test_tell_t: ['With good government the official answers for it. Without it, Nomin pays the price.', 'Засаглал сайн бол дарга хариуцлага хүлээнэ. Муу бол Номин өөрөө хохирно.'], na_test_tell_r: ['I reported it. My hands were shaking.', 'Би мэдээлчихлээ. Гар маань чичирч байсан.'],
+  na_test_pay: ['Pay', 'Мөнгийг нь өгчихөөрэй'], na_test_pay_t: ['The permit comes tomorrow. The truth may come later.', 'Зөвшөөрөл маргааш гарна. Гэхдээ хожим илэрч магадгүй.'], na_test_pay_r: ['I have the permit. I don’t feel happy about it.', 'Зөвшөөрөл маань гарлаа. Гэхдээ огт баярлахгүй байна.'],
+  nl_back_y: ['I got a job offer from Mongolia today. I like my work here too.', 'Өнөөдөр Монголоос ажлын санал ирлээ. Гэхдээ эндхийн ажил маань ч сайн байгаа.'],
+  nl_back_n: ['Work goes well here. In autumn I miss home the most.', 'Эндхийн ажил маань сайн байгаа. Гэхдээ намар болохоор гэрээ их санадаг.'],
+  nq_back: ['Should I go home to Mongolia?', 'Би Монголдоо буцах уу?'],
+  na_test_back: ['Come home', 'Буцаад ирээрэй'], na_test_back_t: ['Whether she finds work depends on the country.', 'Ажилтай болох эсэх нь улс ямар байгаагаас шалтгаална.'], na_test_back_r: ['I bought the ticket. One way.', 'Тийзээ авчихлаа. Зөвхөн ирэх талын тийз.'],
+  na_test_afar: ['Help from there', 'Тэндээсээ туслаарай'], na_test_afar_t: ['She stays, and teaches young people in Mongolia online.', 'Тэндээ амьдарч, Монголын залууст онлайнаар хичээл заана.'], na_test_afar_r: ['My first online class had eleven students. One was asleep.', 'Анхны онлайн хичээлд арван нэгэн хүн ирсэн. Нэг нь унтаж байсан.'],
+  na_test_stay: ['Stay there', 'Тэндээ амьдраарай'], na_test_stay_t: ['Her life is there now.', 'Амьдрал нь одоо тэнд байгаа.'], na_test_stay_r: ['All right. I’ll still visit every summer.', 'За. Гэхдээ зун бүр очно шүү.'],
+
+  // ---------- Her 2050 ----------
+  ne_court: ['On trial', 'Шүүх дээр'], ne_court_t: ['Nomin admitted in court that she had paid. Today she tells students what it cost her.', 'Номин авлига өгснөө шүүх дээр хүлээсэн. Одоо оюутнуудад алдаагаа ярьж, анхааруулдаг.'],
+  ne_uneasy: ['A secret', 'Хэнд ч хэлээгүй нууц'], ne_uneasy_t: ['Nomin is rich and well known. She never says how she got her first permit.', 'Номин баян, алдартай болсон. Гэхдээ анхны зөвшөөрлөө яаж авснаа хэнд ч хэлдэггүй.'],
+  ne_member: ['Nomin, member of parliament', 'Их Хурлын гишүүн Номин'], ne_member_t: ['She started as a volunteer and once reported a corrupt official. Now she writes the laws.', 'Номин сайн дурын ажлаас эхэлж, авлига авсан даргыг илчилсэн. Одоо өөрөө хууль батлалцдаг.'],
+  ne_brave: ['The one who spoke up', 'Чимээгүй өнгөрөөгүй хүн'], ne_brave_t: ['The official lost the job. Permits are online and free now, for everybody.', 'Тэр дарга ажлаасаа халагдсан. Одоо хүн бүр зөвшөөрлөө онлайнаар, үнэгүй авдаг.'],
+  ne_alone: ['Left alone', 'Ганцаараа үлдсэн'], ne_alone_t: ['Nomin told the truth and nobody protected her. She lost her project. Young people still remember what she did.', 'Номин үнэнийг хэлсэн ч хэн ч хамгаалаагүй. Төслөө алдсан. Гэхдээ залуус түүний хийснийг мартаагүй.'],
+  ne_bridge: ['Teacher across the border', 'Хилийн чанад дахь багш'], ne_bridge_t: ['Nomin lives abroad. Three thousand young people in Mongolia learned their work in her online classes.', 'Номин гадаадад амьдардаг. Түүний онлайн хичээлээр Монголын гурван мянган залуу мэргэжилтэй болсон.'],
+  ne_twenty: ['Back with twenty others', 'Хорин хүнтэй буцаж ирсэн'], ne_twenty_t: ['Nomin came home and brought twenty Mongolians who had worked abroad. They run a company together.', 'Номин гадаадад ажиллаж байсан хорин монголтой хамт нутагтаа ирсэн. Одоо бүгд нэг компанид ажилладаг.'],
+  ne_abroadshop: ['A workshop abroad', 'Гадаадад засварын газартай'], ne_abroadshop_t: ['Nomin has her own repair shop abroad. Two young Mongolians work for her.', 'Номин гадаадад өөрийн засварын газартай. Хоёр монгол залууг ажилд авсан.'],
+  ne_awaybuild: ['Building bridges abroad', 'Гадаадад гүүр барьдаг инженер'], ne_awaybuild_t: ['Nomin helped build one of the longest bridges in the world. She still dreams of building one at home.', 'Номин дэлхийн хамгийн урт гүүрүүдийн нэгийг барилцсан. Нутагтаа гүүр барихыг мөрөөддөг хэвээр.'],
+  ne_awayheal: ['A surgeon abroad', 'Гадаадад ажилладаг мэс засалч'], ne_awayheal_t: ['Nomin works in a large hospital abroad. She sees every patient from Mongolia herself.', 'Номин гадаадын том эмнэлэгт ажилладаг. Монголоос ирсэн өвчтөн бүрийг өөрөө үздэг.'],
+  ne_awayland: ['Trees in the desert', 'Цөлд мод тарьдаг эрдэмтэн'], ne_awayland_t: ['Nomin teaches four countries how to stop deserts from growing. Mongolia hasn’t called yet.', 'Номин дөрвөн улсад цөлжилтийг зогсоох арга заасан. Монголоос урилга ирээгүй л байна.'],
+  ne_awayart: ['A prize for “Mom’s Tea”', '«Ээжийн цай» киноны шагнал'], ne_awayart_t: ['Nomin’s film won a big prize abroad. It tells the story of a mother who worked far from home.', 'Номины кино гадаадад том шагнал авсан. Гэрээсээ хол ажилласан ээжийн тухай кино.'],
+  ne_teacher: ['Country teacher', 'Сумын багш'], ne_teacher_t: ['Nomin teaches in a small town. Two of her students won medals this year.', 'Номин сумандаа багшилдаг. Хоёр сурагч нь энэ жил олимпиадад медаль авсан.'],
+  ne_khoroo: ['Head of the neighborhood', 'Хорооны дарга'], ne_khoroo_t: ['Nomin runs her neighborhood office. The first thing she built was a playground.', 'Номин хорооныхоо дарга болсон. Хамгийн түрүүнд хүүхдийн тоглоомын талбай байгуулсан.'],
+  ne_space: ['A Mongolian satellite', 'Монгол хиймэл дагуул'], ne_space_t: ['Nomin’s team launched a satellite that warns herders of hard winters and fires. All its engineers studied in Mongolia.', 'Номины баг зуд, түймрээс сэрэмжлүүлдэг хиймэл дагуул хөөргөсөн. Инженерүүд нь бүгд Монголдоо сурсан.'],
+  ne_village: ['Forty jobs in a small town', 'Сумандаа дөчин хүнийг ажилтай болгосон'], ne_village_t: ['Nomin’s company is in the countryside. Six families moved back from the city to work there.', 'Номины компани хөдөө байдаг. Тэнд ажиллахаар зургаан айл хотоос буцаж нүүж ирсэн.'],
+  ne_cobuild: ['Heat without smoke', 'Утаагүй халаагуур'], ne_cobuild_t: ['A hundred thousand homes use the heater that Nomin and Temuulen made. They sell it abroad too.', 'Номин, Тэмүүлэн хоёрын халаагуурыг зуун мянган айл хэрэглэдэг. Одоо гадаадад ч зардаг.'],
+  ne_coheal: ['A doctor on every phone', 'Утсаар үздэг эмч'], ne_coheal_t: ['People in the countryside see a doctor through Nomin and Temuulen’s app. They no longer drive for hours.', 'Хөдөөний хүмүүс Номин, Тэмүүлэн хоёрын аппаар эмчид үзүүлдэг. Одоо олон цаг машинаар явах шаардлагагүй.'],
+  ne_coland: ['Mongolian wool, worn everywhere', 'Дэлхий даяар өмсдөг монгол ноос'], ne_coland_t: ['Ten countries buy their sweaters. Nomin and Temuulen buy the wool straight from four hundred herders.', 'Номин, Тэмүүлэн хоёрын цамцыг арван улсад зардаг. Ноосоо дөрвөн зуун малчнаас шууд авдаг.'],
+  ne_coart: ['Head of a film studio', 'Кино студийн эзэн'], ne_coart_t: ['A million people watched the studio’s last film. The next one will be shot in the Gobi.', 'Студийнх нь сүүлийн киног сая хүн үзсэн. Дараагийн киногоо Говьд хийнэ.'],
+  ne_again: ['Starting again', 'Дахин эхэлж байгаа'], ne_again_t: ['The first company closed. Nomin has paid back the debt, and she and Temuulen have registered a new one.', 'Анхны компани нь хаагдсан. Номин өрөө төлж дуусаад, Тэмүүлэнтэй хамт шинэ компани бүртгүүлсэн.'],
+  ne_taxi: ['A taxi driver with a degree', 'Дипломтой таксичин'], ne_taxi_t: ['Nomin never found work in her field. She reads the job ads between two passengers.', 'Номин мэргэжлээрээ ажил олоогүй. Хүн хүлээх зуураа ажлын зар хардаг хэвээр.'],
+  ne_twojobs: ['Two jobs', 'Хоёр ажилтай'], ne_twojobs_t: ['Nomin works in one place by day and in another by night. One good job would be enough.', 'Номин өдөр нэг газар, орой өөр газар ажилладаг. Нэг сайн ажил олдвол хангалттай гэдэг.'],
+  ne_master: ['Golden hands', 'Алтан гартай мастер'], ne_master_t: ['Every builder in the city wants Nomin on the team. She has twelve apprentices.', 'Хотын барилгачид бүгд Номиныг багтаа авах гэдэг. Одоо арван хоёр шавьтай.'],
+  ne_ambulance: ['First to arrive', 'Түргэн тусламжийн сувилагч'], ne_ambulance_t: ['Nomin works in an ambulance. Last night two babies were born on the way.', 'Номин түргэн тусламжийн машинд ажилладаг. Өнгөрсөн шөнө замдаа хоёр нярай эх барьж авсан.'],
+  ne_drone: ['A herder with a drone', 'Дронтой малчин'], ne_drone_t: ['Nomin watches her herd with a drone. She has fewer animals than her grandfather and earns twice as much.', 'Номин малаа дроноор хардаг. Өвөөгөөсөө цөөн малтай ч хоёр дахин их орлоготой.'],
+  ne_garden: ['Tomatoes in January', 'Өвлийн хүлэмжийн эзэн'], ne_garden_t: ['Nomin has a greenhouse at the edge of the city. She sells fresh tomatoes even in January.', 'Номин хотын захад хүлэмжтэй. Нэгдүгээр сард ч шинэхэн улаан лооль зардаг.'],
+  ne_landbuild: ['She keeps the lights on', 'Сумынхаа гэрлийг хариуцдаг инженер'], ne_landbuild_t: ['Nomin looks after the power and heat of her town. It did not go out once this winter.', 'Номин сумынхаа цахилгаан, дулааныг хариуцдаг. Энэ өвөл нэг ч удаа тасраагүй.'],
+  ne_landheal: ['Country doctor', 'Сумын эмч'], ne_landheal_t: ['There used to be one doctor. Now there are four, and Nomin leads them.', 'Урьд нь ганц эмчтэй байсан суманд одоо дөрвөн эмч бий. Номин тэднийг ахалдаг.'],
+  ne_landland: ['The cranes came back', 'Бэлчээрт нь тогоруу буцаж ирсэн'], ne_landland_t: ['Cranes nest again on the pasture that Nomin brought back. Other towns come to learn how she did it.', 'Номины сэргээсэн бэлчээрт тогоруу дахин үүрлэдэг болсон. Хөрш сумынхан аргыг нь сурахаар ирдэг.'],
+  ne_landart: ['The cinema in the steppe', 'Хөдөөгийн кино театр'], ne_landart_t: ['Nomin opened a small cinema in her town. Every Friday all the seats are taken.', 'Номин сумандаа жижиг кино театр нээсэн. Баасан гараг бүр суудал дүүрдэг.'],
+  ne_ubbuild: ['Chief engineer', 'Ерөнхий инженер'], ne_ubbuild_t: ['Nomin planned the city’s new heating lines. Two hundred thousand people are warm because of them.', 'Номин нийслэлийн шинэ дулааны шугамын зургийг гаргасан. Хоёр зуун мянган хүн дулаан гэртэй болсон.'],
+  ne_ubheal: ['Children’s doctor', 'Хүүхдийн эмч'], ne_ubheal_t: ['Nomin works in a children’s hospital. The little ones ask for her by name.', 'Номин хүүхдийн эмнэлэгт ажилладаг. Багачууд «Номин эмчид үзүүлнэ» гэдэг.'],
+  ne_ubland: ['The grass that needs little rain', 'Ганд тэсвэртэй өвс'], ne_ubland_t: ['Nomin bred a grass that grows in dry years. Six provinces plant it now.', 'Номин гантай жил ч ургадаг өвс гаргаж авсан. Одоо зургаан аймагт тарьж байна.'],
+  ne_ubart: ['Film director', 'Кино найруулагч'], ne_ubart_t: ['Nomin’s film has been running in Ulaanbaatar for two months. Temuulen has seen it seven times.', 'Номины кино Улаанбаатарт хоёр сар гарч байна. Тэмүүлэн долоон удаа үзсэн.'],
+
+  nf_mom_home: ['Her mother came back from Korea and lives close by.', 'Ээж нь Солонгосоос буцаж ирсэн. Одоо Номинтой ойрхон амьдардаг.'],
+  nf_mom_far: ['Her mother still works in Korea. They talk every Sunday.', 'Ээж нь Солонгост ажилласаар байгаа. Ням гараг бүр ярьдаг.'],
+  nf_mom_near: ['She lives close to her mother.', 'Ээжтэйгээ ойрхон амьдардаг.'],
+  nf_mom_work: ['Her mother has retired and grows flowers.', 'Ээж нь тэтгэвэртээ гараад цэцэг тарьдаг болсон.'],
+  nf_mom_left: ['Her mother waits for her every summer.', 'Ээж нь зун бүр Номиныг хүлээдэг.'],
+  nf_love_air: ['She married Temuulen. Their daughter plays outside all winter.', 'Тэмүүлэнтэй гэрлэж, охинтой болсон. Охин нь өвөлжингөө гадаа тоглодог.'],
+  nf_love_smoke: ['She married Temuulen. Their daughter coughs every winter because of the smoke.', 'Тэмүүлэнтэй гэрлэж, охинтой болсон. Охин нь утаанаас болж өвөл бүр ханиалгадаг.'],
+  nf_love_away: ['She married Temuulen. Their daughter knows only a few words of Mongolian.', 'Тэмүүлэнтэй гэрлэж, охинтой болсон. Охин нь монголоор цөөхөн үг мэддэг.'],
+  nf_love_wait: ['She and Temuulen are getting married this summer, at last.', 'Тэмүүлэнтэй энэ зун гэрлэх гэж байна. Олон жил хүлээлгэсэн.'],
+  nf_love_no: ['Temuulen is still her best friend.', 'Тэмүүлэн одоо ч хамгийн сайн найз нь.'],
 });
 
 // THE GAME ENGINE. No text and no Mongolia facts live here, so another country can
@@ -11262,27 +11520,58 @@ function makeEngine(eco, fac, regions, help, ties, choices = { asks: {}, roads: 
     goals, score, wish, replay, lookBack, searcher };
 }
 
-// NOMIN'S STORY. Her life follows the player's choices. `abroad` is remembered in the game.
-function nominNext(state, report) {
-  const m = state.m, abroad = !!state.abroad, goodJobs = m.jobs >= 57;
-  const school = state.built.some((b) => b.id === 'schools');
-  // The long game has more turns, so her age decides which part of the story comes next.
-  const part = { 12: 0, 13: 0, 18: 2, 19: 2, 24: 4, 25: 4, 30: 6, 31: 6, 33: 7 }[report.age];
-  switch (part) {
-    case 0: return { line: m.air < 45 ? 'n13_smoke' : 'n13_clear', abroad: false };
-    case 2: return school ? { line: 'n18_school', abroad: false } : { line: 'n18_away', abroad: true };
-    case 4:
-      if (abroad) return goodJobs && m.variety >= 45 ? { line: 'n23_back', abroad: false } : { line: 'n23_stay', abroad: true };
-      return { line: goodJobs ? 'n23_job' : 'n23_nojob', abroad: false };
-    case 6:
-      if (abroad) return goodJobs && m.air >= 50 ? { line: 'n28_back', abroad: false } : { line: 'n28_stay', abroad: true };
-      return goodJobs ? { line: 'n28_lead', abroad: false } : { line: 'n28_leave', abroad: true };
-    case undefined: return { line: null, abroad }; // no news from her this time
-    default:
-      if (abroad) return { line: 'n33_away', abroad: true };
-      if (!goodJobs) return { line: 'n33_hard', abroad: false };
-      return { line: m.air >= 50 ? 'n33_home' : 'n33_homeSmog', abroad: false };
+// NOMIN'S LIFE, the steps. It is worked out only from two things kept in the game: what the country was like
+// at each letter (snaps) and what the player answered (says). The same two always give the same life, so a
+// "what if" is the same sum with another answer. The rules are in country/mongolia-nomin.js.
+const homeOf = (start) => Object.keys(NOMIN.homes).find((k) => NOMIN.homes[k].starts.includes(start)) || 'ger';
+// Which letter comes at the end of which turn.
+function letterTurns(turns) {
+  const list = NOMIN.letters.filter((l) => turns.length >= 8 || !l.long), out = []; let n = 0;
+  turns.forEach((y, i) => { const l = i === turns.length - 1 ? list.at(-1) : list[n]; if (l && y.age >= l.from && (l.id !== 'end' || i === turns.length - 1)) { out.push({ turn: i, id: l.id, age: y.age, year: y.to }); n++; } });
+  return out;
+}
+// What she sees of the country when she writes.
+function nominSees(engine, s) {
+  const live = engine.live(s), per = {}; for (const b of live) if (!engine.PROJECTS[b.id].program) per[b.at] = (per[b.at] || 0) + 1;
+  const plan = s.history.length ? s.history.at(-1).plan : {};
+  return { jobs: s.m.jobs, air: s.m.air, fair: s.m.delivery, skills: s.m.skills, schools: live.some((b) => b.id === 'schools'), grass: s.m.grass, near: Math.max(0, ...Object.keys(per).filter((p) => p !== engine.CITY).map((p) => per[p])), dig: plan.speed === 'fast', has: Object.keys(NOMIN.field).filter((k) => NOMIN.field[k].some((id) => live.some((b) => b.id === id))) };
+}
+const rounded = (v) => Math.round(v); // she goes by the whole numbers that the player sees
+function nominLife(home, snaps, says) {
+  const x = { home }, pages = [], N = NOMIN.needs, H = NOMIN.homes[home];
+  for (const l of NOMIN.letters) {
+    const s = snaps[l.id]; if (!s) continue;
+    const jobs = rounded(s.jobs) >= N.jobs, air = rounded(s.air) >= N.air, mine = s.has.includes(x.dream || H.dream), dream = x.dream || H.dream;
+    if (l.id === 'end') {
+      const y = { ...x, dream, study: x.study || 'home', way: x.way || 'safe', place: x.place || 'ub', jobs, ok: jobs && mine, fair: rounded(s.fair) >= N.fair, skills: rounded(s.skills) >= NOMIN.space };
+      y.back = y.place === 'away' && y.test === 'back'; if (y.back) y.place = 'ub';
+      const id = Object.keys(NOMIN.endings).find((k) => NOMIN.endings[k].if(y)), away = y.place === 'away', good = y.place === 'land' || air;
+      pages.push({ id: 'end', end: id, dream, place: y.place, family: [x.mom && 'nf_mom_' + (x.mom === 'go' ? (jobs && !away ? 'home' : 'far') : away ? 'left' : x.mom === 'work' ? 'work' : 'near'), x.love && 'nf_love_' + (x.love === 'yes' ? (away ? 'away' : good ? 'air' : 'smoke') : x.love)].filter(Boolean) });
+      break;
+    }
+    const abroad = l.id === 'test' && x.place === 'away', yes = (v) => (v ? 'y' : 'n');
+    const line = {
+      dream: () => `nl_${home}_${yes(home === 'ger' ? rounded(s.air) >= 45 : home === 'steppe' ? rounded(s.grass) >= 50 : !s.dig)}`,
+      mom: () => `nl_mom_${dream}_${yes(mine)}`, study: () => 'nl_study_' + (x.mom || 'none'), way: () => 'nl_way_' + (x.study || 'home'),
+      place: () => `nl_place_${x.way || 'safe'}_${x.way === 'help' ? '' : yes(x.way === 'start' ? mine : jobs && mine)}`,
+      love: () => `nl_love_${x.place || 'ub'}_${yes(x.place === 'land' ? s.near >= N.town : x.place === 'away' ? jobs : air)}`,
+      test: () => (abroad ? 'nl_back_' + yes(jobs) : 'nl_test_' + (jobs ? dream : 'hard')),
+    }[l.id]();
+    // closed: what is missing before this answer is possible.
+    const closed = { mom_work: !jobs && 'jobs', study_home: !s.schools && 'schools', study_abroad: x.mom === 'stay' && 'money', place_land: s.near < N.near && 'near' };
+    const ways = (abroad ? l.away : l.ways).map((k) => ({ k, no: closed[`${l.id}_${k}`] || null })), said = says[l.id], open = (k) => ways.some((w) => w.k === k && !w.no);
+    const own = { dream: H.dream, mom: jobs ? 'work' : 'go', study: open('home') ? 'home' : 'trade', way: 'safe', place: 'ub', love: 'yes', test: abroad ? (jobs ? 'back' : 'stay') : 'wait' }[l.id];
+    const way = said && open(said) ? said : own;
+    pages.push({ id: l.id, line, ask: abroad ? 'nq_back' : 'nq_' + l.id, ways, way, said: said || null, dream: l.id === 'dream' ? way : dream, place: x.place || null, abroad: x.study === 'abroad' && !x.place });
+    x[l.id] = way;
   }
+  return pages;
+}
+// Called when the years of a turn are over: is there a letter?
+function nominWrites(engine, state, turn) {
+  const l = letterTurns(engine.eco.turns).find((q) => q.turn === turn), old = state.nomin || { home: homeOf(engine.startOf(state.seed)), snaps: {}, says: {} };
+  state.nomin = l ? { ...old, snaps: { ...old.snaps, [l.id]: nominSees(engine, state) } } : old;
+  return l ? l.id : null;
 }
 
 // ORIGINAL ART, drawn in code. Small pictures (60 x 60) used on the map and on cards.
@@ -11358,21 +11647,11 @@ const SIGNS = {
   advice: '<path d="M12 3a6 6 0 0 0-3 11v3h6v-3a6 6 0 0 0-3-11zM10 21h4"/>', goals: '<path d="M5 21V4h13l-3 4 3 4H5"/>', laws: '<path d="M12 4v16M6 20h12M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z"/>',
   world: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3q-5 9 0 18M12 3q5 9 0 18"/>', people: '<circle cx="9" cy="8" r="4"/><path d="M2 20q0-7 7-7t7 7M16 5q4 1 3 6M18 14q4 1 4 6"/>', money: '<circle cx="12" cy="12" r="9"/><path d="M12 3l9 9H12zM12 21l-9-9h9z"/>',
   grass: '<path d="M4 21q1-8-2-12M9 21q0-10 1-16M14 21q-1-8 3-13M19 21q-1-5 3-8M2 21h20"/>', air: '<path d="M3 9h11q4 0 4-3t-3-3M3 14h15q3 0 3 3t-3 3M3 19h8"/>', help: '<path d="M8 9q0-5 4-5t4 4q0 3-4 5v2M12 19v1"/>',
+  letter: '<path d="M3 6h18v12H3z"/><path d="M3 7l9 7 9-7"/>',
   any: '<path d="M12 3l2.500 6.500L21 12l-6.500 2.500L12 21l-2.500-6.500L3 12l6.500-2.500z"/>',
 };
 const sign = (id) => `<svg class="sign s-${id}" viewBox="0 0 24 24" aria-hidden="true">${SIGNS[id]}</svg>`;
 
-// Nomin, drawn at each age from 10 to 33. Made up.
-function nominArt(age) {
-  const coat = age < 12 ? '#ff5a4d' : age < 16 ? '#2f7bff' : age < 21 ? '#ffc03d' : age < 26 ? '#149a7c' : age < 31 ? '#8a4bff' : '#ff5a4d';
-  const child = age < 16, face = child ? 15 : 14, cy = child ? 32 : 29;
-  const hair = child
-    ? `<path d="M17 32q-7 8-5 20M55 32q7 8 5 20" stroke="#1c1512" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="12" cy="53" r="3.500" fill="${coat}"/><circle cx="60" cy="53" r="3.500" fill="${coat}"/>`
-    : age < 26 ? '<path d="M19 28q-3 22 2 30h30q5-8 2-30z" fill="#1c1512"/>'
-      : '<path d="M20 28q-2 12 2 17h28q4-5 2-17z" fill="#1c1512"/><circle cx="36" cy="11" r="6" fill="#1c1512"/>';
-  const glasses = age > 20 && age < 31 ? '<g fill="none" stroke="#1a2160" stroke-width="1.400"><circle cx="30" cy="30" r="4.500"/><circle cx="42" cy="30" r="4.500"/><path d="M34.500 30h3"/></g>' : '';
-  return `<svg class="nomin" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="36" fill="#3f55e8"/><clipPath id="nc"><circle cx="36" cy="36" r="36"/></clipPath><g clip-path="url(#nc)"><path d="M0 58l18-14 14 9 16-12 24 16v20H0z" fill="#fff"/>${hair}<path d="M10 76q0-21 26-21t26 21z" fill="${coat}"/><path d="M36 55q-9 3-10 17M36 55l12 5" stroke="#ffc93d" stroke-width="2" fill="none"/><path d="M31 44h10v10q-5 5-10 0z" fill="#d99b74"/><ellipse cx="36" cy="${cy}" rx="${face}" ry="${face + 1}" fill="#efb68d"/><path d="M${36 - face - 1} ${cy + 1}q-1-19 ${face + 1}-19t${face + 1} 19q-3-9-9-11-8 5-${face + 8} 5-5 2-6 6z" fill="#1c1512"/><g fill="#1c1512"><circle cx="30" cy="${cy + 1}" r="1.700"/><circle cx="42" cy="${cy + 1}" r="1.700"/></g>${glasses}<g fill="#e5896b" opacity=".7"><circle cx="26.500" cy="${cy + 6}" r="2.600"/><circle cx="45.500" cy="${cy + 6}" r="2.600"/></g><path d="M32 ${cy + 8}q4 3.500 8 0" stroke="#8a3f28" stroke-width="1.600" fill="none" stroke-linecap="round"/></g></svg>`;
-}
 
 // SOUND EFFECTS. Every sound is made here by the page itself, so there are no recordings to load or license.
 // The aim is the sound of a serious news program or documentary: short muted clicks for the hand, real places and
@@ -12849,15 +13128,15 @@ const keeper = (key, empty) => {
     set(v) { now = v; try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* fine */ } },
   };
 };
-const book = keeper('nextgolia-book', () => ({ endings: [], animals: [], calls: [], chains: [], best: {}, daily: {}, last: null }));
+const book = keeper('nextgolia-book', () => ({ endings: [], animals: [], calls: [], chains: [], nomin: [], best: {}, daily: {}, last: null }));
 const turns = keeper('nextgolia-turns', () => ({ seed: 0, mode: '', level: '', list: [] })); // the country at the start of every turn of this game
 const note = (kind, ids) => { const b = book.get(), add = ids.filter((x) => !b[kind].includes(x)); if (add.length) book.set({ ...b, [kind]: [...b[kind], ...add] }); return add.length > 0; };
 const FINDS = ['endings', 'animals', 'calls'];
-const foundCount = () => FINDS.reduce((n, k) => n + book.get()[k].length, 0), findable = () => FINDS.reduce((n, k) => n + Object.keys(MOMENTS[k]).length, 0);
+const foundCount = () => FINDS.reduce((n, k) => n + book.get()[k].length, foundNomin()), findable = () => FINDS.reduce((n, k) => n + Object.keys(MOMENTS[k]).length, allNomin());
 const chainKeys = () => Object.keys(TEXT).filter((k) => /^(ch_|pair_)/.test(k));
 function saveTurn() {
   const g = app.game, old = turns.get(), same = old.seed === g.seed && old.mode === app.mode && old.level === app.level;
-  turns.set({ seed: g.seed, mode: app.mode, level: app.level, list: [...(same ? old.list.slice(0, g.turn) : []), { game: g, line: app.line }] });
+  turns.set({ seed: g.seed, mode: app.mode, level: app.level, list: [...(same ? old.list.slice(0, g.turn) : []), { game: g, letter: app.letter }] });
 }
 const savedTurns = () => { const s = turns.get(); return s.seed === app.game.seed && s.mode === app.mode && s.level === app.level && s.list.length === engine.LAST + 1 ? s.list : null; };
 
@@ -12984,7 +13263,7 @@ function theEnding(g) {
 // Runs once, when the last year is over.
 function finish() {
   const g = app.game, end = theEnding(g), n = points(g), slot = app.mode + '_' + app.level, b = book.get();
-  saveTurn(); app.fin = { ...end, fresh: note('endings', [end.id]) }; note('chains', g.links);
+  saveTurn(); app.fin = { ...end, fresh: note('endings', [end.id]), freshLife: !!herEnd() && note('nomin', [herEnd().end]) }; note('chains', g.links);
   const c = book.get(), next = { ...c, last: { mode: app.mode === 'learn' ? 'full' : app.mode, level: app.level } };
   if (!app.rewound) { next.best = { ...c.best, [slot]: Math.max(b.best[slot] || 0, n) }; if (app.daily) next.daily = { [app.daily]: Math.max(b.daily[app.daily] || 0, n) }; }
   book.set(next); app.page = app.battle ? 'score' : 'paper';
@@ -12998,7 +13277,7 @@ const endPages = {
     const g = app.game, f = app.fin, s = engine.score(g), order = Object.entries(s.goals).sort((a, b) => b[1] - a[1]), url = photo();
     return `<article class="news50"><header><b>${t('paperName')}</b><span>2050.12.31</span></header><h3>${t('end_' + f.id)}</h3><p class="stand">${t(`end_${f.id}_t`)}</p>${url ? `<img class="shot" src="${url}" alt="">` : ''}
         <p><b>${t('np_best')}</b> ${t('g_' + order[0][0])}. <b>${t('np_todo')}</b> ${t('g_' + order.at(-1)[0])}.</p>${becoming(g).length ? `<p><b>${t('np_became')}</b> ${list(becoming(g).map((k) => t('road_' + k)))}</p>` : ''}</article>
-      <div class="stack">${f.fresh ? `<p class="verdict">${t('endNew')}</p>` : ''}${nomin(app.line, 33)}<div class="pair">${btn('picture', t('savePicture'), 'pill')}${savedTurns() ? btn('replay', t('replayButton'), 'pill') : ''}</div>${btn('book', `${sign('any')} ${t('bookButton')} · ${foundCount()}/${findable()}`, 'pill')}${Object.keys(g.facts).length ? btn('mine47', `${sign('people')} ${t('myDecisions')} ${Object.keys(g.facts).length}`, 'pill') : ''}</div>`;
+      <div class="stack">${f.fresh ? `<p class="verdict">${t('endNew')}</p>` : ''}${nominFinal()}<div class="pair">${btn('picture', t('savePicture'), 'pill')}${savedTurns() ? btn('replay', t('replayButton'), 'pill') : ''}</div>${btn('book', `${sign('any')} ${t('bookButton')} · ${foundCount()}/${findable()}`, 'pill')}${Object.keys(g.facts).length ? btn('mine47', `${sign('people')} ${t('myDecisions')} ${Object.keys(g.facts).length}`, 'pill') : ''}</div>`;
   },
   score() {
     const vision = app.mode === 'vision', g = app.game, s = engine.score(g), first = { ...engine.eco.start, ...engine.fac.start }, goal = engine.eco.incomeGoal, part = s.total / outOf(), band = vision && s.total === s.of ? 'band_all' : part >= 0.85 ? 'band_top' : part >= 0.6 ? 'band_high' : part >= 0.35 ? 'band_mid' : 'band_low', kept = g.dates.filter(Boolean).length;
@@ -13019,19 +13298,30 @@ function onlyMining() { const g = app.game; if (ghost.of !== g) { const s = engi
 let looked = { of: null, html: '', keep: '', change: '' }; // what lookBack found, for the page and the picture
 
 // ---------- A picture to keep ----------
-async function drawCard() {
-  const c = document.createElement('canvas'), x = c.getContext('2d'), W = 1080, H = 1350, pad = 64, f = app.fin, n = points(); c.width = W; c.height = H;
-  if (document.fonts) await Promise.all(['800 40px Dawn', '600 30px Onest', '800 30px Onest'].map((q) => document.fonts.load(q, 'AбӨ').catch(() => 0)));
-  const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0b1030'); bg.addColorStop(0.55, '#26309a'); bg.addColorStop(1, '#8a3a6a'); x.fillStyle = bg; x.fillRect(0, 0, W, H);
-  const pic = (url) => new Promise((done) => { if (!url) return done(null); const i = new Image(); i.onload = () => done(i); i.onerror = () => done(null); i.src = url; });
-  const [land, mark] = await Promise.all([pic(photo()), pic('data:image/svg+xml,' + encodeURIComponent(logo('p').replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300"').replace(/xmlns="http:\/\/www\.w3\.org\/2000\/svg"(.*?)xmlns="http:\/\/www\.w3\.org\/2000\/svg"/, 'xmlns="http://www.w3.org/2000/svg"$1')))]);
-  // Writes a text in rows, at most `rows` of them, and gives back where the next one can start.
-  const line = (text, y, size, weight, color, { family = 'Onest', most = W - pad * 2, high = 1.2, left = pad, rows = 9 } = {}) => {
+const cardFonts = async () => { if (document.fonts) await Promise.all(['800 40px Dawn', '600 30px Onest', '800 30px Onest'].map((q) => document.fonts.load(q, 'AбӨ').catch(() => 0))); };
+const loadPicture = (url) => new Promise((done) => { if (!url) return done(null); const i = new Image(); i.onload = () => done(i); i.onerror = () => done(null); i.src = url; });
+const logoPicture = () => 'data:image/svg+xml,' + encodeURIComponent(logo('p').replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300"').replace(/xmlns="http:\/\/www\.w3\.org\/2000\/svg"(.*?)xmlns="http:\/\/www\.w3\.org\/2000\/svg"/, 'xmlns="http://www.w3.org/2000/svg"$1'));
+// Writes a text in rows, at most `rows` of them, and gives back where the next one can start.
+const pen = (x, W, pad) => (text, y, size, weight, color, { family = 'Onest', most = W - pad * 2, high = 1.2, left = pad, rows = 9 } = {}) => {
     x.fillStyle = color; const long = Math.max(...text.split(' ').map((w) => { x.font = `${weight} ${size}px ${family}`; return x.measureText(w).width; })); if (long > most) size = Math.floor(size * most / long);
     x.font = `${weight} ${size}px ${family}`; const out = ['']; for (const w of text.split(' ')) { const next = out.at(-1) ? `${out.at(-1)} ${w}` : w; if (out.at(-1) && x.measureText(next).width > most) out.push(w); else out[out.length - 1] = next; }
     if (out.length > rows) { out.length = rows; out[rows - 1] += '…'; }
     out.forEach((row) => { x.fillText(row, left, y); y += size * high; }); return y;
   };
+// Shows a finished picture. Only some viewers may download from this page. The others press and hold the picture.
+async function saveSheet(c, title, alt, name) {
+  sheet(`<h2>${title}</h2><img class="card" src="${c.toDataURL('image/jpeg', 0.9)}" alt="${alt}"><p>${t('saveHow')}</p><div id="canSave"></div>`);
+  const files = window.claude && window.claude.use ? await window.claude.use('downloads').catch(() => null) : null;
+  if (!files || !$('canSave')) return;
+  $('canSave').innerHTML = `<button class="big">${t('saveButton')}</button>`;
+  $('canSave').firstChild.onclick = () => c.toBlob((b) => files.save({ filename: `${name}.jpg`, data: b }).catch(() => 0), 'image/jpeg', 0.92);
+}
+async function drawCard() {
+  const c = document.createElement('canvas'), x = c.getContext('2d'), W = 1080, H = 1350, pad = 64, f = app.fin, n = points(); c.width = W; c.height = H;
+  await cardFonts();
+  const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0b1030'); bg.addColorStop(0.55, '#26309a'); bg.addColorStop(1, '#8a3a6a'); x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  const [land, mark] = await Promise.all([loadPicture(photo()), loadPicture(logoPicture())]);
+  const line = pen(x, W, pad);
   if (land) { x.drawImage(land, 0, 0, W, 605); const fade = x.createLinearGradient(0, 0, 0, 606); fade.addColorStop(0, '#0b1030cc'); fade.addColorStop(0.3, '#0b103000'); fade.addColorStop(0.72, '#1c236600'); fade.addColorStop(1, '#1c2366'); x.fillStyle = fade; x.fillRect(0, 0, W, 607); }
   if (mark) x.drawImage(mark, pad - 10, 34, 330, 330 * mark.height / mark.width);
   x.textAlign = 'right'; x.font = '700 30px Onest'; x.fillStyle = '#c3c8f2'; x.fillText('2027–2050', W - pad, 86); x.textAlign = 'left';
@@ -13143,15 +13433,7 @@ const extraActs = {
   },
   // The end
   page(d) { app.page = d.k; play('open'); redraw(`[data-act=page][data-k=${d.k}]`); $('panel').querySelector('.in').scrollTop = 0; },
-  async picture() {
-    const c = await drawCard(), url = c.toDataURL('image/jpeg', 0.9); play('better');
-    sheet(`<h2>${t('savePicture')}</h2><img class="card" src="${url}" alt="${t('end_' + app.fin.id)}, ${points()}"><p>${t('saveHow')}</p><div id="canSave"></div>`);
-    // Only some viewers may download from this page. The others press and hold the picture.
-    const files = window.claude && window.claude.use ? await window.claude.use('downloads').catch(() => null) : null;
-    if (!files || !$('canSave')) return;
-    $('canSave').innerHTML = `<button class="big">${t('saveButton')}</button>`;
-    $('canSave').firstChild.onclick = () => c.toBlob((b) => files.save({ filename: `nextgolia-2050-${points()}.jpg`, data: b }).catch(() => 0), 'image/jpeg', 0.92);
-  },
+  async picture() { const c = await drawCard(); play('better'); saveSheet(c, t('savePicture'), `${t('end_' + app.fin.id)}, ${points()}`, `nextgolia-2050-${points()}`); },
   // The whole game once more, one turn after the other, on the map.
   replay() {
     const old = savedTurns(), el = $('years'); if (!old || !el.hidden) return;
@@ -13171,13 +13453,14 @@ const extraActs = {
   rewind(d) {
     const old = savedTurns(), i = +d.k; if (!old) return;
     const { mode, level } = app, x = JSON.parse(JSON.stringify(old[i]));
-    app = { ...fresh(), mode, level, game: x.game, line: x.line, rewound: year(i).from }; play('ride'); fx.wipe(enter);
+    app = { ...fresh(), mode, level, game: x.game, letter: x.letter, rewound: year(i).from }; play('ride'); fx.wipe(enter);
   },
   // The collection
   book() {
     const b = book.get(), sect = (k, html, n, all) => `<h3>${t('book_' + k)} <b class="count">${n}/${all}</b></h3>${html}`;
     const endings = Object.keys(MOMENTS.endings), beasts = Object.keys(MOMENTS.animals), calls = Object.keys(MOMENTS.calls), chains = chainKeys(), best = Object.entries(b.best).filter(([k]) => TEXT['mode_' + k.split('_')[0]]);
     sheet(`<h2>${t('bookButton')}</h2><p class="small">${t('bookText')}</p>${sect('endings', `<ul class="album">${endings.map((k) => `<li class="${b.endings.includes(k) ? 'got' : ''}">${b.endings.includes(k) ? `<b>${t('end_' + k)}</b>` : '?'}</li>`).join('')}</ul>`, b.endings.length, endings.length)}
+      ${sect('nomin', btn('nominBook', t('nm_book'), 'pill'), foundNomin(), allNomin())}
       ${sect('animals', `<div class="album beasts">${beasts.map((k) => { const got = b.animals.includes(k); return `<button data-act="${got ? 'animal' : 'hint'}" data-k="${k}">${animalPic(k, !got)}<b>${got ? t('an_' + k) : '?'}</b></button>`; }).join('')}</div><p class="small">${t('animalGone')}</p>`, b.animals.length, beasts.length)}
       ${sect('calls', `<ul class="album">${calls.map((k) => `<li class="${b.calls.includes(k) ? 'got' : ''}">${b.calls.includes(k) ? `<b>${t('ph_' + k)}</b>` : '?'}</li>`).join('')}</ul>`, b.calls.length, calls.length)}
       ${sect('chains', `<div class="oreline"><u style="--w:${b.chains.length / chains.length * 100}%"></u></div>`, b.chains.length, chains.length)}
@@ -13338,6 +13621,122 @@ const doorActs = {
   onward() { app.crowd = false; app.guest = app.told = app.pick = null; if (engine.gov) app.game = engine.leaveDesk(app.game); afterDoor(); },
   mine47: () => decisionsSheet(),
   grow(d) { const p = app.plan; if (p.grow.includes(d.k)) p.grow = p.grow.filter((x) => x !== d.k); else if (sums().left >= engine.growCost(app.game, p.grow.length)) p.grow.push(d.k); play('better'); const y = $('sheet').scrollTop; redraw(); decisionsSheet(); $('sheet').scrollTop = y; },
+};
+
+// NOMIN'S LIFE, the screens: her card after each turn, her page with the letters, her 2050, the endings found
+// and "what if". The rules are in country/mongolia-nomin.js, the steps in story.js, the words in text-nomin.js.
+
+// ---------- How she looks: her age, her work and the place behind her ----------
+const NOMIN_LOOK = {
+  child: { coat: '#ff5a4d', trim: '#ffc93d', hair: 'tails', small: true }, teen: { coat: '#2f7bff', trim: '#ffc93d', hair: 'bob', hood: true }, young: { coat: '#d98a1f', trim: '#fff3d0', hair: 'long' },
+  build: { coat: '#2f6fe0', trim: '#ffc93d', hair: 'bob', hat: 'helmet' }, heal: { coat: '#f2f5ff', trim: '#4bb8d8', hair: 'bun', badge: true }, land: { coat: '#3f7b3a', trim: '#ffe98a', hair: 'long', hat: 'felt' }, art: { coat: '#8f2f7f', trim: '#51c8ff', hair: 'long', hat: 'round' },
+  science: { coat: '#eef2ff', trim: '#8a4bff', hair: 'bun', glasses: true }, office: { coat: '#33407a', trim: '#ffc93d', hair: 'bun', tie: true }, teach: { coat: '#1f8f8a', trim: '#ffe98a', hair: 'bob', glasses: true },
+  taxi: { coat: '#8a5a2b', trim: '#ffc93d', hair: 'bob', hat: 'cap' }, work: { coat: '#c9523a', trim: '#fff3d0', hair: 'bun', apron: true }, plain: { coat: '#5b6ba8', trim: '#dfe6ff', hair: 'long' }, away: { coat: '#6a3fb0', trim: '#ffe98a', hair: 'long', glasses: true },
+};
+const GER = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 12h20v9H0z" fill="#d9dcea"/><path d="M-1 12L10 4l11 8z" fill="#f6f7fc"/><path d="M8 14h4v7H8z" fill="#ff8a3c"/></g>`;
+const NOMIN_PLACE = {
+  ger: `<path d="M0 0h80v80H0z" fill="#3d4d75"/><path d="M0 46l22-18 18 12 20-16 20 16v40H0z" fill="#33426a"/>${GER(2, 40, 0.8)}${GER(62, 36, 0.8)}`,
+  steppe: `<path d="M0 0h80v80H0z" fill="#4b7aa6"/><path d="M0 44q20-14 42-3t38-7v46H0z" fill="#4f8a54"/><path d="M0 58q30-12 80-2v24H0z" fill="#3f7546"/>${GER(3, 34, 0.75)}`,
+  gobi: '<path d="M0 0h80v80H0z" fill="#7d6a8c"/><path d="M0 48q18-16 34-4 18-18 46-6v42H0z" fill="#c98a4e"/><path d="M0 62q30-14 80-4v22H0z" fill="#b0733c"/>',
+  ub: '<path d="M0 0h80v80H0z" fill="#41578a"/><path d="M2 30h13v50H2zM17 42h9v38h-9zM56 38h9v42h-9zM67 22h11v58H67z" fill="#2b3a66"/><path d="M5 35h3v3H5zM10 42h3v3h-3zM70 28h3v3h-3zM73 38h3v3h-3zM59 44h3v3h-3z" fill="#ffc93d"/>',
+  land: '<path d="M0 0h80v80H0z" fill="#4b7aa6"/><circle cx="66" cy="15" r="7" fill="#ffc93d"/><path d="M0 42l16-14 16 12 20-18 28 20v38H0z" fill="#4a7f63"/><path d="M0 60q34-12 80-2v22H0z" fill="#3f7546"/>',
+  away: '<path d="M0 0h80v80H0z" fill="#5a4a86"/><path d="M0 24h11v56H0zM13 10h9v70h-9zM58 16h9v64h-9zM69 6h11v74H69z" fill="#3d3168"/><path d="M3 30h3v3H3zM15 17h3v3h-3zM61 23h3v3h-3zM73 14h3v3h-3zM73 26h3v3h-3zM15 30h3v3h-3z" fill="#ffc93d"/>',
+};
+const nominFace = (look, place) => `<svg class="portrait" viewBox="0 0 80 80" aria-hidden="true">${calm(`${NOMIN_PLACE[place] || NOMIN_PLACE.ub}${onePerson(NOMIN_LOOK[look])}`)}</svg>`;
+// Her face on one page of her life.
+const faceAt = (p, home, age) => (p.id === 'end' ? nominFace(NOMIN.endings[p.end].look, p.place) : nominFace(age < 14 ? 'child' : age < 18 ? 'teen' : age < 24 ? 'young' : p.dream, p.place || (p.abroad ? 'away' : home)));
+
+// ---------- Her life so far ----------
+const nominOf = (g = app.game) => (g && g.nomin && g.nomin.snaps ? g.nomin : null);
+const lifeOf = (says) => { const n = nominOf(); return n ? nominLife(n.home, n.snaps, says || n.says) : []; };
+const whenOf = (id) => letterTurns(engine.eco.turns).find((l) => l.id === id) || { age: 33, year: 2050, turn: engine.LAST - 1 };
+// The newest letter stays open for an answer until the next one comes.
+const openLetter = () => { const p = lifeOf().at(-1); return p && p.id !== 'end' ? p : null; };
+const letterWaits = () => { const p = openLetter(); return !!p && !p.said; };
+const adviceOf = (p, k) => t(`na_${p.id}_${k}`);
+const meansOf = (p, k) => t(p.id === 'way' && k === 'start' ? `na_way_start_${p.dream}` : `na_${p.id}_${k}_t`);
+
+const quoted = (s) => (prefs.lang === 'mn' ? `«${s.replace(/«/g, '“').replace(/»/g, '”')}»` : `“${s.replace(/“/g, '‘').replace(/”/g, '’')}”`);
+
+// ---------- The card after a turn ----------
+function nominCard() {
+  const p = openLetter(); if (!p || app.letter !== p.id) return '';
+  return `<div class="story nomin">${faceAt(p, nominOf().home, whenOf(p.id).age)}<div><h3>${p.said ? t('nm_age', { age: whenOf(p.id).age }) : t('nm_new')}</h3><p>${p.said ? quoted(t(`na_${p.id}_${p.way}_r`)) : t(p.ask)}</p>${btn('nomin', t(p.said ? 'nm_open' : 'nm_read'), p.said ? 'pill' : 'pill gold')}</div></div>`;
+}
+
+// ---------- Her page ----------
+const needNames = (k) => list(NOMIN.field[k].filter((id) => engine.PROJECTS[id]).map((id) => t(id)));
+function nominNeeds() {
+  const N = NOMIN.needs, s = nominSees(engine, app.game), p = openLetter(), dream = p ? p.dream : NOMIN.homes[nominOf().home].dream, r = (v) => Math.round(v);
+  const rows = [[s.has.includes(dream), t('nm_need_field', { list: needNames(dream) })], [r(s.jobs) >= N.jobs, t('nm_need_jobs', { n: N.jobs }), r(s.jobs) + '%'], [s.near >= N.near, t('nm_need_near', { n: N.near }), s.near], [r(s.air) >= N.air, t('nm_need_air', { n: N.air }), r(s.air)], [r(s.fair) >= N.fair, t('nm_need_fair', { n: N.fair }), r(s.fair)]];
+  return `<h3>${t('nm_needs')}</h3><ul class="wants">${rows.map(([ok, text, now]) => `<li class="${ok ? 'yes' : ''}"><i>${ok ? '✓' : ''}</i><span>${text}</span>${now === undefined || ok ? '' : `<b>${t('nm_now', { n: now })}</b>`}</li>`).join('')}</ul>`;
+}
+const whyNot = (no) => t('nm_closed', { what: no === 'schools' ? t('schools') : no === 'money' ? t('nm_money') : no === 'near' ? t('nm_need_near', { n: NOMIN.needs.near }) : t('nm_need_jobs', { n: NOMIN.needs.jobs }) });
+const pastPage = (p) => `<li>${faceAt(p, nominOf().home, whenOf(p.id).age)}<div><small>${t('nm_age', { age: whenOf(p.id).age })}, ${whenOf(p.id).year}</small><p>${t(p.line)}</p><p class="told"><b>${t(!p.said ? 'nm_alone' : p.said === p.way ? 'nm_you' : 'nm_changed')}:</b> ${adviceOf(p, p.way)}</p></div></li>`;
+const endingBox = (p, title) => `<div class="her50">${faceAt(p, nominOf().home, 33)}<div><p class="over">${title}</p><h3>${t('ne_' + p.end)}</h3><p>${t(`ne_${p.end}_t`)}</p>${p.family.length ? `<p class="small">${p.family.map((k) => t(k)).join(' ')}</p>` : ''}</div></div>`;
+const foundNomin = () => book.get().nomin.filter((k) => NOMIN.endings[k]).length, allNomin = () => Object.keys(NOMIN.endings).length;
+const collectionRow = () => `<div class="foundrow"><div class="oreline"><u style="--w:${foundNomin() / allNomin() * 100}%"></u></div>${btn('nominBook', t('nm_found', { n: foundNomin(), all: allNomin() }), 'pill')}</div>`;
+function letterPage(p) {
+  const at = whenOf(p.id);
+  return `<article class="letter">${faceAt(p, nominOf().home, at.age)}<div><small>${t('nm_age', { age: at.age })}, ${at.year}</small><p>${t(p.line)}</p><p class="asks">${t(p.ask)}</p></div></article>
+    <h3>${t('nm_ask')}</h3><div class="tells">${p.ways.map(({ k, no }) => `<button class="pickone" data-act="tell" data-k="${k}" aria-pressed="${p.said === k}" ${no ? 'disabled' : ''}><b>${adviceOf(p, k)}</b><span>${meansOf(p, k)}</span>${no ? `<em>${whyNot(no)}</em>` : ''}</button>`).join('')}</div>
+    <div id="reply" aria-live="polite">${p.said ? `<p class="reply"><b>${t('nomin')}:</b> ${quoted(t(`na_${p.id}_${p.way}_r`))}</p>` : `<p class="small">${t('nm_self')}</p>`}</div>`;
+}
+function nominSheet() {
+  const pages = lifeOf(), now = openLetter(), past = now ? pages.slice(0, -1) : pages, next = letterTurns(engine.eco.turns).find((l) => l.turn >= app.game.turn), home = nominOf() ? nominOf().home : homeOf(engine.startOf(app.game.seed));
+  const wait = `<p class="small">${next && next.id !== 'end' ? t('nm_waits', { year: next.year }) : t('nm_last')}</p>`;
+  sheet(`<h2>${t('nm_title')}</h2>${now ? `${letterPage(now)}${now.said ? wait : ''}${nominNeeds()}` : `<article class="letter">${nominFace('child', home)}<div><small>${t('nm_age', { age: 10 })}, 2027</small><p>${t('nh_' + home)}</p><p>${t('nm_meet')}</p></div></article><p class="small">${t('nm_first')}</p>`}
+    ${past.length ? `<h3>${t('nm_past')}</h3><ol class="lifeline">${past.slice().reverse().map(pastPage).join('')}</ol>` : ''}${collectionRow()}<p class="small">${t('nm_made')}</p>`, false, 'nomin');
+}
+
+// ---------- 2050 ----------
+const herEnd = () => { const p = lifeOf().at(-1); return p && p.id === 'end' ? p : null; };
+function nominFinal() {
+  const p = herEnd(); if (!p) return '';
+  return `<div class="stack final50">${endingBox(p, `${t('nm_2050')}, 33`)}${app.fin.freshLife ? `<p class="verdict">${t('nm_fresh')}</p>` : ''}<div class="pair">${btn('nominEnd', t('nm_open'), 'pill')}${btn('nominPicture', t('nm_picture'), 'pill')}</div></div>`;
+}
+// Her whole life, with every answer open to change. d: a letter and the other answer.
+function nominEndSheet(stay) {
+  const real = lifeOf(), own = Object.fromEntries(real.filter((p) => p.way).map((p) => [p.id, p.way])), other = app.nif || {}, changed = Object.keys(other).length > 0, pages = lifeOf({ ...own, ...other }), end = pages.at(-1), y = $('sheet').scrollTop;
+  sheet(`<h2>${t('nm_title')}</h2><div class="stuck">${faceAt(end, nominOf().home, 33)}<div><p class="over">${changed ? t('nm_would') : `${t('nm_2050')}, 33`}</p><h3>${t('ne_' + end.end)}</h3></div></div><div class="endtext"><p>${t(`ne_${end.end}_t`)}</p><p class="small">${end.family.map((k) => t(k)).join(' ')}</p>${changed ? btn('nominReal', t('nm_real'), 'pill') : ''}</div>
+    <h3>${t('nm_if')}</h3><p class="small">${t('nm_ifText')}</p><ol class="lifeline">${pages.slice(0, -1).map((p) => `<li>${faceAt(p, nominOf().home, whenOf(p.id).age)}<div><small>${t('nm_age', { age: whenOf(p.id).age })}, ${whenOf(p.id).year}</small><p>${t(p.line)}</p><p class="asks">${t(p.ask)}</p><div class="other">${p.ways.map(({ k, no }) => `<button data-act="nominIf" data-id="${p.id}" data-k="${k}" aria-pressed="${p.way === k}" ${no ? `disabled title="${whyNot(no)}"` : ''}>${adviceOf(p, k)}</button>`).join('')}</div></div></li>`).join('')}</ol>${collectionRow()}<p class="small">${t('nm_made')}</p>`);
+  if (stay) $('sheet').scrollTop = y;
+}
+// Her picture to keep: the same look as the country's picture in extras.js.
+async function drawNomin() {
+  const c = document.createElement('canvas'), x = c.getContext('2d'), W = 1080, H = 1350, pad = 64, p = herEnd(); c.width = W; c.height = H;
+  await cardFonts(); const line = pen(x, W, pad), bg = x.createLinearGradient(0, 0, 0, H); [[0, '#0b1030'], [0.6, '#26309a'], [1, '#8a3a6a']].forEach(([a, k]) => bg.addColorStop(a, k)); x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  const svg = (html) => loadPicture('data:image/svg+xml,' + encodeURIComponent(html.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg" width="560" height="560"'))), home = nominOf().home;
+  const faces = await Promise.all([svg(nominFace(NOMIN.endings[p.end].look, p.place)), ...lifeOf().slice(0, -1).slice(-7).map((q) => svg(faceAt(q, home, whenOf(q.id).age)))]), mark = await loadPicture(logoPicture());
+  if (mark) x.drawImage(mark, pad - 10, 34, 330, 330 * mark.height / mark.width);
+  x.textAlign = 'right'; x.font = '700 30px Onest'; x.fillStyle = '#c3c8f2'; x.fillText('2027–2050', W - pad, 86); x.textAlign = 'left';
+  if (faces[0]) x.drawImage(faces[0], pad, 150, 480, 480); faces.slice(1).forEach((f, i) => { if (f) x.drawImage(f, 580 + (i % 2) * 112, 150 + Math.floor(i / 2) * 124, 100, 100); });
+  let y = line(`${t('nm_2050')}, 33`, 710, 32, 700, '#ffc93d'); y = line(t('ne_' + p.end), y + 44, 74, 800, '#fff', { family: 'Dawn', high: 1.08 }); y = line(t(`ne_${p.end}_t`), y + 4, 39, 600, '#e6e8ff', { high: 1.3 });
+  if (p.family.length) line(p.family.map((k) => t(k)).join(' '), y + 18, 31, 500, '#c3c8f2', { high: 1.3, rows: 5 });
+  line(t('nm_cardAsk'), H - 76, 30, 800, '#ffc93d', { rows: 1 }); line(t('nm_made'), H - 34, 18, 500, '#c3c8f2', { rows: 1 }); return c;
+}
+
+const nominActs = {
+  nomin() { if (app.step === 'end') return act.nominEnd(); nominSheet(); },
+  // Your answer. It can be changed until the next letter comes.
+  tell(d) {
+    const g = app.game, p = openLetter(); if (!p || !p.ways.some((w) => w.k === d.k && !w.no)) return;
+    g.nomin = { ...g.nomin, says: { ...g.nomin.says, [p.id]: d.k } }; play('pick'); store.set({ app, prefs });
+    const y = $('sheet').scrollTop; nominSheet(); $('sheet').scrollTop = y; const b = $('sheet').querySelector(`[data-act=tell][data-k=${d.k}]`); if (b) b.focus({ preventScroll: true }); const r = $('reply'); if (r) r.scrollIntoView({ block: 'nearest', behavior: prefs.still ? 'auto' : 'smooth' });
+    const card = $('now').querySelector('.story.nomin'); if (card) card.outerHTML = nominCard(); sideMenu();
+  },
+  nominEnd() { app.nif = null; nominEndSheet(); },
+  nominIf(d) { app.nif = { ...app.nif, [d.id]: d.k }; play('pick'); nominEndSheet(true); const b = $('sheet').querySelector(`[data-id=${d.id}][data-k=${d.k}]`); if (b) b.focus({ preventScroll: true }); },
+  nominReal() { app.nif = null; play('drop'); nominEndSheet(true); },
+  nominBook() {
+    const got = book.get().nomin;
+    sheet(`<h2>${t('nm_book')}</h2><p>${t('nm_found', { n: foundNomin(), all: allNomin() })}</p><div class="lives">${Object.keys(NOMIN.endings).reverse().map((k) => { const on = got.includes(k); return `<button data-act="nominHint" data-k="${k}" class="${on ? 'got' : ''}">${nominFace(NOMIN.endings[k].look, NOMIN.endings[k].hint.includes('place_land') ? 'land' : NOMIN.endings[k].hint.includes('place_away') ? 'away' : 'ub')}<b>${on ? t('ne_' + k) : '?'}</b></button>`; }).join('')}</div>`);
+  },
+  nominHint(d) {
+    const e = NOMIN.endings[d.k], on = book.get().nomin.includes(d.k); play('open');
+    sheet(`<h2>${on ? t('ne_' + d.k) : t('nm_unknown')}</h2>${on ? `<p>${t(`ne_${d.k}_t`)}</p>` : `<p>${t('nm_hint')}</p><ul class="dots-list">${e.hint.map((h) => `<li>${t('na_' + h)}</li>`).join('')}</ul><p class="small">${t('nm_hintLand')}</p>`}${btn('nominBook', `${BACK}${t('nm_book')}`, 'pill tomenu')}`);
+  },
+  async nominPicture() { const c = await drawNomin(); play('better'); saveSheet(c, t('nm_picture'), t('ne_' + herEnd().end), 'nextgolia-nomin'); },
 };
 
 // PROJECTS AND THE GOVERNMENT: which ministry runs a project, what its minister changes, and the vote of parliament on the whole plan.
@@ -14109,7 +14508,6 @@ const sourceLine = (id) => {
   return `<small>${cap(t(s.kind))}, ${t(s.year)}. <a href="${s.url}" target="_blank" rel="noopener">${t(s.who)}</a></small>`;
 };
 const FACTS = { o_coalrail: ['coalrail', 'r_coalrail'], o_hydro: ['hydro', 'r_hydro'], o_cheapfuel: 'refinery', o_powerlink: 'power', o_eaeu: 'eaeu', o_gas: 'gas', o_engineers: 'kosen', o_uranium: 'uranium', o_clothes: 'gsp', o_cleanwater: 'say', o_reformloan: 'publicdebt', refinery: 'refinery', cashmere: 'cashmere', copper: 'exports', meat: 'herd', wind: 'power', heating: 'smoke', solar: 'solar', insulation: 'package', pasture: 'pasture', schools: 'engineers', rail: 'railgoal', tourism: 'tourists', grid: 'power', office: 'bti', culture: 'goal', rescue: 'dzud', dzud: 'dzud', crash: 'exports', boom: 'exports', blackout: 'power', video: 'tourists', drought: 'pasture', border: 'exports', trend: 'cashmere', flood: 'flood', dust: 'dust', fuel: 'fuel', thaw: 'thaw', fire: 'fire', dino: 'dino', prices: 'prices', fmd: 'fmd', youth: 'youth' };
-const nomin = (line, age) => `<div class="story">${nominArt(age)}<div><h3>${t('nominAge', { age })}</h3><p>${t(line)}</p></div></div>`;
 // A headline in the sky, and the choices underground.
 const words = (s) => s.split(' ').map((w, i) => `<span class="w"><span style="--i:${i}">${w}</span></span>`).join(' ');
 const say = (title, over = '', under = '', cls = '') => `<div class="say ${cls}">${over ? `<p class="over">${over}</p>` : ''}<h2 tabindex="-1">${words(title)}</h2>${under}</div>`;
@@ -14212,8 +14610,8 @@ const screens = {
     const rank = (x) => (/later|moment|ask_|offer_|pact_|squeezed/.test(x.key) ? -2 : 0) + (r.newLinks.includes(x.key) ? 0 : 2) + (x.good ? 1 : 0), best = r.tale.map((x, i) => [rank(x), i]).sort((p, q) => p[0] - q[0] || p[1] - q[1]).slice(0, app.mode === 'learn' ? 3 : 4).map((x) => x[1]);
     const tale = r.tale.map((x, i) => [x, i]).map(([x, i]) => `<li class="${x.good ? 'good' : 'poor'} ${best.includes(i) ? '' : 'rest'}"><time>${y.from + Math.min(2, Math.floor(i / r.tale.length * 3))}</time>${x.at && world ? `<button data-act="look" data-k="${x.at}" aria-pressed="false">${PIN}` : ''}${x.at ? `<b>${t(x.at)}</b>` : ''}<span>${x.key === 'moment' ? `<em>${t('ch_moment', { event: t('ph_' + x.id.split('_')[0]) })}</em> ${t(`ph_${x.id}_l`)}` : x.key === 'later' ? `<em>${t('ch_later', { event: t('ev_' + x.id.split('_')[0]) })}</em> ${t(`w_${x.id}_l`)}` : x.key.startsWith('ask_') ? `<em>${t('ch_ask', { what: t('q_' + x.id) })}</em> ${t(`q_${x.id}_${x.key === 'ask_lost' ? 'n' : 'l'}`)}` : x.key.startsWith('offer_') ? `<em>${t('ch_later', { event: t('o_' + x.id) })}</em> ${t(`o_${x.id}_${x.key === 'offer_lost' ? 'lost' : x.how === 'talk' && TEXT[`o_${x.id}_kl`] ? 'kl' : 'l'}`)}` : x.key.startsWith('pair_') ? `${pairName(x.key.slice(5))}: ${t(x.key)}` : t('ch_' + x.key + (r.turn % 2 && TEXT[`ch_${x.key}_b`] ? '_b' : ''), { name: x.id ? t(x.key.startsWith('pact_') ? 'o_' + x.id : x.key === 'squeezed' ? 'who_' + x.id : x.id) : '' })}</span>${x.at && world ? '</button>' : ''}</li>`), top = best.slice().sort((a, b) => a - b).map((i) => tale[i]).join(''), rest = tale.filter((_, i) => !best.includes(i)).join('');
     return say(t('report', y)) + dock(`<div class="stack">${hopeLine()}${changeRows(r)}</div>
-      <div class="stack">${crisis ? `<p class="verdict ${done === 3 ? '' : 'no'}">${t('ev_' + r.event)}: ${done === 3 ? t(E.good ? 'allTaken' : 'allStopped') : t((E.good ? ['noneTaken', 'someTaken'] : ['noneStopped', 'someStopped'])[+!!done], { n: done })}</p>` : ''}${r.promise === null ? '' : `<p class="verdict ${r.promise ? '' : 'no'}">${t(r.promise ? 'promiseKept' : 'promiseBroken', { year: engine.C.promise.years[r.due] })}</p>`}${r.forced ? `<p><b>${t('forced', { n: r.forced })}</b></p>` : ''}${app.mode === 'vision' ? progress() : ''}
-      ${top ? `<h3>${t('theYears')}</h3><ol class="tale">${top}</ol>${rest ? `<details><summary>${t('more')}</summary><ol class="tale">${rest}</ol></details>` : ''}` : ''}${stateNews(r, g)}${app.line ? nomin(app.line, y.age) : ''}${clue(r.turn + 1)}</div>`, 'two',
+      <div class="stack">${crisis ? `<p class="verdict ${done === 3 ? '' : 'no'}">${t('ev_' + r.event)}: ${done === 3 ? t(E.good ? 'allTaken' : 'allStopped') : t((E.good ? ['noneTaken', 'someTaken'] : ['noneStopped', 'someStopped'])[+!!done], { n: done })}</p>` : ''}${r.promise === null ? '' : `<p class="verdict ${r.promise ? '' : 'no'}">${t(r.promise ? 'promiseKept' : 'promiseBroken', { year: engine.C.promise.years[r.due] })}</p>`}${r.forced ? `<p><b>${t('forced', { n: r.forced })}</b></p>` : ''}${app.mode === 'vision' ? progress() : ''}${nominCard()}
+      ${top ? `<h3>${t('theYears')}</h3><ol class="tale">${top}</ol>${rest ? `<details><summary>${t('more')}</summary><ol class="tale">${rest}</ol></details>` : ''}` : ''}${stateNews(r, g)}${clue(r.turn + 1)}</div>`, 'two',
       `${g.turn < engine.LAST ? btn('next', t('nextTurn', { year: year(g.turn).from, what: t('kind_' + engine.kindOf(g)) })) : btn('end', t('toEnd'))}`);
   },
 };
@@ -14501,10 +14899,10 @@ function pointTour() {
 
 // ---------- The country menu ----------
 // Seven pages about the whole country, always in the same place: at the left on wide screens, behind one button on phones.
-const COUNTRY = { ahead: ['goals', 'forecastWord'], country: ['country', 'pageNow'], gov: ['capital', 'govButton'], laws: ['laws', 'lawsButton'], world: ['world', 'worldButton'], people: ['people', 'peopleButton'], mine47: ['fork', 'myDecisions'], money: ['money', 'moneyButton'], realPage: ['factory', 'realPage'] };
+const COUNTRY = { ahead: ['goals', 'forecastWord'], country: ['country', 'pageNow'], gov: ['capital', 'govButton'], laws: ['laws', 'lawsButton'], world: ['world', 'worldButton'], people: ['people', 'peopleButton'], nomin: ['letter', 'nomin'], mine47: ['fork', 'myDecisions'], money: ['money', 'moneyButton'], realPage: ['factory', 'realPage'] };
 const countryPages = () => Object.keys(COUNTRY).filter((k) => ({ ahead: app.game.turn > 0 || app.mode !== 'learn', gov: knows('gov') && engine.gov, laws: knows('laws'), world: knows('world'), people: knows('people'), mine47: knows('asks') })[k] ?? true);
 const menuOpen = () => !['start', 'brief', 'moment', 'end'].includes(app.step) && app.game.turn < engine.LAST;
-const pageCount = (k) => (k === 'laws' ? `${planNow().laws.length}/${engine.eco.maxLaws}` : k === 'mine47' ? Object.keys(app.game.facts).length || '' : '');
+const pageCount = (k) => (k === 'laws' ? `${planNow().laws.length}/${engine.eco.maxLaws}` : k === 'mine47' ? Object.keys(app.game.facts).length || '' : k === 'nomin' && letterWaits() ? '1' : '');
 const pageButtons = (now) => countryPages().map((k) => `<button data-act="${k}" ${now === k ? 'aria-current="page"' : ''} ${menuOpen() ? '' : 'disabled'}>${sign(COUNTRY[k][0])}<span>${t(COUNTRY[k][1])}</span>${pageCount(k) ? `<b>${pageCount(k)}</b>` : ''}</button>`).join('');
 function sideMenu() { $('side').hidden = ['start', 'brief', 'end'].includes(app.step); $('side').innerHTML = $('side').hidden ? '' : pageButtons(); $('side').setAttribute('aria-label', t('hubTitle')); }
 const lookOnly = () => (app.step === 'plan' ? '' : `<p class="stop">${t('lookOnly')}</p>`);
@@ -14782,13 +15180,13 @@ const act = {
     report.age = year(report.turn).age;
     app.had = app.mode === 'vision' ? Object.values(engine.objectives(old)).filter((o) => o.done).map((o) => o.id) : null;
     app.pane = null; app.before = old.m; app.report = report; app.game = state; app.focus = null; app.at = app.arm = null;
-    const n = nominNext(state, report); app.line = n.line; state.abroad = n.abroad; app.idea = 0; note('chains', state.links);
+    app.letter = nominWrites(engine, state, report.turn); app.idea = 0; note('chains', state.links);
     showYears();
   },
   next() { fx.wipe(enter); },
   end() { finish(); fx.wipe(() => go('end', engine.score(app.game).total >= outOf() * 0.45 ? 'end_high' : 'end_low')); },
 };
-Object.assign(act, extraActs, handActs, doorActs, billActs, stateActs, budgetActs, numberActs, realActs, nationActs, phoneActs);
+Object.assign(act, extraActs, handActs, doorActs, billActs, stateActs, budgetActs, numberActs, realActs, nationActs, phoneActs, nominActs);
 // The deal page again after a small change, without losing the place.
 function again2(selector) { const y = $('sheet').scrollTop; act.deal(); $('sheet').scrollTop = y; const el = $('sheet').querySelector(selector); if (el) el.focus({ preventScroll: true }); }
 // The first suggestion for a deal: the plainest choice that is possible here.
