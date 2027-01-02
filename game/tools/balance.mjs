@@ -25,7 +25,7 @@ const idle = () => ({ choice: 0, offer: 'no', builds: [], borrow: 0, speed: 'ste
 function think(s, ahead) {
   const rest = G.LAST - s.turn - 1;
   const value = (t) => {
-    const e = G.replay(0, null, [t, ...Array.from({ length: ahead ? rest : 0 }, idle)], s);
+    const e = G.replay(0, [t, ...Array.from({ length: ahead ? rest : 0 }, idle)], s);
     let v = G.score(e).country + e.coins * (ahead ? 0 : 5);
     if (ahead && rest) for (const id in G.PROJECTS) { // half-finished big projects are worth something
       const needs = (G.PROJECTS[id].needs || []).map((n) => [].concat(n));

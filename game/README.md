@@ -333,6 +333,22 @@ These players don't talk to visitors and leave the stories to their ministers, s
 
 ## Vision 2050 mode test
 
+**Version 24 (estimate, from simulated players).** `node game/tools/players.mjs` plays 70 games on each level with three kinds of players and counts the finished objectives out of 47 (average, then fewest to most):
+
+| Level | Careful player who knows the game | First game, follows the list but guesses | Never looks at the list |
+|---|---|---|---|
+| Easy | 45 (42 to 47) | 34 (22 to 41) | 25 (17 to 32) |
+| Normal | 44 (41 to 47) | 30 (19 to 41) | 24 (16 to 32) |
+| Hard | 44 (41 to 47) | 27 (13 to 41) | 21 (11 to 32) |
+| Real life | 44 (41 to 47) | 26 (15 to 37) | 22 (12 to 31) |
+| Impossible | 44 (40 to 47) | 24 (15 to 36) | 20 (11 to 32) |
+
+- **All 47 can be finished on every level.** Every level had at least one game with 47, Easy included. Impossible is the rarest: 46 was the most in the last 70 games and 47 in the 70 before.
+- **The levels are close together** for someone who knows the game: 45 on Easy and 44 on Impossible.
+- **The end is quiet.** On Normal the careful player has 40 of 47 after turn 8 of 12.
+- **What stays hard:** trade (no partner above 40), the satellite town and the income goal. 22 objectives need one building and nothing else, and 4 need one law.
+- Real people will do worse than the careful player: it never forgets a rule.
+
 **Version 15.** Searches of about 100 seconds finished all 47 on Normal, Hard, Real life and Impossible, with up to 62 buildings. In countries the search had not seen, the same plan finished 43 to 46 on average. `balance.mjs vision` finished 47 in one of four countries on Normal in under a minute, and 44 to 46 in the others.
 
 **Version 13.** Searches of about 100 seconds finished all 47 on every level, with up to 60 buildings. With 30 buildings the best was 47 on Hard and Real life, with 28 it was 46 on Easy and Normal.
